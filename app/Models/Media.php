@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use \Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Media extends Model
 {
@@ -19,19 +19,18 @@ class Media extends Model
 
 
     /**
-     * Получить продукт, которому принадлежит медиа-файл
+     * Получить id продукта, которому принадлежит медиа-файл
      */
-    public function product(): BelongsTo
+    public function product(): HasOne
     {
-        return $this->BelongsTo(Product::class);
+        return $this->hasOne(ProductsMedia::class);
     }
 
-
     /**
-     * Получить категорию, которой принадлежит медиа-файл
+     * Получить id категории, которому принадлежит медиа-файл
      */
-    public function category(): BelongsTo
+    public function category(): HasOne
     {
-        return $this->BelongsTo(Category::class);
+        return $this->hasOne(CategoriesMedia::class);
     }
 }

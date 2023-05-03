@@ -19,10 +19,18 @@ class Category extends Model
 
 
     /**
-     * Получить медиафайлы категории.
+     * Получить id медиафайла категории.
      */
     public function media(): HasMany
     {
-        return $this->hasMany(Media::class);
+        return $this->hasMany(CategoriesMedia::class);
+    }
+
+    /**
+     * Получить id продуктов для категории
+     */
+    public function products(): HasMany
+    {
+        return $this->hasMany(ProductsCategories::class);
     }
 }

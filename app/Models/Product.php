@@ -19,10 +19,28 @@ class Product extends Model
 
 
     /**
-     * Получить медиафайлы продукта.
+     * Получить id медиафайлов для продукта
      */
     public function media(): HasMany
     {
-        return $this->hasMany(Media::class);
+        return $this->hasMany(ProductsMedia::class);
+    }
+
+
+    /**
+     * Получить id категорий для продукта
+     */
+    public function categories(): HasMany
+    {
+        return $this->hasMany(ProductsCategories::class);
+    }
+
+
+    /**
+     * Получить id атрибутов для продукта
+     */
+    public function attributes(): HasMany
+    {
+        return $this->hasMany(ProductsAttributes::class);
     }
 }
