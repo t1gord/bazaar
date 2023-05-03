@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use \Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Product extends Model
 {
@@ -28,19 +29,19 @@ class Product extends Model
 
 
     /**
-     * Получить id категорий для продукта
+     * Получить категории для продукта
      */
-    public function categories(): HasMany
+    public function categories(): BelongsToMany
     {
-        return $this->hasMany(ProductsCategories::class);
+        return $this->belongsToMany(Category::class, 'products_categories');
     }
 
 
     /**
-     * Получить id атрибутов для продукта
+     * Получить атрибуты для продукта
      */
-    public function attributes(): HasMany
+    public function attributes(): BelongsToMany
     {
-        return $this->hasMany(ProductsAttributes::class);
+        return $this->belongsToMany(Attribute::class, 'products_attributes');
     }
 }

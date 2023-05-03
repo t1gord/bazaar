@@ -21,17 +21,17 @@ class ProductsCategories extends Model
     /**
      * Получить продукт
      */
-    public function product(): BelongsTo
-    {
-        return $this->BelongsTo(Product::class);
-    }
+//    public function product(): BelongsTo
+//    {
+//        return $this->BelongsTo(Product::class);
+//    }
 
 
     /**
      * Получить категорию
      */
-    public function category(): BelongsTo
-    {
-        return $this->BelongsTo(Category::class);
-    }
+//    public function category(): BelongsTo
+//    {
+//        return $this->BelongsTo(Category::class);
+//    }
 }
