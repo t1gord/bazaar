@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\MoonShine\Resources\CategoryResource;
 use Illuminate\Support\ServiceProvider;
 use MoonShine\MoonShine;
 use MoonShine\Menu\MenuGroup;
@@ -21,6 +22,9 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('moonshine::ui.resource.role_title', new MoonShineUserRoleResource())
                     ->translatable()
                     ->icon('bookmark'),
+                MenuItem::make('Категории', new CategoryResource())
+                    ->translatable()
+                    ->icon('heroicons.folder'),
             ])->translatable(),
 
             MenuItem::make('Documentation', 'https://laravel.com')

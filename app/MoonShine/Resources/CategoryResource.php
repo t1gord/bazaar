@@ -1,0 +1,78 @@
+<?php
+
+namespace App\MoonShine\Resources;
+
+use Illuminate\Database\Eloquent\Model;
+use App\Models\Category;
+
+use MoonShine\Decorations\Tabs;
+use MoonShine\Decorations\Tab;
+use MoonShine\Fields\BelongsTo;
+use MoonShine\Fields\Slug;
+use MoonShine\Fields\Text;
+use MoonShine\Fields\Textarea;
+use MoonShine\Resources\Resource;
+use MoonShine\Fields\ID;
+use MoonShine\Actions\FiltersAction;
+
+class CategoryResource extends Resource
+{
+    public static string $model = Category::class;
+
+    public static string $title = 'Категории';
+
+    public static string $subTitle = 'Управление категориями';
+
+    public static string $orderType = 'ASC';
+
+    public function fields(): array
+    {
+        return [
+            Tabs::make([
+                Tab::make('Основные настройки', [
+                    ID::make()->sortable(),
+                    Text::make('Название', 'name'),
+                    Slug::make('Псевдоним для URL', 'seo_url')
+                        ->from('name')
+                        ->separator('-')
+                        ->unique(),
+                    Textarea::make('Описание', 'description')
+                        ->hideOnIndex(),
+                    BelongsTo::make('Родительская категория', 'parent_id', 'name')
+                        ->nullable()
+                ]),
+
+                Tab::make('SEO', [
+                    Text::make('Title', 'seo_title')
+                        ->hideOnIndex(),
+                    Text::make('Description', 'seo_description')
+                        ->hideOnIndex(),
+                    Text::make('Keywords', 'seo_keywords')
+                        ->hideOnIndex(),
+                ]),
+            ]),
+        ];
+    }
+
+    public function rules(Model $item): array
+    {
+        return [];
+    }
+
+    public function search(): array
+    {
+        return ['id'];
+    }
+
+    public function filters(): array
+    {
+        return [];
+    }
+
+    public function actions(): array
+    {
+        return [
+            FiltersAction::make(trans('moonshine::ui.filters')),
+        ];
+    }
+}
