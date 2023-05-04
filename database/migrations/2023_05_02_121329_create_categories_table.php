@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('seo_description', 255)->nullable();
             $table->text('description')->nullable();
             $table->string('seo_url', 255);
+            $table->integer('parent_id')->default(0);
             $table->timestamps();
         });
     }
