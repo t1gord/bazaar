@@ -19,9 +19,9 @@ class CategoriesMedia extends Model
 
 
     /**
-     * Получить продукт
+     * Получить категорию
      */
-    public function product(): BelongsTo
+    public function category(): BelongsTo
     {
         return $this->BelongsTo(Category::class);
     }

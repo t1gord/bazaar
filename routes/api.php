@@ -21,6 +21,3 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 Route::get('getCategories', [CategoryApiController::class, 'index']);
 Route::get('getCategories/{id}', [CategoryApiController::class, 'children']);
-
-// GET /getCategories/ - все категории
-// GET /getCategories/{id}/ - дочерние категории

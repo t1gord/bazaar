@@ -30,6 +30,7 @@ class Category extends Model
         return $this->hasMany(CategoriesMedia::class);
     }
 
+
     /**
      * Получить продукты для категории
      */

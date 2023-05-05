@@ -2,12 +2,16 @@
 
 namespace App\MoonShine\Resources;
 
+use App\MoonShine\Fields\BazaarImage;
+use App\MoonShine\Fields\CKEditor;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Category;
+use App\Models\Media;
 
 use MoonShine\Decorations\Tabs;
 use MoonShine\Decorations\Tab;
 use MoonShine\Fields\BelongsTo;
+use MoonShine\Fields\Image;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
@@ -38,6 +42,11 @@ class CategoryResource extends Resource
                         ->from('name')
                         ->separator('-')
                         ->unique(),
+                    BazaarImage::make('Картинка', 'media')
+                        ->dir('/images/catalog')
+                        ->disk('public')
+                        ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
+                        ->hideOnIndex(),
                     Textarea::make('Описание', 'description')
                         ->hideOnIndex(),
                     BelongsTo::make('Родительская категория', 'parent_id', 'name')
