@@ -21,6 +21,8 @@ class CategoryResource extends Resource
 
     public static string $title = 'Категории';
 
+    public string $titleField = 'name';
+
     public static string $subTitle = 'Управление категориями';
 
     public static string $orderType = 'ASC';
