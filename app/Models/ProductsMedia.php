@@ -1,37 +1,47 @@
 <?php
 
+/**
+ * Created by Reliese Model.
+ */
+
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Class ProductsMedia
+ * 
+ * @property int $media_id
+ * @property int $product_id
+ * 
+ * @property MediaMedia $media_media
+ * @property ProductsProduct $products_product
+ *
+ * @package App\Models
+ */
 class ProductsMedia extends Model
 {
-    use HasFactory;
+	protected $table = 'products_media';
+	public $incrementing = false;
+	public $timestamps = false;
 
-    /**
-     * Таблица БД, ассоциированная с моделью.
-     *
-     * @var string
-     */
-    protected $table = 'products_media';
+	protected $casts = [
+		'media_id' => 'int',
+		'product_id' => 'int'
+	];
 
+	protected $fillable = [
+		'media_id',
+		'product_id'
+	];
 
-    /**
-     * Получить продукт
-     */
-    public function product(): BelongsTo
-    {
-        return $this->BelongsTo(Product::class);
-    }
+	public function media_media()
+	{
+		return $this->belongsTo(MediaMedia::class, 'media_id');
+	}
 
-
-    /**
-     * Получить медиа-файл
-     */
-    public function media(): BelongsTo
-    {
-        return $this->BelongsTo(Media::class);
-    }
+	public function products_product()
+	{
+		return $this->belongsTo(ProductsProduct::class, 'product_id');
+	}
 }
