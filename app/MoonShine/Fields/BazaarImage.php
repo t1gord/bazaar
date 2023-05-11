@@ -3,15 +3,10 @@
 namespace App\MoonShine\Fields;
 
 use App\Http\Controllers\Api\CategoryApiController;
-use App\Models\CategoriesMedia;
-use App\Models\Category;
-use App\Models\Media;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 use MoonShine\Fields\File;
 use MoonShine\Traits\Fields\FileTrait;
-use Illuminate\Support\Facades\Storage;
 
 final class BazaarImage extends File
 {
