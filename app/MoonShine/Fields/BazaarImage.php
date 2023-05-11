@@ -2,7 +2,9 @@
 
 namespace App\MoonShine\Fields;
 
+use App\Http\Controllers\Api\CategoryApiController;
 use App\Models\CategoriesMedia;
+use App\Models\Category;
 use App\Models\Media;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -23,50 +25,31 @@ final class BazaarImage extends File
             return '';
         }
 
-        $images = [];
+        $CategoryApiController = new CategoryApiController;
 
         if ($this->isMultiple()) {
-            foreach (collect($item->{$this->field()}) as $media) {
-                $img = Media::find($media->media_id);
-                $images[] = $img->path . $img->file_name;
-            }
-
             return view('moonshine::ui.image', [
-                'values' => collect($images)
+                'values' => $CategoryApiController->getImagesList($item)
                     ->map(fn($value) => $this->path($value ?? ''))
                     ->toArray(),
             ])->render();
         }
 
-        foreach ($item->{$this->field()} as $media) {
-            $img = Media::find($media->media_id);
-            $images[] = $img->path . $img->file_name;
-        }
-
         return view('moonshine::ui.image', [
-            'value' => $this->path(collect($images)),
+            'value' => $this->path($CategoryApiController->getImagesList($item)),
         ])->render();
     }
 
 
     public function formViewValue(Model $item): string|Collection
     {
-        $images = [];
+        $CategoryApiController = new CategoryApiController;
 
         if ($this->isMultiple() && !$item->{$this->field()} instanceof Collection) {
-            foreach (collect($item->{$this->field()}) as $media) {
-                $img = Media::find($media->media_id);
-                $images[] = $img->file_name;
-            }
-            return collect($images);
+            return $CategoryApiController->getImagesList($item);
         }
 
-        foreach ($item->{$this->field()} as $media) {
-            $img = Media::find($media->media_id);
-            $images[$media->media_id] = $img->path . $img->file_name;
-        }
-
-        return collect($images);
+        return $CategoryApiController->getImagesList($item);
     }
 
 
@@ -74,65 +57,33 @@ final class BazaarImage extends File
     {
         define('FOLDER_PATH', '/images/catalog/');
 
+        $CategoryApiController = new CategoryApiController;
+
         /**
          * Удаление картинок
          */
         // новый список изображений
-        $new_media = request(
+        $newMedia = request(
             'hidden_id_' . $this->nameDot(),
             $this->getDefault() ?? old('hidden_id_' . $this->nameDot(), false)
         );
-        if (!$new_media) {
-            $new_media = [];
+        if (!$newMedia) {
+            $newMedia = [];
         }
 
-        $old_media = $this->formViewValue($item)->all(); // старый список изображений (до редактирования)
+        $oldMedia = $this->formViewValue($item)->all(); // старый список изображений (до редактирования)
 
-        $to_delete = array_diff(array_keys($old_media), $new_media); // список на удаление
+        $toDelete = array_diff(array_keys($oldMedia), $newMedia); // список на удаление
 
-        if (!empty($to_delete)) {
-            // удалить запись из таблицы 'categories_media'
-            CategoriesMedia::whereIn('media_id', $to_delete)->where('category_id', $item->id)->delete();
-
-            // удалиь запись из таблицы 'media_media'
-            Media::whereIn('id', $to_delete)->delete();
-
-            // удалить файл
-            $file_paths = [];
-            foreach ($to_delete as $id) {
-                $file_paths[] = $old_media[$id];
-            }
-            Storage::disk('public')->delete($file_paths);
+        if (!empty($toDelete)) {
+            $CategoryApiController->deleteImages($item, $toDelete, $oldMedia);
         }
 
         /**
          * Добавление новых картинок
          */
         if (request()->files->get('media')) {
-            foreach (request()->files->get('media') as $file) {
-                $content = $file->getContent();
-                $extension = $file->guessExtension();
-                $fileName = Str::random(rand(5, 10)) . '.' . $extension;
-
-                while(Storage::disk('public')->exists(FOLDER_PATH . $fileName)){
-                    $fileName = Str::random(rand(5, 10)) . $extension;
-                }
-
-                $saveFile = Storage::disk('public')
-                    ->put(FOLDER_PATH . $fileName, $content);
-
-                if ($saveFile) {
-                    $media = Media::create([
-                        'file_name' => $fileName,
-                        'path' => FOLDER_PATH
-                    ]);
-
-                    CategoriesMedia::create([
-                        'media_id' => $media->id,
-                        'category_id' => $item->id
-                    ]);
-                }
-            }
+            $CategoryApiController->addImages($item, request()->files->get('media'));
         }
 
         return $item;
