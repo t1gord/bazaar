@@ -3,15 +3,11 @@
 namespace App\MoonShine\Resources;
 
 use App\MoonShine\Fields\BazaarImage;
-use App\MoonShine\Fields\CKEditor;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Category;
-use App\Models\Media;
-
 use MoonShine\Decorations\Tabs;
 use MoonShine\Decorations\Tab;
 use MoonShine\Fields\BelongsTo;
-use MoonShine\Fields\Image;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
@@ -31,6 +27,8 @@ class CategoryResource extends Resource
 
     public static string $orderType = 'ASC';
 
+    protected string $routeAfterSave = 'show';
+
     public function fields(): array
     {
         return [
@@ -46,6 +44,8 @@ class CategoryResource extends Resource
                         ->dir('/images/catalog')
                         ->disk('public')
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
+                        ->removable()
+                        ->multiple()
                         ->hideOnIndex(),
                     Textarea::make('Описание', 'description')
                         ->hideOnIndex(),

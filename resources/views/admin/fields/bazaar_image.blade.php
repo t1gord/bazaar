@@ -1,4 +1,4 @@
-<x-moonshine::form.file
+<x-moonshine::form.bazaarimage
     :attributes="$element->attributes()->merge([
         'id' => $element->id(),
         'name' => $element->name(),

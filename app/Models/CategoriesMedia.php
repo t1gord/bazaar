@@ -17,6 +17,29 @@ class CategoriesMedia extends Model
      */
     protected $table = 'categories_media';
 
+    /**
+     * primaryKey
+     *
+     * @var integer
+     * @access protected
+     */
+    protected $primaryKey = null;
+
+    /**
+     * Indicates if the IDs are auto-incrementing.
+     *
+     * @var bool
+     */
+    public $incrementing = false;
+
+    protected $fillable = [
+        'media_id',
+        'category_id'
+    ];
+
+
+    public $timestamps = false;
+
 
     /**
      * Получить категорию

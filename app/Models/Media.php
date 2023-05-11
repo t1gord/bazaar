@@ -17,6 +17,13 @@ class Media extends Model
      */
     protected $table = 'media_media';
 
+    protected $fillable = [
+        'file_name',
+        'path'
+    ];
+
+    public $timestamps = false;
+    
 
     /**
      * Получить id продукта, которому принадлежит медиа-файл
@@ -33,4 +40,5 @@ class Media extends Model
     {
         return $this->hasOne(CategoriesMedia::class);
     }
+
 }

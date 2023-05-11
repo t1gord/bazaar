@@ -44,24 +44,24 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-//        \App\Models\Category::factory(30)->create();
-//        \App\Models\Product::factory(500)->create();
-//        \App\Models\Attribute::factory(50)->create();
+        \App\Models\Category::factory(30)->create();
+        \App\Models\Product::factory(500)->create();
+        \App\Models\Attribute::factory(50)->create();
 
 
         /**
          * Промежуточные таблицы
          */
         // products_categories
-/*        for ($i = 1; $i <= 500; $i++) {
+        for ($i = 1; $i <= 500; $i++) {
             DB::table('products_categories')->insert([
                 'product_id' => $i,
                 'category_id' => rand(1, 30)
             ]);
-        }*/
+        }
 
         // products_attributes & products_prices
-/*        for ($i = 1; $i <= 700; $i++) {
+        for ($i = 1; $i <= 700; $i++) {
             if ($i <= 500) {
                 $attribute_id = rand(1, 50);
 
@@ -83,6 +83,6 @@ class DatabaseSeeder extends Seeder
                     'attribute_id' => rand(1, 50)
                 ]);
             }
-        }*/
+        }
     }
 }
