@@ -1,4 +1,5 @@
-<x-moonshine::form.bazaarimage
+{{--<x-moonshine::form.bazaarimage--}}
+<x-form.admin.image
     :attributes="$element->attributes()->merge([
         'id' => $element->id(),
         'name' => $element->name(),
