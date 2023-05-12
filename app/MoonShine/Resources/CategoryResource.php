@@ -35,7 +35,8 @@ class CategoryResource extends Resource
             Tabs::make([
                 Tab::make('Основные настройки', [
                     ID::make()->sortable(),
-                    Text::make('Название', 'name'),
+                    Text::make('Название', 'name')
+                        ->required(),
                     Slug::make('Псевдоним для URL', 'seo_url')
                         ->from('name')
                         ->separator('-')

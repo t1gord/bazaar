@@ -4,22 +4,23 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
-class MediaSeeder extends Seeder
+class CategoriesMediaSeeder extends Seeder
 {
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
-//        \App\Models\Media::factory(10)->create();
         // media_media
         for ($i = 1; $i <= 10; $i++) {
-            DB::table('media_media')->insert([
+            $id = DB::table('media_media')->insertGetId([
                 'file_name' => $i . '.png',
-                'path' => '/images/catalog/'
+                'path' => '/images/product/'
             ]);
+            $ids[] = $id;
         }
 
 
@@ -30,7 +31,7 @@ class MediaSeeder extends Seeder
         for ($i = 1; $i <= 30; $i++) {
             DB::table('categories_media')->insert([
                 'category_id' => $i,
-                'media_id' => rand(1, 10)
+                'media_id' => Arr::random($ids)
             ]);
         }
     }
