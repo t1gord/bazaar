@@ -73,22 +73,24 @@ class CategoryApiController extends Controller
      */
     public function addImages(Category $category, $images)
     {
+        $folder = '/images/catalog/';
+
         foreach ($images as $file) {
             $content = $file->getContent();
             $extension = $file->guessExtension();
             $fileName = Str::random(rand(5, 10)) . '.' . $extension;
 
-            while(Storage::disk('public')->exists(FOLDER_PATH . $fileName)){
+            while(Storage::disk('public')->exists($folder . $fileName)){
                 $fileName = Str::random(rand(5, 10)) . $extension;
             }
 
             $saveFile = Storage::disk('public')
-                ->put(FOLDER_PATH . $fileName, $content);
+                ->put($folder . $fileName, $content);
 
             if ($saveFile) {
                 $media = Media::create([
                     'file_name' => $fileName,
-                    'path' => FOLDER_PATH
+                    'path' => $folder
                 ]);
 
                 CategoriesMedia::create([

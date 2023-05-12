@@ -50,8 +50,6 @@ final class BazaarImage extends File
 
     public function save(Model $item): Model
     {
-        define('FOLDER_PATH', '/images/catalog/');
-
         $CategoryApiController = new CategoryApiController;
 
         /**
