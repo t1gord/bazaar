@@ -2,9 +2,9 @@
 
 namespace App\MoonShine\Resources;
 
+use App\MoonShine\Fields\BazaarImage;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Category;
-
 use MoonShine\Decorations\Tabs;
 use MoonShine\Decorations\Tab;
 use MoonShine\Fields\BelongsTo;
@@ -27,6 +27,8 @@ class CategoryResource extends Resource
 
     public static string $orderType = 'ASC';
 
+    protected string $routeAfterSave = 'show';
+
     public function fields(): array
     {
         return [
@@ -38,6 +40,13 @@ class CategoryResource extends Resource
                         ->from('name')
                         ->separator('-')
                         ->unique(),
+                    BazaarImage::make('Картинка', 'media')
+                        ->dir('/images/catalog')
+                        ->disk('public')
+                        ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
+                        ->removable()
+                        ->multiple()
+                        ->hideOnIndex(),
                     Textarea::make('Описание', 'description')
                         ->hideOnIndex(),
                     BelongsTo::make('Родительская категория', 'parent_id', 'name')

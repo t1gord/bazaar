@@ -29,3 +29,4 @@ Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatc
 
 // GET /getCategories/ - все категории
 // GET /getCategories/{id}/ - дочерние категории
+ 

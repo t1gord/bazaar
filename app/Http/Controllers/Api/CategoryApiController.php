@@ -4,8 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CategoryResource;
+use App\Models\CategoriesMedia;
 use App\Models\Category;
+use App\Models\Media;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class CategoryApiController extends Controller
 {
@@ -26,6 +31,74 @@ class CategoryApiController extends Controller
         $children = Category::with('children')->where('parent_id', $id)->get();
         return CategoryResource::collection($children);
     }
+
+    /**
+     * Получить коллекцию картинок категории
+     */
+    public function getImagesList(Category $category): Collection
+    {
+        $images = [];
+
+        foreach ($category->media as $media) {
+            $img = Media::find($media->media_id);
+            $images[$media->media_id] = $img->path . $img->file_name;
+        }
+
+        return collect($images);
+    }
+
+
+    /**
+     * Удаление картинок категории
+     */
+    public function deleteImages(Category $category, $imagesToDelete, $oldImages)
+    {
+        // удалить запись из таблицы 'categories_media'
+        CategoriesMedia::whereIn('media_id', $imagesToDelete)->where('category_id', $category->id)->delete();
+
+        // удалиь запись из таблицы 'media_media'
+        Media::whereIn('id', $imagesToDelete)->delete();
+
+        // удалить файл
+        $filesPaths = [];
+        foreach ($imagesToDelete as $id) {
+            $filesPaths[] = $oldImages[$id];
+        }
+        Storage::disk('public')->delete($filesPaths);
+    }
+
+
+    /**
+     * Добавление картинок в категорию
+     */
+    public function addImages(Category $category, $images)
+    {
+        foreach ($images as $file) {
+            $content = $file->getContent();
+            $extension = $file->guessExtension();
+            $fileName = Str::random(rand(5, 10)) . '.' . $extension;
+
+            while(Storage::disk('public')->exists(FOLDER_PATH . $fileName)){
+                $fileName = Str::random(rand(5, 10)) . $extension;
+            }
+
+            $saveFile = Storage::disk('public')
+                ->put(FOLDER_PATH . $fileName, $content);
+
+            if ($saveFile) {
+                $media = Media::create([
+                    'file_name' => $fileName,
+                    'path' => FOLDER_PATH
+                ]);
+
+                CategoriesMedia::create([
+                    'media_id' => $media->id,
+                    'category_id' => $category->id
+                ]);
+            }
+        }
+    }
+
 
     /**
      * Store a newly created resource in storage.
