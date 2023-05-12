@@ -1,0 +1,98 @@
+<?php
+
+namespace App\MoonShine\Resources;
+
+use App\MoonShine\Fields\BazaarImage;
+use Illuminate\Database\Eloquent\Model;
+use App\Models\Product;
+
+use MoonShine\Decorations\Tab;
+use MoonShine\Decorations\Tabs;
+use MoonShine\Fields\BelongsToMany;
+use MoonShine\Fields\Slug;
+use MoonShine\Fields\Text;
+use MoonShine\Fields\Textarea;
+use MoonShine\Filters\BelongsToManyFilter;
+use MoonShine\Resources\Resource;
+use MoonShine\Fields\ID;
+use MoonShine\Actions\FiltersAction;
+
+class ProductResource extends Resource
+{
+    public static string $model = Product::class;
+
+    public static string $title = 'Товары';
+
+    public string $titleField = 'name';
+
+    public static string $orderType = 'ASC';
+
+    protected string $routeAfterSave = 'show';
+
+    public function fields(): array
+    {
+        return [
+            Tabs::make([
+                Tab::make('Основные настройки', [
+                    ID::make()
+                        ->sortable(),
+                    Text::make('Название', 'name')
+                        ->required(),
+                    Slug::make('Псевдоним для URL', 'seo_url')
+                        ->from('name')
+                        ->separator('-')
+                        ->unique(),
+                    BazaarImage::make('Картинка', 'media')
+                        ->dir('/images/product')
+                        ->disk('public')
+                        ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
+                        ->removable()
+                        ->multiple()
+                        ->hideOnIndex(),
+                    Text::make('Цена', 'base_price')
+                        ->required()
+                        ->hideOnIndex(),
+                    Textarea::make('Описание', 'description')
+                        ->hideOnIndex(),
+                ]),
+
+                Tab::make('Категория', [
+                    BelongsToMany::make('Категория', 'categories')
+                        ->tree('parent_id')
+                        ->fieldContainer(false),
+                ]),
+
+                Tab::make('SEO', [
+                    Text::make('Title', 'seo_title')
+                        ->hideOnIndex(),
+                    Text::make('Description', 'seo_description')
+                        ->hideOnIndex(),
+                    Text::make('Keywords', 'seo_keywords')
+                        ->hideOnIndex(),
+                ]),
+            ]),
+        ];
+    }
+
+    public function rules(Model $item): array
+    {
+        return [];
+    }
+
+    public function search(): array
+    {
+        return ['id'];
+    }
+
+    public function filters(): array
+    {
+        return [];
+    }
+
+    public function actions(): array
+    {
+        return [
+            FiltersAction::make(trans('moonshine::ui.filters')),
+        ];
+    }
+}

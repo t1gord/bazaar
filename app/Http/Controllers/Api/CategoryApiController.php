@@ -51,7 +51,7 @@ class CategoryApiController extends Controller
     /**
      * Удаление картинок категории
      */
-    public function deleteImages(Category $category, $imagesToDelete, $oldImages)
+    public function deleteImages(Category $category, $imagesToDelete, $oldImages): void
     {
         // удалить запись из таблицы 'categories_media'
         CategoriesMedia::whereIn('media_id', $imagesToDelete)->where('category_id', $category->id)->delete();
@@ -71,7 +71,7 @@ class CategoryApiController extends Controller
     /**
      * Добавление картинок в категорию
      */
-    public function addImages(Category $category, $images)
+    public function addImages(Category $category, $images): void
     {
         $folder = '/images/catalog/';
 
@@ -80,7 +80,7 @@ class CategoryApiController extends Controller
             $extension = $file->guessExtension();
             $fileName = Str::random(rand(5, 10)) . '.' . $extension;
 
-            while(Storage::disk('public')->exists($folder . $fileName)){
+            while (Storage::disk('public')->exists($folder . $fileName)) {
                 $fileName = Str::random(rand(5, 10)) . $extension;
             }
 
