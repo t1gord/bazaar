@@ -1,8 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\CategoryApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use \App\Http\Controllers\Api\CategoryApiController;
+use \App\Http\Controllers\Api\MyskladController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,6 +22,10 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 Route::get('getCategories', [CategoryApiController::class, 'index']);
 Route::get('getCategories/{id}', [CategoryApiController::class, 'children']);
+
+Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
+Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
+//Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
 
 // GET /getCategories/ - все категории
 // GET /getCategories/{id}/ - дочерние категории
