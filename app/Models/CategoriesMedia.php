@@ -6,14 +6,16 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Class CategoriesMedia
- * 
+ *
  * @property int $media_id
  * @property int $category_id
- * 
+ *
  * @property MediaMedia $media_media
  * @property CategoriesCategory $categories_category
  *
@@ -21,7 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class CategoriesMedia extends Model
 {
- 
+
     use HasFactory;
 
     /**
@@ -39,14 +41,14 @@ class CategoriesMedia extends Model
      */
     protected $primaryKey = null;
 
- 
+
 
     protected $fillable = [
         'media_id',
         'category_id'
     ];
 
- 
+
     public $incrementing = false;
 	  public $timestamps = false;
 
@@ -55,17 +57,12 @@ class CategoriesMedia extends Model
       'category_id' => 'int'
     ];
 
-    protected $fillable = [
-      'media_id',
-      'category_id'
-    ];
-
-    public function media_media()
+    public function media_media(): BelongsTo
     {
       return $this->belongsTo(MediaMedia::class, 'media_id');
     }
 
-    public function categories_category()
+    public function categories_category(): BelongsTo
     {
       return $this->belongsTo(CategoriesCategory::class, 'category_id');
     }
