@@ -70,6 +70,7 @@ class MyskladController extends Controller
     {
 //        Sync::products();
 //        return "ok";
+//        return "ok";
         ProductsProduct::truncate();
         SyncProducts::dispatch();
         return "ok";

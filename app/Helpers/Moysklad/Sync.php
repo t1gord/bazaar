@@ -3,7 +3,10 @@
 namespace App\Helpers\Moysklad;
 
 use App\Jobs\SyncProducts;
+use App\Models\AttributesAttribute;
 use App\Models\CategoriesCategory;
+use App\Models\ProductsAttribute;
+use App\Models\ProductsAttributes;
 use App\Models\ProductsCategories;
 use App\Models\ProductsCategory;
 use App\Models\ProductsProduct;
@@ -147,6 +150,9 @@ class Sync {
             ->limit($limit)
             ->get();
 
+//        dd($result->rows[1]);
+//        return 1;
+
         if (isset($result->meta->size) && $result->meta->size > 0) {
             $count = $result->meta->size;
             $isEnd = false;
@@ -154,6 +160,7 @@ class Sync {
                 $upsert = [];
                 $allProducts = [];
                 $productCategory = [];
+                $productAttributes = [];
                 foreach ($result->rows as $item) {
                     $uuid = (string)$item->id;
                     $name = (string)$item->name;
@@ -165,13 +172,16 @@ class Sync {
                         "seo_url" => self::toSeoUrl($name)
                     ];
                     $productCategory[$uuid] = $item->pathName;
+                    $productAttributes[$uuid] = $item->attributes;
                 }
+                // upsert products
                 $upsert = array_values($allProducts);
                 try {
                     ProductsProduct::upsert($upsert, ["mysklad_uuid"], ["name", "base_price", "seo_url"]);
                 } catch (\Exception $e) {
                     throw new Exception($e);
                 }
+                // upsert product categories
                 foreach ($productCategory as $productUuid => $pathName) {
                     if (!empty($pathName)) {
                         $product = ProductsProduct::where(["mysklad_uuid" => $productUuid])->first();
@@ -194,6 +204,45 @@ class Sync {
                         }
                     }
                 }
+                // upsert product attributes
+                foreach ($productAttributes as $product_uuid => $attributes) {
+                    $product = ProductsProduct::where(["mysklad_uuid" => $product_uuid])->first();
+                    if ($product) {
+                        ProductsAttributes::where(['product_id' => $product->id])->delete();
+                        foreach ($attributes as $attribute) {
+                            $name = $attribute->name;
+                            if (is_object($attribute->value)) {
+                                $value = $attribute->value->name;
+                            } elseif ($attribute->type == "boolean") {
+                                $value = $attribute->value ? "да" : "нет";
+                            } elseif ($attribute->type == "text") {
+                                $value = $attribute->value;
+                            } else {
+                                continue;
+                            }
+                            if ($name == "Описание" && $product->description != $value) {
+                                $product->description = $value;
+//                                $product->seo_description = self::toSeoUrl($value);
+                                $product->save();
+                            } else if ($name == "Не отображать на сайте") {
+                                //TODO smth maybe
+                            } else {
+                                $attribute = AttributesAttribute::where(['name' => $name, "value" => $value])->first();
+                                if (!$attribute) {
+                                    $attribute = new AttributesAttribute();
+                                    $attribute->name = $name;
+                                    $attribute->value = $value;
+                                    $attribute->save();
+                                }
+                                $productAttribute = new ProductsAttribute();
+                                $productAttribute->product_id = $product->id;
+                                $productAttribute->attribute_id = $attribute->id;
+                                $productAttribute->save();
+                            }
+                        }
+                    }
+                }
+
                 if ($count < $offset + $limit) {
                     $isEnd = true;
                 } else {
