@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ProductResource;
+use App\Models\Category;
 use App\Models\Media;
 use App\Models\Product;
 use App\Models\ProductsMedia;
@@ -16,9 +18,23 @@ class ProductApiController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        if (!$request->categories or $request->categories === 'all') {
+            $products = Product::all();
+        } else {
+            $products = [];
+
+            foreach ($request->categories as $category_id) {
+                $category = Category::find((int)$category_id);
+
+                if ($category) {
+                    $products[] = $category->products;
+                }
+            }
+        }
+
+        return ProductResource::collection($products);
     }
 
     /**
@@ -42,7 +58,7 @@ class ProductApiController extends Controller
      */
     public function show(string $id)
     {
-        //
+        return Product::find($id);
     }
 
     /**
