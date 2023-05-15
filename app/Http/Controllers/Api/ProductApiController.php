@@ -20,30 +20,20 @@ class ProductApiController extends Controller
      */
     public function index(Request $request)
     {
-        $data = [];
-
         if (!$request->categories) {
-            $products = Product::all();
-
-            foreach ($products as $product) {
-                $data[] = collect($product)->put('images', $this->getImagesList($product));
-            }
-
+            return Product::with('images')->get();
         } else {
+            $products = new Collection();
+
             foreach ($request->categories as $category_id) {
                 $category = Category::find((int)$category_id);
 
                 if ($category) {
-                    $products = $category->products;
-
-                    foreach ($products as $product) {
-                        $data[] = collect($product)->put('images', $this->getImagesList($product));
-                    }
+                    $products->push($category->products()->with('images')->get());
                 }
             }
+            return $products;
         }
-
-        return ProductResource::collection($data);
     }
 
     /**
@@ -67,9 +57,7 @@ class ProductApiController extends Controller
      */
     public function show(string $id)
     {
-        $product = Product::find($id);
-
-        return collect($product)->put('images', $this->getImagesList($product));
+        return Product::where('id', $id)->with('images')->get();
     }
 
     /**
