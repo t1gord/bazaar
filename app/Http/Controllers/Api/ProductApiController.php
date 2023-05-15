@@ -20,7 +20,7 @@ class ProductApiController extends Controller
      */
     public function index(Request $request)
     {
-        if (!$request->categories or $request->categories === 'all') {
+        if (!$request->categories) {
             $products = Product::all();
         } else {
             $products = [];
