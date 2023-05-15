@@ -12,16 +12,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use \Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ProductApiController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index(Request $request): AnonymousResourceCollection
     {
         if (!$request->categories) {
-            return Product::with('images')->get();
+            $products = Product::with('images')->get();
         } else {
             $products = new Collection();
 
@@ -32,8 +33,9 @@ class ProductApiController extends Controller
                     $products->push($category->products()->with('images')->get());
                 }
             }
-            return $products;
         }
+
+        return ProductResource::collection($products);
     }
 
     /**
@@ -100,7 +102,7 @@ class ProductApiController extends Controller
     }
 
     /**
-     * Удаление картинок категории
+     * Удаление картинок товара
      */
     public function deleteImages(Product $product, $imagesToDelete, $oldImages): void
     {
@@ -120,7 +122,7 @@ class ProductApiController extends Controller
 
 
     /**
-     * Добавление картинок в категорию
+     * Добавление картинок товару
      */
     public function addImages(Product $product, $images): void
     {
