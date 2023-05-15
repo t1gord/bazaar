@@ -11,13 +11,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use \Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CategoryApiController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(): AnonymousResourceCollection
     {
         $categories = Category::with('children')->with('images')->where('parent_id', null)->get();
 
@@ -59,9 +60,10 @@ class CategoryApiController extends Controller
     /**
      * Показать дочерние категории
      */
-    public function children($id)
+    public function children($id): AnonymousResourceCollection
     {
         $children = Category::with('children')->with('images')->where('parent_id', $id)->get();
+
         return CategoryResource::collection($children);
     }
 
