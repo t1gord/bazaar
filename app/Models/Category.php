@@ -32,6 +32,15 @@ class Category extends Model
 
 
     /**
+     * Получить картинки категории
+     */
+    public function images(): belongsToMany
+    {
+        return $this->belongsToMany(Media::class, 'categories_media');
+    }
+
+
+    /**
      * Получить продукты для категории
      */
     public function products(): BelongsToMany

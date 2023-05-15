@@ -19,8 +19,41 @@ class CategoryApiController extends Controller
      */
     public function index()
     {
-        $categories = Category::with('children')->where('parent_id', null)->get();
+        $categories = Category::with('children')->with('images')->where('parent_id', null)->get();
+
         return CategoryResource::collection($categories);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        return Category::where('id', $id)->with('images')->get();
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, Category $category)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Category $category)
+    {
+        //
     }
 
     /**
@@ -28,7 +61,7 @@ class CategoryApiController extends Controller
      */
     public function children($id)
     {
-        $children = Category::with('children')->where('parent_id', $id)->get();
+        $children = Category::with('children')->with('images')->where('parent_id', $id)->get();
         return CategoryResource::collection($children);
     }
 
@@ -99,38 +132,5 @@ class CategoryApiController extends Controller
                 ]);
             }
         }
-    }
-
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Category $category)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Category $category)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Category $category)
-    {
-        //
     }
 }

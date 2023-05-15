@@ -23,7 +23,8 @@ class Media extends Model
     ];
 
     public $timestamps = false;
-    
+
+    protected $hidden = ['pivot'];
 
     /**
      * Получить id продукта, которому принадлежит медиа-файл
