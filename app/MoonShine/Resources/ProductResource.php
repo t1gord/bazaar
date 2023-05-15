@@ -89,9 +89,24 @@ class ProductResource extends Resource
     {
         return [
             BelongsToManyFilter::make('Категории', 'categories', 'name')
-                ->customQuery(fn(\Illuminate\Database\Eloquent\Builder $query, $value) => $query
-                    ->rightJoin('products_categories', 'products_products.id', '=', 'products_categories.product_id')
-                    ->whereIn('category_id', $value))
+                ->customQuery(function (\Illuminate\Database\Eloquent\Builder $query, $values) {
+                    if (count($values) == 1 && $values[0] == null) {
+                        return $query
+                            ->leftJoin('products_categories', 'products_products.id', '=', 'products_categories.product_id')
+                            ->whereNull('product_id');
+                    } else {
+                        if (in_array(null, $values)) {
+                            return $query
+                                ->leftJoin('products_categories', 'products_products.id', '=', 'products_categories.product_id')
+                                ->whereIn('category_id', $values)
+                                ->orWhereNull('product_id');
+                        }
+                        return $query
+                            ->rightJoin('products_categories', 'products_products.id', '=', 'products_categories.product_id')
+                            ->whereIn('category_id', $values);
+                    }
+                })
+                ->nullable()
                 ->select()
         ];
     }
