@@ -20,11 +20,11 @@ class ProductApiController extends Controller
      */
     public function index(Request $request)
     {
-        if (!$request->categories) {
-            $products = Product::all();
-        } else {
-            $products = [];
+        $products = [];
 
+        if (!$request->categories) {
+            $products[] = Product::all();
+        } else {
             foreach ($request->categories as $category_id) {
                 $category = Category::find((int)$category_id);
 
