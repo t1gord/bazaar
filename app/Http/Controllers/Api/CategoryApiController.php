@@ -8,7 +8,6 @@ use App\Models\CategoriesMedia;
 use App\Models\Category;
 use App\Models\Media;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use \Illuminate\Http\Resources\Json\AnonymousResourceCollection;
