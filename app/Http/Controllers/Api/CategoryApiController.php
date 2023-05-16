@@ -8,7 +8,6 @@ use App\Models\CategoriesMedia;
 use App\Models\Category;
 use App\Models\Media;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use \Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -65,21 +64,6 @@ class CategoryApiController extends Controller
         $children = Category::with('children')->with('images')->where('parent_id', $id)->get();
 
         return CategoryResource::collection($children);
-    }
-
-    /**
-     * Получить коллекцию картинок категории
-     */
-    public function getImagesList(Category $category): Collection
-    {
-        $images = [];
-
-        foreach ($category->media as $media) {
-            $img = Media::find($media->media_id);
-            $images[$media->media_id] = $img->path . $img->file_name;
-        }
-
-        return collect($images);
     }
 
 

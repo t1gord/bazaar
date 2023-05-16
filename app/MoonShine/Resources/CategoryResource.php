@@ -41,7 +41,7 @@ class CategoryResource extends Resource
                         ->from('name')
                         ->separator('-')
                         ->unique(),
-                    BazaarImage::make('Картинка', 'media')
+                    BazaarImage::make('Картинка', 'images')
                         ->dir('/images/catalog')
                         ->disk('public')
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])

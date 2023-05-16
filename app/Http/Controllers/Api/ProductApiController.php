@@ -86,20 +86,6 @@ class ProductApiController extends Controller
         //
     }
 
-    /**
-     * Получить коллекцию картинок товара
-     */
-    public function getImagesList(Product $product): Collection
-    {
-        $images = [];
-
-        foreach ($product->media as $media) {
-            $img = Media::find($media->media_id);
-            $images[$media->media_id] = $img->path . $img->file_name;
-        }
-
-        return collect($images);
-    }
 
     /**
      * Удаление картинок товара

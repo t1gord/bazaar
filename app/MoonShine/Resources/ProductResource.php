@@ -6,7 +6,7 @@ use App\MoonShine\Fields\BazaarImage;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Product;
 
-use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Builder;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\BelongsToMany;
@@ -43,7 +43,7 @@ class ProductResource extends Resource
                         ->from('name')
                         ->separator('-')
                         ->unique(),
-                    BazaarImage::make('Картинка', 'media')
+                    BazaarImage::make('Картинка', 'images')
                         ->dir('/images/product')
                         ->disk('public')
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
@@ -89,7 +89,7 @@ class ProductResource extends Resource
     {
         return [
             BelongsToManyFilter::make('Категории', 'categories', 'name')
-                ->customQuery(function (\Illuminate\Database\Eloquent\Builder $query, $values) {
+                ->customQuery(function (Builder $query, $values) {
                     if (count($values) == 1 && $values[0] == null) {
                         return $query
                             ->leftJoin('products_categories', 'products_products.id', '=', 'products_categories.product_id')
