@@ -32,7 +32,7 @@ class MoonShineServiceProvider extends ServiceProvider
                     ->icon('heroicons.shopping-cart'),
                 MenuItem::make('Города', new CityResource())
                     ->translatable()
-                    ->icon('cities'),
+                    ->icon('heroicons.map-pin'),
             ])->translatable(),
 
             MenuItem::make('Documentation', 'https://laravel.com')
