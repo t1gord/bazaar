@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use \Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Carbon\Carbon;
+use \Illuminate\Database\Eloquent\Relations\HasOne;
+
 
 /**
- * Class ProductsProduct
+ * Class Product
  *
  * @property int $id
  * @property string $name
@@ -23,7 +25,7 @@ use Carbon\Carbon;
  * @property Carbon|null $updated_at
  * @property string|null $mysklad_uuid
  *
- * @property ProductsMedia $products_media
+ * @property ProductsMedia $media
  * @property ProductsAttribute $products_attribute
  * @property ProductsCategory $products_category
  * @property ProductsPrice $products_price
@@ -90,5 +92,23 @@ class Product extends Model
     public function attributes(): BelongsToMany
     {
         return $this->belongsToMany(Attribute::class, 'products_attributes');
+    }
+
+
+    public function products_attribute(): HasOne
+    {
+        return $this->hasOne(ProductsAttribute::class, 'product_id');
+    }
+
+
+    public function products_category(): HasOne
+    {
+        return $this->hasOne(ProductsCategory::class, 'product_id');
+    }
+
+
+    public function products_price(): HasOne
+    {
+        return $this->hasOne(ProductsPrice::class, 'product_id');
     }
 }
