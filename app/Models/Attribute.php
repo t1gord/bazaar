@@ -6,6 +6,8 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 
 /**
@@ -19,8 +21,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
- * @property ProductsAttribute $products_attribute
- * @property ProductsPrice $products_price
+ * @property Product $products
+ * @property ProductsAttribute $product_id
+ * @property ProductsPrice $products_prices
  *
  * @package App\Models
  */
@@ -51,13 +54,13 @@ class Attribute extends Model
         return $this->belongsToMany(Product::class, 'products_attributes');
     }
 
-    public function products_attribute()
+    public function product_id(): hasOne
     {
         return $this->hasOne(ProductsAttribute::class, 'attribute_id');
     }
 
-    public function products_price()
+    public function products_prices(): hasMany
     {
-        return $this->hasOne(ProductsPrice::class, 'attribute_id');
+        return $this->hasMany(ProductsPrice::class, 'attribute_id');
     }
 }

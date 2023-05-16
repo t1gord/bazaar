@@ -26,9 +26,12 @@ use \Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $mysklad_uuid
  *
  * @property ProductsMedia $media
- * @property ProductsAttribute $products_attribute
- * @property ProductsCategory $products_category
- * @property ProductsPrice $products_price
+ * @property Media $images
+ * @property Category $categories
+ * @property Attribute $attributes
+ * @property ProductsAttribute $attribute_id
+ * @property ProductsCategory $categories_id
+ * @property ProductsPrice $discount_price
  *
  * @package App\Models
  */
@@ -95,19 +98,19 @@ class Product extends Model
     }
 
 
-    public function products_attribute(): HasOne
+    public function attribute_id(): HasOne
     {
         return $this->hasOne(ProductsAttribute::class, 'product_id');
     }
 
 
-    public function products_category(): HasOne
+    public function categories_id(): HasMany
     {
-        return $this->hasOne(ProductsCategory::class, 'product_id');
+        return $this->HasMany(ProductsCategory::class, 'product_id');
     }
 
 
-    public function products_price(): HasOne
+    public function discount_price(): HasOne
     {
         return $this->hasOne(ProductsPrice::class, 'product_id');
     }

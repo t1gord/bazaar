@@ -27,8 +27,11 @@ use Kalnoy\Nestedset\NodeTrait;
  * @property Carbon|null $updated_at
  * @property string|null $mysklad_uuid
  *
- * @property CategoriesMedia $categories_media
- * @property ProductsCategory $products_category
+ * @property CategoriesMedia $media
+ * @property Media $images
+ * @property Product $products
+ * @property Category $children
+ * @property Category $parent
  *
  * @package App\Models
  */
@@ -105,18 +108,6 @@ class Category extends Model
     public function parent(): belongsTo
     {
         return $this->belongsTo(static::class, 'parent_id');
-    }
-
-
-    public function categories_media()
-    {
-        return $this->hasOne(CategoriesMedia::class, 'category_id');
-    }
-
-
-    public function products_category()
-    {
-        return $this->hasOne(ProductsCategory::class, 'category_id');
     }
 }
 
