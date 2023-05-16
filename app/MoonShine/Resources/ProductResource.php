@@ -6,6 +6,7 @@ use App\MoonShine\Fields\BazaarImage;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Product;
 
+use Illuminate\Database\Query\Builder;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\BelongsToMany;
@@ -86,7 +87,28 @@ class ProductResource extends Resource
 
     public function filters(): array
     {
-        return [];
+        return [
+            BelongsToManyFilter::make('Категории', 'categories', 'name')
+                ->customQuery(function (\Illuminate\Database\Eloquent\Builder $query, $values) {
+                    if (count($values) == 1 && $values[0] == null) {
+                        return $query
+                            ->leftJoin('products_categories', 'products_products.id', '=', 'products_categories.product_id')
+                            ->whereNull('product_id');
+                    } else {
+                        if (in_array(null, $values)) {
+                            return $query
+                                ->leftJoin('products_categories', 'products_products.id', '=', 'products_categories.product_id')
+                                ->whereIn('category_id', $values)
+                                ->orWhereNull('product_id');
+                        }
+                        return $query
+                            ->rightJoin('products_categories', 'products_products.id', '=', 'products_categories.product_id')
+                            ->whereIn('category_id', $values);
+                    }
+                })
+                ->nullable()
+                ->select()
+        ];
     }
 
     public function actions(): array

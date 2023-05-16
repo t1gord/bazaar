@@ -18,7 +18,7 @@ class CategoriesMediaSeeder extends Seeder
         for ($i = 1; $i <= 10; $i++) {
             $id = DB::table('media_media')->insertGetId([
                 'file_name' => $i . '.png',
-                'path' => '/images/product/'
+                'path' => '/images/catalog/'
             ]);
             $ids[] = $id;
         }
