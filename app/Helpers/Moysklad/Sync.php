@@ -3,13 +3,11 @@
 namespace App\Helpers\Moysklad;
 
 use App\Jobs\SyncProducts;
-use App\Models\AttributesAttribute;
-use App\Models\CategoriesCategory;
+use App\Models\Attribute;
+use App\Models\Category;
 use App\Models\ProductsAttribute;
-use App\Models\ProductsAttributes;
-use App\Models\ProductsCategories;
 use App\Models\ProductsCategory;
-use App\Models\ProductsProduct;
+use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use mysql_xdevapi\Exception;
@@ -65,9 +63,9 @@ class Sync {
                 ];
             }
             $upsert = array_values($allCategories);
-            CategoriesCategory::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url"]);
+            Category::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url"]);
             foreach ($allParentsName as $uuid2 => $parentName) {
-                $parentCategoryCategory = CategoriesCategory::where(['mysklad_uuid' => $uuid2])->first();
+                $parentCategoryCategory = Category::where(['mysklad_uuid' => $uuid2])->first();
                 if ($parentCategoryCategory) {
                     $firstChildrens = $ms->query()
                         ->entity()
@@ -99,9 +97,9 @@ class Sync {
     {
         $upsert = array_values($array);
         if ($parent) {
-            CategoriesCategory::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url", "parent_id"]);
+            Category::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url", "parent_id"]);
         } else {
-            CategoriesCategory::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url"]);
+            Category::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url"]);
         }
     }
 
@@ -122,9 +120,9 @@ class Sync {
                 ->get();
             if (isset($result->meta->size) && $result->meta->size > 0) {
                 foreach ($result->rows as $item) {
-                    $parentCategory = CategoriesCategory::where(['mysklad_uuid' => $uuid])->first();
+                    $parentCategory = Category::where(['mysklad_uuid' => $uuid])->first();
                     if ($parentCategory) {
-                        CategoriesCategory::upsert([
+                        Category::upsert([
                             ["mysklad_uuid" => (string)$item->id, "name" => $item->name, "seo_url" => self::toSeoUrl($item->name), "parent_id" => $parentCategory->id]
                         ], ["mysklad_uuid"], ["name", "seo_url", "parent_id"]);
                         self::updateAllChildrensCategories([$uuid => $item->pathName . "/" . $item->name]);
@@ -177,21 +175,21 @@ class Sync {
                 // upsert products
                 $upsert = array_values($allProducts);
                 try {
-                    ProductsProduct::upsert($upsert, ["mysklad_uuid"], ["name", "base_price", "seo_url"]);
+                    Product::upsert($upsert, ["mysklad_uuid"], ["name", "base_price", "seo_url"]);
                 } catch (\Exception $e) {
                     throw new Exception($e);
                 }
                 // upsert product categories
                 foreach ($productCategory as $productUuid => $pathName) {
                     if (!empty($pathName)) {
-                        $product = ProductsProduct::where(["mysklad_uuid" => $productUuid])->first();
+                        $product = Product::where(["mysklad_uuid" => $productUuid])->first();
                         if ($product) {
                             $categoryName = $pathName;
                             if (str_contains($pathName, "/")) {
                                 $categories = explode("/", $pathName);
                                 $categoryName = $categories[count($categories) - 1];
                             }
-                            $category = CategoriesCategory::where(['name' => $categoryName])
+                            $category = Category::where(['name' => $categoryName])
                                 ->where('mysklad_uuid', '<>', NULL)
                                 ->first();
                             if ($category) {
@@ -206,9 +204,9 @@ class Sync {
                 }
                 // upsert product attributes
                 foreach ($productAttributes as $product_uuid => $attributes) {
-                    $product = ProductsProduct::where(["mysklad_uuid" => $product_uuid])->first();
+                    $product = Product::where(["mysklad_uuid" => $product_uuid])->first();
                     if ($product) {
-                        ProductsAttributes::where(['product_id' => $product->id])->delete();
+                        ProductsAttribute::where(['product_id' => $product->id])->delete();
                         foreach ($attributes as $attribute) {
                             $name = $attribute->name;
                             if (is_object($attribute->value)) {
@@ -227,9 +225,9 @@ class Sync {
                             } else if ($name == "Не отображать на сайте") {
                                 //TODO smth maybe
                             } else {
-                                $attribute = AttributesAttribute::where(['name' => $name, "value" => $value])->first();
+                                $attribute = Attribute::where(['name' => $name, "value" => $value])->first();
                                 if (!$attribute) {
-                                    $attribute = new AttributesAttribute();
+                                    $attribute = new Attribute();
                                     $attribute->name = $name;
                                     $attribute->value = $value;
                                     $attribute->save();

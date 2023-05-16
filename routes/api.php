@@ -6,18 +6,7 @@ use \App\Http\Controllers\Api\MyskladController;
 use App\Http\Controllers\Api\CityApiController;
 use App\Http\Controllers\Api\CategoryApiController;
 use \App\Http\Controllers\Api\ProductApiController;
- 
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
-|
-*/
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
@@ -34,8 +23,3 @@ Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchS
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
 //Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
 Route::get('getCities', [CityApiController::class, 'getWithPagination']);
- 
-
-// GET /getCategories/ - все категории
-// GET /getCategories/{id}/ - дочерние категории
- 

@@ -16,8 +16,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $media_id
  * @property int $category_id
  *
- * @property MediaMedia $media_media
- * @property CategoriesCategory $categories_category
+ * @property Media $media
+ * @property Category $category
  *
  * @package App\Models
  */
@@ -57,15 +57,6 @@ class CategoriesMedia extends Model
       'category_id' => 'int'
     ];
 
-    public function media_media(): BelongsTo
-    {
-      return $this->belongsTo(MediaMedia::class, 'media_id');
-    }
-
-    public function categories_category(): BelongsTo
-    {
-      return $this->belongsTo(CategoriesCategory::class, 'category_id');
-    }
 
     /**
      * Получить категорию

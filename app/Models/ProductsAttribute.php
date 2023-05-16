@@ -6,21 +6,26 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Class ProductsAttribute
- * 
+ *
  * @property int $product_id
  * @property int $attribute_id
- * 
- * @property ProductsProduct $products_product
- * @property AttributesAttribute $attributes_attribute
+ *
+ * @property Product $product
+ * @property Attribute $attribute
  *
  * @package App\Models
  */
+
 class ProductsAttribute extends Model
 {
+    use HasFactory;
+
 	protected $table = 'products_attributes';
 	public $incrementing = false;
 	public $timestamps = false;
@@ -35,13 +40,19 @@ class ProductsAttribute extends Model
 		'attribute_id'
 	];
 
-	public function products_product()
-	{
-		return $this->belongsTo(ProductsProduct::class, 'product_id');
-	}
+    /**
+     * Получить продукт
+     */
+    public function product(): BelongsTo
+    {
+        return $this->BelongsTo(Product::class);
+    }
 
-	public function attributes_attribute()
-	{
-		return $this->belongsTo(AttributesAttribute::class, 'attribute_id');
-	}
+    /**
+     * Получить категорию
+     */
+    public function attribute(): BelongsTo
+    {
+        return $this->BelongsTo(Attribute::class);
+    }
 }

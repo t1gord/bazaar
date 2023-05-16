@@ -6,6 +6,19 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use \Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * Class Media
+ *
+ * @property int $id
+ * @property string $file_name
+ * @property string $path
+ *
+ * @property ProductsMedia $product
+ * @property CategoriesMedia $category
+ *
+ * @package App\Models
+ */
+
 class Media extends Model
 {
     use HasFactory;

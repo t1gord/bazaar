@@ -1,9 +1,5 @@
 <?php
 
-/**
- * Created by Reliese Model.
- */
-
 namespace App\Models;
 
 use Carbon\Carbon;
@@ -11,14 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Class MoonshineSocialite
- * 
+ *
  * @property int $id
  * @property int $moonshine_user_id
  * @property string $driver
  * @property string $identity
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * 
+ *
  * @property MoonshineUser $moonshine_user
  *
  * @package App\Models

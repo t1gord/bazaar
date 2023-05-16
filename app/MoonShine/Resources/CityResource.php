@@ -2,8 +2,8 @@
 
 namespace App\MoonShine\Resources;
 
+use App\Models\City;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Product;
 
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
@@ -14,7 +14,7 @@ use MoonShine\Actions\FiltersAction;
 
 class CityResource extends Resource
 {
-    public static string $model = Product::class;
+    public static string $model = City::class;
 
     public static string $title = 'Города';
 
