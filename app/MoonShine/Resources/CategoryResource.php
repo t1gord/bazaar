@@ -3,7 +3,6 @@
 namespace App\MoonShine\Resources;
 
 use App\MoonShine\Fields\BazaarImage;
-use App\MoonShine\Fields\TestImage;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Category;
 use MoonShine\Decorations\Tabs;
