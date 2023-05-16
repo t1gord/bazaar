@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ProductResource;
+use App\Models\Category;
 use App\Models\Media;
 use App\Models\Product;
 use App\Models\ProductsMedia;
@@ -10,15 +12,30 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use \Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ProductApiController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request): AnonymousResourceCollection
     {
-        //
+        if (!$request->categories) {
+            $products = Product::with('images')->get();
+        } else {
+            $products = new Collection();
+
+            foreach ($request->categories as $category_id) {
+                $category = Category::find((int)$category_id);
+
+                if ($category) {
+                    $products->push($category->products()->with('images')->get());
+                }
+            }
+        }
+
+        return ProductResource::collection($products);
     }
 
     /**
@@ -42,7 +59,7 @@ class ProductApiController extends Controller
      */
     public function show(string $id)
     {
-        //
+        return Product::where('id', $id)->with('images')->get();
     }
 
     /**
@@ -85,7 +102,7 @@ class ProductApiController extends Controller
     }
 
     /**
-     * Удаление картинок категории
+     * Удаление картинок товара
      */
     public function deleteImages(Product $product, $imagesToDelete, $oldImages): void
     {
@@ -105,7 +122,7 @@ class ProductApiController extends Controller
 
 
     /**
-     * Добавление картинок в категорию
+     * Добавление картинок товару
      */
     public function addImages(Product $product, $images): void
     {

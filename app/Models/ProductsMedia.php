@@ -10,10 +10,10 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Class ProductsMedia
- * 
+ *
  * @property int $media_id
  * @property int $product_id
- * 
+ *
  * @property MediaMedia $media_media
  * @property ProductsProduct $products_product
  *

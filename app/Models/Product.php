@@ -59,16 +59,24 @@ class Product extends Model
 
 
     /**
-     * Получить id медиафайлов для продукта
+     * Получить id медиафайлов для товара
      */
     public function media(): HasMany
     {
         return $this->hasMany(ProductsMedia::class);
     }
 
+    /**
+     * Получить картинки товара
+     */
+    public function images(): BelongsToMany
+    {
+        return $this->belongsToMany(Media::class, 'products_media');
+    }
+
 
     /**
-     * Получить категории для продукта
+     * Получить категории для товара
      */
     public function categories(): BelongsToMany
     {
@@ -77,7 +85,7 @@ class Product extends Model
 
 
     /**
-     * Получить атрибуты для продукта
+     * Получить атрибуты для товара
      */
     public function attributes(): BelongsToMany
     {
