@@ -3,6 +3,7 @@
 namespace App\MoonShine\Resources;
 
 use App\MoonShine\Fields\BazaarImage;
+use App\MoonShine\Fields\TestImage;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Category;
 use MoonShine\Decorations\Tabs;
@@ -41,7 +42,7 @@ class CategoryResource extends Resource
                         ->from('name')
                         ->separator('-')
                         ->unique(),
-                    BazaarImage::make('Картинка', 'media')
+                    BazaarImage::make('Картинка', 'images')
                         ->dir('/images/catalog')
                         ->disk('public')
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])

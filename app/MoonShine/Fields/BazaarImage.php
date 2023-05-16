@@ -19,41 +19,40 @@ final class BazaarImage extends File
 
     public function indexViewValue(Model $item, bool $container = true): string
     {
-        if (!$item->{$this->field()}) {
+        if (!$item->{$this->field()} or !$item->{$this->field()}->first()) {
             return '';
         }
 
-        $controller = match (true) {
-            $item instanceof Product => new ProductApiController,
-            $item instanceof Category => new CategoryApiController,
-        };
-
         if ($this->isMultiple()) {
+            $images = new Collection();
+
+            foreach ($item->{$this->field()} as $image) {
+                $images->put($image->id, $image->path . $image->file_name);
+            }
             return view('moonshine::ui.image', [
-                'values' => $controller->getImagesList($item)
-                    ->map(fn($value) => $this->path($value ?? ''))
+                'values' => $images
+                    ->map(fn($value) => $this->pathWithDir($value ?? ''))
                     ->toArray(),
             ])->render();
         }
 
+        $image = $item->{$this->field()}->first();
+
         return view('moonshine::ui.image', [
-            'value' => $this->path($controller->getImagesList($item)),
+            'value' => $this->pathWithDir($image->path . $image->file_name),
         ])->render();
     }
 
 
-    public function formViewValue(Model $item): string|Collection
+    public function formViewValue(Model $item): Collection|string
     {
-        $controller = match (true) {
-            $item instanceof Product => new ProductApiController,
-            $item instanceof Category => new CategoryApiController,
-        };
+        $images = new Collection();
 
-        if ($this->isMultiple() && !$item->{$this->field()} instanceof Collection) {
-            return $controller->getImagesList($item);
+        foreach ($item->{$this->field()} as $image) {
+            $images->put($image->id, $image->path . $image->file_name);
         }
 
-        return $controller->getImagesList($item);
+        return $images;
     }
 
 
@@ -87,8 +86,8 @@ final class BazaarImage extends File
         /**
          * Добавление новых картинок
          */
-        if (request()->files->get('media')) {
-            $controller->addImages($item, request()->files->get('media'));
+        if (request()->files->get('images')) {
+            $controller->addImages($item, request()->files->get('images'));
         }
 
         return $item;

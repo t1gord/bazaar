@@ -43,7 +43,7 @@ class ProductResource extends Resource
                         ->from('name')
                         ->separator('-')
                         ->unique(),
-                    BazaarImage::make('Картинка', 'media')
+                    BazaarImage::make('Картинка', 'images')
                         ->dir('/images/product')
                         ->disk('public')
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])

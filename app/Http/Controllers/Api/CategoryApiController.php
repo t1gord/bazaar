@@ -67,21 +67,6 @@ class CategoryApiController extends Controller
         return CategoryResource::collection($children);
     }
 
-    /**
-     * Получить коллекцию картинок категории
-     */
-    public function getImagesList(Category $category): Collection
-    {
-        $images = [];
-
-        foreach ($category->media as $media) {
-            $img = Media::find($media->media_id);
-            $images[$media->media_id] = $img->path . $img->file_name;
-        }
-
-        return collect($images);
-    }
-
 
     /**
      * Удаление картинок категории
