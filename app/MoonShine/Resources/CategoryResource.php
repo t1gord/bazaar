@@ -52,6 +52,7 @@ class CategoryResource extends Resource
                         ->hideOnIndex(),
                     BelongsTo::make('Родительская категория', 'parent_id', 'name')
                         ->nullable()
+                        ->searchable()
                 ]),
 
                 Tab::make('SEO', [

@@ -1,29 +1,29 @@
 <?php
 
-/**
- * Created by Reliese Model.
- */
-
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Class ProductsPrice
- * 
+ *
  * @property int $product_id
  * @property float $number
  * @property bool $percents
  * @property int $attribute_id
  * @property string $condition
- * 
- * @property ProductsProduct $products_product
- * @property AttributesAttribute $attributes_attribute
+ *
+ * @property Product $product
+ * @property Attribute $attribute
  *
  * @package App\Models
  */
 class ProductsPrice extends Model
 {
+    use HasFactory;
+
 	protected $table = 'products_prices';
 	public $incrementing = false;
 	public $timestamps = false;
@@ -43,13 +43,13 @@ class ProductsPrice extends Model
 		'condition'
 	];
 
-	public function products_product()
+	public function product(): belongsTo
 	{
-		return $this->belongsTo(ProductsProduct::class, 'product_id');
+		return $this->belongsTo(Product::class, 'product_id');
 	}
 
-	public function attributes_attribute()
+	public function attribute(): belongsTo
 	{
-		return $this->belongsTo(AttributesAttribute::class, 'attribute_id');
+		return $this->belongsTo(Attribute::class, 'attribute_id');
 	}
 }
