@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\MoonShine\Resources\CategoryResource;
 use App\MoonShine\Resources\CityResource;
 use App\MoonShine\Resources\ProductResource;
+use App\MoonShine\Resources\SliderMainResource;
 use Illuminate\Support\ServiceProvider;
 use MoonShine\MoonShine;
 use MoonShine\Menu\MenuGroup;
@@ -31,6 +32,9 @@ class MoonShineServiceProvider extends ServiceProvider
                     ->translatable()
                     ->icon('heroicons.shopping-cart'),
                 MenuItem::make('Города', new CityResource())
+                    ->translatable()
+                    ->icon('heroicons.map-pin'),
+                MenuItem::make('Слайдеры на главной', new SliderMainResource())
                     ->translatable()
                     ->icon('heroicons.map-pin'),
             ])->translatable(),
