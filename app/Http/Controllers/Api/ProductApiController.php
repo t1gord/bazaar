@@ -5,13 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
 use App\Models\Category;
-use App\Models\Media;
 use App\Models\Product;
-use App\Models\ProductsMedia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use \Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ProductApiController extends Controller
@@ -84,59 +80,5 @@ class ProductApiController extends Controller
     public function destroy(string $id)
     {
         //
-    }
-
-
-    /**
-     * Удаление картинок товара
-     */
-    public function deleteImages(Product $product, $imagesToDelete, $oldImages): void
-    {
-        // удалить запись из таблицы 'products_media'
-        ProductsMedia::whereIn('media_id', $imagesToDelete)->where('product_id', $product->id)->delete();
-
-        // удалиь запись из таблицы 'media_media'
-        Media::whereIn('id', $imagesToDelete)->delete();
-
-        // удалить файл
-        $filesPaths = [];
-        foreach ($imagesToDelete as $id) {
-            $filesPaths[] = $oldImages[$id];
-        }
-        Storage::disk('public')->delete($filesPaths);
-    }
-
-
-    /**
-     * Добавление картинок товару
-     */
-    public function addImages(Product $product, $images): void
-    {
-        $folder = '/images/product/';
-
-        foreach ($images as $file) {
-            $content = $file->getContent();
-            $extension = $file->guessExtension();
-            $fileName = Str::random(rand(5, 10)) . '.' . $extension;
-
-            while(Storage::disk('public')->exists($folder . $fileName)){
-                $fileName = Str::random(rand(5, 10)) . $extension;
-            }
-
-            $saveFile = Storage::disk('public')
-                ->put($folder . $fileName, $content);
-
-            if ($saveFile) {
-                $media = Media::create([
-                    'file_name' => $fileName,
-                    'path' => $folder
-                ]);
-
-                ProductsMedia::create([
-                    'media_id' => $media->id,
-                    'product_id' => $product->id
-                ]);
-            }
-        }
     }
 }

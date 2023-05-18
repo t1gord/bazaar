@@ -2,8 +2,7 @@
 
 namespace App\MoonShine\Fields;
 
-use App\Http\Controllers\Api\CategoryApiController;
-use App\Http\Controllers\Api\ProductApiController;
+use App\Http\Controllers\Admin\ImagesController;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Model;
@@ -58,36 +57,30 @@ final class BazaarImage extends File
 
     public function save(Model $item): Model
     {
-        $controller = match (true) {
-            $item instanceof Product => new ProductApiController,
-            $item instanceof Category => new CategoryApiController,
+        $folder = match (true) {
+            $item instanceof Product => '/images/product/',
+            $item instanceof Category => '/images/catalog/',
         };
 
-        /**
-         * Удаление картинок
-         */
         // новый список изображений
-        $newMedia = request(
+        $newImages = request(
             'hidden_id_' . $this->nameDot(),
             $this->getDefault() ?? old('hidden_id_' . $this->nameDot(), false)
         );
-        if (!$newMedia) {
-            $newMedia = [];
+        if (!$newImages) {
+            $newImages = [];
         }
 
-        $oldMedia = $this->formViewValue($item)->all(); // старый список изображений (до редактирования)
+        $oldImages = $this->formViewValue($item)->all(); // старый список изображений (до редактирования)
 
-        $toDelete = array_diff(array_keys($oldMedia), $newMedia); // список на удаление
+        $toDelete = array_diff(array_keys($oldImages), $newImages); // список на удаление
 
         if (!empty($toDelete)) {
-            $controller->deleteImages($item, $toDelete, $oldMedia);
+            ImagesController::delete($item, $toDelete, $oldImages);
         }
-
-        /**
-         * Добавление новых картинок
-         */
+        
         if (request()->files->get('images')) {
-            $controller->addImages($item, request()->files->get('images'));
+            ImagesController::add($item, request()->files->get('images'), $folder);
         }
 
         return $item;

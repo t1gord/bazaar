@@ -4,7 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use \Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Class Media
@@ -14,6 +15,7 @@ use \Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $path
  *
  * @property ProductsMedia $product
+ * @property Product $products
  * @property CategoriesMedia $category
  *
  * @package App\Models
@@ -46,6 +48,13 @@ class Media extends Model
     {
         return $this->hasOne(ProductsMedia::class);
     }
+
+
+    public function products(): belongsToMany
+    {
+        return $this->belongsToMany(Product::class, 'products_media', 'media_id', 'product_id');
+    }
+
 
     /**
      * Получить id категории, которому принадлежит медиа-файл
