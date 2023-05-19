@@ -93,21 +93,16 @@ class Category extends Model
     }
 
 
-    /**
-     * Получить дочерние категории
-     */
-    public function children(): HasMany
-    {
-        return $this->hasMany(static::class, 'parent_id');
-    }
+//    public function children(): HasMany
+//    {
+//        return $this->hasMany(static::class, 'parent_id');
+//    }
 
 
-    /**
-     * Получить родительскую категорию
-     */
-    public function parent(): belongsTo
-    {
-        return $this->belongsTo(static::class, 'parent_id');
-    }
+//    public function parent(): belongsTo
+//    {
+//        return $this->belongsTo(static::class, 'parent_id');
+//    }
+
 }
 
