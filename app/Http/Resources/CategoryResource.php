@@ -21,7 +21,7 @@ class CategoryResource extends JsonResource
             'description' => $this->description,
             'code' => $this->seo_url,
             'images' => $this->images,
-            'productsCount' => $this->productsCount,
+            'productsCount' => $this->products->count(),
             'filters' => $this->filters,
             'seo_title' => $this->seo_title,
             'seo_description' => $this->seo_description,
