@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use \Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Kalnoy\Nestedset\NodeTrait;
 
 /**
@@ -93,21 +93,16 @@ class Category extends Model
     }
 
 
-    /**
-     * Получить дочерние категории
-     */
-    public function children(): HasMany
-    {
-        return $this->hasMany(static::class, 'parent_id');
-    }
+//    public function children(): HasMany
+//    {
+//        return $this->hasMany(static::class, 'parent_id');
+//    }
 
 
-    /**
-     * Получить родительскую категорию
-     */
-    public function parent(): belongsTo
-    {
-        return $this->belongsTo(static::class, 'parent_id');
-    }
+//    public function parent(): belongsTo
+//    {
+//        return $this->belongsTo(static::class, 'parent_id');
+//    }
+
 }
 

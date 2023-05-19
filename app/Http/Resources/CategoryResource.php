@@ -12,8 +12,37 @@ class CategoryResource extends JsonResource
      *
      * @return array<string, mixed>
      */
-    public function toArray(Request $request): array
+    public function toArray($request): array
     {
-        return parent::toArray($request);
+//        return parent::toArray($request);
+
+        $data = [
+            'title' => $this->name,
+            'description' => $this->description,
+            'code' => $this->seo_url,
+            'images' => $this->images,
+            'productsCount' => $this->productsCount,
+            'filters' => $this->filters,
+            'seo_title' => $this->seo_title,
+            'seo_description' => $this->seo_description,
+            'seo_keywords' => $this->seo_keywords,
+        ];
+
+
+        $hidden = $this->getHidden();
+
+        foreach ($hidden as $col) {
+            unset($data[$col]);
+        }
+
+
+        $relations = $this->getRelations();
+
+        if(isset($relations['products'])) {
+            $data['products'] = $this->products;
+        }
+
+        return $data;
     }
+
 }
