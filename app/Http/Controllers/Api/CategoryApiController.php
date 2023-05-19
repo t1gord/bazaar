@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CategoryResource;
 use App\Models\Category;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -14,9 +13,17 @@ class CategoryApiController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index($pick = null): AnonymousResourceCollection
     {
-        //
+        $query = Category::query();
+
+        $makeHidden = self::checkPick($query, $pick);
+
+        if (!empty($makeHidden)) {
+            return CategoryResource::collection($query->get()->makeHidden($makeHidden));
+        }
+
+        return CategoryResource::collection($query->get());
     }
 
     /**
@@ -38,10 +45,10 @@ class CategoryApiController extends Controller
         $makeHidden = self::checkPick($query, $pick);
 
         if (!empty($makeHidden)) {
-            return CategoryResource::collection($query->with('images')->get()->makeHidden($makeHidden));
+            return CategoryResource::collection($query->get()->makeHidden($makeHidden));
         }
 
-        return CategoryResource::collection($query->with('images')->get());
+        return CategoryResource::collection($query->get());
     }
 
     /**
@@ -84,10 +91,10 @@ class CategoryApiController extends Controller
         $makeHidden = self::checkPick($query, $pick);
 
         if (!empty($makeHidden)) {
-            return CategoryResource::collection($query->with('images')->get()->makeHidden($makeHidden));
+            return CategoryResource::collection($query->get()->makeHidden($makeHidden));
         }
 
-        return CategoryResource::collection($query->with('images')->get());
+        return CategoryResource::collection($query->get());
     }
 
 
@@ -101,17 +108,12 @@ class CategoryApiController extends Controller
 
         // все категории
         if (!$query) {
-            if (!$pick) {
-                $response = Category::with('images')
-                    ->get()
-                    ->toTree();
-            } else {
-                $response = Category::with('images')
-                    ->get()
-                    ->toTree();
-                $response->put('pick', ['pick']);
-            }
+            $response = $this->index($pick);
 
+            // дерево для десктопа
+//                $response = Category::with('images')
+//                    ->get()
+//                    ->toTree();
         } else {
             // если нет pick
             if (!$pick) {
@@ -132,17 +134,23 @@ class CategoryApiController extends Controller
         return $response;
     }
 
-    private function checkPick($query, $pick)
+    private function checkPick($query, $pick): array
     {
         $makeHidden = [];
+
+        if (!isset($pick['images']) or $pick['images'] !== 'false') {
+            $query->with('images');
+        }
 
         if (!isset($pick['products']) or $pick['products'] !== 'false') {
             $query->with('products');
         }
 
-        foreach ($pick as $col => $value) {
-            if ($value === 'false') {
-                $makeHidden[] = $col;
+        if ($pick && is_array($pick)) {
+            foreach ($pick as $col => $value) {
+                if ($value === 'false') {
+                    $makeHidden[] = $col;
+                }
             }
         }
 
