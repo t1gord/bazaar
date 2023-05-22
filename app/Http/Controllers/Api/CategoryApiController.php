@@ -115,7 +115,6 @@ class CategoryApiController extends Controller
 //                    ->get()
 //                    ->toTree();
         } else {
-            // если нет pick
             if (!$pick) {
                 $category = $this->show($query['id']);
                 $children = $this->children($query['id']);
@@ -134,6 +133,9 @@ class CategoryApiController extends Controller
         return $response;
     }
 
+    /**
+     * Check additional params of Api-request
+     */
     private function checkPick($query, $pick): array
     {
         $makeHidden = [];

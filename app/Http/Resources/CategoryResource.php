@@ -35,7 +35,6 @@ class CategoryResource extends JsonResource
             unset($data[$col]);
         }
 
-
         $relations = $this->getRelations();
 
         if(isset($relations['products'])) {
