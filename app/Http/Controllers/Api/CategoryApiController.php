@@ -6,18 +6,24 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use Illuminate\Http\Request;
-use \Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CategoryApiController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(): AnonymousResourceCollection
+    public function index($pick = null): AnonymousResourceCollection
     {
-        $categories = Category::with('children')->with('images')->where('parent_id', null)->get();
+        $query = Category::query();
 
-        return CategoryResource::collection($categories);
+        $makeHidden = self::checkPick($query, $pick);
+
+        if (!empty($makeHidden)) {
+            return CategoryResource::collection($query->get()->makeHidden($makeHidden));
+        }
+
+        return CategoryResource::collection($query->get());
     }
 
     /**
@@ -31,9 +37,18 @@ class CategoryApiController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(string $id, $pick = null): AnonymousResourceCollection
     {
-        return Category::where('id', $id)->with('images')->get();
+        $query = Category::query()
+            ->where('id', $id);
+
+        $makeHidden = self::checkPick($query, $pick);
+
+        if (!empty($makeHidden)) {
+            return CategoryResource::collection($query->get()->makeHidden($makeHidden));
+        }
+
+        return CategoryResource::collection($query->get());
     }
 
     /**
@@ -53,12 +68,92 @@ class CategoryApiController extends Controller
     }
 
     /**
-     * Показать дочерние категории
+     * Дерево дочерних категорий (для десктопа)
      */
-    public function children($id): AnonymousResourceCollection
+    public function childrenTree($id)
     {
-        $children = Category::with('children')->with('images')->where('parent_id', $id)->get();
+        return Category::find($id)
+            ->descendants()
+            ->with('images')
+            ->get()
+            ->toTree();
+    }
 
-        return CategoryResource::collection($children);
+
+    /**
+     * Дочерние категории (первые потомки)
+     */
+    public function children($id, $pick = null): AnonymousResourceCollection
+    {
+        $query = Category::query()
+            ->where('parent_id', $id);
+
+        $makeHidden = self::checkPick($query, $pick);
+
+        if (!empty($makeHidden)) {
+            return CategoryResource::collection($query->get()->makeHidden($makeHidden));
+        }
+
+        return CategoryResource::collection($query->get());
+    }
+
+
+    /**
+     * Make response for Api-request from Front-end
+     */
+    public function getCategories(Request $request)
+    {
+        $query = $request->query('query');
+        $pick = $request->query('pick');
+
+        // все категории
+        if (!$query) {
+            $response = $this->index($pick);
+
+            // дерево для десктопа
+//                $response = Category::with('images')
+//                    ->get()
+//                    ->toTree();
+        } else {
+            // если нет pick
+            if (!$pick) {
+                $category = $this->show($query['id']);
+                $children = $this->children($query['id']);
+
+                $response = $category->put('categories', $children);
+
+            } else {
+                $category = $this->show($query['id'], $pick);
+                $children = $this->children($query['id'], $pick['categories']);
+
+                $response = $category->put('categories', $children);
+                $response->put('pick', ['pick']);
+            }
+        }
+
+        return $response;
+    }
+
+    private function checkPick($query, $pick): array
+    {
+        $makeHidden = [];
+
+        if (!isset($pick['images']) or $pick['images'] !== 'false') {
+            $query->with('images');
+        }
+
+        if (!isset($pick['products']) or $pick['products'] !== 'false') {
+            $query->with('products');
+        }
+
+        if ($pick && is_array($pick)) {
+            foreach ($pick as $col => $value) {
+                if ($value === 'false') {
+                    $makeHidden[] = $col;
+                }
+            }
+        }
+
+        return $makeHidden;
     }
 }
