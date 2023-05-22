@@ -20,7 +20,7 @@ class CategoryResource extends JsonResource
             'title' => $this->name,
             'description' => $this->description,
             'code' => $this->seo_url,
-            'images' => $this->images,
+            'images' => MediaResource::collection($this->images),
             'productsCount' => $this->products->count(),
             'filters' => $this->filters,
             'seo_title' => $this->seo_title,

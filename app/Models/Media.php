@@ -41,6 +41,9 @@ class Media extends Model
 
     protected $hidden = ['pivot'];
 
+    protected $appends = ['image_path'];
+
+
     /**
      * Получить id продукта, которому принадлежит медиа-файл
      */
@@ -64,4 +67,12 @@ class Media extends Model
         return $this->hasOne(CategoriesMedia::class);
     }
 
+
+    /**
+     * Get full path of image
+     */
+    public function getImagePathAttribute(): string
+    {
+        return "{$this->path}{$this->file_name}";
+    }
 }
