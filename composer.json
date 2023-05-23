@@ -7,13 +7,14 @@
     "require": {
         "php": "^8.2",
         "ext-zip": "*",
+        "evgeek/moysklad": "0.7.0",
         "guzzlehttp/guzzle": "^7.2",
         "kalnoy/nestedset": "^6.0",
         "laravel/framework": "^10.8",
         "laravel/sanctum": "^3.2",
         "laravel/tinker": "^2.8",
-        "moonshine/moonshine": "^1.56",
-        "evgeek/moysklad": "0.7.0"
+        "laravel/ui": "^4.2",
+        "moonshine/moonshine": "^1.56"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.8",
