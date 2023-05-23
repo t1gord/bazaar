@@ -17,10 +17,11 @@ class ProductApiController extends Controller
      */
     public function index($ids = null, $pick = null): AnonymousResourceCollection
     {
-        if (!$ids or !is_array($ids)) {
-            $query = Product::query();
-        } else {
-            $query = Product::query()->whereIn('id', $ids);
+
+        $query = Product::query();
+
+        if ($ids) {
+            $query = $query->whereIn('id', $ids);
         }
 
         $makeHidden = self::checkPick($query, $pick);
@@ -113,14 +114,14 @@ class ProductApiController extends Controller
         $pick = $request->query('pick');
 //        dd($pick);
 
-        if (!$query['id']) {
+        if (!$query['id']) { // все товары
             return $this->index($pick);
         } else {
-            if (is_array($query['id'])) {
+            if (is_array($query['id'])) { // несколько товаров по id
                 return $this->index($query['id'], $pick);
             }
 
-            return $this->show($query['id'], $pick);
+            return $this->show($query['id'], $pick); // один товар
         }
     }
 

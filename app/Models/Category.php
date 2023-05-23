@@ -38,7 +38,7 @@ use Kalnoy\Nestedset\NodeTrait;
 class Category extends Model
 {
     use HasFactory;
-    use NodeTrait;
+//    use NodeTrait;
     /**
      * Таблица БД, ассоциированная с моделью.
      *

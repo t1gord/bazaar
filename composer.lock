@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6cd95f2f8155b5045bc4f8a8debc97f6",
+    "content-hash": "a63f1fc04f68ba270a99405c6335b24c",
     "packages": [
         {
             "name": "brick/math",
@@ -2018,16 +2018,16 @@
         },
         {
             "name": "moonshine/moonshine",
-            "version": "1.56.0",
+            "version": "1.57.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/moonshine-software/moonshine.git",
-                "reference": "a660848ab06420e6f61fcbdfd1a66c1f6cfa2ba4"
+                "reference": "41255268b47f366dc8792ea9ecc988d52288431b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/moonshine-software/moonshine/zipball/a660848ab06420e6f61fcbdfd1a66c1f6cfa2ba4",
-                "reference": "a660848ab06420e6f61fcbdfd1a66c1f6cfa2ba4",
+                "url": "https://api.github.com/repos/moonshine-software/moonshine/zipball/41255268b47f366dc8792ea9ecc988d52288431b",
+                "reference": "41255268b47f366dc8792ea9ecc988d52288431b",
                 "shasum": ""
             },
             "require": {
@@ -2094,7 +2094,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2023-05-14T16:49:00+00:00"
+            "time": "2023-05-22T16:11:04+00:00"
         },
         {
             "name": "nesbot/carbon",

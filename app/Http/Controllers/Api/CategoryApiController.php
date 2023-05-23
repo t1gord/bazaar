@@ -122,11 +122,12 @@ class CategoryApiController extends Controller
                 $response = $category->put('categories', $children);
 
             } else {
-                $category = $this->show($query['id'], $pick);
-                $children = $this->children($query['id'], $pick['categories']);
+                $response = $this->show($query['id'], $pick);
 
-                $response = $category->put('categories', $children);
-                $response->put('pick', ['pick']);
+                if ($pick['categories'] !== 'false') {
+                    $children = $this->children($query['id'], $pick['categories']);
+                    $response = $response->put('categories', $children);
+                }
             }
         }
 
@@ -146,6 +147,10 @@ class CategoryApiController extends Controller
 
         if (!isset($pick['products']) or $pick['products'] !== 'false') {
             $query->with('products');
+        }
+
+        if (!isset($pick['productsCount']) or $pick['productsCount'] !== 'false') {
+            $query->withCount('products');
         }
 
         if ($pick && is_array($pick)) {
