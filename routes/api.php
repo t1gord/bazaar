@@ -13,11 +13,13 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 Route::get('getCategories', [CategoryApiController::class, 'getCategories']);
+
+// for test
 //Route::get('getCategories/{id}', [CategoryApiController::class, 'children']);
 //Route::get('getCategory/{id}', [CategoryApiController::class, 'show']);
 
-Route::get('getProducts', [ProductApiController::class, 'index']);
-Route::get('getProduct/{id}', [ProductApiController::class, 'show']);
+Route::get('getProducts', [ProductApiController::class, 'getProducts']);
+//Route::get('getProduct/{id}', [ProductApiController::class, 'show']);
 
 Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);

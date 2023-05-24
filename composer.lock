@@ -3,8 +3,8 @@
         "This file locks the dependencies of your project to a known state",
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
-    ],
-    "content-hash": "5636c043816f9cbb5ea9815deffc81ef",
+    ], 
+    "content-hash": "5636c043816f9cbb5ea9815deffc81ef", 
     "packages": [
         {
             "name": "brick/math",

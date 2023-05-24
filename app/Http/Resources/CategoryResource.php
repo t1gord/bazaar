@@ -20,8 +20,7 @@ class CategoryResource extends JsonResource
             'title' => $this->name,
             'description' => $this->description,
             'code' => $this->seo_url,
-            'images' => MediaResource::collection($this->images),
-            'productsCount' => $this->products->count(),
+            'productsCount' => $this->products_count,
             'filters' => $this->filters,
             'seo_title' => $this->seo_title,
             'seo_description' => $this->seo_description,
@@ -35,11 +34,14 @@ class CategoryResource extends JsonResource
             unset($data[$col]);
         }
 
-
         $relations = $this->getRelations();
 
         if(isset($relations['products'])) {
-            $data['products'] = $this->products;
+            $data['products'] = ProductResource::collection($this->products);
+        }
+
+        if(isset($relations['images'])) {
+            $data['images'] = MediaResource::collection($this->images);
         }
 
         return $data;

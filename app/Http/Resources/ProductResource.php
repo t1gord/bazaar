@@ -16,7 +16,7 @@ class ProductResource extends JsonResource
     {
 //        return parent::toArray($request);
 
-        return [
+        $data = [
             'id' => $this->id,
             'code' => $this->seo_url,
             'title' => $this->name,
@@ -25,11 +25,24 @@ class ProductResource extends JsonResource
             'inStock' => true,
 //            'isFavorite' => false,
 //            'cartCount' => 0,
-            'images' => $this->images,
             'color' => 'red',
             'colors' => [],
             'props' => [],
-            'deliveryInfo' => [],
+            'deliveryInfo' => [
+                [
+                    'id' => '1',
+                    'type' => 'pochta-rf',
+                    'title' => 'Почта России',
+                    'value' => 'от 300 рублей'
+                ],
+                [
+                    'id' => '2',
+                    'type' => 'sdek',
+                    'title' => 'CDEK',
+                    'value' => 'от 400 рублей'
+                ],
+
+            ],
             'colorCount' => 0,
             'basePrice' => $this->base_price,
 //            'discountPrice' => 0
@@ -39,5 +52,23 @@ class ProductResource extends JsonResource
             'seo_description' => $this->seo_description,
             'seo_keywords' => $this->seo_keywords,
         ];
+
+        $hidden = $this->getHidden();
+
+        foreach ($hidden as $col) {
+            unset($data[$col]);
+        }
+
+        $relations = $this->getRelations();
+
+        if(isset($relations['images'])) {
+            $data['images'] = [
+                'preview' => '',
+                'miniature' => '',
+                'gallery' => MediaResource::collection($this->images),
+            ];
+        }
+
+        return $data;
     }
 }

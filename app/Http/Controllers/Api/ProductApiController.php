@@ -15,23 +15,36 @@ class ProductApiController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index($ids = null, $pick = null): AnonymousResourceCollection
     {
-        if (!$request->categories) {
-            $products = Product::with('images')->get();
-        } else {
-            $products = new Collection();
 
-            foreach ($request->categories as $category_id) {
-                $category = Category::find((int)$category_id);
+        $query = Product::query();
 
-                if ($category) {
-                    $products->push($category->products()->with('images')->get());
-                }
-            }
+        if ($ids) {
+            $query = $query->whereIn('id', $ids);
         }
 
-        return ProductResource::collection($products);
+        $makeHidden = self::checkPick($query, $pick);
+
+        if (!empty($makeHidden)) {
+            return ProductResource::collection($query->get()->makeHidden($makeHidden));
+        }
+
+//        if (!$request->categories) {
+//            $products = Product::with('images')->get();
+//        } else {
+//            $products = new Collection();
+//
+//            foreach ($request->categories as $category_id) {
+//                $category = Category::find((int)$category_id);
+//
+//                if ($category) {
+//                    $products->push($category->products()->with('images')->get());
+//                }
+//            }
+//        }
+
+        return ProductResource::collection($query->get());
     }
 
     /**
@@ -53,9 +66,18 @@ class ProductApiController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(string $id, $pick)
     {
-        return Product::where('id', $id)->with('images')->get();
+        $query = Product::query()
+            ->where('id', $id);
+
+        $makeHidden = self::checkPick($query, $pick);
+
+        if (!empty($makeHidden)) {
+            return ProductResource::collection($query->get()->makeHidden($makeHidden));
+        }
+
+        return ProductResource::collection($query->get());
     }
 
     /**
@@ -80,5 +102,49 @@ class ProductApiController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    /**
+     * Make response for Api-request from Front-end
+     */
+    public function getProducts(Request $request)
+    {
+        $query = $request->query('query');
+//        dd($query);
+        $pick = $request->query('pick');
+//        dd($pick);
+
+        if (!$query['id']) { // все товары
+            return $this->index($pick);
+        } else {
+            if (is_array($query['id'])) { // несколько товаров по id
+                return $this->index($query['id'], $pick);
+            }
+
+            return $this->show($query['id'], $pick); // один товар
+        }
+    }
+
+
+    /**
+     * Check additional params of Api-request
+     */
+    private function checkPick($query, $pick): array
+    {
+        $makeHidden = [];
+
+        if (!isset($pick['images']) or $pick['images'] !== 'false') {
+            $query->with('images');
+        }
+
+        if ($pick && is_array($pick)) {
+            foreach ($pick as $col => $value) {
+                if ($value === 'false') {
+                    $makeHidden[] = $col;
+                }
+            }
+        }
+
+        return $makeHidden;
     }
 }
