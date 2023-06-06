@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\MainPageApiController;
+use App\Http\Controllers\Api\UserApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use \App\Http\Controllers\Api\MyskladController;
@@ -27,3 +28,6 @@ Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatc
 //Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
 Route::get('getCities', [CityApiController::class, 'getWithPagination']);
 Route::get('getPromoblock', [MainPageApiController::class, 'getPromoblocks']);
+
+Route::post('auth', [UserApiController::class, 'auth']);
+Route::get('refreshToken', [UserApiController::class, 'refreshToken']);
