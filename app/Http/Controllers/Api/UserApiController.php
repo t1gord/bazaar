@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Illuminate\Http\Request;
+use App\Helpers\Auth\AuthByToken;
 
 class UserApiController extends Controller
 {
@@ -32,19 +33,64 @@ class UserApiController extends Controller
     /**
      * Display the specified resource.
      */
-//    public function show(City $city)
-//    {
-//        //
-//    }
-//
-//    /**
-//     * Update the specified resource in storage.
-//     */
-//    public function update(Request $request, City $city)
-//    {
-//        //
-//    }
-//
+    public function show(Request $request)
+    {
+//        dd($request->request->get('jwt'));
+//        dd($request->server('HTTP_JWT'));
+
+        $accessToken = $request->request->get('jwt');
+
+        if ($accessToken) {
+            $user = AuthByToken::getUser($accessToken);
+        } else {
+            return false;
+        }
+
+        if (!$user) {
+            return false;
+        }
+
+        $return = new \stdClass();
+        $return->name = $user->name;
+        $return->last_name = $user->last_name;
+        $return->surname = $user->surname;
+        $return->email = $user->email;
+        $return->phone = $user->phone_number;
+
+        return $return;
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request)
+    {
+
+        $accessToken = $request->request->get('jwt');
+        $data  = $request->request->get('data');
+
+        if ($accessToken) {
+            $user = AuthByToken::getUser($accessToken);
+        } else {
+            return false;
+        }
+
+        if (!$user) {
+            return false;
+        }
+
+        if ($data) {
+            $user->name = $data['name'];
+            $user->email = $data['email'];
+            $user->last_name = $data['last_name'];
+            $user->surname = $data['surname'];
+            $user->phone_number = $data['phone_number'];
+            $user->save();
+        }
+
+        return collect($user);
+    }
+
 //    /**
 //     * Remove the specified resource from storage.
 //     */
@@ -52,10 +98,17 @@ class UserApiController extends Controller
 //    {
 //        //
 //    }
+
+
     public function auth(Request $request)
     {
-        $login = $request->input("login", false);
-        $pass = $request->input("password", false);
+
+        $login = $request->server('PHP_AUTH_USER');
+        $pass = $request->server('PHP_AUTH_PW');
+//        $login = $request->input("login", false);
+//        $pass = $request->input("password", false);
+
+
         if (!$login || !$pass) {
             return false;
         }
@@ -63,6 +116,7 @@ class UserApiController extends Controller
             $query->where(['email' => $login])
                 ->orWhere(['name' => $login]);
         })->first();
+
         if (!$user) {
             return false;
         }
@@ -115,6 +169,7 @@ class UserApiController extends Controller
         $return = new \stdClass();
         $return->jwt = $jwt;
         $return->refresh_jwt = $refreshJwt;
+        $return->expires = 86400;
 
         return $return;
     }
@@ -124,69 +179,69 @@ class UserApiController extends Controller
         $token = $_SERVER['HTTP_JWT'] ?? "";
         try {
             $decoded = JWT::decode($token, new Key(env('JWT_KEY'), 'HS256'));
-        $decoded_array = (array) $decoded;
-        if ($decoded_array["type"] == UsersJwtToken::TYPE_REFRESH) {
-            $esxistRefreshToken = UsersJwtToken::where([
-                'user_id' => $decoded_array['userId'],
-                'token' => $token,
-                'type' => UsersJwtToken::TYPE_REFRESH
-            ])->where('expire_at', '>', Carbon::now()->timestamp)
-                ->first();
-            if ($esxistRefreshToken) {
-                UsersJwtToken::where(['user_id' => $decoded_array['userId']])->delete();
-
-                $nowTimestamp = Carbon::now()->timestamp;
-
-                $token = new UsersJwtToken();
-                $token->user_id = $decoded_array['userId'];
-                $token->type = UsersJwtToken::TYPE_PRIMARY;
-                $token->save();
-
-                $refreshToken = new UsersJwtToken();
-                $refreshToken->user_id = $decoded_array['userId'];
-                $refreshToken->type = UsersJwtToken::TYPE_REFRESH;
-                $refreshToken->save();
-
-                $payloadPrimary = [
-                    'sub' => 'user',
-                    'exp' => Carbon::now()->addDay()->timestamp,
-                    'nbf' => Carbon::now()->subSecond()->timestamp,
-                    'jti' => $token->id,
-                    'userId' => $decoded_array['userId'],
-                    'type' => UsersJwtToken::TYPE_PRIMARY
-                ];
-
-                $jwt = JWT::encode($payloadPrimary, env('JWT_KEY'), 'HS256');
-                $token->token = $jwt;
-                $token->expire_at = $payloadPrimary['exp'];
-                $token->created_at = $nowTimestamp;
-                $token->save();
-
-                $payloadRefresh = [
-                    'sub' => 'user',
-                    'exp' => Carbon::now()->addDays(2)->timestamp,
-                    'nbf' => $payloadPrimary['exp'],
-                    'jti' => $refreshToken->id,
-                    'userId' => $decoded_array['userId'],
+            $decoded_array = (array)$decoded;
+            if ($decoded_array["type"] == UsersJwtToken::TYPE_REFRESH) {
+                $esxistRefreshToken = UsersJwtToken::where([
+                    'user_id' => $decoded_array['userId'],
+                    'token' => $token,
                     'type' => UsersJwtToken::TYPE_REFRESH
-                ];
+                ])->where('expire_at', '>', Carbon::now()->timestamp)
+                    ->first();
+                if ($esxistRefreshToken) {
+                    UsersJwtToken::where(['user_id' => $decoded_array['userId']])->delete();
 
-                $refreshJwt = JWT::encode($payloadRefresh, env('JWT_KEY'), 'HS256');
-                $refreshToken->token = $refreshJwt;
-                $refreshToken->expire_at = $payloadRefresh['exp'];
-                $refreshToken->created_at = $nowTimestamp;
-                $refreshToken->save();
+                    $nowTimestamp = Carbon::now()->timestamp;
 
-                $return = new \stdClass();
-                $return->jwt = $jwt;
-                $return->refresh_jwt = $refreshJwt;
+                    $token = new UsersJwtToken();
+                    $token->user_id = $decoded_array['userId'];
+                    $token->type = UsersJwtToken::TYPE_PRIMARY;
+                    $token->save();
 
-                return $return;
-            } else {
-                return "false";
+                    $refreshToken = new UsersJwtToken();
+                    $refreshToken->user_id = $decoded_array['userId'];
+                    $refreshToken->type = UsersJwtToken::TYPE_REFRESH;
+                    $refreshToken->save();
+
+                    $payloadPrimary = [
+                        'sub' => 'user',
+                        'exp' => Carbon::now()->addDay()->timestamp,
+                        'nbf' => Carbon::now()->subSecond()->timestamp,
+                        'jti' => $token->id,
+                        'userId' => $decoded_array['userId'],
+                        'type' => UsersJwtToken::TYPE_PRIMARY
+                    ];
+
+                    $jwt = JWT::encode($payloadPrimary, env('JWT_KEY'), 'HS256');
+                    $token->token = $jwt;
+                    $token->expire_at = $payloadPrimary['exp'];
+                    $token->created_at = $nowTimestamp;
+                    $token->save();
+
+                    $payloadRefresh = [
+                        'sub' => 'user',
+                        'exp' => Carbon::now()->addDays(2)->timestamp,
+                        'nbf' => $payloadPrimary['exp'],
+                        'jti' => $refreshToken->id,
+                        'userId' => $decoded_array['userId'],
+                        'type' => UsersJwtToken::TYPE_REFRESH
+                    ];
+
+                    $refreshJwt = JWT::encode($payloadRefresh, env('JWT_KEY'), 'HS256');
+                    $refreshToken->token = $refreshJwt;
+                    $refreshToken->expire_at = $payloadRefresh['exp'];
+                    $refreshToken->created_at = $nowTimestamp;
+                    $refreshToken->save();
+
+                    $return = new \stdClass();
+                    $return->jwt = $jwt;
+                    $return->refresh_jwt = $refreshJwt;
+
+                    return $return;
+                } else {
+                    return "false";
+                }
             }
-        }
-        return "false";
+            return "false";
         } catch (\Exception $e) {
             return "false";
         }

@@ -109,12 +109,12 @@ class ProductApiController extends Controller
      */
     public function getProducts(Request $request)
     {
-        $query = $request->query('query');
+        $query = $request->request->get('query');
 //        dd($query);
-        $pick = $request->query('pick');
+        $pick = $request->request->get('pick');
 //        dd($pick);
 
-        if (!$query['id']) { // все товары
+        if (!$query) { // все товары
             return $this->index($pick);
         } else {
             if (is_array($query['id'])) { // несколько товаров по id

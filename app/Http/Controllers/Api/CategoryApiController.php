@@ -103,8 +103,8 @@ class CategoryApiController extends Controller
      */
     public function getCategories(Request $request)
     {
-        $query = $request->query('query');
-        $pick = $request->query('pick');
+        $query = $request->request->get('query');
+        $pick = $request->request->get('pick');
 
         // все категории
         if (!$query) {
