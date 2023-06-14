@@ -30,4 +30,6 @@ Route::get('getCities', [CityApiController::class, 'getWithPagination']);
 Route::get('getPromoblock', [MainPageApiController::class, 'getPromoblocks']);
 
 Route::post('auth', [UserApiController::class, 'auth']);
+Route::post('getUser', [UserApiController::class, 'show']);
+Route::post('setUser', [UserApiController::class, 'update']);
 Route::get('refreshToken', [UserApiController::class, 'refreshToken']);

@@ -114,7 +114,7 @@ class ProductApiController extends Controller
         $pick = $request->query('pick');
 //        dd($pick);
 
-        if (!$query['id']) { // все товары
+        if (!$query) { // все товары
             return $this->index($pick);
         } else {
             if (is_array($query['id'])) { // несколько товаров по id
