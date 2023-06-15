@@ -8,6 +8,7 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 /**
@@ -52,4 +53,10 @@ class User extends Authenticatable
         'surname',
         'phone_number'
     ];
+
+
+    public function orders(): HasMany
+    {
+        return $this->HasMany(Order::class);
+    }
 }

@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\CartApiController;
 use App\Http\Controllers\Api\CdekApiController;
 use App\Http\Controllers\Api\MainPageApiController;
+use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\Api\UserApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -53,3 +55,10 @@ Route::middleware([
 Route::middleware([
     'jwt.user'
 ])->post('user/unsetFavoriteProduct', [UserApiController::class, 'unsetFavoriteProduct']);
+
+Route::get('order', [OrderApiController::class, 'show']); // get Order by id
+Route::put('order', [OrderApiController::class, 'store']); // add new Order from Carts
+Route::patch('order', [OrderApiController::class, 'update']); // update Order by id
+
+Route::get('cart', [CartApiController::class, 'show']); // get Cart with items by id or session_id
+Route::put('cart', [CartApiController::class, 'store']); // add item to cart

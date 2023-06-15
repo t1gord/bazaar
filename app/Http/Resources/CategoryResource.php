@@ -17,6 +17,7 @@ class CategoryResource extends JsonResource
 //        return parent::toArray($request);
 
         $data = [
+            'id' => $this->id,
             'title' => $this->name,
             'description' => $this->description,
             'code' => $this->seo_url,

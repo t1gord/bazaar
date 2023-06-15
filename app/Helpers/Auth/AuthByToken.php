@@ -3,10 +3,10 @@ namespace App\Helpers\Auth;
 
 use App\Models\UsersJwtToken;
 
-class AuthByToken
+class AuthByToken extends UsersJwtToken
 {
     public static function getUser($token)
     {
-        return UsersJwtToken::where(['token' => $token])->first()->user;
+        return self::where(['token' => $token])->first()->user;
     }
 }
