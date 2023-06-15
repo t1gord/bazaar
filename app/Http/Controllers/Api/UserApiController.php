@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Helper\JWToken;
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\User;
+use App\Models\UserFavoriteProduct;
 use App\Models\UsersJwtToken;
 use Carbon\Carbon;
 use Firebase\JWT\JWT;
@@ -243,6 +245,56 @@ class UserApiController extends Controller
             }
             return "false";
         } catch (\Exception $e) {
+            return "false";
+        }
+    }
+
+    public function getFavoriteProducts(Request $request)
+    {
+        $products = Product::whereIn('id',
+            UserFavoriteProduct::where(['user_id' => session('user_id')])
+            ->pluck('product_id')
+            ->toArray()
+        )->get();
+        return $products;
+    }
+
+    public function setFavoriteProduct(Request $request)
+    {
+        $product_id = $request->input('product_id', false);
+        if ($product_id) {
+            $product = Product::where(['id' => $product_id])->first();
+            if ($product) {
+                UserFavoriteProduct::firstOrCreate(
+                    [
+                        'user_id' =>  session('user_id'),
+                        'product_id' => $product_id
+                    ]
+                );
+                return "true";
+            } else {
+                return "false";
+            }
+        } else {
+            return "false";
+        }
+    }
+
+    public function unsetFavoriteProduct(Request $request)
+    {
+        $product_id = $request->input('product_id', false);
+        if ($product_id) {
+            $product = Product::where(['id' => $product_id])->first();
+            if ($product) {
+                UserFavoriteProduct::where([
+                    'user_id' => session('user_id'),
+                    'product_id' => $product_id
+                ])->delete();
+                return "true";
+            } else {
+                return "false";
+            }
+        } else {
             return "false";
         }
     }
