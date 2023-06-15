@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\CartApiController;
 use App\Http\Controllers\Api\MainPageApiController;
+use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\Api\UserApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -16,20 +18,24 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 Route::get('getCategories', [CategoryApiController::class, 'getCategories']);
 
-// for test
-//Route::get('getCategories/{id}', [CategoryApiController::class, 'children']);
-//Route::get('getCategory/{id}', [CategoryApiController::class, 'show']);
-
 Route::get('getProducts', [ProductApiController::class, 'getProducts']);
-//Route::get('getProduct/{id}', [ProductApiController::class, 'show']);
 
 Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
 //Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
+
 Route::get('getCities', [CityApiController::class, 'getWithPagination']);
+
 Route::get('getPromoblock', [MainPageApiController::class, 'getPromoblocks']);
 
 Route::post('auth', [UserApiController::class, 'auth']);
 Route::post('getUser', [UserApiController::class, 'show']);
 Route::post('setUser', [UserApiController::class, 'update']);
 Route::get('refreshToken', [UserApiController::class, 'refreshToken']);
+
+Route::get('order', [OrderApiController::class, 'show']); // get Order by id
+Route::put('order', [OrderApiController::class, 'store']); // add new Order from Carts
+Route::patch('order', [OrderApiController::class, 'update']); // update Order by id
+
+Route::get('cart', [CartApiController::class, 'show']); // get Cart with items by id or session_id
+Route::put('cart', [CartApiController::class, 'store']); // add item to cart

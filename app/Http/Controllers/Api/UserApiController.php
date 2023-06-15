@@ -35,13 +35,13 @@ class UserApiController extends Controller
      */
     public function show(Request $request)
     {
-//        dd($request->request->get('jwt'));
+//        dd($request->request->get('access_token'));
 //        dd($request->server('HTTP_JWT'));
 
-        $accessToken = $request->request->get('jwt');
+        $jwt = $request->request->get('access_token');
 
-        if ($accessToken) {
-            $user = AuthByToken::getUser($accessToken);
+        if ($jwt) {
+            $user = AuthByToken::getUser($jwt);
         } else {
             return false;
         }
@@ -66,11 +66,11 @@ class UserApiController extends Controller
     public function update(Request $request)
     {
 
-        $accessToken = $request->request->get('jwt');
+        $jwt = $request->request->get('access_token');
         $data  = $request->request->get('data');
 
-        if ($accessToken) {
-            $user = AuthByToken::getUser($accessToken);
+        if ($jwt) {
+            $user = AuthByToken::getUser($jwt);
         } else {
             return false;
         }

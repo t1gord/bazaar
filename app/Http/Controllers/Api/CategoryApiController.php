@@ -124,7 +124,7 @@ class CategoryApiController extends Controller
             } else {
                 $response = $this->show($query['id'], $pick);
 
-                if ($pick['categories'] !== 'false') {
+                if (isset($pick['categories']) && $pick['categories'] !== 'false') {
                     $children = $this->children($query['id'], $pick['categories']);
                     $response = $response->put('categories', $children);
                 }
