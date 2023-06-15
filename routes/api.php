@@ -41,3 +41,15 @@ Route::get('cdek/cities', [CdekApiController::class, 'cities']);
 Route::get('cdek/pvzs', [CdekApiController::class, 'pvzs']);
 
 Route::get('cdek/calculateProductShip', [CdekApiController::class, 'calculateProductShip']);
+
+Route::middleware([
+    'jwt.user'
+])->get('user/favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
+
+Route::middleware([
+    'jwt.user'
+])->post('user/setFavoriteProduct', [UserApiController::class, 'setFavoriteProduct']);
+
+Route::middleware([
+    'jwt.user'
+])->post('user/unsetFavoriteProduct', [UserApiController::class, 'unsetFavoriteProduct']);
