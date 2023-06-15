@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\CdekApiController;
 use App\Http\Controllers\Api\MainPageApiController;
 use App\Http\Controllers\Api\UserApiController;
 use Illuminate\Http\Request;
@@ -33,3 +34,10 @@ Route::post('auth', [UserApiController::class, 'auth']);
 Route::post('getUser', [UserApiController::class, 'show']);
 Route::post('setUser', [UserApiController::class, 'update']);
 Route::get('refreshToken', [UserApiController::class, 'refreshToken']);
+
+Route::get('cdek/countries', [CdekApiController::class, 'countries']);
+Route::get('cdek/regions', [CdekApiController::class, 'regions']);
+Route::get('cdek/cities', [CdekApiController::class, 'cities']);
+Route::get('cdek/pvzs', [CdekApiController::class, 'pvzs']);
+
+Route::get('cdek/calculateProductShip', [CdekApiController::class, 'calculateProductShip']);

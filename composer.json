@@ -15,7 +15,8 @@
         "laravel/tinker": "^2.8",
         "laravel/ui": "^4.2",
         "moonshine/moonshine": "^1.56",
-        "firebase/php-jwt": "*"
+        "firebase/php-jwt": "*",
+      "ext-curl": "*"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.8",
