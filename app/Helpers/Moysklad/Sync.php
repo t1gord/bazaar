@@ -203,10 +203,19 @@ class Sync {
                     }
                 }
                 // upsert product attributes
+                $importantAttributesNames = [
+                    'weight_g',
+                    'length_cm',
+                    'width_cm',
+                    'height_cm'
+                ];
+                $importantAttributesIds = Attribute::whereIn('name', $importantAttributesNames)->pluck('id')->toArray();
                 foreach ($productAttributes as $product_uuid => $attributes) {
                     $product = Product::where(["mysklad_uuid" => $product_uuid])->first();
                     if ($product) {
-                        ProductsAttribute::where(['product_id' => $product->id])->delete();
+                        ProductsAttribute::where(['product_id' => $product->id])
+                            ->whereNotIn('attribute_id', $importantAttributesIds)
+                            ->delete();
                         foreach ($attributes as $attribute) {
                             $name = $attribute->name;
                             if (is_object($attribute->value)) {
@@ -224,7 +233,7 @@ class Sync {
                                 $product->save();
                             } else if ($name == "Не отображать на сайте") {
                                 //TODO smth maybe
-                            } else {
+                            } elseif (!in_array($name, $importantAttributesNames)) {
                                 $attribute = Attribute::where(['name' => $name, "value" => $value])->first();
                                 if (!$attribute) {
                                     $attribute = new Attribute();
