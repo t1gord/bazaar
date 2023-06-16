@@ -53,11 +53,12 @@ class UserApiController extends Controller
         }
 
         $return = new \stdClass();
+        $return->id = $user->id;
         $return->name = $user->name;
         $return->last_name = $user->last_name;
         $return->surname = $user->surname;
         $return->email = $user->email;
-        $return->phone = $user->phone_number;
+        $return->phone_number = $user->phone_number;
 
         return $return;
     }
@@ -171,7 +172,6 @@ class UserApiController extends Controller
         $return = new \stdClass();
         $return->jwt = $jwt;
         $return->refresh_jwt = $refreshJwt;
-        $return->expires = 86400;
 
         return $return;
     }

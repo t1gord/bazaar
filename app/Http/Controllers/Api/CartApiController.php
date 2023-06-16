@@ -22,7 +22,7 @@ class CartApiController extends Controller
      */
     public function store(Request $request): false|\stdClass
     {
-        $query = $request->request->get('query');
+        $query = $request->input('query');
 
         if(!$query) {
             return false;
@@ -64,7 +64,7 @@ class CartApiController extends Controller
      */
     public function show(Request $request)
     {
-        $query = $request->request->get('query');
+        $query = $request->input('query');
 
         if(!$query) {
             return false;

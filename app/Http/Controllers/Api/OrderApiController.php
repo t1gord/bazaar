@@ -23,7 +23,7 @@ class OrderApiController extends Controller
      */
     public function store(Request $request): false|\stdClass
     {
-        $query = $request->request->get('query');
+        $query = $request->input('query', false);
 
         if (!$query) {
             return false;
@@ -52,7 +52,7 @@ class OrderApiController extends Controller
      */
     public function show(Request $request): false|\stdClass
     {
-        $query = $request->request->get('query');
+        $query = $request->input('query', false);
 
         if($query) {
             $id = (isset($query['id'])) ? $query['id'] : null;
@@ -96,7 +96,7 @@ class OrderApiController extends Controller
      */
     public function update(Request $request): false|Collection
     {
-        $query = $request->request->get('query');
+        $query = $request->input('query', false);
 
         if (!$query) {
             return false;
