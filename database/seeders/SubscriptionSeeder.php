@@ -29,7 +29,7 @@ class SubscriptionSeeder extends Seeder
             shuffle($subscribes);
 
             while ($colSubscribes > 0) {
-                DB::table('user_subscription')->insert([
+                DB::table('subscription_user')->insert([
                     'user_id' => $user->id,
                     'subscription_id' => $subscribes[$colSubscribes-1]
                 ]);

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('user_subscription', function (Blueprint $table) {
+        Schema::create('subscription_user', function (Blueprint $table) {
             $table->integer('user_id');
             $table->integer('subscription_id');
         });
@@ -22,6 +22,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('user_subscription');
+        Schema::dropIfExists('subscription_user');
     }
 };

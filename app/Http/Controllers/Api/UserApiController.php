@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Helper\JWToken;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\DeliveryMethodsResource;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\UserFavoriteProduct;
@@ -37,18 +39,16 @@ class UserApiController extends Controller
      */
     public function show(Request $request)
     {
-//        dd($request->request->get('access_token'));
-//        dd($request->server('HTTP_JWT'));
-
-        $jwt = $request->request->get('access_token');
+        $jwt = $request->input('access_token');
+        $query = $request->input('query');
 
         if ($jwt) {
             $user = AuthByToken::getUser($jwt);
-        } else {
-            return false;
-        }
 
-        if (!$user) {
+            if (!$user) {
+                return false;
+            }
+        } else {
             return false;
         }
 
@@ -59,6 +59,33 @@ class UserApiController extends Controller
         $return->surname = $user->surname;
         $return->email = $user->email;
         $return->phone_number = $user->phone_number;
+
+        if ($query) {
+            if (isset($query['orders']) && $query['orders'] == 'true') {
+                $orders = Order::where('user_id', $user->id)->with('carts.product', 'status')->get();
+
+                foreach ($orders as $id => $order) {
+                    $return->orders[$id]['id'] = $order->id;
+                    $return->orders[$id]['status'] = $order->status->name;
+                    $return->otders[$id]['items'] = $order->carts;
+                }
+            }
+
+            if (isset($query['delivery_methods']) && $query['delivery_methods'] == 'true') {
+//                dd($user->deliveryMethods);
+
+                $return->deliveryMethods = DeliveryMethodsResource::collection($user->deliveryMethods);
+            }
+
+            if (isset($query['subscriptions']) && $query['subscriptions'] == 'true') {
+                $return->subscriptions = $user->subscriptions;
+            }
+
+
+            if (isset($query['notifications']) && $query['notifications'] == 'true') {
+                // TODO: add notifications
+            }
+        }
 
         return $return;
     }

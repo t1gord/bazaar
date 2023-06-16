@@ -8,6 +8,7 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
@@ -58,5 +59,20 @@ class User extends Authenticatable
     public function orders(): HasMany
     {
         return $this->HasMany(Order::class);
+    }
+
+    public function properties(): HasMany
+    {
+        return $this->HasMany(UserProperty::class);
+    }
+
+    public function subscriptions(): BelongsToMany
+    {
+        return $this->BelongsToMany(Subscription::class);
+    }
+
+    public function deliveryMethods(): HasMany
+    {
+        return $this->HasMany(DeliveryMethod::class);
     }
 }
