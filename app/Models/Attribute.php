@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property bool $active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property string|null $mysklad_uuid
  *
  * @property Product $products
  * @property ProductsAttribute $product_id
@@ -43,7 +44,8 @@ class Attribute extends Model
         'name',
         'value',
         'filterable',
-        'active'
+        'active',
+        'mysklad_uuid'
     ];
 
     /**
