@@ -62,18 +62,35 @@ class UserApiController extends Controller
 
         if ($query) {
             if (isset($query['orders']) && $query['orders'] == 'true') {
-                $orders = Order::where('user_id', $user->id)->with('carts.product', 'status')->get();
+                $ordersQuery = Order::where('user_id', $user->id)->with('carts.product', 'status');
 
-                foreach ($orders as $id => $order) {
-                    $return->orders[$id]['id'] = $order->id;
-                    $return->orders[$id]['status'] = $order->status->name;
-                    $return->otders[$id]['items'] = $order->carts;
+                if (isset($query['orderBy'])) {
+                    $orderBy = (isset($query['orderBy']['column'])) ? $query['orderBy']['column'] : 'id';
+                    $orderDirection = (isset($query['orderBy']['direction'])) ? $query['orderBy']['direction'] : 'desc';
+
+                    $ordersQuery = $ordersQuery->orderBy($orderBy, $orderDirection);
+                }
+
+                if (isset($query['skip']) && isset($query['take'])) {
+                    $ordersQuery = $ordersQuery->skip($query['skip'])->take($query['take']);
+                }
+
+                $orders = $ordersQuery->get();
+
+                if ($orders) {
+                    $ordersData = [];
+
+                    foreach ($orders as $id => $order) {
+                        $ordersData[$id]['id'] = $order->id;
+                        $ordersData[$id]['status'] = $order->status->name;
+                        $ordersData[$id]['items'] = $order->carts;
+                    }
+
+                    $return->orders = $ordersData;
                 }
             }
 
             if (isset($query['delivery_methods']) && $query['delivery_methods'] == 'true') {
-//                dd($user->deliveryMethods);
-
                 $return->deliveryMethods = DeliveryMethodsResource::collection($user->deliveryMethods);
             }
 
@@ -97,7 +114,7 @@ class UserApiController extends Controller
     {
 
         $jwt = $request->request->get('access_token');
-        $data  = $request->request->get('data');
+        $data = $request->request->get('data');
 
         if ($jwt) {
             $user = AuthByToken::getUser($jwt);
@@ -280,8 +297,8 @@ class UserApiController extends Controller
     {
         $products = Product::whereIn('id',
             UserFavoriteProduct::where(['user_id' => session('user_id')])
-            ->pluck('product_id')
-            ->toArray()
+                ->pluck('product_id')
+                ->toArray()
         )->get();
         return $products;
     }
@@ -294,7 +311,7 @@ class UserApiController extends Controller
             if ($product) {
                 UserFavoriteProduct::firstOrCreate(
                     [
-                        'user_id' =>  session('user_id'),
+                        'user_id' => session('user_id'),
                         'product_id' => $product_id
                     ]
                 );
