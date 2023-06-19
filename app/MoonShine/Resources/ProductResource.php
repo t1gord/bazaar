@@ -55,6 +55,9 @@ class ProductResource extends Resource
                         ->hideOnIndex(),
                     Textarea::make('Описание', 'description')
                         ->hideOnIndex(),
+                    BelongsToMany::make('Свойства', 'attributes', 'name')
+                        ->valuesQuery(fn(Builder $query) => $query->where('active', true))
+                        ->hideOnIndex(),
                 ]),
 
                 Tab::make('Категория', [

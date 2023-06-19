@@ -19,12 +19,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 Route::get('getCategories', [CategoryApiController::class, 'getCategories']);
 
-// for test
-//Route::get('getCategories/{id}', [CategoryApiController::class, 'children']);
-//Route::get('getCategory/{id}', [CategoryApiController::class, 'show']);
-
 Route::get('getProducts', [ProductApiController::class, 'getProducts']);
-//Route::get('getProduct/{id}', [ProductApiController::class, 'show']);
 
 Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
@@ -33,8 +28,8 @@ Route::get('getCities', [CityApiController::class, 'getWithPagination']);
 Route::get('getPromoblock', [MainPageApiController::class, 'getPromoblocks']);
 
 Route::post('auth', [UserApiController::class, 'auth']);
-Route::post('getUser', [UserApiController::class, 'show']);
-Route::post('setUser', [UserApiController::class, 'update']);
+Route::get('user', [UserApiController::class, 'show']);
+Route::patch('user', [UserApiController::class, 'update']);
 Route::get('refreshToken', [UserApiController::class, 'refreshToken']);
 
 Route::get('cdek/countries', [CdekApiController::class, 'countries']);
@@ -44,17 +39,11 @@ Route::get('cdek/pvzs', [CdekApiController::class, 'pvzs']);
 
 Route::get('cdek/calculateProductShip', [CdekApiController::class, 'calculateProductShip']);
 
-Route::middleware([
-    'jwt.user'
-])->get('user/favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
-
-Route::middleware([
-    'jwt.user'
-])->post('user/setFavoriteProduct', [UserApiController::class, 'setFavoriteProduct']);
-
-Route::middleware([
-    'jwt.user'
-])->post('user/unsetFavoriteProduct', [UserApiController::class, 'unsetFavoriteProduct']);
+Route::middleware('jwt.user')->group(function () {
+    Route::get('user/favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
+    Route::post('user/setFavoriteProduct', [UserApiController::class, 'setFavoriteProduct']);
+    Route::post('user/unsetFavoriteProduct', [UserApiController::class, 'unsetFavoriteProduct']);
+});
 
 Route::get('order', [OrderApiController::class, 'show']); // get Order by id
 Route::put('order', [OrderApiController::class, 'store']); // add new Order from Carts
