@@ -61,7 +61,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // products_attributes & products_prices
+//        // products_attributes & products_prices
         for ($i = 1; $i <= 700; $i++) {
             if ($i <= 500) {
                 $attribute_id = rand(1, 50);
