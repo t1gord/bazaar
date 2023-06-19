@@ -18,17 +18,12 @@ class MyskladController extends Controller
 
     public function dispatchSyncProducts(Request $request)
     {
-//        Sync::products();
-//        return "ok";
-//        return "ok";
-        Product::truncate();
         SyncProducts::dispatch();
         return "ok";
     }
 
     public function dispatchSyncCategories()
     {
-        Category::truncate();
         SyncCategories::dispatch();
         return "ok";
     }

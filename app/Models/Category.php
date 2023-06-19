@@ -25,6 +25,7 @@ use Kalnoy\Nestedset\NodeTrait;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string|null $mysklad_uuid
+ * @property bool $active
  *
  * @property CategoriesMedia $media
  * @property Media $images
@@ -49,7 +50,8 @@ class Category extends Model
     protected $casts = [
         '_lft' => 'int',
         '_rgt' => 'int',
-        'parent_id' => 'int'
+        'parent_id' => 'int',
+        'active' => 'bool'
     ];
 
     protected $fillable = [
@@ -62,7 +64,8 @@ class Category extends Model
         '_lft',
         '_rgt',
         'parent_id',
-        'mysklad_uuid'
+        'mysklad_uuid',
+        'active'
     ];
 
     /**

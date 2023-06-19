@@ -32,6 +32,9 @@ class Sync {
 
     public static function categories()
     {
+        Category::where('id', '!=', 0)
+            ->update(['active' => 0]);
+
         $ms = new \Evgeek\Moysklad\MoySklad(
             credentials: [env('MYSKLAD_LOGIN'), env('MYSKLAD_PASS')],
             formatter: new \Evgeek\Moysklad\Formatters\StdClassFormat(),
@@ -59,11 +62,12 @@ class Sync {
                 $allCategories[$uuid] = [
                     "mysklad_uuid" => $uuid,
                     "name" => $name,
-                    "seo_url" => self::toSeoUrl($name)
+                    "seo_url" => self::toSeoUrl($name),
+                    "active" => 1
                 ];
             }
             $upsert = array_values($allCategories);
-            Category::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url"]);
+            Category::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url", "active"]);
             foreach ($allParentsName as $uuid2 => $parentName) {
                 $parentCategoryCategory = Category::where(['mysklad_uuid' => $uuid2])->first();
                 if ($parentCategoryCategory) {
@@ -81,7 +85,8 @@ class Sync {
                                 "mysklad_uuid" => (string)$item->id,
                                 "name" => (string)$item->name,
                                 "parent_id" => $parentCategoryCategory->id,
-                                "seo_url" => self::toSeoUrl($item->name)
+                                "seo_url" => self::toSeoUrl($item->name),
+                                "active" => 1
                             ];
                             $pathForYungChildrens[(string)$item->id] = $parentName . "/" . $item->name;
                         }
@@ -97,9 +102,9 @@ class Sync {
     {
         $upsert = array_values($array);
         if ($parent) {
-            Category::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url", "parent_id"]);
+            Category::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url", "parent_id", "active"]);
         } else {
-            Category::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url"]);
+            Category::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url", "active"]);
         }
     }
 
@@ -123,8 +128,8 @@ class Sync {
                     $parentCategory = Category::where(['mysklad_uuid' => $uuid])->first();
                     if ($parentCategory) {
                         Category::upsert([
-                            ["mysklad_uuid" => (string)$item->id, "name" => $item->name, "seo_url" => self::toSeoUrl($item->name), "parent_id" => $parentCategory->id]
-                        ], ["mysklad_uuid"], ["name", "seo_url", "parent_id"]);
+                            ["mysklad_uuid" => (string)$item->id, "name" => $item->name, "seo_url" => self::toSeoUrl($item->name), "parent_id" => $parentCategory->id, "active" => 1]
+                        ], ["mysklad_uuid"], ["name", "seo_url", "parent_id", "active"]);
                         self::updateAllChildrensCategories([$uuid => $item->pathName . "/" . $item->name]);
                     }
                 }
@@ -147,6 +152,9 @@ class Sync {
             ->product()
             ->limit($limit)
             ->get();
+
+//        dd($result->rows[0]);
+//        return 1;
 
 //        dd($result->rows[1]);
 //        return 1;
@@ -193,11 +201,17 @@ class Sync {
                                 ->where('mysklad_uuid', '<>', NULL)
                                 ->first();
                             if ($category) {
-                                ProductsCategory::where(['product_id' => $product->id])->delete();
-                                ProductsCategory::create([
+                                $product_category = ProductsCategory::create([
                                     "product_id" => $product->id,
                                     "category_id" => $category->id,
-                                ]);
+                                ])->first();
+                                if (!$product_category) {
+//                                ProductsCategory::where(['product_id' => $product->id])->delete();
+                                    ProductsCategory::create([
+                                        "product_id" => $product->id,
+                                        "category_id" => $category->id,
+                                    ]);
+                                }
                             }
                         }
                     }
@@ -210,11 +224,13 @@ class Sync {
                     'height_cm'
                 ];
                 $importantAttributesIds = Attribute::whereIn('name', $importantAttributesNames)->pluck('id')->toArray();
+                $attributesToDeleteIds = Attribute::where('mysklad_uuid', '!=', NULL)->pluck('id')->toArray();
                 foreach ($productAttributes as $product_uuid => $attributes) {
                     $product = Product::where(["mysklad_uuid" => $product_uuid])->first();
                     if ($product) {
                         ProductsAttribute::where(['product_id' => $product->id])
                             ->whereNotIn('attribute_id', $importantAttributesIds)
+                            ->whereIn('attribute_id', $attributesToDeleteIds)
                             ->delete();
                         foreach ($attributes as $attribute) {
                             $name = $attribute->name;
@@ -234,16 +250,18 @@ class Sync {
                             } else if ($name == "Не отображать на сайте") {
                                 //TODO smth maybe
                             } elseif (!in_array($name, $importantAttributesNames)) {
-                                $attribute = Attribute::where(['name' => $name, "value" => $value])->first();
-                                if (!$attribute) {
-                                    $attribute = new Attribute();
-                                    $attribute->name = $name;
-                                    $attribute->value = $value;
-                                    $attribute->save();
+                                $attributeAttributeAttribute = Attribute::where(['mysklad_uuid' => $attribute->id, "value" => $value])->first();
+//                                $attribute = Attribute::where(['name' => $name, "value" => $value])->first();
+                                if (!$attributeAttributeAttribute) {
+                                    $attributeAttributeAttribute = new Attribute();
+                                    $attributeAttributeAttribute->mysklad_uuid = $attribute->id;
+                                    $attributeAttributeAttribute->name = $name;
+                                    $attributeAttributeAttribute->value = $value;
+                                    $attributeAttributeAttribute->save();
                                 }
                                 $productAttribute = new ProductsAttribute();
                                 $productAttribute->product_id = $product->id;
-                                $productAttribute->attribute_id = $attribute->id;
+                                $productAttribute->attribute_id = $attributeAttributeAttribute->id;
                                 $productAttribute->save();
                             }
                         }
