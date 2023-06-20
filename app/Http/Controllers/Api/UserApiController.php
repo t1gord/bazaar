@@ -4,9 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Helper\JWToken;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\DeliveryMethodsResource;
+use App\Http\Resources\DeliveryMethodResource;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\UserFavoriteProduct;
 use App\Models\UsersJwtToken;
@@ -15,6 +16,7 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Illuminate\Http\Request;
 use App\Helpers\Auth\AuthByToken;
+use Illuminate\Support\Collection;
 
 class UserApiController extends Controller
 {
@@ -37,7 +39,7 @@ class UserApiController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request)
+    public function show(Request $request): string|\stdClass
     {
         $jwt = $request->input('access_token');
         $query = $request->input('query');
@@ -46,40 +48,52 @@ class UserApiController extends Controller
             $user = AuthByToken::getUser($jwt);
 
             if (!$user) {
-                return false;
+                return "false";
             }
         } else {
-            return false;
+            return "false";
         }
 
         $return = new \stdClass();
-        $return->id = $user->id;
-        $return->name = $user->name;
-        $return->last_name = $user->last_name;
-        $return->surname = $user->surname;
-        $return->email = $user->email;
-        $return->phone_number = $user->phone_number;
+        $return->user = $user;
 
         if ($query) {
             if (isset($query['orders']) && $query['orders'] == 'true') {
-                $orders = Order::where('user_id', $user->id)->with('carts.product', 'status')->get();
+                $ordersQuery = Order::where('user_id', $user->id)->with('carts.product', 'status');
 
-                foreach ($orders as $id => $order) {
-                    $return->orders[$id]['id'] = $order->id;
-                    $return->orders[$id]['status'] = $order->status->name;
-                    $return->otders[$id]['items'] = $order->carts;
+                if (isset($query['orderBy'])) {
+                    $orderBy = (isset($query['orderBy']['column'])) ? $query['orderBy']['column'] : 'id';
+                    $orderDirection = (isset($query['orderBy']['direction'])) ? $query['orderBy']['direction'] : 'desc';
+
+                    $ordersQuery = $ordersQuery->orderBy($orderBy, $orderDirection);
+                }
+
+                if (isset($query['skip']) && isset($query['take'])) {
+                    $ordersQuery = $ordersQuery->skip($query['skip'])->take($query['take']);
+                }
+
+                $orders = $ordersQuery->get();
+
+                if ($orders) {
+                    $ordersData = [];
+
+                    foreach ($orders as $id => $order) {
+                        $ordersData[$id]['id'] = $order->id;
+                        $ordersData[$id]['status'] = $order->status->name;
+                        $ordersData[$id]['items'] = $order->carts;
+                    }
+
+                    $return->orders = $ordersData;
                 }
             }
 
-            if (isset($query['delivery_methods']) && $query['delivery_methods'] == 'true') {
-//                dd($user->deliveryMethods);
-
-                $return->deliveryMethods = DeliveryMethodsResource::collection($user->deliveryMethods);
-            }
-
-            if (isset($query['subscriptions']) && $query['subscriptions'] == 'true') {
-                $return->subscriptions = $user->subscriptions;
-            }
+//            if (isset($query['delivery_methods']) && $query['delivery_methods'] == 'true') {
+//                $return->deliveryMethods = DeliveryMethodResource::collection($user->deliveryMethods);
+//            }
+//
+//            if (isset($query['subscriptions']) && $query['subscriptions'] == 'true') {
+//                $return->subscriptions = $user->subscriptions;
+//            }
 
 
             if (isset($query['notifications']) && $query['notifications'] == 'true') {
@@ -93,32 +107,40 @@ class UserApiController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request)
+    public function update(Request $request): string|\stdClass
     {
 
-        $jwt = $request->request->get('access_token');
-        $data  = $request->request->get('data');
+        $jwt = $request->input('access_token');
+        $query = $request->input('query');
 
         if ($jwt) {
             $user = AuthByToken::getUser($jwt);
         } else {
-            return false;
+            return "false";
         }
 
-        if (!$user) {
-            return false;
+        if (!$user or !$query) {
+            return "false";
         }
+
+        $data = $query['data'];
 
         if ($data) {
-            $user->name = $data['name'];
-            $user->email = $data['email'];
-            $user->last_name = $data['last_name'];
-            $user->surname = $data['surname'];
-            $user->phone_number = $data['phone_number'];
+            foreach ($data as $name => $value) {
+                if ($name == 'subscriptions') {
+                    $user->subscriptions()->sync($value);
+                } else {
+                    $user->{$name} = $value;
+                }
+            }
+
             $user->save();
         }
 
-        return collect($user);
+        $return = new \stdClass();
+        $return->user = $user;
+
+        return $return;
     }
 
 //    /**
@@ -280,8 +302,8 @@ class UserApiController extends Controller
     {
         $products = Product::whereIn('id',
             UserFavoriteProduct::where(['user_id' => session('user_id')])
-            ->pluck('product_id')
-            ->toArray()
+                ->pluck('product_id')
+                ->toArray()
         )->get();
         return $products;
     }
@@ -294,7 +316,7 @@ class UserApiController extends Controller
             if ($product) {
                 UserFavoriteProduct::firstOrCreate(
                     [
-                        'user_id' =>  session('user_id'),
+                        'user_id' => session('user_id'),
                         'product_id' => $product_id
                     ]
                 );
