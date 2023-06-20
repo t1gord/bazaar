@@ -11,7 +11,15 @@ class JwtUser
 {
     public function handle($request, Closure $next)
     {
-        $token = $_SERVER['HTTP_JWT'] ?? "";
+//        $token = $_SERVER['HTTP_JWT'] ?? "";
+
+        /** TMP. For test in Postman.
+         * TODO: remove
+         */
+        $token = $_SERVER['HTTP_AUTHORIZATION'] ?? "";
+        $token = str_replace('Bearer ', '', $token);
+        /** TODO: remove */
+
         try {
             $decoded = JWT::decode($token, new Key(env('JWT_KEY'), 'HS256'));
             $decoded_array = (array)$decoded;
