@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\Api\CartApiController;
 use App\Http\Controllers\Api\CdekApiController;
-use App\Http\Controllers\Api\DeliveryMethodsApiController;
+use App\Http\Controllers\Api\DeliveryMethodApiController;
 use App\Http\Controllers\Api\MainPageApiController;
 use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\Api\UserApiController;
@@ -34,11 +34,11 @@ Route::get('refreshToken', [UserApiController::class, 'refreshToken']);
 Route::get('user', [UserApiController::class, 'show']);
 Route::patch('user', [UserApiController::class, 'update']);
 
-Route::get('user/deliveryMethods', [DeliveryMethodsApiController::class, 'index']);
-Route::get('user/deliveryMethod', [DeliveryMethodsApiController::class, 'show']);
-Route::put('user/deliveryMethod', [DeliveryMethodsApiController::class, 'store']);
-Route::patch('user/deliveryMethod', [DeliveryMethodsApiController::class, 'update']);
-Route::post('user/deliveryMethod', [DeliveryMethodsApiController::class, 'destroy']);
+Route::get('user/deliveryMethods', [DeliveryMethodApiController::class, 'index']);
+Route::get('user/deliveryMethod', [DeliveryMethodApiController::class, 'show']);
+Route::put('user/deliveryMethod', [DeliveryMethodApiController::class, 'store']);
+Route::patch('user/deliveryMethod', [DeliveryMethodApiController::class, 'update']);
+Route::post('user/deliveryMethod', [DeliveryMethodApiController::class, 'destroy']);
 
 Route::get('cdek/countries', [CdekApiController::class, 'countries']);
 Route::get('cdek/regions', [CdekApiController::class, 'regions']);

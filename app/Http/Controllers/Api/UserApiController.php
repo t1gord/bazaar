@@ -4,9 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Helper\JWToken;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\DeliveryMethodsResource;
+use App\Http\Resources\DeliveryMethodResource;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\UserFavoriteProduct;
 use App\Models\UsersJwtToken;
@@ -15,6 +16,7 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Illuminate\Http\Request;
 use App\Helpers\Auth\AuthByToken;
+use Illuminate\Support\Collection;
 
 class UserApiController extends Controller
 {
@@ -37,7 +39,7 @@ class UserApiController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request)
+    public function show(Request $request): string|\stdClass
     {
         $jwt = $request->input('access_token');
         $query = $request->input('query');
@@ -46,19 +48,14 @@ class UserApiController extends Controller
             $user = AuthByToken::getUser($jwt);
 
             if (!$user) {
-                return false;
+                return "false";
             }
         } else {
-            return false;
+            return "false";
         }
 
         $return = new \stdClass();
-        $return->id = $user->id;
-        $return->name = $user->name;
-        $return->last_name = $user->last_name;
-        $return->surname = $user->surname;
-        $return->email = $user->email;
-        $return->phone_number = $user->phone_number;
+        $return->user = $user;
 
         if ($query) {
             if (isset($query['orders']) && $query['orders'] == 'true') {
@@ -90,13 +87,13 @@ class UserApiController extends Controller
                 }
             }
 
-            if (isset($query['delivery_methods']) && $query['delivery_methods'] == 'true') {
-                $return->deliveryMethods = DeliveryMethodsResource::collection($user->deliveryMethods);
-            }
-
-            if (isset($query['subscriptions']) && $query['subscriptions'] == 'true') {
-                $return->subscriptions = $user->subscriptions;
-            }
+//            if (isset($query['delivery_methods']) && $query['delivery_methods'] == 'true') {
+//                $return->deliveryMethods = DeliveryMethodResource::collection($user->deliveryMethods);
+//            }
+//
+//            if (isset($query['subscriptions']) && $query['subscriptions'] == 'true') {
+//                $return->subscriptions = $user->subscriptions;
+//            }
 
 
             if (isset($query['notifications']) && $query['notifications'] == 'true') {
@@ -110,32 +107,40 @@ class UserApiController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request)
+    public function update(Request $request): string|\stdClass
     {
 
-        $jwt = $request->request->get('access_token');
-        $data = $request->request->get('data');
+        $jwt = $request->input('access_token');
+        $query = $request->input('query');
 
         if ($jwt) {
             $user = AuthByToken::getUser($jwt);
         } else {
-            return false;
+            return "false";
         }
 
-        if (!$user) {
-            return false;
+        if (!$user or !$query) {
+            return "false";
         }
+
+        $data = $query['data'];
 
         if ($data) {
-            $user->name = $data['name'];
-            $user->email = $data['email'];
-            $user->last_name = $data['last_name'];
-            $user->surname = $data['surname'];
-            $user->phone_number = $data['phone_number'];
+            foreach ($data as $name => $value) {
+                if ($name == 'subscriptions') {
+                    $user->subscriptions()->sync($value);
+                } else {
+                    $user->{$name} = $value;
+                }
+            }
+
             $user->save();
         }
 
-        return collect($user);
+        $return = new \stdClass();
+        $return->user = $user;
+
+        return $return;
     }
 
 //    /**
