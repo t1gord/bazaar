@@ -41,51 +41,56 @@ class UserApiController extends Controller
      */
     public function show(Request $request): string|\stdClass
     {
-        $jwt = $request->input('access_token');
+//        $jwt = $request->input('access_token');
         $query = $request->input('query');
+//
+//        if ($jwt) {
+//            $user = AuthByToken::getUser($jwt);
+//
+//            if (!$user) {
+//                return "false";
+//            }
+//        } else {
+//            return "false";
+//        }
 
-        if ($jwt) {
-            $user = AuthByToken::getUser($jwt);
-
-            if (!$user) {
-                return "false";
-            }
-        } else {
-            return "false";
+        if (!$query or !isset($query['id'])) {
+            return false;
         }
+
+        $user = User::find($query['id']);
 
         $return = new \stdClass();
         $return->user = $user;
 
-        if ($query) {
-            if (isset($query['orders']) && $query['orders'] == 'true') {
-                $ordersQuery = Order::where('user_id', $user->id)->with('carts.product', 'status');
+        if (isset($query['orders']) && $query['orders'] == 'true') {
+            $ordersQuery = Order::where('user_id', $user->id)->with('carts.product', 'status');
 
-                if (isset($query['orderBy'])) {
-                    $orderBy = (isset($query['orderBy']['column'])) ? $query['orderBy']['column'] : 'id';
-                    $orderDirection = (isset($query['orderBy']['direction'])) ? $query['orderBy']['direction'] : 'desc';
+            if (isset($query['orderBy'])) {
+                $orderBy = (isset($query['orderBy']['column'])) ? $query['orderBy']['column'] : 'id';
+                $orderDirection = (isset($query['orderBy']['direction'])) ? $query['orderBy']['direction'] : 'desc';
 
-                    $ordersQuery = $ordersQuery->orderBy($orderBy, $orderDirection);
-                }
-
-                if (isset($query['skip']) && isset($query['take'])) {
-                    $ordersQuery = $ordersQuery->skip($query['skip'])->take($query['take']);
-                }
-
-                $orders = $ordersQuery->get();
-
-                if ($orders) {
-                    $ordersData = [];
-
-                    foreach ($orders as $id => $order) {
-                        $ordersData[$id]['id'] = $order->id;
-                        $ordersData[$id]['status'] = $order->status->name;
-                        $ordersData[$id]['items'] = $order->carts;
-                    }
-
-                    $return->orders = $ordersData;
-                }
+                $ordersQuery = $ordersQuery->orderBy($orderBy, $orderDirection);
             }
+
+            if (isset($query['skip']) && isset($query['take'])) {
+                $ordersQuery = $ordersQuery->skip($query['skip'])->take($query['take']);
+            }
+
+            $orders = $ordersQuery->get();
+
+            if ($orders) {
+                $ordersData = [];
+
+                foreach ($orders as $id => $order) {
+                    $ordersData[$id]['id'] = $order->id;
+                    $ordersData[$id]['status'] = $order->status->name;
+                    $ordersData[$id]['items'] = $order->carts;
+                }
+
+                $return->orders = $ordersData;
+            }
+        }
 
 //            if (isset($query['delivery_methods']) && $query['delivery_methods'] == 'true') {
 //                $return->deliveryMethods = DeliveryMethodResource::collection($user->deliveryMethods);
@@ -96,9 +101,8 @@ class UserApiController extends Controller
 //            }
 
 
-            if (isset($query['notifications']) && $query['notifications'] == 'true') {
-                // TODO: add notifications
-            }
+        if (isset($query['notifications']) && $query['notifications'] == 'true') {
+            // TODO: add notifications
         }
 
         return $return;
@@ -152,14 +156,12 @@ class UserApiController extends Controller
 //    }
 
 
-    public function auth(Request $request)
+    public function auth(Request $request): false|\stdClass
     {
-
         $login = $request->server('PHP_AUTH_USER');
         $pass = $request->server('PHP_AUTH_PW');
 //        $login = $request->input("login", false);
 //        $pass = $request->input("password", false);
-
 
         if (!$login || !$pass) {
             return false;

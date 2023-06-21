@@ -31,14 +31,7 @@ Route::get('getPromoblock', [MainPageApiController::class, 'getPromoblocks']);
 Route::post('auth', [UserApiController::class, 'auth']);
 Route::get('refreshToken', [UserApiController::class, 'refreshToken']);
 
-Route::get('user', [UserApiController::class, 'show']);
-Route::patch('user', [UserApiController::class, 'update']);
 
-Route::get('user/deliveryMethods', [DeliveryMethodApiController::class, 'index']);
-Route::get('user/deliveryMethod', [DeliveryMethodApiController::class, 'show']);
-Route::put('user/deliveryMethod', [DeliveryMethodApiController::class, 'store']);
-Route::patch('user/deliveryMethod', [DeliveryMethodApiController::class, 'update']);
-Route::post('user/deliveryMethod', [DeliveryMethodApiController::class, 'destroy']);
 
 Route::get('cdek/countries', [CdekApiController::class, 'countries']);
 Route::get('cdek/regions', [CdekApiController::class, 'regions']);
@@ -51,11 +44,20 @@ Route::middleware('jwt.user')->group(function () {
     Route::get('user/favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
     Route::post('user/setFavoriteProduct', [UserApiController::class, 'setFavoriteProduct']);
     Route::post('user/unsetFavoriteProduct', [UserApiController::class, 'unsetFavoriteProduct']);
-});
 
-Route::get('order', [OrderApiController::class, 'show']); // get Order by id
-Route::put('order', [OrderApiController::class, 'store']); // add new Order from Carts
-Route::patch('order', [OrderApiController::class, 'update']); // update Order by id
+    Route::get('user', [UserApiController::class, 'show']);
+    Route::patch('user', [UserApiController::class, 'update']);
+
+    Route::get('user/deliveryMethods', [DeliveryMethodApiController::class, 'index']);
+    Route::get('user/deliveryMethod', [DeliveryMethodApiController::class, 'show']);
+    Route::put('user/deliveryMethod', [DeliveryMethodApiController::class, 'store']);
+    Route::patch('user/deliveryMethod', [DeliveryMethodApiController::class, 'update']);
+    Route::post('user/deliveryMethod', [DeliveryMethodApiController::class, 'destroy']);
+
+    Route::get('order', [OrderApiController::class, 'show']); // get Order by id
+    Route::put('order', [OrderApiController::class, 'store']); // add new Order from Carts
+    Route::patch('order', [OrderApiController::class, 'update']); // update Order by id
+});
 
 Route::get('cart', [CartApiController::class, 'show']); // get Cart with items by id or session_id
 Route::put('cart', [CartApiController::class, 'store']); // add item to cart
