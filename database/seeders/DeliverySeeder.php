@@ -14,10 +14,10 @@ class DeliverySeeder extends Seeder
     public function run(): void
     {
         $data = [
-            ['name' => 'Почта России'],
-            ['name' => 'Сдэк (пункт выдачи)'],
-            ['name' => 'Курьерская доставка'],
-            ['name' => 'Деловые Линии, ПЭК, Энергие и другие ТК'],
+            ['name' => 'Почта России', 'type' => 'pochta-rf'],
+            ['name' => 'Сдэк (пункт выдачи)', 'type' => 'cdek'],
+            ['name' => 'Курьерская доставка', 'type' => 'courier'],
+            ['name' => 'Деловые Линии, ПЭК, Энергие и другие ТК', 'type' => 'other-tk'],
         ];
         Delivery::insert($data, ["name"]);
     }

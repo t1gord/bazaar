@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Delivery;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -28,21 +29,7 @@ class ProductResource extends JsonResource
             'color' => 'red',
             'colors' => [],
             'props' => [],
-            'deliveryInfo' => [
-                [
-                    'id' => '1',
-                    'type' => 'pochta-rf',
-                    'title' => 'Почта России',
-                    'value' => 'от 300 рублей'
-                ],
-                [
-                    'id' => '2',
-                    'type' => 'sdek',
-                    'title' => 'CDEK',
-                    'value' => 'от 400 рублей'
-                ],
-
-            ],
+            'deliveryInfo' => Delivery::all(), // TODO: receive delivery for selected region
             'colorCount' => 0,
             'basePrice' => $this->base_price,
 //            'discountPrice' => 0
