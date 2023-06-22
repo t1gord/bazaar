@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use \Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Class Attribute
@@ -32,7 +33,7 @@ class Cart extends Model
         return $this->BelongsTo(Order::class);
     }
 
-    public function product()
+    public function product(): HasOne
     {
         return $this->HasOne(Product::class, 'id', 'product_id');
     }

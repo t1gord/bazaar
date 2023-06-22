@@ -9,6 +9,7 @@ use App\Models\Delivery;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\BelongsTo;
+use MoonShine\Fields\Image;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
@@ -20,7 +21,7 @@ class DeliveryResource extends Resource
 {
 	public static string $model = Delivery::class;
 
-	public static string $title = 'Deliveries';
+	public static string $title = 'Типы доставки';
 
 	public function fields(): array
 	{
@@ -30,13 +31,11 @@ class DeliveryResource extends Resource
                     ID::make()->sortable(),
                     Text::make('Название', 'name')
                         ->required(),
-                    BazaarImage::make('Логотип', 'logo')
+                    Image::make('Логотип', 'logo')
                         ->dir('/images/logos')
                         ->disk('public')
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
-                        ->removable()
-                        ->multiple()
-                        ->hideOnIndex()
+                        ->removable(),
                 ])
             ]),
         ];

@@ -20,7 +20,7 @@ class SubscriptionResource extends Resource
 {
 	public static string $model = Subscription::class;
 
-	public static string $title = 'Subscriptions';
+	public static string $title = 'Виды подписок';
 
 	public function fields(): array
 	{

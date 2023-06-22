@@ -2,54 +2,75 @@
 
 namespace App\MoonShine\Resources;
 
-use App\MoonShine\Fields\BazaarImage;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Order;
 
+use MoonShine\Decorations\Block;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\BelongsTo;
-use MoonShine\Fields\Date;
-use MoonShine\Fields\Slug;
-use MoonShine\Fields\SwitchBoolean;
-use MoonShine\Fields\Text;
-use MoonShine\Fields\Textarea;
+use MoonShine\Fields\HasMany;
+use MoonShine\Fields\HasOne;
+use MoonShine\Fields\NoInput;
 use MoonShine\Resources\Resource;
 use MoonShine\Fields\ID;
 use MoonShine\Actions\FiltersAction;
 
 class OrderResource extends Resource
 {
-	public static string $model = Order::class;
+    public static string $model = Order::class;
 
-	public static string $title = 'Orders';
+    public static string $title = 'Заказы';
 
-	public function fields(): array
-	{
+    public function fields(): array
+    {
         return [
             Tabs::make([
-                Tab::make('Основные настройки', [
+                Tab::make('Основные данные', [
                     ID::make()->sortable(),
-                    BelongsTo::make('Пользователь', 'user_id', 'User'),
-                    BelongsTo::make('Способ оплаты', 'payment_method_id', 'PaymentMethod'),
-                    BelongsTo::make('Способ доставки', 'delivery_method_id', 'DeliveryMethod'),
-                    SwitchBoolean::make('Статус', 'status_id')
-                        ->onValue(1)
-                        ->offValue(0),
-                    Date::make('Создан', 'created_at')
-                        ->withTime(),
-                    Date::make('Обновлен', 'updated_at')
-                        ->withTime(),
-                    Date::make('Удален', 'deleted_at')
-                        ->withTime()
+                    BelongsTo::make(
+                        'Пользователь',
+                        'user_id',
+                        fn($item) => "$item->id. $item->name $item->last_name $item->surname"
+                    )
+                        ->disabled(),
+                    Block::make('', [
+                        NoInput::make('Способ доставки', 'delivery_method_id', fn($item) => "&laquo;{$item->deliveryMethod->delivery->name}&raquo;<br><br>
+ Адрес: <br>г. {$item->deliveryMethod->city}, ул. {$item->deliveryMethod->street}, д. {$item->deliveryMethod->house}, кв. {$item->deliveryMethod->flat} <br><br>
+ Комментарий: <br>{$item->deliveryMethod->comment} <br><br>
+Имя: {$item->deliveryMethod->user_name}, <br>Телефон: {$item->deliveryMethod->user_phone}, <br>Email: {$item->deliveryMethod->user_email}, <br>ИНН: {$item->deliveryMethod->user_inn} <br><br>
+Пункт выдачи: {$item->deliveryMethod->issuing_point_id}")
+                            ->hideOnIndex(),
+                    ]),
+                    BelongsTo::make('Статус', 'status', 'name'),
+                    BelongsTo::make('Способ доставки', 'delivery_method_id', fn($item) => "{$item->delivery->name}")
+                        ->hideOnCreate()
+                        ->hideOnDetail()
+                        ->hideOnForm()
+                        ->hideOnUpdate(),
+                    NoInput::make('Создан', 'created_at'),
+                    NoInput::make('Обновлен', 'updated_at'),
+                    NoInput::make('Удален', 'deleted_at')
+                        ->nullable(),
+                ]),
+
+                Tab::make('Товары', [
+                    NoInput::make('', 'cart_id', function ($item) {
+                        echo "<table><thead style='border-bottom: 1px solid'><td>id</td><td>Название</td><td>Цена, руб</td><td>Количество, м</td></thead>";
+                        foreach ($item->carts as $cart) {
+                            echo "<tr><td>{$cart->product->id}</td><td>{$cart->product->name}</td><td>{$cart->product->base_price}</td><td>{$cart->quantity}</td></tr>";
+                        }
+                        echo "</table>";
+                    })
+                        ->hideOnIndex(),
                 ]),
             ])
         ];
-	}
+    }
 
-	public function rules(Model $item): array
-	{
-	    return [];
+    public function rules(Model $item): array
+    {
+        return [];
     }
 
     public function search(): array
