@@ -4,8 +4,13 @@ namespace App\Providers;
 
 use App\MoonShine\Resources\CategoryResource;
 use App\MoonShine\Resources\CityResource;
+use App\MoonShine\Resources\DeliveryResource;
+use App\MoonShine\Resources\OrderResource;
+use App\MoonShine\Resources\PaymentMethodResource;
 use App\MoonShine\Resources\ProductResource;
 use App\MoonShine\Resources\SliderMainResource;
+use App\MoonShine\Resources\SubscriptionResource;
+use App\MoonShine\Resources\UserResource;
 use Illuminate\Support\ServiceProvider;
 use MoonShine\MoonShine;
 use MoonShine\Menu\MenuGroup;
@@ -25,19 +30,40 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('moonshine::ui.resource.role_title', new MoonShineUserRoleResource())
                     ->translatable()
                     ->icon('bookmark'),
+                MenuItem::make('Пользователи', new UserResource())
+                    ->translatable()
+                    ->icon('heroicons.users'),
+                MenuItem::make('Города', new CityResource())
+                    ->translatable()
+                    ->icon('heroicons.map-pin'),
+                MenuItem::make('Подписки', new SubscriptionResource())
+                    ->translatable()
+                    ->icon('heroicons.pencil-square'),
+                MenuItem::make('Способы оплаты', new PaymentMethodResource())
+                    ->translatable()
+                    ->icon('heroicons.currency-dollar'),
+            ])->translatable(),
+
+            MenuGroup::make('Информационные блоки', [
+                MenuItem::make('Слайдеры на главной', new SliderMainResource())
+                    ->translatable()
+                    ->icon('heroicons.cog-6-tooth'),
+            ]),
+
+            MenuGroup::make('Интернет-магазин', [
                 MenuItem::make('Категории', new CategoryResource())
                     ->translatable()
                     ->icon('heroicons.folder'),
                 MenuItem::make('Товары', new ProductResource())
                     ->translatable()
+                    ->icon('heroicons.document'),
+                MenuItem::make('Заказы', new OrderResource())
+                    ->translatable()
                     ->icon('heroicons.shopping-cart'),
-                MenuItem::make('Города', new CityResource())
+                MenuItem::make('Типы доставки', new DeliveryResource())
                     ->translatable()
-                    ->icon('heroicons.map-pin'),
-                MenuItem::make('Слайдеры на главной', new SliderMainResource())
-                    ->translatable()
-                    ->icon('heroicons.map-pin'),
-            ])->translatable(),
+                    ->icon('heroicons.truck'),
+            ]),
 
             MenuItem::make('Documentation', 'https://laravel.com')
                 ->badge(fn() => 'Check'),

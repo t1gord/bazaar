@@ -2,7 +2,7 @@
 
 namespace App\MoonShine\Resources;
 
-use App\MoonShine\Fields\BazaarImage;
+use MoonShine\Fields\SwitchBoolean;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
 
@@ -12,6 +12,7 @@ use MoonShine\Fields\BelongsTo;
 use MoonShine\Fields\Date;
 use MoonShine\Fields\Email;
 use MoonShine\Fields\Phone;
+use MoonShine\Fields\Select;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
@@ -23,7 +24,9 @@ class UserResource extends Resource
 {
 	public static string $model = User::class;
 
-	public static string $title = 'Users';
+	public static string $title = 'Пользователи';
+
+    public string $titleField = 'name';
 
 	public function fields(): array
 	{
@@ -31,16 +34,24 @@ class UserResource extends Resource
             Tabs::make([
                 Tab::make('Основные настройки', [
                     ID::make()->sortable(),
-                    Text::make('Логин', 'name')
+                    Email::make('Почта (логин)', 'email')
                         ->required(),
-                    Text::make('Фамилия', 'surname')
+                    Text::make('Имя', 'name')
                         ->required(),
-                    Email::make('Почта', 'email'),
-                    Phone::make('Номер телефона', 'phone_number'),
+                    Text::make('Отчество', 'last_name'),
+                    Text::make('Фамилия', 'surname'),
+                    Phone::make('Номер телефона', 'phone_number')
+                        ->hideOnIndex(),
                     Date::make('Создан', 'created_at')
-                        ->withTime(),
+                        ->withTime()
+                        ->hideOnIndex(),
                     Date::make('Обновлен', 'updated_at')
                         ->withTime()
+                        ->hideOnIndex(),
+                    SwitchBoolean::make('Юр. лицо', 'type')
+                        ->autoUpdate(false)
+                        ->onValue(1)
+                        ->offValue(0),
                 ])
             ])
         ];
