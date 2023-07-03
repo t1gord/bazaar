@@ -9,8 +9,6 @@ use MoonShine\Decorations\Block;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\BelongsTo;
-use MoonShine\Fields\HasMany;
-use MoonShine\Fields\HasOne;
 use MoonShine\Fields\NoInput;
 use MoonShine\Resources\Resource;
 use MoonShine\Fields\ID;
