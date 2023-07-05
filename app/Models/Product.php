@@ -6,8 +6,9 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use \Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use \Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Laravel\Scout\Searchable;
 
 
 /**
@@ -39,6 +40,7 @@ use \Illuminate\Database\Eloquent\Relations\HasOne;
 class Product extends Model
 {
     use HasFactory;
+    use Searchable;
 
     /**
      * Таблица БД, ассоциированная с моделью.
@@ -61,6 +63,23 @@ class Product extends Model
         'base_price',
         'mysklad_uuid'
     ];
+
+
+    public function searchableAs(): string
+    {
+        return 'product_index';
+    }
+
+
+    public function toSearchableArray(): array
+    {
+        return [
+            'id' => (int) $this->id,
+            'name' => $this->name,
+            'description' => $this->description,
+            'base_price' => (float) $this->base_price,
+        ];
+    }
 
 
     /**

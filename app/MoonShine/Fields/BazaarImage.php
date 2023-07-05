@@ -65,7 +65,7 @@ final class BazaarImage extends File
         // новый список изображений
         $newImages = request(
             'hidden_id_' . $this->nameDot(),
-            $this->getDefault() ?? old('hidden_id_' . $this->nameDot(), false)
+            old('hidden_id_' . $this->nameDot(), false)
         );
         if (!$newImages) {
             $newImages = [];
@@ -78,7 +78,7 @@ final class BazaarImage extends File
         if (!empty($toDelete)) {
             ImagesController::delete($item, $toDelete, $oldImages);
         }
-        
+
         if (request()->files->get('images')) {
             ImagesController::add($item, request()->files->get('images'), $folder);
         }
