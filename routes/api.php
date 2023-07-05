@@ -8,10 +8,11 @@ use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\Api\UserApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use \App\Http\Controllers\Api\MyskladController;
+use App\Http\Controllers\Api\MyskladController;
 use App\Http\Controllers\Api\CityApiController;
 use App\Http\Controllers\Api\CategoryApiController;
-use \App\Http\Controllers\Api\ProductApiController;
+use App\Http\Controllers\Api\ProductApiController;
+use App\Models\Product;
 
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
@@ -61,3 +62,5 @@ Route::middleware('jwt.user')->group(function () {
 
 Route::get('cart', [CartApiController::class, 'show']); // get Cart with items by id or session_id
 Route::put('cart', [CartApiController::class, 'store']); // add item to cart
+
+Route::get('search', [ProductApiController::class, 'search']);

@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
-use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
-use \Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ProductApiController extends Controller
 {
@@ -144,5 +144,33 @@ class ProductApiController extends Controller
         }
 
         return $makeHidden;
+    }
+
+
+    public function search(Request $request)
+    {
+        $query = $request->input('query');
+
+        if (!$query or !isset($query['q'])) {
+            return 'false';
+        }
+
+        $queryBuilder = Product::search($query['q']);
+
+        if (isset($query['exact_match']))
+            $queryBuilder = $queryBuilder->where($query['exact_match'], $query['q']);
+
+        if (isset($query['paginate'])) {
+            if (isset($query['page'])) {
+                return ProductResource::collection(
+                    $queryBuilder->paginate((int)$query['paginate'], 'page', (int)$query['page'])
+                );
+            }
+
+            return ProductResource::collection($queryBuilder->paginate((int)$query['paginate']));
+        }
+
+        return ProductResource::collection($queryBuilder->get());
+
     }
 }

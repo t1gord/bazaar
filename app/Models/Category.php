@@ -40,6 +40,7 @@ class Category extends Model
 {
     use HasFactory;
     use NodeTrait;
+
     /**
      * Таблица БД, ассоциированная с моделью.
      *
@@ -67,6 +68,8 @@ class Category extends Model
         'mysklad_uuid',
         'active'
     ];
+
+
 
     /**
      * Получить id медиафайлов категории.
