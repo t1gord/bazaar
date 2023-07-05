@@ -3,4 +3,9 @@
 <p>Установка Scout <a href="https://laravel.su/docs/8.x/scout#installation">https://laravel.su/docs/8.x/scout#installation</a></p>
 <p>Установка MeiliSearch <a href="https://laravel.su/docs/8.x/scout#meilisearch">https://laravel.su/docs/8.x/scout#meilisearch</a></p>
 
+<p>После установки MeiliSearch выполнить в консоли 2 команды:</p>
+
+- `php artisan scout:sync-index-settings` - применить настройки индексации
+- `php artisan scout:import "App\Models\Product"` - добавить в индекс уже имеющиеся экземпляры модели
+
 Чтобы заработал драйвер MeiliSearch, необходимо предварительно скачать его последнюю версию https://github.com/meilisearch/meilisearch/releases и затем запустить его на локальной машине или на сервере.
