@@ -11,9 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('promoblock_main', function (Blueprint $table) {
+        Schema::create('main_promo_blocks', function (Blueprint $table) {
             $table->id();
-            $table->string('title')->nullable(false);
+            $table->string('title');
+            $table->boolean('active')->default(true);
         });
     }
 
@@ -22,6 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('promoblock_main');
+        Schema::dropIfExists('main_promo_blocks');
     }
 };

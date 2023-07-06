@@ -5,10 +5,11 @@ namespace App\Providers;
 use App\MoonShine\Resources\CategoryResource;
 use App\MoonShine\Resources\CityResource;
 use App\MoonShine\Resources\DeliveryResource;
+use App\MoonShine\Resources\MainPromoBlockResource;
 use App\MoonShine\Resources\OrderResource;
 use App\MoonShine\Resources\PaymentMethodResource;
 use App\MoonShine\Resources\ProductResource;
-use App\MoonShine\Resources\SliderMainResource;
+use App\MoonShine\Resources\MainSliderResource;
 use App\MoonShine\Resources\SubscriptionResource;
 use App\MoonShine\Resources\UserResource;
 use Illuminate\Support\ServiceProvider;
@@ -45,7 +46,10 @@ class MoonShineServiceProvider extends ServiceProvider
             ])->translatable(),
 
             MenuGroup::make('Информационные блоки', [
-                MenuItem::make('Слайдеры на главной', new SliderMainResource())
+                MenuItem::make('Промо-блоки на главной', new MainPromoBlockResource())
+                    ->translatable()
+                    ->icon('heroicons.cog-6-tooth'),
+                MenuItem::make('Слайдеры на главной', new MainSliderResource())
                     ->translatable()
                     ->icon('heroicons.cog-6-tooth'),
             ]),
@@ -65,8 +69,6 @@ class MoonShineServiceProvider extends ServiceProvider
                     ->icon('heroicons.truck'),
             ]),
 
-            MenuItem::make('Documentation', 'https://laravel.com')
-                ->badge(fn() => 'Check'),
         ]);
     }
 }

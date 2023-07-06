@@ -11,12 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('slider_main', function (Blueprint $table) {
+        Schema::create('main_sliders', function (Blueprint $table) {
             $table->id();
             $table->string("header")->nullable(false);
             $table->string("subheader")->nullable();
             $table->string("image")->nullable(false);
             $table->string("link")->nullable();
+            $table->foreignId('promo_block_id')
+                ->nullable()
+                ->constrained('main_promo_blocks')
+                ->onUpdate('cascade')
+                ->onDelete('cascade');
         });
     }
 
@@ -25,6 +30,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('slider_main');
+        Schema::dropIfExists('main_sliders');
     }
 };
