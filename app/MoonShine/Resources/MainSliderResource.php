@@ -2,19 +2,18 @@
 
 namespace App\MoonShine\Resources;
 
-use App\Models\SliderMain;
+use App\Models\MainSlider;
 use Illuminate\Database\Eloquent\Model;
-
-use MoonShine\Decorations\Tab;
-use MoonShine\Decorations\Tabs;
+use MoonShine\Fields\BelongsTo;
+use MoonShine\Fields\Image;
 use MoonShine\Fields\Text;
 use MoonShine\Resources\Resource;
 use MoonShine\Fields\ID;
 use MoonShine\Actions\FiltersAction;
 
-class SliderMainResource extends Resource
+class MainSliderResource extends Resource
 {
-    public static string $model = SliderMain::class;
+    public static string $model = MainSlider::class;
 
     public static string $title = 'Слайдеры на главной';
 
@@ -22,19 +21,23 @@ class SliderMainResource extends Resource
 
     public static string $orderType = 'ASC';
 
-    protected string $routeAfterSave = 'show';
+    protected string $routeAfterSave = 'index';
 
     public function fields(): array
     {
         return [
-            Tabs::make([
-                Tab::make('Основные настройки', [
-                    ID::make()
-                        ->sortable(),
-                    Text::make('Заголовок', 'header')
-                        ->required()
-                ])
-            ]),
+            ID::make()
+                ->sortable(),
+            Text::make('Заголовок', 'header')
+                ->required(),
+            Text::make('Подзаголовок', 'subheader'),
+            Image::make('Слайд', 'image')
+                ->dir('/images/catalog')
+                ->disk('public')
+                ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
+                ->removable(),
+            Text::make('Ссылка', 'link'),
+            BelongsTo::make('Промо-блок', 'promoBlock', 'title')
         ];
     }
 
