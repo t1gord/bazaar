@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\PromoblockMain;
+use App\Models\MainPromoBlock;
 use Illuminate\Http\Request;
 
 class MainPageApiController extends Controller
@@ -50,7 +50,7 @@ class MainPageApiController extends Controller
     public function getPromoblocks(Request $request)
     {
         $result = new \stdClass();
-        $promoBlock = PromoblockMain::where('id', '<>', 0)->first();
+        $promoBlock = MainPromoBlock::where('id', '<>', 0)->first();
         if ($promoBlock) {
             $result->title = $promoBlock->title;
             $result->slider = [];
