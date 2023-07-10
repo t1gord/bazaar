@@ -13,12 +13,12 @@ class DeliveryMethodApiController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): string|AnonymousResourceCollection
+    public function index(Request $request): false|AnonymousResourceCollection
     {
         $query = $request->input('query');
 
         if (!$query) {
-            return "false";
+            return false;
         }
 
         return DeliveryMethodResource::collection(DeliveryMethod::where('user_id', $query['user_id'])->get());
@@ -35,7 +35,7 @@ class DeliveryMethodApiController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request): string|\stdClass
+    public function store(Request $request): false|\stdClass
     {
         $query = $request->input('query');
 
@@ -55,18 +55,18 @@ class DeliveryMethodApiController extends Controller
             return $return;
         }
 
-        return "false";
+        return false;
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Request $request): AnonymousResourceCollection|string
+    public function show(Request $request): false|AnonymousResourceCollection
     {
         $query = $request->input('query');
 
         if (!$query or !isset($query['id'])) {
-            return "false";
+            return false;
         }
 
 //        $deliveryMethod = DeliveryMethod::where('id', $query['id'])->get();
@@ -75,7 +75,7 @@ class DeliveryMethodApiController extends Controller
         if ($deliveryMethod)
             return DeliveryMethodResource::collection($deliveryMethod);
 
-        return "false";
+        return false;
     }
 
     /**
@@ -94,7 +94,7 @@ class DeliveryMethodApiController extends Controller
         $query = $request->input('query');
 
         if (!$query or !isset($query['id'])) {
-            return "false";
+            return false;
         }
 
         $deliveryMethod = DeliveryMethod::where('id', $query['id'])->first();
@@ -109,18 +109,18 @@ class DeliveryMethodApiController extends Controller
             return $deliveryMethod;
         }
 
-        return "false";
+        return false;
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request): string
+    public function destroy(Request $request): false|string
     {
         $query = $request->input('query');
 
         if (!$query) {
-            return "false";
+            return false;
         }
 
         if (isset($query['id'])) {
@@ -133,6 +133,6 @@ class DeliveryMethodApiController extends Controller
             }
         }
 
-        return "false";
+        return false;
     }
 }

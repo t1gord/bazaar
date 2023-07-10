@@ -39,7 +39,7 @@ class UserApiController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request): string|\stdClass
+    public function show(Request $request): false|\stdClass
     {
 //        $jwt = $request->input('access_token');
         $query = $request->input('query');
@@ -48,10 +48,10 @@ class UserApiController extends Controller
 //            $user = AuthByToken::getUser($jwt);
 //
 //            if (!$user) {
-//                return "false";
+//                return false;
 //            }
 //        } else {
-//            return "false";
+//            return false;
 //        }
 
         if (!$query or !isset($query['id'])) {
@@ -63,7 +63,7 @@ class UserApiController extends Controller
         $return = new \stdClass();
         $return->user = $user;
 
-        if (isset($query['orders']) && $query['orders'] == 'true') {
+        if (isset($query['orders']) && $query['orders'] == true) {
             $ordersQuery = Order::where('user_id', $user->id)->with('carts.product', 'status');
 
             if (isset($query['orderBy'])) {
@@ -92,16 +92,16 @@ class UserApiController extends Controller
             }
         }
 
-//            if (isset($query['delivery_methods']) && $query['delivery_methods'] == 'true') {
+//            if (isset($query['delivery_methods']) && $query['delivery_methods'] == true) {
 //                $return->deliveryMethods = DeliveryMethodResource::collection($user->deliveryMethods);
 //            }
 //
-//            if (isset($query['subscriptions']) && $query['subscriptions'] == 'true') {
+//            if (isset($query['subscriptions']) && $query['subscriptions'] == true) {
 //                $return->subscriptions = $user->subscriptions;
 //            }
 
 
-        if (isset($query['notifications']) && $query['notifications'] == 'true') {
+        if (isset($query['notifications']) && $query['notifications'] == true) {
             // TODO: add notifications
         }
 
@@ -111,7 +111,7 @@ class UserApiController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request): string|\stdClass
+    public function update(Request $request): false|\stdClass
     {
 
         $jwt = $request->input('access_token');
@@ -120,11 +120,11 @@ class UserApiController extends Controller
         if ($jwt) {
             $user = AuthByToken::getUser($jwt);
         } else {
-            return "false";
+            return false;
         }
 
         if (!$user or !$query) {
-            return "false";
+            return false;
         }
 
         $data = $query['data'];
@@ -227,7 +227,7 @@ class UserApiController extends Controller
         return $return;
     }
 
-    public function refreshToken(Request $request)
+    public function refreshToken(Request $request): false|\stdClass
     {
         $token = $_SERVER['HTTP_JWT'] ?? "";
         try {
@@ -291,26 +291,25 @@ class UserApiController extends Controller
 
                     return $return;
                 } else {
-                    return "false";
+                    return false;
                 }
             }
-            return "false";
+            return false;
         } catch (\Exception $e) {
-            return "false";
+            return false;
         }
     }
 
     public function getFavoriteProducts(Request $request)
     {
-        $products = Product::whereIn('id',
+        return Product::whereIn('id',
             UserFavoriteProduct::where(['user_id' => session('user_id')])
                 ->pluck('product_id')
                 ->toArray()
         )->get();
-        return $products;
     }
 
-    public function setFavoriteProduct(Request $request)
+    public function setFavoriteProduct(Request $request): bool
     {
         $product_id = $request->input('product_id', false);
         if ($product_id) {
@@ -322,16 +321,16 @@ class UserApiController extends Controller
                         'product_id' => $product_id
                     ]
                 );
-                return "true";
+                return true;
             } else {
-                return "false";
+                return false;
             }
         } else {
-            return "false";
+            return false;
         }
     }
 
-    public function unsetFavoriteProduct(Request $request)
+    public function unsetFavoriteProduct(Request $request): bool
     {
         $product_id = $request->input('product_id', false);
         if ($product_id) {
@@ -341,12 +340,12 @@ class UserApiController extends Controller
                     'user_id' => session('user_id'),
                     'product_id' => $product_id
                 ])->delete();
-                return "true";
+                return true;
             } else {
-                return "false";
+                return false;
             }
         } else {
-            return "false";
+            return false;
         }
     }
 }
