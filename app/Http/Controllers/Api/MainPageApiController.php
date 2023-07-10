@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\MainPromoBlock;
+use App\Models\MenuPromoBlock;
 use Illuminate\Http\Request;
 
 class MainPageApiController extends Controller
@@ -47,7 +48,7 @@ class MainPageApiController extends Controller
 //    {
 //        //
 //    }
-    public function getPromoblock(Request $request): false|string|\stdClass
+    public function getPromoblock(Request $request): false|\stdClass
     {
         $query = $request['query'];
 
@@ -55,13 +56,25 @@ class MainPageApiController extends Controller
             return false;
 
         $result = new \stdClass();
-        $promoBlock = MainPromoBlock::where('id', '<>', 0)->first();
+
+        if ($query['type'] === 'main') {
+            $promoBlock = MainPromoBlock::where('active', true)->first();
+        } elseif($query['type'] === 'menu') {
+            $promoBlock = MenuPromoBlock::where('active', true)->first();
+        } else {
+            $promoBlock = false;
+        }
+
+
         if ($promoBlock) {
             $result->title = $promoBlock->title;
             $result->slider = [];
-            foreach ($promoBlock->slider_mains as $slider) {
+            foreach ($promoBlock->sliders as $slider) {
                 $outSlider = new \stdClass();
                 $outSlider->image = $slider->image;
+                if ($query['type'] === 'main') {
+                    $outSlider->image_mobile = $slider->image_mobile;
+                }
                 $outSlider->title = $slider->header;
                 $outSlider->link = $slider->link;
                 $outSlider->tag = $slider->subheader;
@@ -69,6 +82,7 @@ class MainPageApiController extends Controller
             }
             return $result;
         }
-        return 'ok';
+
+        return false;
     }
 }

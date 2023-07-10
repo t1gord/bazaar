@@ -6,12 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Class SliderMain
+ * Class MainSlider
  *
  * @property int $id
  * @property string $header
  * @property string|null $subheader
  * @property string $image
+ * @property string image_mobile
  * @property string|null $link
  * @property int|null $promo_block_id
  *
@@ -29,6 +30,7 @@ class MainSlider extends Model
         'header',
         'subheader',
         'image',
+        'image_mobile',
         'link',
         'promo_block_id'
     ];

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string("header")->nullable(false);
             $table->string("subheader")->nullable();
             $table->string("image")->nullable(false);
+            $table->string("image_mobile")->nullable(false);
             $table->string("link")->nullable();
             $table->foreignId('promo_block_id')
                 ->nullable()
