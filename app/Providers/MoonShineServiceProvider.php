@@ -6,10 +6,12 @@ use App\MoonShine\Resources\CategoryResource;
 use App\MoonShine\Resources\CityResource;
 use App\MoonShine\Resources\DeliveryResource;
 use App\MoonShine\Resources\MainPromoBlockResource;
+use App\MoonShine\Resources\MenuPromoBlockResource;
 use App\MoonShine\Resources\OrderResource;
 use App\MoonShine\Resources\PaymentMethodResource;
 use App\MoonShine\Resources\ProductResource;
 use App\MoonShine\Resources\MainSliderResource;
+use App\MoonShine\Resources\MenuSliderResource;
 use App\MoonShine\Resources\SubscriptionResource;
 use App\MoonShine\Resources\UserResource;
 use Illuminate\Support\ServiceProvider;
@@ -46,12 +48,19 @@ class MoonShineServiceProvider extends ServiceProvider
             ])->translatable(),
 
             MenuGroup::make('Информационные блоки', [
-                MenuItem::make('Промо-блоки на главной', new MainPromoBlockResource())
+                MenuItem::make('Промо-блоки для главной', new MainPromoBlockResource())
                     ->translatable()
                     ->icon('heroicons.cog-6-tooth'),
-                MenuItem::make('Слайдеры на главной', new MainSliderResource())
+                MenuItem::make('Промо-блоки для меню', new MenuPromoBlockResource())
                     ->translatable()
                     ->icon('heroicons.cog-6-tooth'),
+                MenuItem::make('Слайдеры для главной', new MainSliderResource())
+                    ->translatable()
+                    ->icon('heroicons.photo'),
+                MenuItem::make('Слайдеры для меню', new MenuSliderResource())
+                    ->translatable()
+                    ->icon('heroicons.photo'),
+
             ]),
 
             MenuGroup::make('Интернет-магазин', [

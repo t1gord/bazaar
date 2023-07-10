@@ -15,7 +15,7 @@ class MainSliderResource extends Resource
 {
     public static string $model = MainSlider::class;
 
-    public static string $title = 'Слайдеры на главной';
+    public static string $title = 'Слайдеры для главной';
 
     public string $titleField = 'header';
 
@@ -30,14 +30,20 @@ class MainSliderResource extends Resource
                 ->sortable(),
             Text::make('Заголовок', 'header')
                 ->required(),
-            Text::make('Подзаголовок', 'subheader'),
-            Image::make('Слайд', 'image')
+            Text::make('Тег', 'subheader'),
+            Image::make('Слайд для десктопа', 'image')
+                ->dir('/images/catalog')
+                ->disk('public')
+                ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
+                ->removable(),
+            Image::make('Слайд для мобильной версии', 'image_mobile')
                 ->dir('/images/catalog')
                 ->disk('public')
                 ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
                 ->removable(),
             Text::make('Ссылка', 'link'),
             BelongsTo::make('Промо-блок', 'promoBlock', 'title')
+                ->nullable()
         ];
     }
 

@@ -15,7 +15,7 @@ class MainPromoBlockResource extends Resource
 {
 	public static string $model = MainPromoBlock::class;
 
-	public static string $title = 'Промо-блоки на главной';
+	public static string $title = 'Промо-блоки для главной';
 
     public string $titleField = 'title';
 
