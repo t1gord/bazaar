@@ -47,8 +47,13 @@ class MainPageApiController extends Controller
 //    {
 //        //
 //    }
-    public function getPromoblocks(Request $request)
+    public function getPromoblock(Request $request): false|string|\stdClass
     {
+        $query = $request['query'];
+
+        if (!$query)
+            return false;
+
         $result = new \stdClass();
         $promoBlock = MainPromoBlock::where('id', '<>', 0)->first();
         if ($promoBlock) {

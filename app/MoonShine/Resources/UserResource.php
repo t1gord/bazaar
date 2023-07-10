@@ -2,6 +2,8 @@
 
 namespace App\MoonShine\Resources;
 
+use App\MoonShine\Fields\BazaarSwitchBoolean;
+use MoonShine\Fields\NoInput;
 use MoonShine\Fields\SwitchBoolean;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
@@ -19,6 +21,7 @@ use MoonShine\Fields\Textarea;
 use MoonShine\Resources\Resource;
 use MoonShine\Fields\ID;
 use MoonShine\Actions\FiltersAction;
+use function Clue\StreamFilter\fun;
 
 class UserResource extends Resource
 {
@@ -48,7 +51,7 @@ class UserResource extends Resource
                     Date::make('Обновлен', 'updated_at')
                         ->withTime()
                         ->hideOnIndex(),
-                    SwitchBoolean::make('Юр. лицо', 'type')
+                    BazaarSwitchBoolean::make('Тип', 'type')
                         ->autoUpdate(false)
                         ->onValue(1)
                         ->offValue(0),

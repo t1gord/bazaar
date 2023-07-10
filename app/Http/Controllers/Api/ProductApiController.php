@@ -66,7 +66,7 @@ class ProductApiController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id, $pick)
+    public function show(string $id, $pick): AnonymousResourceCollection
     {
         $query = Product::query()
             ->where('id', $id);
@@ -107,7 +107,7 @@ class ProductApiController extends Controller
     /**
      * Make response for Api-request from Front-end
      */
-    public function getProducts(Request $request)
+    public function getProducts(Request $request): AnonymousResourceCollection
     {
         $query = $request->input('query', false);
         $pick = $request->input('pick', false);
@@ -131,13 +131,13 @@ class ProductApiController extends Controller
     {
         $makeHidden = [];
 
-        if (!isset($pick['images']) or $pick['images'] !== 'false') {
+        if (!isset($pick['images']) or $pick['images'] !== false) {
             $query->with('images');
         }
 
         if ($pick && is_array($pick)) {
             foreach ($pick as $col => $value) {
-                if ($value === 'false') {
+                if ($value === false) {
                     $makeHidden[] = $col;
                 }
             }
@@ -147,12 +147,12 @@ class ProductApiController extends Controller
     }
 
 
-    public function search(Request $request)
+    public function search(Request $request): false|AnonymousResourceCollection
     {
         $query = $request->input('query');
 
         if (!$query or !isset($query['q'])) {
-            return 'false';
+            return false;
         }
 
         $queryBuilder = Product::search($query['q']);

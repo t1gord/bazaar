@@ -124,7 +124,7 @@ class CategoryApiController extends Controller
             } else {
                 $response = $this->show($query['id'], $pick);
 
-                if (isset($pick['categories']) && $pick['categories'] !== 'false') {
+                if (isset($pick['categories']) && $pick['categories'] !== false) {
                     $children = $this->children($query['id'], $pick['categories']);
                     $response = $response->put('categories', $children);
                 }
@@ -141,21 +141,21 @@ class CategoryApiController extends Controller
     {
         $makeHidden = [];
 
-        if (!isset($pick['images']) or $pick['images'] !== 'false') {
+        if (!isset($pick['images']) or $pick['images'] !== false) {
             $query->with('images');
         }
 
-        if (!isset($pick['products']) or $pick['products'] !== 'false') {
+        if (!isset($pick['products']) or $pick['products'] !== false) {
             $query->with('products');
         }
 
-        if (!isset($pick['productsCount']) or $pick['productsCount'] !== 'false') {
+        if (!isset($pick['productsCount']) or $pick['productsCount'] !== false) {
             $query->withCount('products');
         }
 
         if ($pick && is_array($pick)) {
             foreach ($pick as $col => $value) {
-                if ($value === 'false') {
+                if ($value === false) {
                     $makeHidden[] = $col;
                 }
             }
