@@ -54,9 +54,17 @@ class OrderResource extends Resource
 
                 Tab::make('Товары', [
                     NoInput::make('', 'cart_id', function ($item) {
-                        echo "<table><thead style='border-bottom: 1px solid'><td>id</td><td>Название</td><td>Цена, руб</td><td>Количество, м</td></thead>";
+                        echo "<table><thead style='border-bottom: 1px solid'><td>id</td><td>Название</td><td>Изображение</td><td>Цена, руб</td><td>Количество, м</td></thead>";
                         foreach ($item->carts as $cart) {
-                            echo "<tr><td>{$cart->product->id}</td><td>{$cart->product->name}</td><td>{$cart->product->base_price}</td><td>{$cart->quantity}</td></tr>";
+
+                            $images = $cart->product->images->first();
+                            if ($images) {
+                                $productImg = '<img src="/storage' . $images->image_path . '" style="padding: 4px;width:70px;margin: 0 auto;" />';
+                            } else {
+                                $productImg = '';
+                            }
+
+                            echo "<tr style='border-bottom:1px lightgray dotted'><td>{$cart->product->id}</td><td>{$cart->product->name}</td><td>{$productImg}</td><td>{$cart->product->base_price}</td><td>{$cart->quantity}</td></tr>";
                         }
                         echo "</table>";
                     })
