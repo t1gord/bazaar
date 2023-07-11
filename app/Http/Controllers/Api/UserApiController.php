@@ -227,7 +227,7 @@ class UserApiController extends Controller
         return $return;
     }
 
-    public function refreshToken(Request $request): false|\stdClass
+    public function refreshToken(): false|\stdClass
     {
         $token = $_SERVER['HTTP_JWT'] ?? "";
         try {

@@ -12,22 +12,21 @@ use App\Http\Controllers\Api\MyskladController;
 use App\Http\Controllers\Api\CityApiController;
 use App\Http\Controllers\Api\CategoryApiController;
 use App\Http\Controllers\Api\ProductApiController;
-use App\Models\Product;
 
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::get('getCategories', [CategoryApiController::class, 'getCategories']);
+Route::post('getCategories', [CategoryApiController::class, 'getCategories']);
 
-Route::get('getProducts', [ProductApiController::class, 'getProducts']);
+Route::post('getProducts', [ProductApiController::class, 'getProducts']);
 
 Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
 //Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
-Route::get('getCities', [CityApiController::class, 'getWithPagination']);
-Route::get('getPromoblock', [MainPageApiController::class, 'getPromoblock']);
+Route::post('getCities', [CityApiController::class, 'getWithPagination']);
+Route::post('getPromoblock', [MainPageApiController::class, 'getPromoblock']);
 
 Route::post('auth', [UserApiController::class, 'auth']);
 Route::get('refreshToken', [UserApiController::class, 'refreshToken']);
@@ -46,21 +45,23 @@ Route::middleware('jwt.user')->group(function () {
     Route::post('user/setFavoriteProduct', [UserApiController::class, 'setFavoriteProduct']);
     Route::post('user/unsetFavoriteProduct', [UserApiController::class, 'unsetFavoriteProduct']);
 
-    Route::get('user', [UserApiController::class, 'show']);
+    Route::get('user', [UserApiController::class, 'show']); //post
     Route::patch('user', [UserApiController::class, 'update']);
 
-    Route::get('user/deliveryMethods', [DeliveryMethodApiController::class, 'index']);
-    Route::get('user/deliveryMethod', [DeliveryMethodApiController::class, 'show']);
+    Route::post('user/deliveryMethods', [DeliveryMethodApiController::class, 'index']);
+    Route::post('user/deliveryMethod', [DeliveryMethodApiController::class, 'show']);
     Route::put('user/deliveryMethod', [DeliveryMethodApiController::class, 'store']);
     Route::patch('user/deliveryMethod', [DeliveryMethodApiController::class, 'update']);
-    Route::post('user/deliveryMethod', [DeliveryMethodApiController::class, 'destroy']);
+    Route::post('user/deleteDeliveryMethod', [DeliveryMethodApiController::class, 'destroy']);
 
-    Route::get('order', [OrderApiController::class, 'show']); // get Order by id
+    Route::post('order', [OrderApiController::class, 'show']); // get Order by id
     Route::put('order', [OrderApiController::class, 'store']); // add new Order from Carts
     Route::patch('order', [OrderApiController::class, 'update']); // update Order by id
 });
 
-Route::get('cart', [CartApiController::class, 'show']); // get Cart with items by id or session_id
+Route::post('cart', [CartApiController::class, 'show']); // get Cart with items by id or session_id
 Route::put('cart', [CartApiController::class, 'store']); // add item to cart
+Route::patch('cart', [CartApiController::class, 'update']); // update item (quantity) into cart
+Route::post('deleteCart', [CartApiController::class, 'destroy']); // delete item from cart
 
-Route::get('search', [ProductApiController::class, 'search']);
+Route::post('search', [ProductApiController::class, 'search']);

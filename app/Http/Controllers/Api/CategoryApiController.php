@@ -7,6 +7,7 @@ use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Pagination\Paginator;
 
 class CategoryApiController extends Controller
 {
@@ -39,8 +40,7 @@ class CategoryApiController extends Controller
      */
     public function show(string $id, $pick = null): AnonymousResourceCollection
     {
-        $query = Category::query()
-            ->where('id', $id);
+        $query = Category::where('id', $id);
 
         $makeHidden = self::checkPick($query, $pick);
 
