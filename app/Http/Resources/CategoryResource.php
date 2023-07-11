@@ -16,6 +16,8 @@ class CategoryResource extends JsonResource
     {
 //        return parent::toArray($request);
 
+        $pick = $request->input('pick', false);
+
         $data = [
             'id' => $this->id,
             'title' => $this->name,
@@ -38,7 +40,20 @@ class CategoryResource extends JsonResource
         $relations = $this->getRelations();
 
         if(isset($relations['products'])) {
-            $data['products'] = ProductResource::collection($this->products);
+            if(isset($pick['paginate'])) {
+                $paginator = $this->products()
+                    ->paginate(
+                        perPage:(int) $pick['paginate'],
+                        page: (isset($pick['page'])) ? $pick['page'] : null
+                    );
+
+                $data['current_page'] = $paginator->currentPage();
+                $data['last_page'] = $paginator->lastPage();
+                $data['per_page'] = $paginator->perPage();
+                $data['products'] = ProductResource::collection($paginator);
+            } else {
+                $data['products'] = ProductResource::collection($this->products);
+            }
         }
 
         if(isset($relations['images'])) {

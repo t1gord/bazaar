@@ -5,6 +5,8 @@ namespace App\Http\Resources;
 use App\Models\Delivery;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Resources\Json\PaginatedResourceResponse;
+use Illuminate\Pagination\Paginator;
 
 class ProductResource extends JsonResource
 {
@@ -48,7 +50,7 @@ class ProductResource extends JsonResource
 
         $relations = $this->getRelations();
 
-        if(isset($relations['images'])) {
+        if (isset($relations['images'])) {
             $data['images'] = [
                 'preview' => '',
                 'miniature' => '',
