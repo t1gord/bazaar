@@ -32,9 +32,8 @@ interface Request {
 | `code?`            |       `boolean`        | код категории для url                                                                                          |
 | `filters?`         |       `boolean`        | фильтры категории                                                                                              |
 | `seo_title?`       |       `boolean`        | SEO title                                                                                                      |
-| `seo_title?`       |       `boolean`        | SEO <title>                                                                                                    |
-| `seo_description?` |       `boolean`        | SEO <meta description>                                                                                         |
-| `seo_keywords?`    |       `boolean`        | SEO <meta keywords>                                                                                            |
+| `seo_description?` |       `boolean`        | SEO meta description                                                                                           |
+| `seo_keywords?`    |       `boolean`        | SEO meta keywords                                                                                              |
 | `paginate?`        |        `number`        | Пагинация. Значение - количество элементов на странице                                                         |
 | `page?`            |        `number`        | Пагинация. Значение - номер страницы пагинации                                                                 |
 
