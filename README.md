@@ -1,3 +1,6 @@
+## Категории
+`POST:/api/getCategories`
+
 ## MeiliSearch
 
 <p>Установка Scout <a href="https://laravel.su/docs/8.x/scout#installation">https://laravel.su/docs/8.x/scout#installation</a></p>
