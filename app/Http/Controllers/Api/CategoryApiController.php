@@ -7,21 +7,23 @@ use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Pagination\Paginator;
+use App\Helpers\Api\CheckPick;
 
 class CategoryApiController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index($pick = null): AnonymousResourceCollection
+    public function index($pick = false, $additional = false): AnonymousResourceCollection
     {
         $query = Category::query();
 
-        $makeHidden = self::checkPick($query, $pick);
+        $invertPick = $additional['invertPick'] ?? false;
 
-        if (!empty($makeHidden)) {
-            return CategoryResource::collection($query->get()->makeHidden($makeHidden));
+        $properties = CheckPick::category($query, $pick, $invertPick);
+
+        if (!empty($properties)) {
+            return CategoryResource::collection($query->get()->makeHidden($properties));
         }
 
         return CategoryResource::collection($query->get());
@@ -38,14 +40,16 @@ class CategoryApiController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id, $pick = null): AnonymousResourceCollection
+    public function show($id, $pick = false, $additional = false): AnonymousResourceCollection
     {
         $query = Category::where('id', $id);
 
-        $makeHidden = self::checkPick($query, $pick);
+        $invertPick = $additional['invertPick'] ?? false;
 
-        if (!empty($makeHidden)) {
-            return CategoryResource::collection($query->get()->makeHidden($makeHidden));
+        $properties = CheckPick::category($query, $pick, $invertPick);
+
+        if (!empty($properties)) {
+            return CategoryResource::collection($query->get()->makeHidden($properties));
         }
 
         return CategoryResource::collection($query->get());
@@ -83,15 +87,19 @@ class CategoryApiController extends Controller
     /**
      * Дочерние категории (первые потомки)
      */
-    public function children($id, $pick = null): AnonymousResourceCollection
+    public function children($id, $pick = false, $additional = false): AnonymousResourceCollection
     {
         $query = Category::query()
             ->where('parent_id', $id);
 
-        $makeHidden = self::checkPick($query, $pick);
+        $invertPick = $additional['invertPick'] ?? false;
 
-        if (!empty($makeHidden)) {
-            return CategoryResource::collection($query->get()->makeHidden($makeHidden));
+        $pick = $pick['pick'] ?? false;
+
+        $properties = CheckPick::category($query, $pick, $invertPick);
+
+        if (!empty($properties)) {
+            return CategoryResource::collection($query->get()->makeHidden($properties));
         }
 
         return CategoryResource::collection($query->get());
@@ -105,10 +113,11 @@ class CategoryApiController extends Controller
     {
         $query = $request->input('query', false);
         $pick = $request->input('pick', false);
+        $additional = $request->input('additional', false);
 
         // все категории
         if (!$query) {
-            $response = $this->index($pick);
+            $response = $this->index(pick: $pick, additional: $additional);
 
             // дерево для десктопа
 //                $response = Category::with('images')
@@ -116,16 +125,16 @@ class CategoryApiController extends Controller
 //                    ->toTree();
         } else {
             if (!$pick) {
-                $category = $this->show($query['id']);
-                $children = $this->children($query['id']);
+                $category = $this->show($query['id'], additional: $additional);
+                $children = $this->children($query['id'], additional: $additional);
 
                 $response = $category->put('categories', $children);
 
             } else {
-                $response = $this->show($query['id'], $pick);
+                $response = $this->show($query['id'], $pick, $additional);
 
                 if (isset($pick['categories']) && $pick['categories'] !== false) {
-                    $children = $this->children($query['id'], $pick['categories']);
+                    $children = $this->children($query['id'], $pick['categories'], $additional);
                     $response = $response->put('categories', $children);
                 }
             }
@@ -134,33 +143,4 @@ class CategoryApiController extends Controller
         return $response;
     }
 
-    /**
-     * Check additional params of Api-request
-     */
-    private function checkPick($query, $pick): array
-    {
-        $makeHidden = [];
-
-        if (!isset($pick['images']) or $pick['images'] !== false) {
-            $query->with('images');
-        }
-
-        if (!isset($pick['products']) or $pick['products'] !== false) {
-            $query->with('products');
-        }
-
-        if (!isset($pick['productsCount']) or $pick['productsCount'] !== false) {
-            $query->withCount('products');
-        }
-
-        if ($pick && is_array($pick)) {
-            foreach ($pick as $col => $value) {
-                if ($value === false) {
-                    $makeHidden[] = $col;
-                }
-            }
-        }
-
-        return $makeHidden;
-    }
 }

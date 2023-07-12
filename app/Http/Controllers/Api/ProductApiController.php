@@ -5,29 +5,30 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Helpers\Api\CheckPick;
 
 class ProductApiController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index($ids = null, $pick = null): AnonymousResourceCollection
+    public function index($ids = false, $pick = false, $additional = false): AnonymousResourceCollection
     {
 
         $query = Product::query();
+
+        $invertPick = $additional['invertPick'] ?? false;
 
         if ($ids) {
             $query = $query->whereIn('id', $ids);
         }
 
-        $makeHidden = self::checkPick($query, $pick);
+        $properties = CheckPick::product($query, $pick, $invertPick);
 
-        if (!empty($makeHidden)) {
-            return ProductResource::collection($query->get()->makeHidden($makeHidden));
+        if (!empty($properties)) {
+            return ProductResource::collection($query->get()->makeHidden($properties));
         }
 
 //        if (!$request->categories) {
@@ -66,15 +67,17 @@ class ProductApiController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id, $pick): AnonymousResourceCollection
+    public function show($id, $pick = false, $additional = false): AnonymousResourceCollection
     {
         $query = Product::query()
             ->where('id', $id);
 
-        $makeHidden = self::checkPick($query, $pick);
+        $invertPick = $additional['invertPick'] ?? false;
 
-        if (!empty($makeHidden)) {
-            return ProductResource::collection($query->get()->makeHidden($makeHidden));
+        $properties = CheckPick::product($query, $pick, $invertPick);
+
+        if (!empty($properties)) {
+            return ProductResource::collection($query->get()->makeHidden($properties));
         }
 
         return ProductResource::collection($query->get());
@@ -111,39 +114,17 @@ class ProductApiController extends Controller
     {
         $query = $request->input('query', false);
         $pick = $request->input('pick', false);
+        $additional = $request->input('additional', false);
 
         if (!$query) { // все товары
-            return $this->index($pick);
+            return $this->index(pick: $pick, additional: $additional);
         } else {
             if (is_array($query['id'])) { // несколько товаров по id
-                return $this->index($query['id'], $pick);
+                return $this->index($query['id'], $pick, $additional);
             }
 
-            return $this->show($query['id'], $pick); // один товар
+            return $this->show($query['id'], $pick, $additional); // один товар
         }
-    }
-
-
-    /**
-     * Check additional params of Api-request
-     */
-    private function checkPick($query, $pick): array
-    {
-        $makeHidden = [];
-
-        if (!isset($pick['images']) or $pick['images'] !== false) {
-            $query->with('images');
-        }
-
-        if ($pick && is_array($pick)) {
-            foreach ($pick as $col => $value) {
-                if ($value === false) {
-                    $makeHidden[] = $col;
-                }
-            }
-        }
-
-        return $makeHidden;
     }
 
 

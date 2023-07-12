@@ -18,6 +18,10 @@ class CategoryResource extends JsonResource
 
         $pick = $request->input('pick', false);
 
+        $additional = $request->input('additional', false);
+
+        $invertPick = $additional['invertPick'] ?? false;
+
         $data = [
             'id' => $this->id,
             'title' => $this->name,
@@ -33,8 +37,18 @@ class CategoryResource extends JsonResource
 
         $hidden = $this->getHidden();
 
-        foreach ($hidden as $col) {
-            unset($data[$col]);
+        if ($hidden) {
+            if (!$invertPick) {
+                foreach ($hidden as $col) {
+                    unset($data[$col]);
+                }
+            } else {
+                foreach ($data as $key => $val) {
+                    if (!in_array($key, $hidden)) {
+                        unset($data[$key]);
+                    }
+                }
+            }
         }
 
         $relations = $this->getRelations();
