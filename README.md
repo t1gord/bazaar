@@ -1,6 +1,26 @@
 ## Категории
 `POST:/api/getCategories`
 
+**Структура запроса:**
+```ts
+interface Request {
+  query: Query
+  pick?: Pick
+}
+```
+***query:***
+| Property               |    Type    | Description                                                                                                                       |
+| ---------------------- | :--------: | --------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                   |  `string`  | id категории                                                                                                                         |
+
+***pick:***
+| Property               |    Type    | Description                                                                                                                       |
+| ---------------------- | :--------: | --------------------------------------------------------------------------------------------------------------------------------- |
+| `products`             |  `string`  | кодовое представление товара для использования в ссылках                                                                          |
+| `images`               |  `string`  | артикль товара                                                                                                                    |
+| `categories`                |  `string`  | название товара                                                                                                                   |
+
+
 ## MeiliSearch
 
 <p>Установка Scout <a href="https://laravel.su/docs/8.x/scout#installation">https://laravel.su/docs/8.x/scout#installation</a></p>
