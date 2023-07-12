@@ -4,10 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Helper\JWToken;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\DeliveryMethodResource;
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\Subscription;
 use App\Models\User;
 use App\Models\UserFavoriteProduct;
 use App\Models\UsersJwtToken;
@@ -16,7 +14,6 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Illuminate\Http\Request;
 use App\Helpers\Auth\AuthByToken;
-use Illuminate\Support\Collection;
 
 class UserApiController extends Controller
 {

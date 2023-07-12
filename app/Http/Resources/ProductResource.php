@@ -5,8 +5,6 @@ namespace App\Http\Resources;
 use App\Models\Delivery;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Http\Resources\Json\PaginatedResourceResponse;
-use Illuminate\Pagination\Paginator;
 
 class ProductResource extends JsonResource
 {
@@ -19,22 +17,27 @@ class ProductResource extends JsonResource
     {
 //        return parent::toArray($request);
 
+        $additional = $request->input('additional', false);
+
+        $invertPick = $additional['invertPick'] ?? false;
+
         $data = [
             'id' => $this->id,
             'code' => $this->seo_url,
             'title' => $this->name,
+            'description' => $this->description,
 //            'isNew' => false,
 //            'isHit' => false,
             'inStock' => true,
-//            'isFavorite' => false,
-//            'cartCount' => 0,
+            'isFavorite' => false,
+            'cartCount' => 0,
             'color' => 'red',
             'colors' => [],
             'props' => [],
             'deliveryInfo' => Delivery::all(), // TODO: receive delivery for selected region
             'colorCount' => 0,
             'basePrice' => $this->base_price,
-//            'discountPrice' => 0
+            'discountPrice' => 0,
             'valueType' => '₽',
             'prices' => [],
             'seo_title' => $this->seo_title,
@@ -44,8 +47,18 @@ class ProductResource extends JsonResource
 
         $hidden = $this->getHidden();
 
-        foreach ($hidden as $col) {
-            unset($data[$col]);
+        if ($hidden) {
+            if(!$invertPick) {
+                foreach ($hidden as $col) {
+                    unset($data[$col]);
+                }
+            } else {
+                foreach ($data as $key => $val) {
+                    if (!in_array($key, $hidden)) {
+                        unset($data[$key]);
+                    }
+                }
+            }
         }
 
         $relations = $this->getRelations();
