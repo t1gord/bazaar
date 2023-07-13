@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources;
 
-use Illuminate\Http\Request;
+use App\Http\Resources\Product\ProductResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CategoryResource extends JsonResource
@@ -54,11 +54,11 @@ class CategoryResource extends JsonResource
         $relations = $this->getRelations();
 
         if(isset($relations['products'])) {
-            if(isset($pick['paginate'])) {
+            if(isset($additional['limit'])) {
                 $paginator = $this->products()
                     ->paginate(
-                        perPage:(int) $pick['paginate'],
-                        page: (isset($pick['page'])) ? $pick['page'] : null
+                        perPage:(int) $additional['limit'],
+                        page: (isset($additional['page'])) ? $additional['page'] : null
                     );
 
                 $data['current_page'] = $paginator->currentPage();

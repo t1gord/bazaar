@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Http\Resources\Product;
+
+use App\Http\Resources\MediaResource;
+use App\Models\Delivery;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use App\Helpers\Api\CheckPick;
+
+class ProductResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        $additional = $request->input('additional', false);
+        $pick = $request->input('pick', false);
+        $invertPick = $additional['invertPick'] ?? false;
+
+        $data = [
+            'id' => $this->when(
+                CheckPick::resource($pick, 'id', $invertPick),
+                $this->id
+            ),
+            'code' => $this->when(
+                CheckPick::resource($pick, 'code', $invertPick),
+                $this->seo_url
+            ),
+            'title' => $this->when(
+                CheckPick::resource($pick, 'title', $invertPick),
+                $this->name
+            ),
+            'description' => $this->when(
+                CheckPick::resource($pick, 'description', $invertPick),
+                $this->description
+            ),
+//            'isNew' => false,
+//            'isHit' => false,
+            'inStock' => $this->when(
+                CheckPick::resource($pick, 'inStock', $invertPick),
+                true
+            ),
+            'isFavorite' => $this->when(
+                CheckPick::resource($pick, 'isFavorite', $invertPick),
+                false
+            ),
+            'cartCount' => $this->when(
+                CheckPick::resource($pick, 'cartCount', $invertPick),
+                0
+            ),
+            'color' => $this->when(
+                CheckPick::resource($pick, 'color', $invertPick),
+                'red'
+            ),
+            'colors' => $this->when(
+                CheckPick::resource($pick, 'colors', $invertPick),
+                []
+            ),
+            'props' => $this->when(
+                CheckPick::resource($pick, 'props', $invertPick),
+                []
+            ),
+            'deliveryInfo' => $this->when(
+                CheckPick::resource($pick, 'deliveryInfo', $invertPick),
+                Delivery::all()
+            ), // TODO: receive delivery for selected region
+            'colorCount' => $this->when(
+                CheckPick::resource($pick, 'colorCount', $invertPick),
+                0
+            ),
+            'basePrice' => $this->when(
+                CheckPick::resource($pick, 'basePrice', $invertPick),
+                $this->base_price
+            ),
+            'discountPrice' => $this->when(
+                CheckPick::resource($pick, 'discountPrice', $invertPick),
+                0
+            ),
+            'valueType' => $this->when(
+                CheckPick::resource($pick, 'valueType', $invertPick),
+                '₽'
+            ),
+            'prices' => $this->when(
+                CheckPick::resource($pick, 'prices', $invertPick),
+                []
+            ),
+            'seo_title' => $this->when(
+                CheckPick::resource($pick, 'seo_title', $invertPick),
+                $this->seo_title
+            ),
+            'seo_description' => $this->when(
+                CheckPick::resource($pick, 'seo_description', $invertPick),
+                $this->seo_description
+            ),
+            'seo_keywords' => $this->when(
+                CheckPick::resource($pick, 'seo_keywords', $invertPick),
+                $this->seo_keywords
+            ),
+            'images' => MediaResource::collection($this->whenLoaded('images'))
+        ];
+
+//        $hidden = $this->getHidden();
+//
+//        if ($hidden) {
+//            if(!$invertPick) {
+//                foreach ($hidden as $col) {
+//                    unset($data[$col]);
+//                }
+//            } else {
+//                foreach ($data as $key => $val) {
+//                    if (!in_array($key, $hidden)) {
+//                        unset($data[$key]);
+//                    }
+//                }
+//            }
+//        }
+
+//        $relations = $this->getRelations();
+
+//        if (isset($relations['images'])) {
+//            $data['images'] = [
+//                'preview' => '',
+//                'miniature' => '',
+//                'gallery' => MediaResource::collection($this->images),
+//            ];
+//        }
+
+        return $data;
+    }
+}

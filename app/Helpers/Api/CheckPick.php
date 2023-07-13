@@ -73,4 +73,19 @@ class CheckPick
 
         return $array;
     }
+
+    public static function resource($pick, $field, $condition = false): bool
+    {
+        if (!$condition) {
+            if (!isset($pick[$field]) or $pick[$field] !== false) {
+                return true;
+            }
+        } else {
+            if (isset($pick[$field]) and $pick[$field] === true) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
