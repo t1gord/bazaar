@@ -15,10 +15,41 @@ class ProductApiController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index($ids = false, $pick = false, $additional = false): AnonymousResourceCollection
+    public function index($ids = false, $pick = false, $additional = false)
     {
+        $q = Product::query();
 
-        $query = Product::query();
+        if ($ids) {
+            $q = $q->whereIn('id', $ids);
+        }
+
+        $invertPick = $additional['invertPick'] ?? false;
+
+        if (!$invertPick) {
+            if (!isset($pick['images']) or $pick['images'] !== false) {
+                $q->with('images');
+            }
+        } else {
+            if (isset($pick['images']) and $pick['images'] === true) {
+                $q->with('images');
+            }
+        }
+
+        if (isset($additional['limit'])) {
+            if (isset($additional['page'])) {
+                $response = $q->paginate(perPage: $additional['limit'],page: $additional['page']);
+            } else {
+                $response = $q->paginate($additional['limit']);
+            }
+
+            return new ProductCollection($response);
+        } else {
+            $response = $q->get();
+
+            return ProductResource::collection($response);
+        }
+
+        /*$query = Product::query();
 
         $invertPick = $additional['invertPick'] ?? false;
 
@@ -52,7 +83,7 @@ class ProductApiController extends Controller
 //            }
 //        }
 
-        return ProductResource::collection($response);
+        return ProductResource::collection($response);*/
     }
 
     /**
@@ -125,7 +156,7 @@ class ProductApiController extends Controller
     /**
      * Make response for Api-request from Front-end
      */
-    public function getProducts(Request $request): AnonymousResourceCollection
+    public function getProducts(Request $request)
     {
         $query = $request->input('query', false);
         $pick = $request->input('pick', false);
@@ -174,12 +205,6 @@ class ProductApiController extends Controller
 
                 $q = $q->whereIn('id', $query['id']);
 
-//                $properties = CheckPick::product($q, $pick, $invertPick);
-
-//                if (!empty($properties)) {
-//                    $q = $q->makeHidden($properties);
-//                }
-
                 if (isset($additional['limit'])) {
                     if (isset($additional['page'])) {
                         $response = $q->paginate(perPage: $additional['limit'],page: $additional['page']);
@@ -193,12 +218,6 @@ class ProductApiController extends Controller
 
                     return ProductResource::collection($response);
                 }
-//
-//                if (!empty($properties)) {
-//                    return response()->json(new ProductCollection($response->makeHidden($properties)));
-//                }
-
-
 
             }
 
