@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Api\CheckPick;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\CategoryResource;
+use App\Http\Resources\Category\CategoryCollection;
+use App\Http\Resources\Category\CategoryResource;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use App\Helpers\Api\CheckPick;
 
 class CategoryApiController extends Controller
 {
@@ -137,6 +138,62 @@ class CategoryApiController extends Controller
                     $children = $this->children($query['id'], $pick['categories'], $additional);
                     $response = $response->put('categories', $children);
                 }
+            }
+        }
+
+        return $response;
+    }
+
+
+    /**
+     * TEST. TODO: delete!
+     */
+    public function testCategories(Request $request)
+    {
+        $query = $request->input('query', false);
+        $pick = $request->input('pick', false);
+        $additional = $request->input('additional', false);
+
+        // все категории
+        if (!$query) {
+            $response = $this->index(pick: $pick, additional: $additional);
+
+            // дерево для десктопа
+//                $response = Category::with('images')
+//                    ->get()
+//                    ->toTree();
+        } else {
+            if (!$pick) {
+                $q = Category::where('id', $query['id']);
+
+                $invertPick = $additional['invertPick'] ?? false;
+
+                $q = CheckPick::category($q, $pick, $invertPick);
+
+//                $response = new CategoryCollection($q->get());
+//                $response = new CategoryResource($q->first());
+                $response = new CategoryCollection($q->get());
+
+
+
+//                $children = $this->children($query['id'], additional: $additional);
+//
+//                $response = $category->put('categories', $children);
+
+            } else {
+                $q = Category::where('id', $query['id']);
+
+                $invertPick = $additional['invertPick'] ?? false;
+
+                $q = CheckPick::category($q, $pick, $invertPick);
+
+                $response = new CategoryCollection($q->get());
+//
+//                if (isset($pick['categories']) && $pick['categories'] !== false) {
+////                    $children = $this->children($query['id'], $pick['categories'], $additional);
+//                    $children = $this->childrenTree($query['id']);
+//                    $response = $response->put('categories', $children);
+//                }
             }
         }
 

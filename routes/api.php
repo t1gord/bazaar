@@ -12,7 +12,6 @@ use App\Http\Controllers\Api\MyskladController;
 use App\Http\Controllers\Api\CityApiController;
 use App\Http\Controllers\Api\CategoryApiController;
 use App\Http\Controllers\Api\ProductApiController;
-use App\Http\Controllers\Api\TestCategoryApiController;
 
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
@@ -20,10 +19,9 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 Route::post('getCategories', [CategoryApiController::class, 'getCategories']);
-Route::post('testCategories', [TestCategoryApiController::class, 'getCategories']);
+Route::post('testCategories', [CategoryApiController::class, 'testCategories']);
 
 Route::post('getProducts', [ProductApiController::class, 'getProducts']);
-Route::post('testProducts', [ProductApiController::class, 'testProducts']);
 
 Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);

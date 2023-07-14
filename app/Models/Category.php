@@ -35,7 +35,6 @@ use Kalnoy\Nestedset\NodeTrait;
  *
  * @package App\Models
  */
-
 class Category extends Model
 {
     use HasFactory;
@@ -68,7 +67,6 @@ class Category extends Model
         'mysklad_uuid',
         'active'
     ];
-
 
 
     /**
