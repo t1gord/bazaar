@@ -49,29 +49,42 @@ class CheckPick
     }
 
 
-    public static function product($query, $pick, $condition = false): array
+    public static function product($query, $pick, $condition = false)
     {
-        $array = [];
 
         if (!$condition) {
             if (!isset($pick['images']) or $pick['images'] !== false) {
-                $query->with('images');
+              return $query->with('images');
             }
         } else {
             if (isset($pick['images']) and $pick['images'] === true) {
-                $query->with('images');
+                return $query->with('images');
             }
         }
 
-        if ($pick && is_array($pick)) {
-            foreach ($pick as $col => $value) {
-                if ($value === $condition) {
-                    $array[] = $col;
-                }
-            }
-        }
+        return $query;
 
-        return $array;
+//        $array = [];
+//
+//        if (!$condition) {
+//            if (!isset($pick['images']) or $pick['images'] !== false) {
+//                $query->with('images');
+//            }
+//        } else {
+//            if (isset($pick['images']) and $pick['images'] === true) {
+//                $query->with('images');
+//            }
+//        }
+//
+//        if ($pick && is_array($pick)) {
+//            foreach ($pick as $col => $value) {
+//                if ($value === $condition) {
+//                    $array[] = $col;
+//                }
+//            }
+//        }
+//
+//        return $array;
     }
 
     public static function resource($pick, $field, $condition = false): bool
