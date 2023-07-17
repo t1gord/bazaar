@@ -6,6 +6,8 @@ use App\Helpers\Api\CheckPick;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Category\CategoryCollection;
 use App\Http\Resources\Category\CategoryResource;
+use App\Http\Resources\Product\ProductCollection;
+use App\Http\Resources\Product\ProductResource;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -21,11 +23,7 @@ class CategoryApiController extends Controller
 
         $invertPick = $additional['invertPick'] ?? false;
 
-        $properties = CheckPick::category($query, $pick, $invertPick);
-
-        if (!empty($properties)) {
-            return CategoryResource::collection($query->get()->makeHidden($properties));
-        }
+        $query = CheckPick::category($query, $pick, $invertPick);
 
         return CategoryResource::collection($query->get());
     }
@@ -110,7 +108,7 @@ class CategoryApiController extends Controller
     /**
      * Make response for Api-request from Front-end
      */
-    public function getCategories(Request $request)
+    public function old_getCategories(Request $request)
     {
         $query = $request->input('query', false);
         $pick = $request->input('pick', false);
@@ -145,10 +143,8 @@ class CategoryApiController extends Controller
     }
 
 
-    /**
-     * TEST. TODO: delete!
-     */
-    public function testCategories(Request $request)
+
+    public function getCategories(Request $request)
     {
         $query = $request->input('query', false);
         $pick = $request->input('pick', false);
@@ -163,37 +159,131 @@ class CategoryApiController extends Controller
 //                    ->get()
 //                    ->toTree();
         } else {
+            $invertPick = $additional['invertPick'] ?? false;
+            $categoryQuery = Category::where('id', $query['id']);
+
             if (!$pick) {
-                $q = Category::where('id', $query['id']);
 
-                $invertPick = $additional['invertPick'] ?? false;
+                $children = $categoryQuery->first()->descendants()->withCount('products')->get();
 
-                $q = CheckPick::category($q, $pick, $invertPick);
+                $productsQuery = $categoryQuery->first()->products()->with('images');
 
-//                $response = new CategoryCollection($q->get());
-//                $response = new CategoryResource($q->first());
-                $response = new CategoryCollection($q->get());
+                foreach ($children as $child) {
+                    $childProductsQuery = $child->products()->with('images');
+                    $productsQuery = $childProductsQuery->union($productsQuery);
+                }
 
 
-
-//                $children = $this->children($query['id'], additional: $additional);
-//
-//                $response = $category->put('categories', $children);
+                $response = CategoryResource::collection($categoryQuery->get())
+                    ->additional([
+                        'children' => CategoryResource::collection($children),
+                        'products' => ProductResource::collection($productsQuery->get()),
+                    ]);
 
             } else {
-                $q = Category::where('id', $query['id']);
 
-                $invertPick = $additional['invertPick'] ?? false;
+                $subCategories = $productsQuery = '';
 
-                $q = CheckPick::category($q, $pick, $invertPick);
+                $categoryQuery = CheckPick::category($categoryQuery, $pick, $invertPick);
 
-                $response = new CategoryCollection($q->get());
-//
-//                if (isset($pick['categories']) && $pick['categories'] !== false) {
-////                    $children = $this->children($query['id'], $pick['categories'], $additional);
-//                    $children = $this->childrenTree($query['id']);
-//                    $response = $response->put('categories', $children);
+                if (!$invertPick) {
+                    if (!isset($pick['categories']) or $pick['categories'] !== false) {
+                        $children = $categoryQuery->first()->descendants()->withCount('products')->get();
+
+                        if (!isset($pick['products']) or $pick['products'] !== false) {
+                            $productsQuery = $categoryQuery->first()->products()->with('images');
+
+                            foreach ($children as $child) {
+                                $childProductsQuery = $child->products()->with('images');
+                                $productsQuery = $childProductsQuery->union($productsQuery);
+                            }
+
+                        }
+
+                        $subCategories = CategoryResource::collection($children);
+
+                    } else {
+                        if (!isset($pick['products']) or $pick['products'] !== false) {
+                            $categoryQuery = $categoryQuery->with('products');
+                        }
+                    }
+
+                } else {
+                    if (isset($pick['categories']) and $pick['categories'] === true) {
+                        $children = $categoryQuery->first()->descendants()->withCount('products')->get();
+
+                        if (isset($pick['products']) and $pick['products'] === true) {
+                            $productsQuery = $categoryQuery->first()->products()->with('images');
+
+                            foreach ($children as $child) {
+                                $childProductsQuery = $child->products()->with('images');
+                                $productsQuery = $childProductsQuery->union($productsQuery);
+                            }
+
+                        }
+
+                        $subCategories = CategoryResource::collection($children);
+                    } else {
+                        if (isset($pick['products']) and $pick['products'] === true) {
+                            $categoryQuery = $categoryQuery->with('products');
+                        }
+                    }
+
+                }
+
+                if (isset($additional['limit'])) {
+                    $perPage = $additional['limit'];
+                    $currentPage = $additional['page'] ?? 1;
+
+                    $response = CategoryResource::collection($categoryQuery->get())->additional([
+                        'subCategories' => ($subCategories) ?? [],
+                        'products' => ($productsQuery) ? new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage)) : []
+                    ]);
+
+                } else {
+                    $response = CategoryResource::collection($categoryQuery->get())->additional([
+                        'subCategories' => ($subCategories) ?? [],
+                        'products' => ($productsQuery) ? ProductResource::collection($productsQuery->get()) : []
+                    ]);
+                }
+
+
+//                if ($subCategories) {
+//                    $response->additional([
+//                        'subCategories' => $subCategories
+//                    ]);
 //                }
+
+//                if ($productsQuery) {
+//                    if (isset($additional['limit'])) {
+//                        $perPage = $additional['limit'];
+//                        $currentPage = $additional['page'] ?? 1;
+//
+//                        $response->additional([
+//                            'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage))
+//                        ]);
+//
+//                    } else {
+//                        $response = $response->additional([
+//                            'products' => ProductResource::collection($productsQuery->get())
+//                        ]);
+//                    }
+//                }
+
+//                $children = $categoryQuery->first()->descendants()->withCount('products')->get();
+//
+//
+//                $productsQuery = $categoryQuery->first()->products()->with('images');
+//
+//                foreach ($children as $child) {
+//                    $childProductsQuery = $child->products()->with('images');
+//                    $productsQuery = $childProductsQuery->union($productsQuery);
+//                }
+
+//                return new ProductCollection($products->paginate(perPage: 5, page: 6));
+//
+//                $response = new CategoryCollection($q->get());
+
             }
         }
 

@@ -64,11 +64,7 @@ class CategoryResource extends JsonResource
             ),
             'images' => MediaResource::collection($this->whenLoaded('images')),
             'products' => ProductResource::collection($this->whenLoaded('products')),
-            'categories' => CategoryResource::collection($this->whenLoaded('descendants')),
-//            'children' => $this->when(
-//                CheckPick::resource($pick, 'children', $invertPick),
-//                $this->descendants
-//            ),
+//            'categories' => CategoryResource::collection($this->whenLoaded('descendants')),
         ];
 
 

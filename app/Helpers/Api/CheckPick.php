@@ -14,13 +14,13 @@ class CheckPick
                 $query = $query->with('images');
             }
 
-            if (!isset($pick['products']) or $pick['products'] !== false) {
-                $query = $query->with('products');
-            }
+//            if (!isset($pick['products']) or $pick['products'] !== false) {
+//                $query = $query->with('products');
+//            }
 
-            if (!isset($pick['categories']) or $pick['categories'] !== false) {
-                $query = $query->with('descendants');
-            }
+//            if (!isset($pick['categories']) or $pick['categories'] !== false) {
+//                $query = $query->with('descendants');
+//            }
 
             if (!isset($pick['productsCount']) or $pick['productsCount'] !== false) {
                 $query = $query->withCount('products');
@@ -30,26 +30,18 @@ class CheckPick
                 $query = $query->with('images');
             }
 
-            if (isset($pick['products']) and $pick['products'] === true) {
-                $query = $query->with('products');
-            }
+//            if (isset($pick['products']) and $pick['products'] === true) {
+//                $query = $query->with('products');
+//            }
 
-            if (isset($pick['categories']) and $pick['categories'] === true) {
-                $query = $query->with('descendants');
-            }
+//            if (isset($pick['categories']) and $pick['categories'] === true) {
+//                $query = $query->with('descendants');
+//            }
 
             if (isset($pick['productsCount']) and $pick['productsCount'] === true) {
                 $query = $query->withCount('products');
             }
         }
-
-//        if ($pick && is_array($pick)) {
-//            foreach ($pick as $col => $value) {
-//                if ($value === $condition) {
-//                    $array[] = $col;
-//                }
-//            }
-//        }
 
         return $query;
     }
