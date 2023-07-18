@@ -7,13 +7,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Class UserFavoriteProduct
- * 
+ *
  * @property int $user_id
  * @property int $product_id
- * 
+ *
  * @property User $user
  * @property Product $products_product
  *
@@ -35,13 +36,13 @@ class UserFavoriteProduct extends Model
 		'product_id'
 	];
 
-	public function user()
-	{
+	public function user(): BelongsTo
+    {
 		return $this->belongsTo(User::class);
 	}
 
-	public function product()
-	{
+	public function product(): BelongsTo
+    {
 		return $this->belongsTo(Product::class, 'product_id');
 	}
 }

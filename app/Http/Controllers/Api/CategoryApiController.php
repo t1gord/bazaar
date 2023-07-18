@@ -107,7 +107,7 @@ class CategoryApiController extends Controller
 
     /**
      * old method (delete?)
-     */
+     *
     public function old_getCategories(Request $request)
     {
         $query = $request->input('query', false);
@@ -141,7 +141,7 @@ class CategoryApiController extends Controller
 
         return $response;
     }
-
+*/
 
 
     public function getCategories(Request $request): AnonymousResourceCollection
@@ -153,11 +153,6 @@ class CategoryApiController extends Controller
         // все категории
         if (!$query) {
             $response = $this->index(pick: $pick, additional: $additional);
-
-            // дерево для десктопа
-//                $response = Category::with('images')
-//                    ->get()
-//                    ->toTree();
         } else {
             $invertPick = $additional['invertPick'] ?? false;
             $categoryQuery = Category::where('id', $query['id']);

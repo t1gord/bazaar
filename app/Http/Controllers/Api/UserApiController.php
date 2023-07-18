@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Helper\JWToken;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Product\ProductResource;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
@@ -12,8 +13,10 @@ use App\Models\UsersJwtToken;
 use Carbon\Carbon;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Helpers\Auth\AuthByToken;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class UserApiController extends Controller
 {
@@ -36,7 +39,7 @@ class UserApiController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request): false|\stdClass
+    public function show(Request $request): JsonResponse|\stdClass
     {
 //        $jwt = $request->input('access_token');
         $query = $request->input('query');
@@ -52,7 +55,7 @@ class UserApiController extends Controller
 //        }
 
         if (!$query or !isset($query['id'])) {
-            return false;
+            return response()->json(false);
         }
 
         $user = User::find($query['id']);
@@ -108,7 +111,7 @@ class UserApiController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request): false|\stdClass
+    public function update(Request $request): JsonResponse|\stdClass
     {
 
         $jwt = $request->input('access_token');
@@ -117,11 +120,11 @@ class UserApiController extends Controller
         if ($jwt) {
             $user = AuthByToken::getUser($jwt);
         } else {
-            return false;
+            return response()->json(false);
         }
 
         if (!$user or !$query) {
-            return false;
+            return response()->json(false);
         }
 
         $data = $query['data'];
@@ -153,7 +156,7 @@ class UserApiController extends Controller
 //    }
 
 
-    public function auth(Request $request): false|\stdClass
+    public function auth(Request $request): JsonResponse|\stdClass
     {
         $login = $request->server('PHP_AUTH_USER');
         $pass = $request->server('PHP_AUTH_PW');
@@ -161,7 +164,7 @@ class UserApiController extends Controller
 //        $pass = $request->input("password", false);
 
         if (!$login || !$pass) {
-            return false;
+            return response()->json(false);
         }
         $user = User::where(function ($query) use ($login) {
             $query->where(['email' => $login])
@@ -169,10 +172,10 @@ class UserApiController extends Controller
         })->first();
 
         if (!$user) {
-            return false;
+            return response()->json(false);
         }
         if (!password_verify($pass, $user->password)) {
-            return false;
+            return response()->json(false);
         }
         UsersJwtToken::where(['user_id' => $user->id])->delete();
         $nowTimestamp = Carbon::now()->timestamp;
@@ -224,7 +227,7 @@ class UserApiController extends Controller
         return $return;
     }
 
-    public function refreshToken(): false|\stdClass
+    public function refreshToken(): JsonResponse|\stdClass
     {
         $token = $_SERVER['HTTP_JWT'] ?? "";
         try {
@@ -288,25 +291,41 @@ class UserApiController extends Controller
 
                     return $return;
                 } else {
-                    return false;
+                    return response()->json(false);
                 }
             }
-            return false;
+            return response()->json(false);
         } catch (\Exception $e) {
-            return false;
+            return response()->json(false);
         }
     }
 
-    public function getFavoriteProducts(Request $request)
+    public function getFavoriteProducts(Request $request): JsonResponse|AnonymousResourceCollection
     {
-        return Product::whereIn('id',
-            UserFavoriteProduct::where(['user_id' => session('user_id')])
-                ->pluck('product_id')
-                ->toArray()
-        )->get();
+        $query = $request->input('query');
+        $user_id = (isset($query['user_id'])) ? $query['user_id'] : null;
+
+        if (!$query or !$user_id)
+            return response()->json(false);
+
+        return ProductResource::collection(
+            Product::whereIn('id',
+                UserFavoriteProduct::where(['user_id' => $user_id])
+                    ->pluck('product_id')
+                    ->toArray()
+            )->get()
+        );
+
+/*        return ProductResource::collection(
+            Product::whereIn('id',
+                UserFavoriteProduct::where(['user_id' => session('user_id')])
+                    ->pluck('product_id')
+                    ->toArray()
+            )->get()
+        );*/
     }
 
-    public function setFavoriteProduct(Request $request): bool
+    public function setFavoriteProduct(Request $request): JsonResponse
     {
         $product_id = $request->input('product_id', false);
         if ($product_id) {
@@ -318,16 +337,16 @@ class UserApiController extends Controller
                         'product_id' => $product_id
                     ]
                 );
-                return true;
+                return response()->json(true);
             } else {
-                return false;
+                return response()->json(false);
             }
         } else {
-            return false;
+            return response()->json(false);
         }
     }
 
-    public function unsetFavoriteProduct(Request $request): bool
+    public function unsetFavoriteProduct(Request $request): JsonResponse
     {
         $product_id = $request->input('product_id', false);
         if ($product_id) {
@@ -337,12 +356,12 @@ class UserApiController extends Controller
                     'user_id' => session('user_id'),
                     'product_id' => $product_id
                 ])->delete();
-                return true;
+                return response()->json(true);
             } else {
-                return false;
+                return response()->json(false);
             }
         } else {
-            return false;
+            return response()->json(false);
         }
     }
 }

@@ -19,5 +19,3 @@ yarn-error.log
 /.vscode
 /.phpstorm.meta.php
 /_ide_helper.php
-/Api-backend.md
-/app/Http/Controllers/Api/TestCategoryApiController.php

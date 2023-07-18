@@ -8,6 +8,7 @@ use App\Http\Resources\Product\ProductCollection;
 use App\Http\Resources\Product\ProductResource;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -100,13 +101,13 @@ class ProductApiController extends Controller
     }
 
 
-    public function search(Request $request): false|AnonymousResourceCollection
+    public function search(Request $request): JsonResponse|AnonymousResourceCollection
     {
         $query = $request->input('query');
         $additional = $request->input('additional', false);
 
         if (!$query or !isset($query['q'])) {
-            return false;
+            return response()->json(false);
         }
 
         $queryBuilder = Product::search($query['q']);
