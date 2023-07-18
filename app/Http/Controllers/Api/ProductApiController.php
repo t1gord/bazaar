@@ -2,50 +2,30 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Api\CheckPick;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\ProductResource;
+use App\Http\Resources\Product\ProductCollection;
+use App\Http\Resources\Product\ProductResource;
 use App\Models\Product;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use App\Helpers\Api\CheckPick;
 
 class ProductApiController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index($ids = false, $pick = false, $additional = false): AnonymousResourceCollection
+    public function index($ids = false, $pick = false, $additional = false): AnonymousResourceCollection|ProductCollection
     {
-
-        $query = Product::query();
-
-        $invertPick = $additional['invertPick'] ?? false;
+        $q = Product::query();
 
         if ($ids) {
-            $query = $query->whereIn('id', $ids);
+            $q = $q->whereIn('id', $ids);
         }
 
-        $properties = CheckPick::product($query, $pick, $invertPick);
+        return $this->setResponse($additional, $q, $pick);
 
-        if (!empty($properties)) {
-            return ProductResource::collection($query->get()->makeHidden($properties));
-        }
-
-//        if (!$request->categories) {
-//            $products = Product::with('images')->get();
-//        } else {
-//            $products = new Collection();
-//
-//            foreach ($request->categories as $category_id) {
-//                $category = Category::find((int)$category_id);
-//
-//                if ($category) {
-//                    $products->push($category->products()->with('images')->get());
-//                }
-//            }
-//        }
-
-        return ProductResource::collection($query->get());
     }
 
     /**
@@ -67,20 +47,12 @@ class ProductApiController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($id, $pick = false, $additional = false): AnonymousResourceCollection
+    public function show($id, $pick = false, $additional = false): AnonymousResourceCollection|ProductCollection
     {
-        $query = Product::query()
+        $q = Product::query()
             ->where('id', $id);
 
-        $invertPick = $additional['invertPick'] ?? false;
-
-        $properties = CheckPick::product($query, $pick, $invertPick);
-
-        if (!empty($properties)) {
-            return ProductResource::collection($query->get()->makeHidden($properties));
-        }
-
-        return ProductResource::collection($query->get());
+        return $this->setResponse($additional, $q, $pick);
     }
 
     /**
@@ -110,7 +82,7 @@ class ProductApiController extends Controller
     /**
      * Make response for Api-request from Front-end
      */
-    public function getProducts(Request $request): AnonymousResourceCollection
+    public function getProducts(Request $request): AnonymousResourceCollection|ProductCollection
     {
         $query = $request->input('query', false);
         $pick = $request->input('pick', false);
@@ -131,6 +103,7 @@ class ProductApiController extends Controller
     public function search(Request $request): false|AnonymousResourceCollection
     {
         $query = $request->input('query');
+        $additional = $request->input('additional', false);
 
         if (!$query or !isset($query['q'])) {
             return false;
@@ -141,17 +114,44 @@ class ProductApiController extends Controller
         if (isset($query['exact_match']))
             $queryBuilder = $queryBuilder->where($query['exact_match'], $query['q']);
 
-        if (isset($query['paginate'])) {
-            if (isset($query['page'])) {
+        if (isset($additional['limit'])) {
+            if (isset($additional['page'])) {
                 return ProductResource::collection(
-                    $queryBuilder->paginate((int)$query['paginate'], 'page', (int)$query['page'])
+                    $queryBuilder->paginate((int)$additional['limit'], 'page', (int)$additional['page'])
                 );
             }
 
-            return ProductResource::collection($queryBuilder->paginate((int)$query['paginate']));
+            return ProductResource::collection($queryBuilder->paginate((int)$additional['limit']));
         }
 
         return ProductResource::collection($queryBuilder->get());
 
+    }
+
+    /**
+     * @param mixed $additional
+     * @param Builder $q
+     * @param mixed $pick
+     * @return ProductCollection|AnonymousResourceCollection
+     */
+    public function setResponse(mixed $additional, Builder $q, mixed $pick): ProductCollection|AnonymousResourceCollection
+    {
+        $invertPick = $additional['invertPick'] ?? false;
+
+        $q = CheckPick::product($q, $pick, $invertPick);
+
+        if (isset($additional['limit'])) {
+            if (isset($additional['page'])) {
+                $response = $q->paginate(perPage: $additional['limit'], page: $additional['page']);
+            } else {
+                $response = $q->paginate($additional['limit']);
+            }
+
+            return new ProductCollection($response);
+        } else {
+            $response = $q->get();
+
+            return ProductResource::collection($response);
+        }
     }
 }
