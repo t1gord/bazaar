@@ -174,12 +174,23 @@ class CategoryApiController extends Controller
                 }
 
 
-                $response = CategoryResource::collection($categoryQuery->get())
-                    ->additional([
-                        'children' => CategoryResource::collection($children),
-                        'products' => ProductResource::collection($productsQuery->get()),
-                    ]);
+                if (isset($additional['limit'])) {
+                    $perPage = $additional['limit'];
+                    $currentPage = $additional['page'] ?? 1;
 
+                    $response = CategoryResource::collection($categoryQuery->get())
+                        ->additional([
+                            'subCategories' => CategoryResource::collection($children),
+                            'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage)),
+                        ]);
+
+                } else {
+                    $response = CategoryResource::collection($categoryQuery->get())
+                        ->additional([
+                            'subCategories' => CategoryResource::collection($children),
+                            'products' => ProductResource::collection($productsQuery->get()),
+                        ]);
+                }
             } else {
 
                 $subCategories = $productsQuery = '';
