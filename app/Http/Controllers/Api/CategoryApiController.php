@@ -71,7 +71,7 @@ class CategoryApiController extends Controller
     }
 
     /**
-     * Дерево дочерних категорий (для десктопа)
+     * Дерево дочерних категорий (для десктопа?)
      */
     public function childrenTree($id)
     {
@@ -106,7 +106,7 @@ class CategoryApiController extends Controller
 
 
     /**
-     * Make response for Api-request from Front-end
+     * old method (delete?)
      */
     public function old_getCategories(Request $request)
     {
@@ -144,7 +144,7 @@ class CategoryApiController extends Controller
 
 
 
-    public function getCategories(Request $request)
+    public function getCategories(Request $request): AnonymousResourceCollection
     {
         $query = $request->input('query', false);
         $pick = $request->input('pick', false);
@@ -246,44 +246,6 @@ class CategoryApiController extends Controller
                         'products' => ($productsQuery) ? ProductResource::collection($productsQuery->get()) : []
                     ]);
                 }
-
-
-//                if ($subCategories) {
-//                    $response->additional([
-//                        'subCategories' => $subCategories
-//                    ]);
-//                }
-
-//                if ($productsQuery) {
-//                    if (isset($additional['limit'])) {
-//                        $perPage = $additional['limit'];
-//                        $currentPage = $additional['page'] ?? 1;
-//
-//                        $response->additional([
-//                            'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage))
-//                        ]);
-//
-//                    } else {
-//                        $response = $response->additional([
-//                            'products' => ProductResource::collection($productsQuery->get())
-//                        ]);
-//                    }
-//                }
-
-//                $children = $categoryQuery->first()->descendants()->withCount('products')->get();
-//
-//
-//                $productsQuery = $categoryQuery->first()->products()->with('images');
-//
-//                foreach ($children as $child) {
-//                    $childProductsQuery = $child->products()->with('images');
-//                    $productsQuery = $childProductsQuery->union($productsQuery);
-//                }
-
-//                return new ProductCollection($products->paginate(perPage: 5, page: 6));
-//
-//                $response = new CategoryCollection($q->get());
-
             }
         }
 
