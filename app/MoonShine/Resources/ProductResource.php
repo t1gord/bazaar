@@ -58,12 +58,13 @@ class ProductResource extends Resource
                     Textarea::make('Описание', 'description')
                         ->hideOnIndex(),
 
-                    NoInput::make('Свойства товара', 'attributes', function($item) {
+                    NoInput::make('Свойства товара', 'attributes', function ($item) {
                         foreach ($item->attributes as $productAttribute) {
                             echo "<p><strong>{$productAttribute->attribute->name}:</strong> {$productAttribute->attributeValue->value}</p>";
                         }
                     }
-                    ),
+                    )
+                        ->hideOnIndex(),
                 ]),
 
                 Tab::make('Категория', [

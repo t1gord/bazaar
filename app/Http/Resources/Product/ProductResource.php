@@ -4,8 +4,9 @@ namespace App\Http\Resources\Product;
 
 use App\Http\Resources\Attribute\ProductAttributeResource;
 use App\Http\Resources\MediaResource;
-use App\Models\Cart;
+use App\Models\Attribute;
 use App\Models\Delivery;
+use App\Models\ProductAttribute;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Helpers\Api\CheckPick;
@@ -40,8 +41,18 @@ class ProductResource extends JsonResource
                 CheckPick::resource($pick, 'description', $invertPick),
                 $this->description
             ),
-//            'isNew' => false,
-//            'isHit' => false,
+            'isNew' => $this->when(
+                CheckPick::resource($pick, 'isNew', $invertPick),
+                ProductAttribute::where('product_id', $this->id)
+                    ->where('attribute_id', Attribute::where('name', 'Новинка')->where('active', true)->pluck('id')->first())
+                    ->count()
+            ),
+            'isHit' => $this->when(
+                CheckPick::resource($pick, 'isHit', $invertPick),
+                ProductAttribute::where('product_id', $this->id)
+                    ->where('attribute_id', Attribute::where('name', 'Хит')->where('active', true)->pluck('id')->first())
+                    ->count()
+            ),
             'inStock' => $this->when(
                 CheckPick::resource($pick, 'inStock', $invertPick),
                 true
@@ -52,13 +63,27 @@ class ProductResource extends JsonResource
             ),
             'cartCount' => $this->when(
                 CheckPick::resource($pick, 'cartCount', $invertPick),
-                (Cart::where('product_id', $this->id)
-                    ->where('session_id', $additional['session_id']) //TODO: получать реальную сессию
-                    ->pluck('quantity')->first()) ? : 0
+                0
+//                (Cart::where('product_id', $this->id)
+//                    ->where('session_id', $additional['session_id']) //TODO: получать реальную сессию
+//                    ->pluck('quantity')->first()) ?: 0
             ),
             'color' => $this->when(
                 CheckPick::resource($pick, 'color', $invertPick),
-                'red'
+                function (){
+                    $attribute = ProductAttribute::where('product_id', $this->id)
+                        ->where('attribute_id', Attribute::where('name', 'Цвет')
+                            ->where('active', true)
+                            ->pluck('id')
+                            ->first()
+                        )
+                        ->with('attributeValue')
+                        ->first();
+                    if($attribute)
+                        return $attribute->attributeValue->value;
+
+                    return '';
+                }
             ),
             'colors' => $this->when(
                 CheckPick::resource($pick, 'colors', $invertPick),
