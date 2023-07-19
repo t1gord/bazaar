@@ -7,6 +7,7 @@ use App\Models\Cart;
 use App\Models\DeliveryMethod;
 use App\Models\Order;
 use App\Models\PaymentMethod;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
@@ -23,12 +24,12 @@ class OrderApiController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request): false|\stdClass
+    public function store(Request $request): JsonResponse|\stdClass
     {
         $query = $request->input('query', false);
 
         if (!$query) {
-            return false;
+            return response()->json(false);
         } else {
             $cart_id = (isset($query['cart_id'])) ? $query['cart_id'] : null;
             $user_id = (isset($query['user_id'])) ? $query['user_id'] : null;
@@ -36,7 +37,7 @@ class OrderApiController extends Controller
             $delivery_method_id = (isset($query['delivery_method_id'])) ? $query['delivery_method_id'] : null;
 
             if (!$cart_id or !$user_id) {
-                return false;
+                return response()->json(false);
             }
 
             $order = new Order;
@@ -61,7 +62,7 @@ class OrderApiController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request): false|\stdClass
+    public function show(Request $request): JsonResponse|\stdClass
     {
         $query = $request->input('query', false);
 
@@ -90,11 +91,11 @@ class OrderApiController extends Controller
                 return $return;
 
             } else {
-                return false;
+                return response()->json(false);
             }
 
         } else {
-            return false;
+            return response()->json(false);
         }
     }
 
@@ -109,12 +110,12 @@ class OrderApiController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request): false|Collection
+    public function update(Request $request): JsonResponse|Collection
     {
         $query = $request->input('query', false);
 
         if (!$query) {
-            return false;
+            return response()->json(false);
         }
 
         $order_id = (isset($query['order_id'])) ? $query['order_id'] : null;
@@ -123,7 +124,7 @@ class OrderApiController extends Controller
         $delivery_method_id = (isset($query['delivery_method_id'])) ? $query['delivery_method_id'] : null;
 
         if(!$order_id or !$status_id) {
-            return false;
+            return response()->json(false);
         }
 
         $order  = Order::where('id', $order_id)->first();

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\MainPromoBlock;
 use App\Models\MenuPromoBlock;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class MainPageApiController extends Controller
@@ -25,35 +26,12 @@ class MainPageApiController extends Controller
         //
     }
 
-    /**
-     * Display the specified resource.
-     */
-//    public function show(City $city)
-//    {
-//        //
-//    }
-//
-//    /**
-//     * Update the specified resource in storage.
-//     */
-//    public function update(Request $request, City $city)
-//    {
-//        //
-//    }
-//
-//    /**
-//     * Remove the specified resource from storage.
-//     */
-//    public function destroy(City $city)
-//    {
-//        //
-//    }
-    public function getPromoblock(Request $request): false|\stdClass
+    public function getPromoblock(Request $request): JsonResponse|\stdClass
     {
         $query = $request['query'];
 
         if (!$query)
-            return false;
+            return response()->json(false);
 
         $result = new \stdClass();
 
@@ -83,6 +61,6 @@ class MainPageApiController extends Controller
             return $result;
         }
 
-        return false;
+        return response()->json(false);
     }
 }

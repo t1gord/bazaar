@@ -40,12 +40,13 @@ Route::get('cdek/pvzs', [CdekApiController::class, 'pvzs']);
 
 Route::get('cdek/calculateProductShip', [CdekApiController::class, 'calculateProductShip']);
 
+Route::post('user/favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
 Route::middleware('jwt.user')->group(function () {
-    Route::get('user/favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
+
     Route::post('user/setFavoriteProduct', [UserApiController::class, 'setFavoriteProduct']);
     Route::post('user/unsetFavoriteProduct', [UserApiController::class, 'unsetFavoriteProduct']);
 
-    Route::get('user', [UserApiController::class, 'show']); //post
+    Route::post('user', [UserApiController::class, 'show']);
     Route::patch('user', [UserApiController::class, 'update']);
 
     Route::post('user/deliveryMethods', [DeliveryMethodApiController::class, 'index']);

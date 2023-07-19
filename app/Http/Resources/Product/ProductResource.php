@@ -2,7 +2,9 @@
 
 namespace App\Http\Resources\Product;
 
+use App\Http\Resources\Attribute\AttributeResource;
 use App\Http\Resources\MediaResource;
+use App\Models\Cart;
 use App\Models\Delivery;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -50,7 +52,9 @@ class ProductResource extends JsonResource
             ),
             'cartCount' => $this->when(
                 CheckPick::resource($pick, 'cartCount', $invertPick),
-                0
+                (Cart::where('product_id', $this->id)
+                    ->where('session_id', $additional['session_id']) //TODO: получать реальную сессию
+                    ->pluck('quantity')->first()) ? : 0
             ),
             'color' => $this->when(
                 CheckPick::resource($pick, 'color', $invertPick),
@@ -62,7 +66,7 @@ class ProductResource extends JsonResource
             ),
             'props' => $this->when(
                 CheckPick::resource($pick, 'props', $invertPick),
-                []
+                AttributeResource::collection($this->attributes)
             ),
             'deliveryInfo' => $this->when(
                 CheckPick::resource($pick, 'deliveryInfo', $invertPick),
