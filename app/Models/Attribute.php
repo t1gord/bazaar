@@ -18,9 +18,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $value
  * @property bool $filterable
  * @property bool $active
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
- * @property string|null $mysklad_uuid
  *
  * @property Product $products
  * @property ProductsAttribute $product_id
@@ -34,6 +31,7 @@ class Attribute extends Model
     use HasFactory;
 
     protected $table = 'attributes_attributes';
+    public $timestamps = false;
 
     protected $casts = [
         'filterable' => 'bool',
@@ -42,10 +40,8 @@ class Attribute extends Model
 
     protected $fillable = [
         'name',
-        'value',
         'filterable',
         'active',
-        'mysklad_uuid'
     ];
 
     /**
@@ -53,16 +49,7 @@ class Attribute extends Model
      */
     public function products(): BelongsToMany
     {
-        return $this->belongsToMany(Product::class, 'products_attributes');
+        return $this->belongsToMany(Product::class, 'product_attributes');
     }
 
-    public function product_id(): hasOne
-    {
-        return $this->hasOne(ProductsAttribute::class, 'attribute_id');
-    }
-
-    public function products_prices(): hasMany
-    {
-        return $this->hasMany(ProductsPrice::class, 'attribute_id');
-    }
 }

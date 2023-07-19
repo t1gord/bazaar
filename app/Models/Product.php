@@ -111,16 +111,11 @@ class Product extends Model
     /**
      * Получить атрибуты для товара
      */
-    public function attributes(): BelongsToMany
+    public function attributes(): HasMany
     {
-        return $this->belongsToMany(Attribute::class, 'products_attributes');
+        return $this->hasMany(ProductAttribute::class );
     }
 
-
-    public function attribute_id(): HasOne
-    {
-        return $this->hasOne(ProductsAttribute::class, 'product_id');
-    }
 
 
     public function categories_id(): HasMany

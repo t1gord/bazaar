@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources\Product;
 
-use App\Http\Resources\Attribute\AttributeResource;
+use App\Http\Resources\Attribute\ProductAttributeResource;
 use App\Http\Resources\MediaResource;
 use App\Models\Cart;
 use App\Models\Delivery;
@@ -66,7 +66,7 @@ class ProductResource extends JsonResource
             ),
             'props' => $this->when(
                 CheckPick::resource($pick, 'props', $invertPick),
-                AttributeResource::collection($this->attributes)
+                ProductAttributeResource::collection($this->attributes)
             ),
             'deliveryInfo' => $this->when(
                 CheckPick::resource($pick, 'deliveryInfo', $invertPick),
@@ -106,32 +106,6 @@ class ProductResource extends JsonResource
             ),
             'images' => MediaResource::collection($this->whenLoaded('images'))
         ];
-
-//        $hidden = $this->getHidden();
-//
-//        if ($hidden) {
-//            if(!$invertPick) {
-//                foreach ($hidden as $col) {
-//                    unset($data[$col]);
-//                }
-//            } else {
-//                foreach ($data as $key => $val) {
-//                    if (!in_array($key, $hidden)) {
-//                        unset($data[$key]);
-//                    }
-//                }
-//            }
-//        }
-
-//        $relations = $this->getRelations();
-
-//        if (isset($relations['images'])) {
-//            $data['images'] = [
-//                'preview' => '',
-//                'miniature' => '',
-//                'gallery' => MediaResource::collection($this->images),
-//            ];
-//        }
 
         return $data;
     }

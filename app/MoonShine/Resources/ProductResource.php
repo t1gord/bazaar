@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\BelongsToMany;
+use MoonShine\Fields\HasMany;
+use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
@@ -55,9 +57,13 @@ class ProductResource extends Resource
                         ->hideOnIndex(),
                     Textarea::make('Описание', 'description')
                         ->hideOnIndex(),
-                    BelongsToMany::make('Свойства', 'attributes', 'name')
-                        ->valuesQuery(fn(Builder $query) => $query->where('active', true))
-                        ->hideOnIndex(),
+
+                    NoInput::make('Свойства товара', 'attributes', function($item) {
+                        foreach ($item->attributes as $productAttribute) {
+                            echo "<p><strong>{$productAttribute->attribute->name}:</strong> {$productAttribute->attributeValue->value}</p>";
+                        }
+                    }
+                    ),
                 ]),
 
                 Tab::make('Категория', [

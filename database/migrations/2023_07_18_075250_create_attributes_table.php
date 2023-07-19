@@ -11,8 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('attributes_attributes', function (Blueprint $table) {
-            $table->text('value')->change();
+        Schema::create('attributes_attributes', function (Blueprint $table) {
+            $table->increments('id');
+            $table->string('name', 255);
+            $table->boolean('filterable')->default(1);
+            $table->boolean('active')->default(1);
         });
     }
 
@@ -21,8 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('attributes_attributes', function (Blueprint $table) {
-            $table->string('value')->change();
-        });
+        Schema::dropIfExists('attributes_attributes');
     }
 };

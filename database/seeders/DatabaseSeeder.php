@@ -47,6 +47,7 @@ class DatabaseSeeder extends Seeder
         \App\Models\Category::factory(30)->create();
         \App\Models\Product::factory(500)->create();
         \App\Models\Attribute::factory(50)->create();
+        \App\Models\AttributeValue::factory(100)->create();
         \App\Models\User::factory(5)->create();
 
 
@@ -66,9 +67,10 @@ class DatabaseSeeder extends Seeder
             if ($i <= 500) {
                 $attribute_id = rand(1, 50);
 
-                DB::table('products_attributes')->insert([
+                DB::table('product_attributes')->insert([
                     'product_id' => $i,
-                    'attribute_id' => $attribute_id
+                    'attribute_id' => $attribute_id,
+                    'value_id' => rand(1, 100)
                 ]);
 
                 DB::table('products_prices')->insert([
@@ -79,9 +81,10 @@ class DatabaseSeeder extends Seeder
                     'condition' => $this->faker->sentence()
                 ]);
             } else {
-                DB::table('products_attributes')->insert([
+                DB::table('product_attributes')->insert([
                     'product_id' => rand(1, 300),
-                    'attribute_id' => rand(1, 50)
+                    'attribute_id' => rand(1, 50),
+                    'value_id' => rand(1, 100)
                 ]);
             }
         }
