@@ -11,8 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('attributes_attributes', function (Blueprint $table) {
-            $table->string('mysklad_uuid')->nullable()->after('active');
+        Schema::create('attribute_values', function (Blueprint $table) {
+            $table->id();
+            $table->string('value');
         });
     }
 
@@ -21,8 +22,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('attributes_attributes', function (Blueprint $table) {
-            $table->dropColumn('mysklad_uuid');
-        });
+        Schema::dropIfExists('attribute_values');
     }
 };

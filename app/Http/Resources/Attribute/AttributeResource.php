@@ -15,8 +15,9 @@ class AttributeResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'value' => $this->value,
-            'filterable' => $this->filterable
+            'name' => $this->name,
+            'filterable' => $this->filterable,
+            'active' => $this->active
         ];
     }
 }

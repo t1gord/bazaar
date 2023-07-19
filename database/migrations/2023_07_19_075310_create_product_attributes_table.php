@@ -11,11 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('products_attributes', function (Blueprint $table) {
-            $table->unsignedInteger('product_id');
+        Schema::create('product_attributes', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('product_id');
             $table->foreign('product_id')->references('id')->on('products_products');
-            $table->unsignedInteger('attribute_id');
+            $table->unsignedBigInteger('attribute_id');
             $table->foreign('attribute_id')->references('id')->on('attributes_attributes');
+            $table->unsignedBigInteger('value_id');
+            $table->foreign('value_id')->references('id')->on('attribute_values');
         });
     }
 
@@ -24,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('products_attributes');
+        Schema::dropIfExists('product_attributes');
     }
 };
