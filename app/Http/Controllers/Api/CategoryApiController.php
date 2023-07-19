@@ -19,7 +19,7 @@ class CategoryApiController extends Controller
      */
     public function index($pick = false, $additional = false): AnonymousResourceCollection
     {
-        $query = Category::query();
+        $query = Category::where('parent_id', null);
 
         $invertPick = $additional['invertPick'] ?? false;
 
@@ -57,7 +57,7 @@ class CategoryApiController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Category $category)
+    public function filter($attribute_id, $value_id)
     {
         //
     }

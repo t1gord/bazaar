@@ -67,46 +67,6 @@ class CategoryResource extends JsonResource
 //            'categories' => CategoryResource::collection($this->whenLoaded('descendants')),
         ];
 
-
-//        $hidden = $this->getHidden();
-//
-//        if ($hidden) {
-//            if (!$invertPick) {
-//                foreach ($hidden as $col) {
-//                    unset($data[$col]);
-//                }
-//            } else {
-//                foreach ($data as $key => $val) {
-//                    if (!in_array($key, $hidden)) {
-//                        unset($data[$key]);
-//                    }
-//                }
-//            }
-//        }
-
-//        $relations = $this->getRelations();
-
-//        if(isset($relations['products'])) {
-//            if(isset($additional['limit'])) {
-//                $paginator = $this->products()
-//                    ->paginate(
-//                        perPage:(int) $additional['limit'],
-//                        page: (isset($additional['page'])) ? $additional['page'] : null
-//                    );
-//
-//                $data['current_page'] = $paginator->currentPage();
-//                $data['last_page'] = $paginator->lastPage();
-//                $data['per_page'] = $paginator->perPage();
-//                $data['products'] = ProductResource::collection($paginator);
-//            } else {
-//                $data['products'] = ProductResource::collection($this->products);
-//            }
-//        }
-
-//        if(isset($relations['images'])) {
-//            $data['images'] = MediaResource::collection($this->images);
-//        }
-
         return $data;
     }
 
