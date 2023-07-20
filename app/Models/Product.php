@@ -30,7 +30,7 @@ use Laravel\Scout\Searchable;
  * @property Media $images
  * @property Category $categories
  * @property Attribute $attributes
- * @property ProductsAttribute $attribute_id
+ * @property ProductAttribute $attribute_id
  * @property ProductsCategory $categories_id
  * @property ProductsPrice $discount_price
  *
@@ -64,6 +64,10 @@ class Product extends Model
         'mysklad_uuid'
     ];
 
+    protected $appends = [
+        'personal_discount_price',
+        'volume_discount_prices'
+    ];
 
     public function searchableAs(): string
     {
@@ -124,8 +128,64 @@ class Product extends Model
     }
 
 
-    public function discount_price(): HasOne
+    public function personalDiscount(): HasOne
     {
-        return $this->hasOne(ProductsPrice::class, 'product_id');
+        return $this->hasOne(ProductsPrice::class, 'product_id')->where('attribute_id', 4);
+    }
+
+
+    public function discountPrices(): hasMany
+    {
+        return $this->hasMany(ProductsPrice::class, 'product_id')->where('attribute_id', 5);
+    }
+
+    /**
+     * Set personal discount price field
+     */
+    public function getPersonalDiscountPriceAttribute(): array
+    {
+        if ($this->personalDiscount->percents) {
+            return [
+                'price' => round($this->base_price - (($this->base_price * $this->personalDiscount->number)/100), 2),
+                'discount' => $this->personalDiscount->number . '%',
+                'type' => 'percent',
+                'condition' => $this->personalDiscount->condition
+            ];
+        }
+
+        return [
+            'price' => round(($this->base_price - $this->personalDiscount->number), 2),
+            'discount' => $this->personalDiscount->number . '₽',
+            'type' => 'number',
+            'condition' => $this->personalDiscount->condition
+        ];
+    }
+
+    /**
+     * Set discount prices field
+     */
+    public function getVolumeDiscountPricesAttribute(): array
+    {
+        $return = [];
+
+        foreach ($this->discountPrices as $price) {
+            if ($price->percents) {
+                $return[] = [
+                    'price' => round($this->base_price - (($this->base_price * $price->number)/100), 2),
+                    'discount' => $price->number . '%',
+                    'type' => 'percent',
+                    'condition' => $price->condition
+                ];
+            } else {
+                $return[] = [
+                    'price' => round($this->base_price - $price->number, 2),
+                    'discount' => $price->number . '₽',
+                    'type' => 'number',
+                    'condition' => $price->condition
+                ];
+            }
+        }
+
+        return $return;
     }
 }
