@@ -44,49 +44,72 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        \App\Models\Category::factory(30)->create();
-        \App\Models\Product::factory(500)->create();
-        \App\Models\Attribute::factory(50)->create();
-        \App\Models\AttributeValue::factory(100)->create();
-        \App\Models\User::factory(5)->create();
+//        \App\Models\Category::factory(30)->create();
+//        \App\Models\Product::factory(500)->create();
+//        \App\Models\Attribute::factory(50)->create();
+//        \App\Models\AttributeValue::factory(100)->create();
+//        \App\Models\User::factory(5)->create();
 
 
         /**
          * Промежуточные таблицы
          */
         // products_categories
-        for ($i = 1; $i <= 500; $i++) {
-            DB::table('products_categories')->insert([
-                'product_id' => $i,
-                'category_id' => rand(1, 30)
-            ]);
-        }
+//        for ($i = 1; $i <= 500; $i++) {
+//            DB::table('products_categories')->insert([
+//                'product_id' => $i,
+//                'category_id' => rand(1, 30)
+//            ]);
+//        }
 
 //        // products_attributes & products_prices
         for ($i = 1; $i <= 700; $i++) {
             if ($i <= 500) {
-                $attribute_id = rand(1, 50);
 
-                DB::table('product_attributes')->insert([
+//                $attribute_id = rand(1,5);
+//
+//                DB::table('product_attributes')->insert([
+//                    'product_id' => $i,
+//                    'attribute_id' => $attribute_id,
+//                    'value_id' => rand(1, 100)
+//                ]);
+
+                if ($i%10 == 0) {
+                    DB::table('products_prices')->insert([
+                        'product_id' => $i,
+                        'number' => rand(0, 5000) / 100,
+                        'percents' => (rand(1, 500) > 450) ? 0 : 1,
+                        'attribute_id' => 4,
+                        'condition' => 'Ваша персональная скидка'
+                    ]);
+                }
+
+                $discount1 = rand(15, 18);
+                $discount2 = rand(20, 25);
+
+                DB::table('products_prices')->insert([
                     'product_id' => $i,
-                    'attribute_id' => $attribute_id,
-                    'value_id' => rand(1, 100)
+                    'number' => $discount1,
+                    'percents' => 1,
+                    'attribute_id' => 5,
+                    'condition' => "от 5 м"
                 ]);
 
                 DB::table('products_prices')->insert([
                     'product_id' => $i,
-                    'number' => rand(0, 5000) / 100,
-                    'percents' => (rand(1, 500) > 450) ? 0 : 1,
-                    'attribute_id' => $attribute_id,
-                    'condition' => $this->faker->sentence()
+                    'number' => $discount2,
+                    'percents' => 1,
+                    'attribute_id' => 5,
+                    'condition' => "от 10 м"
                 ]);
-            } else {
+
+            }/* else {
                 DB::table('product_attributes')->insert([
                     'product_id' => rand(1, 300),
                     'attribute_id' => rand(1, 50),
                     'value_id' => rand(1, 100)
                 ]);
-            }
+            }*/
         }
     }
 }

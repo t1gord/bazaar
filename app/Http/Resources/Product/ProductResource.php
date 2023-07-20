@@ -107,7 +107,7 @@ class ProductResource extends JsonResource
             ),
             'discountPrice' => $this->when(
                 CheckPick::resource($pick, 'discountPrice', $invertPick),
-                0
+                $this->personal_discount_price
             ),
             'valueType' => $this->when(
                 CheckPick::resource($pick, 'valueType', $invertPick),
@@ -115,7 +115,7 @@ class ProductResource extends JsonResource
             ),
             'prices' => $this->when(
                 CheckPick::resource($pick, 'prices', $invertPick),
-                []
+                $this->volume_discount_prices
             ),
             'seo_title' => $this->when(
                 CheckPick::resource($pick, 'seo_title', $invertPick),
