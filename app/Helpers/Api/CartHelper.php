@@ -25,4 +25,29 @@ class CartHelper
 
         return false;
     }
+
+
+    public static function add($cart_id, $product_id, $quantity, $user_id) {
+        $cart = new Cart;
+        $cart->product_id = $product_id;
+        $cart->quantity = $quantity;
+        $cart->user_id = $user_id;
+
+        $cart->save();
+
+        $cart = Cart::find($cart->id);
+
+        if (!$cart_id)
+            $cart_id = self::getCartId($user_id);
+
+        if (!$cart_id) {
+            $cart->cart_id = $cart->id;
+        } else {
+            $cart->cart_id = $cart_id;
+        }
+
+        $cart->save();
+
+        return $cart;
+    }
 }

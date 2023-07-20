@@ -36,10 +36,45 @@ class CartApiController extends Controller
             $quantity = $query['quantity'] ?? false;
             $user_id = $query['user_id'] ?? false;
 
+
+            /** START: Перенос товаров из корзины сессии в базу при регистрации */
+            if (isset($query['products']) and is_array($query['products'])) {
+                if (!$user_id)
+                    return response()->json(false);
+
+                $i = 0;
+
+                foreach ($query['products'] as $productId => $productQuantity) {
+                    if ($i === 0) {
+                        $cart = CartHelper::add(
+                            cart_id: false,
+                            product_id: $productId,
+                            quantity: $productQuantity,
+                            user_id: $user_id
+                        );
+
+                        $cart_id = $cart->cart_id;
+
+                    } else {
+                        CartHelper::add(
+                            cart_id: $cart_id,
+                            product_id: $productId,
+                            quantity: $productQuantity,
+                            user_id: $user_id
+                        );
+                    }
+
+                    $i++;
+                }
+
+                return response()->json($cart_id);
+            }
+            /** END: Перенос товаров из корзины сессии в базу при регистрации */
+
+
             if (!$product_id or !$user_id) {
                 return response()->json(false);
             } else {
-
                 $cart = CartHelper::recordExists(
                     $cart_id,
                     $product_id,
@@ -48,27 +83,15 @@ class CartApiController extends Controller
 
                 if ($cart !== null) {
                     $cart->quantity = $quantity;
-                } else {
-                    $cart = new Cart;
-                    $cart->product_id = $product_id;
-                    $cart->quantity = $quantity;
-                    $cart->user_id = $user_id;
-
                     $cart->save();
-
-                    $cart = Cart::find($cart->id);
-
-                    if (!$cart_id)
-                        $cart_id = CartHelper::getCartId($user_id);
-
-                    if (!$cart_id) {
-                        $cart->cart_id = $cart->id;
-                    } else {
-                        $cart->cart_id = $cart_id;
-                    }
+                } else {
+                    $cart = CartHelper::add(
+                        cart_id: $cart_id,
+                        product_id: $product_id,
+                        quantity: $quantity,
+                        user_id: $user_id
+                    );
                 }
-
-                $cart->save();
 
                 return new CartResource($cart);
             }
