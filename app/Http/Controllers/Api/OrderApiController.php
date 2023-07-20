@@ -31,13 +31,24 @@ class OrderApiController extends Controller
         if (!$query) {
             return response()->json(false);
         } else {
-            $cart_id = (isset($query['cart_id'])) ? $query['cart_id'] : null;
-            $user_id = (isset($query['user_id'])) ? $query['user_id'] : null;
-            $payment_method_id = (isset($query['payment_method_id'])) ? $query['payment_method_id'] : null;
-            $delivery_method_id = (isset($query['delivery_method_id'])) ? $query['delivery_method_id'] : null;
+            $cart_id = (isset($query['cart_id'])) ? $query['cart_id'] : false;
+            $user_id = (isset($query['user_id'])) ? $query['user_id'] : false;
+            $payment_method_id = (isset($query['payment_method_id'])) ? $query['payment_method_id'] : false;
+            $delivery_method_id = (isset($query['delivery_method_id'])) ? $query['delivery_method_id'] : false;
 
             if (!$cart_id or !$user_id) {
                 return response()->json(false);
+            }
+
+            $cartItems = Cart::where('cart_id', $cart_id)->where('ordered', false)->get();
+
+            if ($cartItems->isEmpty()) {
+                return response()->json('товары из этой корзины уже в заказе');
+            }
+
+            foreach ($cartItems as $item) {
+                $item->ordered = true;
+                $item->save();
             }
 
             $order = new Order;
@@ -49,6 +60,10 @@ class OrderApiController extends Controller
 
             if ($delivery_method_id)
                 $order->delivery_method_id = $delivery_method_id;
+
+            if (!$payment_method_id or !$delivery_method_id) {
+                $order->status_id = 6;
+            }
 
             $order->save();
 
@@ -66,7 +81,7 @@ class OrderApiController extends Controller
     {
         $query = $request->input('query', false);
 
-        if($query) {
+        if ($query) {
             $id = (isset($query['id'])) ? $query['id'] : null;
 
             if ($id) {
@@ -123,11 +138,11 @@ class OrderApiController extends Controller
         $payment_method_id = (isset($query['payment_method_id'])) ? $query['payment_method_id'] : null;
         $delivery_method_id = (isset($query['delivery_method_id'])) ? $query['delivery_method_id'] : null;
 
-        if(!$order_id or !$status_id) {
+        if (!$order_id or !$status_id) {
             return response()->json(false);
         }
 
-        $order  = Order::where('id', $order_id)->first();
+        $order = Order::where('id', $order_id)->first();
         $order->status_id = $status_id;
 
         if ($payment_method_id)

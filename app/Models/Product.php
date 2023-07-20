@@ -32,7 +32,8 @@ use Laravel\Scout\Searchable;
  * @property Attribute $attributes
  * @property ProductAttribute $attribute_id
  * @property ProductsCategory $categories_id
- * @property ProductsPrice $discount_price
+ * @property ProductsPrice $personalDiscount
+ * @property ProductsPrice $discountPrices
  *
  * @package App\Models
  */
@@ -144,21 +145,25 @@ class Product extends Model
      */
     public function getPersonalDiscountPriceAttribute(): array
     {
-        if ($this->personalDiscount->percents) {
+        if ($this->personalDiscount) {
+            if ($this->personalDiscount->percents) {
+                return [
+                    'price' => round($this->base_price - (($this->base_price * $this->personalDiscount->number)/100), 2),
+                    'discount' => $this->personalDiscount->number . '%',
+                    'type' => 'percent',
+                    'condition' => $this->personalDiscount->condition
+                ];
+            }
+
             return [
-                'price' => round($this->base_price - (($this->base_price * $this->personalDiscount->number)/100), 2),
-                'discount' => $this->personalDiscount->number . '%',
-                'type' => 'percent',
+                'price' => round(($this->base_price - $this->personalDiscount->number), 2),
+                'discount' => $this->personalDiscount->number . '₽',
+                'type' => 'number',
                 'condition' => $this->personalDiscount->condition
             ];
         }
 
-        return [
-            'price' => round(($this->base_price - $this->personalDiscount->number), 2),
-            'discount' => $this->personalDiscount->number . '₽',
-            'type' => 'number',
-            'condition' => $this->personalDiscount->condition
-        ];
+        return [];
     }
 
     /**
@@ -168,21 +173,23 @@ class Product extends Model
     {
         $return = [];
 
-        foreach ($this->discountPrices as $price) {
-            if ($price->percents) {
-                $return[] = [
-                    'price' => round($this->base_price - (($this->base_price * $price->number)/100), 2),
-                    'discount' => $price->number . '%',
-                    'type' => 'percent',
-                    'condition' => $price->condition
-                ];
-            } else {
-                $return[] = [
-                    'price' => round($this->base_price - $price->number, 2),
-                    'discount' => $price->number . '₽',
-                    'type' => 'number',
-                    'condition' => $price->condition
-                ];
+        if ($this->personalDiscount) {
+            foreach ($this->discountPrices as $price) {
+                if ($price->percents) {
+                    $return[] = [
+                        'price' => round($this->base_price - (($this->base_price * $price->number)/100), 2),
+                        'discount' => $price->number . '%',
+                        'type' => 'percent',
+                        'condition' => $price->condition
+                    ];
+                } else {
+                    $return[] = [
+                        'price' => round($this->base_price - $price->number, 2),
+                        'discount' => $price->number . '₽',
+                        'type' => 'number',
+                        'condition' => $price->condition
+                    ];
+                }
             }
         }
 
