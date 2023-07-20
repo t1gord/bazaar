@@ -31,41 +31,67 @@ class CartApiController extends Controller
         if(!$query) {
             return response()->json(false);
         } else {
-            $product_id = CartHelper::check($query['product_id']);
-            $cart_id = CartHelper::check($query['cart_id']);
-            $quantity = CartHelper::check($query['quantity']);
-            $session_id = CartHelper::check($query['session_id']);
+            $product_id = $query['product_id'] ?? false;
+            $cart_id = $query['cart_id'] ?? false;
+            $quantity = $query['quantity'] ?? false;
+            $user_id = $query['user_id'] ?? false;
 
-            if ($product_id == null or $session_id == null) {
+
+            /** START: Перенос товаров из корзины сессии в базу при регистрации */
+            if (isset($query['products']) and is_array($query['products'])) {
+                if (!$user_id)
+                    return response()->json(false);
+
+                $i = 0;
+
+                foreach ($query['products'] as $productId => $productQuantity) {
+                    if ($i === 0) {
+                        $cart = CartHelper::add(
+                            cart_id: false,
+                            product_id: $productId,
+                            quantity: $productQuantity,
+                            user_id: $user_id
+                        );
+
+                        $cart_id = $cart->cart_id;
+
+                    } else {
+                        CartHelper::add(
+                            cart_id: $cart_id,
+                            product_id: $productId,
+                            quantity: $productQuantity,
+                            user_id: $user_id
+                        );
+                    }
+
+                    $i++;
+                }
+
+                return response()->json($cart_id);
+            }
+            /** END: Перенос товаров из корзины сессии в базу при регистрации */
+
+
+            if (!$product_id or !$user_id) {
                 return response()->json(false);
             } else {
-
                 $cart = CartHelper::recordExists(
                     $cart_id,
                     $product_id,
-                    $session_id
+                    $user_id
                 );
 
-                if ($cart) {
+                if ($cart !== null) {
                     $cart->quantity = $quantity;
-                } else {
-                    $cart = new Cart;
-                    $cart->product_id = $product_id;
-                    $cart->quantity = $quantity;
-                    $cart->session_id = $session_id;
-
                     $cart->save();
-
-                    $cart = Cart::find($cart->id);
-
-                    if ($cart_id === null) {
-                        $cart->cart_id = $cart->id;
-                    } else {
-                        $cart->cart_id = $cart_id;
-                    }
+                } else {
+                    $cart = CartHelper::add(
+                        cart_id: $cart_id,
+                        product_id: $product_id,
+                        quantity: $quantity,
+                        user_id: $user_id
+                    );
                 }
-
-                $cart->save();
 
                 return new CartResource($cart);
             }
@@ -83,10 +109,8 @@ class CartApiController extends Controller
             return response()->json(false);
         }
 
-        if (isset($query['cart_id'])) {
-            $carts = Cart::where('cart_id', $query['cart_id'])->with('product')->get();
-        } elseif (isset($query['session_id'])) {
-            $carts = Cart::where('session_id', $query['session_id'])->with('product')->get();
+        if (isset($query['cart_id']) && isset($query['user_id'])) {
+            $carts = Cart::where('user_id', $query['user_id'])->where('ordered', false)->with('product')->get();
         } else {
             return response()->json(false);
         }
@@ -112,18 +136,18 @@ class CartApiController extends Controller
         if(!$query) {
             return response()->json(false);
         } else {
-            $product_id = CartHelper::check($query['product_id']);
-            $cart_id = CartHelper::check($query['cart_id']);
-            $quantity = CartHelper::check($query['quantity']);
-            $session_id = CartHelper::check($query['session_id']);
+            $product_id = $query['product_id'] ?? false;
+            $cart_id = $query['cart_id'] ?? false;
+            $quantity = $query['quantity'] ?? false;
+            $user_id = $query['user_id'] ?? false;
 
-            if ($product_id == null or $session_id == null) {
+            if (!$product_id or !$user_id) {
                 return response()->json(false);
             } else {
                 $cart = CartHelper::recordExists(
                     $cart_id,
                     $product_id,
-                    $session_id
+                    $user_id
                 );
 
                 if ($cart) {
@@ -148,14 +172,14 @@ class CartApiController extends Controller
         if(!$query) {
             return response()->json(false);
         } else {
-            $product_id = CartHelper::check($query['product_id']);
-            $cart_id = CartHelper::check($query['cart_id']);
-            $session_id = CartHelper::check($query['session_id']);
+            $product_id = $query['product_id'] ?? false;
+            $cart_id = $query['cart_id'] ?? false;
+            $user_id = $query['user_id'] ?? false;
 
-            if ($product_id == null or $session_id == null or $cart_id == null)
+            if (!$product_id or !$user_id or !$cart_id)
                 return response()->json(false);
 
-            $cart = CartHelper::recordExists($cart_id, $product_id, $session_id);
+            $cart = CartHelper::recordExists($cart_id, $product_id, $user_id);
 
             if(!$cart)
                 return response()->json(false);

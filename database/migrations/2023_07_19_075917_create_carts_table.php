@@ -16,7 +16,8 @@ return new class extends Migration
             $table->integer('cart_id')->nullable();
             $table->integer('product_id');
             $table->integer('quantity');
-            $table->string('session_id');
+            $table->integer('user_id');
+            $table->boolean('ordered')->default(false);
             $table->timestamps();
             $table->softDeletes();
         });

@@ -33,15 +33,25 @@ class OrderResource extends Resource
                     )
                         ->disabled(),
                     Block::make('', [
-                        NoInput::make('Способ доставки', 'delivery_method_id', fn($item) => "&laquo;{$item->deliveryMethod->delivery->name}&raquo;<br><br>
+                        NoInput::make('Способ доставки', 'delivery_method_id',
+                            function ($item) {
+                                if ($item->deliveryMethod !== null) {
+                                    echo "&laquo;{$item->deliveryMethod->delivery->name}&raquo;<br><br>
  Адрес: <br>г. {$item->deliveryMethod->city}, ул. {$item->deliveryMethod->street}, д. {$item->deliveryMethod->house}, кв. {$item->deliveryMethod->flat} <br><br>
  Комментарий: <br>{$item->deliveryMethod->comment} <br><br>
 Имя: {$item->deliveryMethod->user_name}, <br>Телефон: {$item->deliveryMethod->user_phone}, <br>Email: {$item->deliveryMethod->user_email}, <br>ИНН: {$item->deliveryMethod->user_inn} <br><br>
-Пункт выдачи: {$item->deliveryMethod->issuing_point_id}")
+Пункт выдачи: {$item->deliveryMethod->issuing_point_id}";
+                                } else {
+                                    echo "Способ доставки не выбран";
+                                }
+                            }
+                        )
                             ->hideOnIndex(),
                     ]),
                     BelongsTo::make('Статус', 'status', 'name'),
-                    BelongsTo::make('Способ доставки', 'delivery_method_id', fn($item) => "{$item->delivery->name}")
+                    BelongsTo::make('Способ доставки', 'delivery_method_id',
+                        fn($item) => ($item !== null) ? "{$item->delivery->name}" : "Не выбран"
+                    )
                         ->hideOnCreate()
                         ->hideOnDetail()
                         ->hideOnForm()

@@ -13,7 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $cart_id
  * @property int $product_id
  * @property int $quantity
- * @property string $session_id
+ * @property int $user_id
+ * @property bool $ordered
  */
 
 class Cart extends Model
@@ -24,7 +25,8 @@ class Cart extends Model
         'cart_id',
         'product_id',
         'quantity',
-        'session_id',
+        'user_id',
+        'ordered',
     ];
 
 

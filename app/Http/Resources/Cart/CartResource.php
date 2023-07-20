@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Cart;
 
+use App\Http\Resources\Product\CartProductResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,9 +17,9 @@ class CartResource extends JsonResource
     {
         return [
             'cart_id' => $this->cart_id,
-            'product_id' => $this->product_id,
+            'product' => new CartProductResource($this->product),
             'quantity' => $this->quantity,
-            'session_id' => $this->session_id
+            'user_id' => $this->user_id
         ];
     }
 }
