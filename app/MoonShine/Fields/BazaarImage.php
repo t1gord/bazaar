@@ -58,8 +58,8 @@ final class BazaarImage extends File
     public function save(Model $item): Model
     {
         $folder = match (true) {
-            $item instanceof Product => '/images/product/',
-            $item instanceof Category => '/images/catalog/',
+            $item instanceof Product => 'images/product/',
+            $item instanceof Category => 'images/catalog/',
         };
 
         // новый список изображений

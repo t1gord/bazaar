@@ -8,6 +8,7 @@ use App\Models\Category;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Decorations\Tab;
 use MoonShine\Fields\BelongsTo;
+use MoonShine\Fields\Image;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
@@ -52,7 +53,12 @@ class CategoryResource extends Resource
                         ->hideOnIndex(),
                     BelongsTo::make('Родительская категория', 'parent_id', 'name')
                         ->nullable()
-                        ->searchable()
+                        ->searchable(),
+                    Image::make('Иконка в меню', 'menu_icon')
+                        ->dir('/images/catalog')
+                        ->disk('public')
+                        ->allowedExtensions(['jpg', 'gif', 'png', 'webp', 'svg'])
+                        ->removable(),
                 ]),
 
                 Tab::make('SEO', [

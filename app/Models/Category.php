@@ -26,6 +26,7 @@ use Kalnoy\Nestedset\NodeTrait;
  * @property Carbon|null $updated_at
  * @property string|null $mysklad_uuid
  * @property bool $active
+ * @property string $menu_icon
  *
  * @property CategoriesMedia $media
  * @property Media $images
@@ -65,7 +66,8 @@ class Category extends Model
         '_rgt',
         'parent_id',
         'mysklad_uuid',
-        'active'
+        'active',
+        'menu_icon'
     ];
 
 

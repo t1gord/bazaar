@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\Api\CheckPick;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\Category\CategoryCollection;
+use App\Http\Resources\Category\CategoryCategoryResource;
 use App\Http\Resources\Category\CategoryResource;
+use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Http\Resources\Product\ProductResource;
 use App\Models\Category;
@@ -158,6 +159,7 @@ class CategoryApiController extends Controller
             $categoryQuery = Category::where('id', $query['id']);
 
             if (!$pick) {
+                $categoryQuery = $categoryQuery->with('images');
 
                 $children = $categoryQuery->first()->descendants()->withCount('products')->get();
 
@@ -175,15 +177,15 @@ class CategoryApiController extends Controller
 
                     $response = CategoryResource::collection($categoryQuery->get())
                         ->additional([
-                            'subCategories' => CategoryResource::collection($children),
+                            'subCategories' => CategoryCategoryResource::collection($children),
                             'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage)),
                         ]);
 
                 } else {
                     $response = CategoryResource::collection($categoryQuery->get())
                         ->additional([
-                            'subCategories' => CategoryResource::collection($children),
-                            'products' => ProductResource::collection($productsQuery->get()),
+                            'subCategories' => CategoryCategoryResource::collection($children),
+                            'products' => CategoryProductResource::collection($productsQuery->get()),
                         ]);
                 }
             } else {
@@ -206,7 +208,7 @@ class CategoryApiController extends Controller
 
                         }
 
-                        $subCategories = CategoryResource::collection($children);
+                        $subCategories = CategoryCategoryResource::collection($children);
 
                     } else {
                         if (!isset($pick['products']) or $pick['products'] !== false) {
@@ -228,7 +230,7 @@ class CategoryApiController extends Controller
 
                         }
 
-                        $subCategories = CategoryResource::collection($children);
+                        $subCategories = CategoryCategoryResource::collection($children);
                     } else {
                         if (isset($pick['products']) and $pick['products'] === true) {
                             $categoryQuery = $categoryQuery->with('products');
@@ -249,7 +251,7 @@ class CategoryApiController extends Controller
                 } else {
                     $response = CategoryResource::collection($categoryQuery->get())->additional([
                         'subCategories' => ($subCategories) ?? [],
-                        'products' => ($productsQuery) ? ProductResource::collection($productsQuery->get()) : []
+                        'products' => ($productsQuery) ? CategoryProductResource::collection($productsQuery->get()) : []
                     ]);
                 }
             }
