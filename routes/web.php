@@ -1,21 +1,16 @@
 <?php
 
-use App\Http\Resources\Category\CategoryCollection;
-use App\Models\Category;
+use App\Http\Resources\Category\CategoryResource;
+use App\Http\Resources\Product\ProductsPriceResource;
+use App\Models\Attribute;
+use \App\Models\Product;
+use App\Http\Controllers\Api\UserApiController;
 use App\Models\DeliveryMethod;
-use App\Models\MainPromoBlock;
-use App\Models\Product;
-use App\Models\Media;
-use App\Models\User;
-use App\Models\UsersJwtToken;
-use Carbon\Carbon;
-use Illuminate\Pagination\LengthAwarePaginator;
+use App\Models\ProductAttribute;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Http\File;
+
 use App\Helper\JWToken;
-use Firebase\JWT\JWT;
-use Firebase\JWT\Key;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -33,66 +28,44 @@ Route::get('/', function () {
 });
 
 Route::get('test', function () {
+    $product = Product::find(117);
 
-    $res = Product::query()->where('id', 3)->with(['products', 'descendants', 'descendants.products'])->paginate(5)->toArray();
+//    $category = \App\Models\Category::find(7);
+    $category = $product->categories->first();
 
-    return $res;
+    dd($category);
 
-//    foreach ($media as $item) {
-//        $img = Media::find($item->media_id);
-//        $media_path[] = $img->path . $img->file_name;
-//    }
-//
-//    dump($media_path);
-//
-//    $contents = Storage::get('public/images/catalog/11.png');
-//
-//    $path = Storage::path('public/images/catalog/11.png'); // абсолютный путь к файлу на сервере
+    $breadcrumbs = [];
+    while($category = $category->parent) {
+        $breadcrumbs[] = [
+            'title' => $category->name,
+            'code' => $category->seo_url,
+        ];
+    }
 
-    // автоматическая потоковая передача файла с сохранением в указанном месте.
-    // Расширение файла будет определено путем проверки MIME-типа файла
-    // По умолчанию метод putFile генерирует уникальный идентификатор, который будет служить именем файла
-//    $file = Storage::disk('public')->putFile('photos', new File($path));
-
-//    $size = Storage::size('public/images/catalog/11.png'); // размер файла
-//    $url = Storage::url('public/avatars/1.png'); // относительный путь к файлу от корня сайта (хоста)
-//
-//    dump($path);
-//    echo asset($path); // абсолютная ссылка на файл с указанем хоста
-
+    return $breadcrumbs;
 });
 
 Route::get('test2', function () {
 
-    $item = DeliveryMethod::where('id', 1)->first();
+    /**
+     * /et-eos-soluta/minus-dolorem/
+     *
+     * et-eos-soluta
+     * minus-dolorem
+     */
 
-    dump($item->delivery);
+    $category = new CategoryResource(
+        \App\Models\Category::where('seo_url', 'minus-dolorem')
+        ->where('parent_id', \App\Models\Category::where('seo_url', 'et-eos-soluta')
+            ->where('parent_id', null)
+            ->pluck('id')
+            ->first()
+        )->first()
+    );
 
-//    for ($i = 1; $i <= 5; $i++)
-//    {
-//        $token = new UsersJwtToken();
-//        $token->user_id = $i;
-//        $token->type = UsersJwtToken::TYPE_PRIMARY;
-//        $token->save();
-//
-//        $payloadPrimary = [
-//            'sub' => 'user',
-//            'exp' => Carbon::now()->addDay()->timestamp,
-//            'nbf' => Carbon::now()->subSecond()->timestamp,
-//            'jti' => $token->id,
-//            'userId' => $i,
-//            'type' => UsersJwtToken::TYPE_PRIMARY
-//        ];
-//
-//        $jwt = JWT::encode($payloadPrimary, env('JWT_KEY'), 'HS256');
-//        $token->token = $jwt;
-//        $tokenArr[] = $jwt;
-//        $token->expire_at = $payloadPrimary['exp'];
-//        $token->created_at = Carbon::now()->timestamp;;
-//        $token->save();
-//    }
-//
-//    dump($tokenArr);
+    return $category;
+
 });
 
 Route::get('test3', function () {
@@ -118,12 +91,8 @@ Route::get('test3', function () {
 //   }
 });
 
-Route::get('promo', function () {
-   $slider = \App\Models\MainSlider::find(1);
-
-   return $slider->promoBlock;
-});
+Route::get('user/favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
 
 Auth::routes();
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::get('/catalog/{category}/', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
