@@ -2,7 +2,9 @@
 
 namespace App\Http\Resources\Product;
 
+use App\Helpers\Api\CatalogHelper;
 use App\Http\Resources\Attribute\ProductAttributeResource;
+use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\MediaResource;
 use App\Models\Attribute;
 use App\Models\Delivery;
@@ -23,6 +25,7 @@ class ProductResource extends JsonResource
         $additional = $request->input('additional', false);
         $pick = $request->input('pick', false);
         $invertPick = $additional['invertPick'] ?? false;
+        $user_id = $additional['user_id'] ?? ($additional['session_id'] ?? false);
 
         $data = [
             'id' => $this->when(
@@ -32,6 +35,10 @@ class ProductResource extends JsonResource
             'code' => $this->when(
                 CheckPick::resource($pick, 'code', $invertPick),
                 $this->seo_url
+            ),
+            'category' => $this->when(
+                CheckPick::resource($pick, 'category', $invertPick),
+                ProductCategoryResource::collection($this->categories)
             ),
             'title' => $this->when(
                 CheckPick::resource($pick, 'title', $invertPick),
@@ -59,7 +66,7 @@ class ProductResource extends JsonResource
             ),
             'isFavorite' => $this->when(
                 CheckPick::resource($pick, 'isFavorite', $invertPick),
-                false
+                fn() => ($user_id and $this->favoriteForUsers()->pluck('id')->contains($user_id)) ? 1 : 0
             ),
             'cartCount' => $this->when(
                 CheckPick::resource($pick, 'cartCount', $invertPick),
@@ -70,7 +77,7 @@ class ProductResource extends JsonResource
             ),
             'color' => $this->when(
                 CheckPick::resource($pick, 'color', $invertPick),
-                function (){
+                function () {
                     $attribute = ProductAttribute::where('product_id', $this->id)
                         ->where('attribute_id', Attribute::where('name', 'Цвет')
                             ->where('active', true)
@@ -79,7 +86,7 @@ class ProductResource extends JsonResource
                         )
                         ->with('attributeValue')
                         ->first();
-                    if($attribute)
+                    if ($attribute)
                         return $attribute->attributeValue->value;
 
                     return '';
@@ -129,7 +136,11 @@ class ProductResource extends JsonResource
                 CheckPick::resource($pick, 'seo_keywords', $invertPick),
                 $this->seo_keywords
             ),
-            'images' => MediaResource::collection($this->whenLoaded('images'))
+            'images' => MediaResource::collection($this->whenLoaded('images')),
+            'breadcrumbs' => $this->when(
+                CheckPick::resource($pick, 'seo_keywords', $invertPick),
+                CatalogHelper::breadcrumbs($this->categories->first()->id, product: true)
+            )
         ];
 
         return $data;

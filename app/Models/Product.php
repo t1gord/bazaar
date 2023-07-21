@@ -195,4 +195,10 @@ class Product extends Model
 
         return $return;
     }
+
+
+    public function favoriteForUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'user_favorite_products');
+    }
 }

@@ -2,9 +2,10 @@
 
 namespace App\Http\Resources\Category;
 
+use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
 use App\Http\Resources\MediaResource;
-use App\Http\Resources\Product\ProductResource;
+use App\Http\Resources\Product\CategoryProductResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CategoryResource extends JsonResource
@@ -63,12 +64,16 @@ class CategoryResource extends JsonResource
                 $this->parent_id
             ),
             'images' => MediaResource::collection($this->whenLoaded('images')),
-            'products' => ProductResource::collection($this->whenLoaded('products')),
+            'products' => CategoryProductResource::collection($this->whenLoaded('products')),
 //            'categories' => CategoryResource::collection($this->whenLoaded('descendants')),
             'menu_icon' => $this->when(
                 CheckPick::resource($pick, 'menu_icon', $invertPick),
                 $this->menu_icon
             ),
+            'breadcrumbs' => $this->when(
+                CheckPick::resource($pick, 'seo_keywords', $invertPick),
+                CatalogHelper::breadcrumbs($this->id)
+            )
         ];
 
         return $data;

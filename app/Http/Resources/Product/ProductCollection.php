@@ -15,7 +15,7 @@ class ProductCollection extends ResourceCollection
     public function toArray(Request $request): array
     {
         return [
-            'data' => ProductResource::collection($this->collection),
+            'data' => CategoryProductResource::collection($this->collection),
             'meta' => [
                 'currentPage' => $this->currentPage(),
                 'allPages' => $this->lastPage(),
