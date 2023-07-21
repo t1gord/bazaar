@@ -158,6 +158,7 @@ class CategoryApiController extends Controller
             $categoryQuery = Category::where('id', $query['id']);
 
             if (!$pick) {
+                $categoryQuery = $categoryQuery->with('images');
 
                 $children = $categoryQuery->first()->descendants()->withCount('products')->get();
 
