@@ -13,7 +13,15 @@ return new class extends Migration
     {
         Schema::create('seo_filter_categories', function (Blueprint $table) {
             $table->id();
+            $table->string('seo_url');
+            $table->foreignId('category_id')
+                ->nullable()
+                ->constrained('categories_categories')
+                ->onUpdate('cascade')
+                ->onDelete('cascade');
+            $table->json('filter');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

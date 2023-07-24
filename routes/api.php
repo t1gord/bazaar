@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CdekApiController;
 use App\Http\Controllers\Api\DeliveryMethodApiController;
 use App\Http\Controllers\Api\MainPageApiController;
 use App\Http\Controllers\Api\OrderApiController;
+use App\Http\Controllers\Api\SeoFilterCategoryApiController;
 use App\Http\Controllers\Api\UserApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,9 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::post('getCategories', [CategoryApiController::class, 'getCategories']);
 
 Route::post('getProducts', [ProductApiController::class, 'getProducts']);
+
+Route::post('getSeoFilters', [SeoFilterCategoryApiController::class, 'index']);
+Route::post('getSeoFilter', [SeoFilterCategoryApiController::class, 'show']);
 
 Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
