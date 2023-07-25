@@ -19,6 +19,7 @@ class ProductCollection extends ResourceCollection
             'meta' => [
                 'currentPage' => $this->currentPage(),
                 'allPages' => $this->lastPage(),
+                'totalItems' => $this->total()
             ]
         ];
     }

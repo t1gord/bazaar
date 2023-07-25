@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Class SeoFilterCategory
@@ -23,23 +24,20 @@ class SeoFilterCategory extends Model
 
     protected $guarded = [];
 
-    /** filterProps:
-     *  - ЧПУ:
-     *  - Категория: 1,
-     *  - Свойства товаров:
-     *  -- attribute_id: value_id
-     *  .....
-     *  -- attribute_id: value_id
-     *
-     *
-     * table seo_filter_categories:
-     *
-     * id (int)
-     * seo_url (char 255)
-     * filter (json?)
-     *
-     *
-     * пример данных в поле filter: {cat:1,props{1:2,2:2,3:7,4:6}}
-     *
-     */
+    protected $casts = [
+        'filter' => 'json'
+    ];
+
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'category_id', 'id');
+    }
+
+
+    public function menuAttribute(): BelongsTo
+    {
+        return $this->belongsTo(Attribute::class, 'filter_type', 'id');
+    }
+
 }

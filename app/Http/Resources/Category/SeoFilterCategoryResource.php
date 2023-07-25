@@ -17,6 +17,7 @@ class SeoFilterCategoryResource extends JsonResource
 
         return [
             'id' => $this->id,
+            'title' => $this->name,
             'seo_url' => $this->seo_url,
             'seo_title' => $this->seo_title,
             'seo_keywords' => $this->seo_keywords,
