@@ -6,10 +6,12 @@ use App\Helpers\Api\CheckPick;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Category\CategoryCategoryResource;
 use App\Http\Resources\Category\CategoryResource;
+use App\Http\Resources\Category\FilterLinksCategoryResource;
 use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Http\Resources\Product\ProductResource;
 use App\Models\Category;
+use App\Models\SeoFilterCategory;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -25,6 +27,15 @@ class CategoryApiController extends Controller
         $invertPick = $additional['invertPick'] ?? false;
 
         $query = CheckPick::category($query, $pick, $invertPick);
+
+        // Добавляем к пунктам меню 1 уровня ссылки на Seo фильтры: Новинки, Хиты, Распродажа
+        $menu = $pick['menu'] ?? false;
+        $menuFilters = ['hity', 'sale', 'novinki'];
+        if ($menu) {
+            return CategoryResource::collection($query->get())->additional([
+                'menu_filters' => FilterLinksCategoryResource::collection(SeoFilterCategory::whereIn('seo_url', $menuFilters)->get()),
+            ]);
+        }
 
         return CategoryResource::collection($query->get());
     }

@@ -27,7 +27,7 @@ class SeoFilterCategoryApiController extends Controller
         if (!$query or !$category_id)
             return response()->json(false);
 
-        return new FilterLinksCategoryResource(Category::find($category_id));
+        return FilterLinksCategoryResource::collection(Category::find($category_id)->seoFilters);
 
     }
 
