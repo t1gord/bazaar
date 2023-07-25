@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -28,28 +29,15 @@ class SeoFilterCategory extends Model
     ];
 
 
-    public function category()
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'category_id', 'id');
     }
 
-    /** filterProps:
-     *  - ЧПУ:
-     *  - Категория: 1,
-     *  - Свойства товаров:
-     *  -- attribute_id: value_id
-     *  .....
-     *  -- attribute_id: value_id
-     *
-     *
-     * table seo_filter_categories:
-     *
-     * id (int)
-     * seo_url (char 255)
-     * filter (json?)
-     *
-     *
-     * пример данных в поле filter: {cat:1,props{1:2,2:2,3:7,4:6}}
-     *
-     */
+
+    public function menuAttribute(): BelongsTo
+    {
+        return $this->belongsTo(Attribute::class, 'filter_type', 'id');
+    }
+
 }

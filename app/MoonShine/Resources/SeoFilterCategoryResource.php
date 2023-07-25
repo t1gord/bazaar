@@ -37,14 +37,23 @@ class SeoFilterCategoryResource extends Resource
                     Json::make('Настройки фильтра', 'filter')
                         ->keyValue('Свойство', 'Значение')
                         ->hideOnIndex(),
-                    SwitchBoolean::make('Активность', 'active'),
+                    SwitchBoolean::make('Активность', 'active')
+                        ->default(true),
+                    Text::make('Описание для страницы фильтра', 'description')
+                        ->hideOnIndex(),
+                ]),
+
+                Tab::make('Настройки меню', [
+                    SwitchBoolean::make('Показывать в меню', 'show_in_menu')
+                        ->default(false),
+                    BelongsTo::make('Тип свойства', 'menuAttribute', fn($item) => $item->name)
+                        ->hideOnIndex(),
                     Image::make('Иконка в меню', 'menu_icon')
                         ->dir('/images/catalog')
                         ->disk('public')
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp', 'svg'])
-                        ->removable(),
-                    Text::make('Описание для страницы фильтра', 'description')
-                        ->hideOnIndex()
+                        ->removable()
+                        ->hideOnIndex(),
                 ]),
 
                 Tab::make('SEO', [
