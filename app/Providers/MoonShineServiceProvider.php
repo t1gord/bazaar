@@ -12,6 +12,8 @@ use App\MoonShine\Resources\PaymentMethodResource;
 use App\MoonShine\Resources\ProductResource;
 use App\MoonShine\Resources\MainSliderResource;
 use App\MoonShine\Resources\MenuSliderResource;
+use App\MoonShine\Resources\SeoFilterCategoryResource;
+use App\MoonShine\Resources\SeoFilterResource;
 use App\MoonShine\Resources\SubscriptionResource;
 use App\MoonShine\Resources\UserResource;
 use Illuminate\Support\ServiceProvider;
@@ -76,6 +78,9 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('Типы доставки', new DeliveryResource())
                     ->translatable()
                     ->icon('heroicons.truck'),
+                MenuItem::make('Seo фильтры', new SeoFilterCategoryResource())
+                    ->translatable()
+                    ->icon('heroicons.adjustments-horizontal'),
             ]),
 
         ]);

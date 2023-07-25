@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Class SeoFilterCategory
@@ -22,6 +22,16 @@ class SeoFilterCategory extends Model
     use HasFactory;
 
     protected $guarded = [];
+
+    protected $casts = [
+        'filter' => 'json'
+    ];
+
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class, 'category_id', 'id');
+    }
 
     /** filterProps:
      *  - ЧПУ:
