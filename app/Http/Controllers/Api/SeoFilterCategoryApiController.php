@@ -3,8 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Category\CategoryResource;
+use App\Http\Resources\Category\FilterLinksCategoryResource;
 use App\Http\Resources\Category\SeoFilterCategoryResource;
+use App\Http\Resources\Product\CategoryProductResource;
+use App\Http\Resources\Product\ProductCollection;
 use App\Models\Category;
+use App\Models\ProductAttribute;
 use App\Models\SeoFilterCategory;
 use Illuminate\Http\Request;
 
@@ -21,7 +26,7 @@ class SeoFilterCategoryApiController extends Controller
         if (!$query or !$category_id)
             return response()->json(false);
 
-        return new SeoFilterCategoryResource(Category::find($category_id));
+        return new FilterLinksCategoryResource(Category::find($category_id));
 
     }
 
@@ -47,18 +52,56 @@ class SeoFilterCategoryApiController extends Controller
     public function show(Request $request)
     {
         $query = $request->input('query');
+        $additional = $request->input('additional', false);
         $category_id = $query['category_id'] ?? false;
         $seo_url = $query['seo_url'] ?? false;
 
         if (!$query or !$category_id or !$seo_url)
             return response()->json(false);
 
-        $filter = SeoFilterCategory::where('seo_url', $seo_url)->where('category_id', $category_id)->pluck('filter')->first();
 
-        foreach (json_decode($filter) as $item=>$value) {
-            dump($item);
-            dump($value);
+        // получаем настройки фильтра
+        $seoFilterCategory = SeoFilterCategory::where('seo_url', $seo_url)->where('category_id', $category_id);
+
+        $filter = $seoFilterCategory->first()->filter;
+
+
+        // получаем список id товаров с таким набором атрибутов
+        $productAttributes = [];
+        foreach (json_decode($filter) as $item => $value) {
+            $productIds = ProductAttribute::where('attribute_id', $item)->where('value_id', $value)->pluck('product_id');
+            $productAttributes = \Arr::prepend($productAttributes, $productIds);
         }
+
+        $productAttributes = array_unique(\Arr::collapse($productAttributes));
+
+
+        // получаем товары этой категории (и дочерних) по списку id
+        $categoryQuery = Category::where('id', $category_id);
+        $subCategories = $categoryQuery->first()->descendants()->withCount('products')->get();
+        $productsQuery = $categoryQuery->first()->products()->whereIn('id', $productAttributes)->with('images');
+        foreach ($subCategories as $child) {
+            $childProductsQuery = $child->products()->whereIn('id', $productAttributes)->with('images');
+            $productsQuery = $childProductsQuery->union($productsQuery);
+        }
+
+        if (isset($additional['limit'])) {
+            $perPage = $additional['limit'];
+            $currentPage = $additional['page'] ?? 1;
+
+            $response = SeoFilterCategoryResource::collection($categoryQuery->get())
+                ->additional([
+                    'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage)),
+                ]);
+
+        } else {
+            $response = SeoFilterCategoryResource::collection($seoFilterCategory->get())
+                ->additional([
+                    'products' => CategoryProductResource::collection($productsQuery->get()),
+                ]);
+        }
+
+        return $response;
     }
 
     /**
