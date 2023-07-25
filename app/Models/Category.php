@@ -97,6 +97,10 @@ class Category extends Model
         return $this->belongsToMany(Product::class, 'products_categories');
     }
 
+    public function seoFilters()
+    {
+        return $this->hasMany(SeoFilterCategory::class);
+    }
 
 //    public function children(): HasMany
 //    {
