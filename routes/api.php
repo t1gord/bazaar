@@ -25,6 +25,7 @@ Route::post('getProducts', [ProductApiController::class, 'getProducts']);
 
 Route::post('getSeoFilters', [SeoFilterCategoryApiController::class, 'index']);
 Route::post('getSeoFilter', [SeoFilterCategoryApiController::class, 'show']);
+Route::post('getMenuFilters', [SeoFilterCategoryApiController::class, 'getMenuFilters']);
 
 Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);

@@ -15,10 +15,10 @@ class FilterLinksCategoryResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-//            'id' => $this->id,
-//            'filters' => $this->seoFilters->pluck('seo_url')
+            'id' => $this->id,
             'title' => $this->name,
-            'seo_url' => $this->seo_url
+            'code' => $this->seo_url,
+            'menu_icon' => $this->menu_icon,
         ];
     }
 }

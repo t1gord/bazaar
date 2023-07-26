@@ -29,25 +29,31 @@ class SeoFilterCategoryResource extends Resource
                 Tab::make('Основные настройки', [
                     ID::make()->sortable(),
                     Text::make('Заголовок', 'name')
-                        ->nullable(),
-                    Text::make('Псевдоним для url', 'seo_url'),
-                    BelongsTo::make('Категория', 'category', fn($item) => "{$item->id}. {$item->name}")
+                        ->nullable()
+                        ->sortable(),
+                    Text::make('Псевдоним для url', 'seo_url')
+                        ->sortable(),
+                    BelongsTo::make('Категория', 'category', fn($item) =>
+                    (($item->id) ?? '') . ". " . (($item->name) ?? ''))
                         ->nullable()
                         ->hideOnIndex(),
                     Json::make('Настройки фильтра', 'filter')
                         ->keyValue('Свойство', 'Значение')
                         ->hideOnIndex(),
                     SwitchBoolean::make('Активность', 'active')
-                        ->default(true),
+                        ->default(true)
+                        ->sortable(),
                     Text::make('Описание для страницы фильтра', 'description')
                         ->hideOnIndex(),
                 ]),
 
                 Tab::make('Настройки меню', [
                     SwitchBoolean::make('Показывать в меню', 'show_in_menu')
-                        ->default(false),
-                    BelongsTo::make('Тип свойства', 'menuAttribute', fn($item) => $item->name)
-                        ->hideOnIndex(),
+                        ->default(false)
+                        ->sortable(),
+                    BelongsTo::make('Тип свойства', 'menuAttribute', fn($item) => ($item->name) ?? '-')
+                        ->hideOnIndex()
+                        ->nullable(),
                     Image::make('Иконка в меню', 'menu_icon')
                         ->dir('/images/catalog')
                         ->disk('public')
