@@ -101,16 +101,23 @@ class CartApiController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request): JsonResponse|AnonymousResourceCollection
+    public function show(Request $request)
     {
-        $query = $request->input('query');
+        $query = $request->input('query', false);
+        $cookieCart = $request->cookie('cart', false);
 
         if(!$query) {
+            if ($cookieCart) {
+                return CartResource::collection(json_decode($cookieCart));
+            }
+
             return response()->json(false);
         }
 
-        if (isset($query['cart_id']) && isset($query['user_id'])) {
+        if (isset($query['user_id'])) {
             $carts = Cart::where('user_id', $query['user_id'])->where('ordered', false)->with('product')->get();
+        } elseif (isset($query['cart_id'])) {
+            $carts = Cart::where('cart_id', $query['cart_id'])->where('ordered', false)->with('product')->get();
         } else {
             return response()->json(false);
         }
