@@ -12,45 +12,32 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\SeoFilterCategory;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class SeoFilterCategoryApiController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse|AnonymousResourceCollection
     {
-        $query = $request->input('query');
-        $category_id = $query['category_id'] ?? false;
+        $query = $request->input('query', false);
+        $categoryId = $query['category_id'] ?? false;
 
-        if (!$query or !$category_id)
+        if (!$query or !$categoryId)
             return response()->json(false);
 
-        return FilterLinksCategoryResource::collection(Category::find($category_id)->seoFilters);
+        return FilterLinksCategoryResource::collection(Category::find($categoryId)->seoFilters);
 
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
 
     /**
      * Display the specified resource.
      */
-    public function show(Request $request)
+    public function show(Request $request): JsonResponse|AnonymousResourceCollection
     {
         $query = $request->input('query');
         $additional = $request->input('additional', false);
@@ -127,27 +114,15 @@ class SeoFilterCategoryApiController extends Controller
         return $response;
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function getMenuFilters(Request $request): JsonResponse|AnonymousResourceCollection
     {
-        //
-    }
+        $query = $request->input('query', false);
+        $filterType = $query['filter_type'] ?? false;
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        if (!$query or !$filterType)
+            return response()->json(false);
+
+        return FilterLinksCategoryResource::collection(SeoFilterCategory::where('filter_type', $filterType)->get());
     }
 }

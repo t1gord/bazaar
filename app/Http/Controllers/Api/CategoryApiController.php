@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Category\CategoryCategoryResource;
 use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Category\FilterLinksCategoryResource;
+use App\Http\Resources\Category\TypeMenuFilterCategoryResource;
 use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Http\Resources\Product\ProductResource;
@@ -28,14 +29,21 @@ class CategoryApiController extends Controller
 
         $query = CheckPick::category($query, $pick, $invertPick);
 
+
         // Добавляем к пунктам меню 1 уровня ссылки на Seo фильтры: Новинки, Хиты, Распродажа
-        $menu = $pick['menu'] ?? false;
-        $menuFilters = ['hity', 'sale', 'novinki'];
+        $menu = $additional['menu'] ?? false;
+
+        $menuFilters = ['leftovers', 'sale', 'novinki'];
+
+        $menuFilterTypes = \App\Models\SeoFilterCategory::where('filter_type', '!=', null)->select('filter_type')->distinct()->get();
+
         if ($menu) {
-            return CategoryResource::collection($query->get())->additional([
+            return CategoryCategoryResource::collection($query->get())->additional([
                 'menu_filters' => FilterLinksCategoryResource::collection(SeoFilterCategory::whereIn('seo_url', $menuFilters)->get()),
+                'filter_types' => TypeMenuFilterCategoryResource::collection($menuFilterTypes)
             ]);
         }
+
 
         return CategoryResource::collection($query->get());
     }
