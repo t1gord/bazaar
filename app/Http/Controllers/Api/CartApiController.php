@@ -27,6 +27,7 @@ class CartApiController extends Controller
     public function store(Request $request): JsonResponse|CartResource
     {
         $query = $request->input('query');
+        $cookieCart = $request->cookie('cart', false);
 
         if(!$query) {
             return response()->json(false);
@@ -38,18 +39,18 @@ class CartApiController extends Controller
 
 
             /** START: Перенос товаров из корзины сессии в базу при регистрации */
-            if (isset($query['products']) and is_array($query['products'])) {
+            if ($cookieCart) {
                 if (!$user_id)
                     return response()->json(false);
 
                 $i = 0;
 
-                foreach ($query['products'] as $productId => $productQuantity) {
+                foreach (json_decode($cookieCart) as $cartItem) {
                     if ($i === 0) {
                         $cart = CartHelper::add(
                             cart_id: false,
-                            product_id: $productId,
-                            quantity: $productQuantity,
+                            product_id: $cartItem->id,
+                            quantity: $cartItem->qnt,
                             user_id: $user_id
                         );
 
@@ -58,8 +59,8 @@ class CartApiController extends Controller
                     } else {
                         CartHelper::add(
                             cart_id: $cart_id,
-                            product_id: $productId,
-                            quantity: $productQuantity,
+                            product_id: $cartItem->id,
+                            quantity: $cartItem->qnt,
                             user_id: $user_id
                         );
                     }
