@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Kalnoy\Nestedset\NodeTrait;
+use Laravel\Scout\Searchable;
 
 /**
  * Class Category
@@ -40,6 +41,9 @@ class Category extends Model
 {
     use HasFactory;
     use NodeTrait;
+    use Searchable {
+        Searchable::usesSoftDelete insteadof NodeTrait;
+    }
 
     /**
      * Таблица БД, ассоциированная с моделью.
@@ -97,21 +101,27 @@ class Category extends Model
         return $this->belongsToMany(Product::class, 'products_categories');
     }
 
+
     public function seoFilters()
     {
         return $this->hasMany(SeoFilterCategory::class);
     }
 
-//    public function children(): HasMany
-//    {
-//        return $this->hasMany(static::class, 'parent_id');
-//    }
+
+    public function searchableAs(): string
+    {
+        return 'category_index';
+    }
 
 
-//    public function parent(): belongsTo
-//    {
-//        return $this->belongsTo(static::class, 'parent_id');
-//    }
+    public function toSearchableArray(): array
+    {
+        return [
+            'id' => (int) $this->id,
+            'name' => $this->name,
+            'code' => $this->seo_url,
+        ];
+    }
 
 }
 

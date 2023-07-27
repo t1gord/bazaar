@@ -101,34 +101,6 @@ class ProductApiController extends Controller
     }
 
 
-    public function search(Request $request): JsonResponse|AnonymousResourceCollection
-    {
-        $query = $request->input('query');
-        $additional = $request->input('additional', false);
-
-        if (!$query or !isset($query['q'])) {
-            return response()->json(false);
-        }
-
-        $queryBuilder = Product::search($query['q']);
-
-        if (isset($query['exact_match']))
-            $queryBuilder = $queryBuilder->where($query['exact_match'], $query['q']);
-
-        if (isset($additional['limit'])) {
-            if (isset($additional['page'])) {
-                return ProductResource::collection(
-                    $queryBuilder->paginate((int)$additional['limit'], 'page', (int)$additional['page'])
-                );
-            }
-
-            return ProductResource::collection($queryBuilder->paginate((int)$additional['limit']));
-        }
-
-        return ProductResource::collection($queryBuilder->get());
-
-    }
-
     /**
      * @param mixed $additional
      * @param Builder $q
