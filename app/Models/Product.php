@@ -83,6 +83,7 @@ class Product extends Model
             'name' => $this->name,
             'description' => $this->description,
             'base_price' => (float) $this->base_price,
+            'code' => $this->seo_url,
         ];
     }
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Product;
+use \App\Models\Category;
 
 return [
 
@@ -139,6 +140,10 @@ return [
                  'filterableAttributes'=> ['name', 'base_price'],
                  'sortableAttributes' => ['name', 'base_price', 'created_at'],
              ],
+            Category::class => [
+                'filterableAttributes'=> ['name'],
+                'sortableAttributes' => ['name'],
+            ]
         ],
     ],
 
