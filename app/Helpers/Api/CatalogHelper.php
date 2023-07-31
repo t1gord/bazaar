@@ -21,7 +21,7 @@ class CatalogHelper
             ];
         }
 
-        while($category = $category->parent) {
+        while ($category = $category->parent) {
             $breadcrumbs[] = [
                 'title' => $category->name,
                 'code' => $category->seo_url,
@@ -29,6 +29,48 @@ class CatalogHelper
         }
 
         return $breadcrumbs;
+    }
+
+
+    static public function setOrderBy($queryBuilder, $orderBy)
+    {
+        if($queryBuilder) {
+            switch ($orderBy) {
+                case 'new':
+                    $queryBuilder = $queryBuilder->orderBy('name', 'desc');
+                    break;
+                case 'popular':
+                    $queryBuilder = $queryBuilder->orderBy('popular', 'desc');
+                    break;
+                case 'cheap':
+                    $queryBuilder = $queryBuilder->orderBy('base_price', 'asc');
+                    break;
+                case 'expensive':
+                    $queryBuilder = $queryBuilder->orderBy('base_price', 'desc');
+                    break;
+            }
+        }
+
+        return $queryBuilder;
+    }
+
+
+    static public function setSortBy($collection, $orderBy)
+    {
+        if($collection) {
+            switch ($orderBy) {
+                case 'new':
+                    return $collection->sortByDesc('name');
+                case 'popular':
+                    return $collection->sortByDesc('popular');
+                case 'cheap':
+                    return $collection->sortBy('base_price');
+                case 'expensive':
+                    return $collection->sortByDesc('base_price');
+            }
+        }
+
+        return $collection;
     }
 
 }

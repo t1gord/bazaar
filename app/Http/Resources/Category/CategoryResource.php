@@ -19,7 +19,11 @@ class CategoryResource extends JsonResource
     {
 
         $additional = $request->input('additional', false);
+        $orderBy = $additional['orderBy'] ?? false;
+
         $pick = $request->input('pick', false);
+        $pickCategories = $pick['categories'] ?? false;
+
         $invertPick = $additional['invertPick'] ?? false;
 
         $data = [
@@ -68,7 +72,6 @@ class CategoryResource extends JsonResource
                 $this->parent_id
             ),
             'images' => MediaResource::collection($this->whenLoaded('images')),
-            'products' => CategoryProductResource::collection($this->whenLoaded('products')),
 //            'categories' => CategoryResource::collection($this->whenLoaded('descendants')),
             'menu_icon' => $this->when(
                 CheckPick::resource($pick, 'menu_icon', $invertPick),
@@ -79,6 +82,15 @@ class CategoryResource extends JsonResource
                 CatalogHelper::breadcrumbs($this->id)
             )
         ];
+
+        if ($orderBy and !$pickCategories) {
+            $data['products'] = CatalogHelper::setSortBy(
+                CategoryProductResource::collection($this->whenLoaded('products')),
+                $additional['orderBy']
+            );
+        } else {
+            $data['products'] = CategoryProductResource::collection($this->whenLoaded('products'));
+        }
 
         return $data;
     }

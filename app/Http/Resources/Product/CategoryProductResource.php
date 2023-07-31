@@ -2,13 +2,10 @@
 
 namespace App\Http\Resources\Product;
 
-use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
-use App\Http\Resources\Attribute\ProductAttributeResource;
 use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\MediaResource;
 use App\Models\Attribute;
-use App\Models\Delivery;
 use App\Models\ProductAttribute;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -23,8 +20,18 @@ class CategoryProductResource extends JsonResource
     public function toArray(Request $request): array
     {
         $additional = $request->input('additional', false);
+
         $pick = $request->input('pick', false);
         $invertPick = $additional['invertPick'] ?? false;
+
+        if(isset($pick['products'])) {
+            $pick = $pick['products'];
+
+            if ($pick === true)
+                $invertPick = false;
+        }
+
+
         $user_id = $additional['user_id'] ?? ($additional['session_id'] ?? false);
 
         $data = [
