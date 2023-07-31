@@ -21,14 +21,16 @@ class SeoFilterCategoryApiController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): JsonResponse|AnonymousResourceCollection
+    public function index(Request $request, $categoryId = false): JsonResponse|AnonymousResourceCollection
     {
-        $query = $request->input('query', false);
-        $categoryId = $query['category_id'] ?? false;
+        if (!$categoryId) {
+            $query = $request->input('query', false);
+            $categoryId = $query['category_id'] ?? false;
 
-        if (!$query or !$categoryId)
-            return response()->json(false);
-
+            if (!$query or !$categoryId)
+                return response()->json(false);
+        }
+        
         return FilterLinksCategoryResource::collection(Category::find($categoryId)->seoFilters);
 
     }

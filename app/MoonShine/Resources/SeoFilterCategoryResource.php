@@ -8,6 +8,7 @@ use App\Models\SeoFilterCategory;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\BelongsTo;
+use MoonShine\Fields\HasOne;
 use MoonShine\Fields\Image;
 use MoonShine\Fields\Json;
 use MoonShine\Fields\SwitchBoolean;
@@ -33,8 +34,7 @@ class SeoFilterCategoryResource extends Resource
                         ->sortable(),
                     Text::make('Псевдоним для url', 'seo_url')
                         ->sortable(),
-                    BelongsTo::make('Категория', 'category', fn($item) =>
-                    (($item->id) ?? '') . ". " . (($item->name) ?? ''))
+                    BelongsTo::make('Категория', 'category', fn($item) => (($item->id) ?? '') . ". " . (($item->name) ?? ''))
                         ->nullable()
                         ->hideOnIndex(),
                     Json::make('Настройки фильтра', 'filter')

@@ -327,13 +327,16 @@ class UserApiController extends Controller
 
     public function setFavoriteProduct(Request $request): JsonResponse
     {
-        $product_id = $request->input('product_id', false);
+        $query = $request->input('query', false);
+        $product_id = $query['product_id'] ?? false;
+        $user_id = session('user_id') ?? ($query['user_id'] ?? false);
+
         if ($product_id) {
             $product = Product::where(['id' => $product_id])->first();
             if ($product) {
                 UserFavoriteProduct::firstOrCreate(
                     [
-                        'user_id' => session('user_id'),
+                        'user_id' => $user_id,
                         'product_id' => $product_id
                     ]
                 );
@@ -348,12 +351,15 @@ class UserApiController extends Controller
 
     public function unsetFavoriteProduct(Request $request): JsonResponse
     {
-        $product_id = $request->input('product_id', false);
+        $query = $request->input('query', false);
+        $product_id = $query['product_id'] ?? false;
+        $user_id = session('user_id') ?? ($query['user_id'] ?? false);
+
         if ($product_id) {
             $product = Product::where(['id' => $product_id])->first();
             if ($product) {
                 UserFavoriteProduct::where([
-                    'user_id' => session('user_id'),
+                    'user_id' => $user_id,
                     'product_id' => $product_id
                 ])->delete();
                 return response()->json(true);
