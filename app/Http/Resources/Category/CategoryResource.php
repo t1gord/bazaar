@@ -59,6 +59,10 @@ class CategoryResource extends JsonResource
                 CheckPick::resource($pick, 'seo_keywords', $invertPick),
                 $this->seo_keywords
             ),
+            'seo_filters' => $this->when(
+                CheckPick::resource($pick, 'seo_keywords', $invertPick),
+                FilterLinksCategoryResource::collection($this->seoFilters)
+            ),
             'parent_id' => $this->when(
                 CheckPick::resource($pick, 'parent_id', $invertPick),
                 $this->parent_id

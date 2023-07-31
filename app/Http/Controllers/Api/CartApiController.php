@@ -105,6 +105,8 @@ class CartApiController extends Controller
     public function show(Request $request)
     {
         $query = $request->input('query', false);
+        $user_id = $query['user_id'] ?? false;
+        $cart_id = $query['user_id'] ?? false;
         $cookieCart = $request->cookie('cart', false);
 
         if(!$query) {
@@ -115,13 +117,19 @@ class CartApiController extends Controller
             return response()->json(false);
         }
 
-        if (isset($query['user_id'])) {
-            $carts = Cart::where('user_id', $query['user_id'])->where('ordered', false)->with('product')->get();
-        } elseif (isset($query['cart_id'])) {
-            $carts = Cart::where('cart_id', $query['cart_id'])->where('ordered', false)->with('product')->get();
+        $cartQuery = Cart::query();
+
+        if ($user_id or $cart_id) {
+            if ($user_id)
+                $cartQuery = $cartQuery->where('user_id', $user_id);
+
+            if ($cart_id)
+                $cartQuery = $cartQuery->where('cart_id', $cart_id);
         } else {
             return response()->json(false);
         }
+
+        $carts = $cartQuery->where('ordered', false)->with('product')->get();
 
         return CartResource::collection($carts);
     }

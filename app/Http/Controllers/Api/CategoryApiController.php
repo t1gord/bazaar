@@ -10,7 +10,6 @@ use App\Http\Resources\Category\FilterLinksCategoryResource;
 use App\Http\Resources\Category\TypeMenuFilterCategoryResource;
 use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
-use App\Http\Resources\Product\ProductResource;
 use App\Models\Category;
 use App\Models\SeoFilterCategory;
 use Illuminate\Http\Request;
