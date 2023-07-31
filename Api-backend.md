@@ -53,11 +53,9 @@ interface Request {
 | `limit?`      | `boolean` | Ограничение количества элементов в ответе, **необязательный**                                                                                                                           |
 | `page?`       | `boolean` | Страница пагинации для сдвига первого элемента при лимите, **необязательный**                                                                                                           |
 
-***Пример запроса:***
-
 ```JSON
 {
-  "query": {
+    "query": {
         "id": "14"
     },
     "pick": {
@@ -67,12 +65,12 @@ interface Request {
         "categories": true,
         "products": true
     },
-    "additional":{
-      "invertPick": true,
-      "limit": 50,
-      "page": 2
+    "additional": {
+        "invertPick": true,
+        "limit": 50,
+        "page": 2
     }
- }
+}
 ```
 
 ## Товары
@@ -122,14 +120,70 @@ interface Request {
 | `valueType?`       | `boolean` | валюта, **необязательный**                                              |
 | `prices?`          | `boolean` | дополнительные цены с условием `{"условие":"цена"}`, **необязательный** |
 
+## SEO фильтры
+
+### Получить seo-фильтры конкретной категории
+
+`POST:/api/getSeoFilters`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property      |   Type   | Description  |
+|---------------|:--------:|--------------|
+| `category_id` | `number` | id категории |
+
+### Получить данные и товары конкретного seo-фильтра (как категория)
+
+`POST:/api/getSeoFilter`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+    additional?: Additional
+}
+```
+
+***query:***
+
+| Property       |   Type   | Description                      |
+|----------------|:--------:|----------------------------------|
+| `seo_url`      | `string` | псевдоним seo-фильтра для url    |
+| `category_id?` | `number` | id категории, **необязательный** |
+
 ***additional:***
 
-| Property      |   Type    | Description                                                                                                                                                                             |
-|---------------|:---------:|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `invertPick?` | `boolean` | Изменение поведения опции Request.pick. Если true, то по-умолчанию все поля не будут включены в ответ. Если false, то по-умолчанию все поля будут включены в ответ , **необязательный** |
-| `limit?`      | `boolean` | Ограничение количества элементов в ответе, **необязательный**                                                                                                                           |
-| `page?`       | `boolean` | Страница пагинации для сдвига первого элемента при лимите, **необязательный**                                                                                                           |
+| Property |   Type    | Description                                                                   |
+|----------|:---------:|-------------------------------------------------------------------------------|
+| `limit?` | `boolean` | Ограничение количества элементов в ответе, **необязательный**                 |
+| `page?`  | `boolean` | Страница пагинации для сдвига первого элемента при лимите, **необязательный** |
 
+### Получить seo-фильтры по-типу для вывода в меню
+
+`POST:/api/getMenuFilters`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property      |   Type   | Description                                                |
+|---------------|:--------:|------------------------------------------------------------|
+| `filter_type` | `number` | id свойства товара, используемого в качестве типа фильтров |
 
 ## MeiliSearch
 
@@ -166,3 +220,144 @@ interface Request {
     - `name` - Название
     - `description` - Описание
     - `base_price` - Цена
+
+## Пользователь
+
+### Получить товары в Избранном
+
+`POST:/api/user/favoriteProducts`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property  |   Type   | Description     |
+|-----------|:--------:|-----------------|
+| `user_id` | `number` | id пользователя |
+
+### Добавить товар в Избранное
+
+`POST:/api/user/setFavoriteProduct`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property     |   Type   | Description     |
+|--------------|:--------:|-----------------|
+| `user_id`    | `number` | id пользователя |
+| `product_id` | `number` | id товара       |
+
+### Удалить товар из Избранного
+
+`POST:/api/user/unsetFavoriteProduct`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property     |   Type   | Description     |
+|--------------|:--------:|-----------------|
+| `user_id`    | `number` | id пользователя |
+| `product_id` | `number` | id товара       |
+
+## Корзина
+
+### Получить товары в корзине
+
+`POST:/api/cart`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property   |   Type   | Description                    |
+|------------|:--------:|--------------------------------|
+| `user_id`  | `number` | id пользователя                |
+| `cart_id?` | `number` | id корзины, **необязательный** |
+
+### Добавить товар в корзину
+
+`PUT:/api/cart`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property     |   Type   | Description                    |
+|--------------|:--------:|--------------------------------|
+| `user_id`    | `number` | id пользователя                |
+| `cart_id?`   | `number` | id корзины, **необязательный** |
+| `product_id` | `number` | id товара                      |
+| `quantity`   | `number` | количество добавляемого товара |
+
+### Изменить количество товара в корзине
+
+`PATCH:/api/cart`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property     |   Type   | Description                    |
+|--------------|:--------:|--------------------------------|
+| `user_id`    | `number` | id пользователя                |
+| `cart_id?`   | `number` | id корзины, **необязательный** |
+| `product_id` | `number` | id товара                      |
+| `quantity`   | `number` | количество добавляемого товара |
+
+### Удалить товар из корзины
+
+`POST:/api/deleteCart`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property     |   Type   | Description                    |
+|--------------|:--------:|--------------------------------|
+| `user_id`    | `number` | id пользователя                |
+| `cart_id`    | `number` | id корзины                     |
+| `product_id` | `number` | id товара                      |
