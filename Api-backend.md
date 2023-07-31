@@ -356,8 +356,70 @@ interface Request {
 
 ***query:***
 
-| Property     |   Type   | Description                    |
-|--------------|:--------:|--------------------------------|
-| `user_id`    | `number` | id пользователя                |
-| `cart_id`    | `number` | id корзины                     |
-| `product_id` | `number` | id товара                      |
+| Property     |   Type   | Description     |
+|--------------|:--------:|-----------------|
+| `user_id`    | `number` | id пользователя |
+| `cart_id`    | `number` | id корзины      |
+| `product_id` | `number` | id товара       |
+
+## Заказ
+
+### Получить заказ
+
+`POST:/api/order`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description |
+|----------|:--------:|-------------|
+| `id`     | `number` | id заказа   |
+
+### Положить товары из корзины в заказ
+
+`PUT:/api/order`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property              |   Type   | Description                             |
+|-----------------------|:--------:|-----------------------------------------|
+| `cart_id`             | `number` | id корзины                              |
+| `user_id`             | `number` | id пользователя                         |
+| `payment_method_id?`  | `number` | id способа оплаты, **необязательный**   |
+| `delivery_method_id?` | `number` | id способа доставки, **необязательный** |
+
+### Обновить данные заказа
+
+`PATCH:/api/order`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property              |   Type   | Description                             |
+|-----------------------|:--------:|-----------------------------------------|
+| `cart_id`             | `number` | id корзины                              |
+| `status_id`           | `number` | id статуса заказа                       |
+| `payment_method_id?`  | `number` | id способа оплаты, **необязательный**   |
+| `delivery_method_id?` | `number` | id способа доставки, **необязательный** |
