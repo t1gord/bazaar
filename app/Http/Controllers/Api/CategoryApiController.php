@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Category\CategoryCategoryResource;
 use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Category\FilterLinksCategoryResource;
-use App\Http\Resources\Category\TypeMenuFilterCategoryResource;
 use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Models\Category;
@@ -35,12 +34,9 @@ class CategoryApiController extends Controller
 
         $menuFilters = ['leftovers', 'sale', 'novinki'];
 
-        $menuFilterTypes = \App\Models\SeoFilterCategory::where('filter_type', '!=', null)->select('filter_type')->distinct()->get();
-
         if ($menu) {
             return CategoryCategoryResource::collection($query->get())->additional([
-                'menu_filters' => FilterLinksCategoryResource::collection(SeoFilterCategory::whereIn('seo_url', $menuFilters)->get()),
-                'filter_types' => TypeMenuFilterCategoryResource::collection($menuFilterTypes)
+                'menuFilters' => FilterLinksCategoryResource::collection(SeoFilterCategory::whereIn('seo_url', $menuFilters)->get())
             ]);
         }
 

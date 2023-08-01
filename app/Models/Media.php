@@ -73,6 +73,6 @@ class Media extends Model
      */
     public function getImagePathAttribute(): string
     {
-        return "{$this->path}{$this->file_name}";
+        return "/storage{$this->path}{$this->file_name}";
     }
 }

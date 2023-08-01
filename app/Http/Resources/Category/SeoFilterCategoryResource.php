@@ -23,7 +23,7 @@ class SeoFilterCategoryResource extends JsonResource
             'seo_keywords' => $this->seo_keywords,
             'seo_description' => $this->seo_description,
             'description' => $this->description,
-            'menu_icon' => $this->menu_icon,
+            'menu_icon' => '/storage' . $this->menu_icon,
         ];
     }
 }
