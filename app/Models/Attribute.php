@@ -2,12 +2,9 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 
 /**
@@ -20,7 +17,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property bool $active
  *
  * @property Product $products
- * @property ProductsAttribute $product_id
  * @property ProductsPrice $products_prices
  *
  * @package App\Models
@@ -52,4 +48,9 @@ class Attribute extends Model
         return $this->belongsToMany(Product::class, 'product_attributes');
     }
 
+
+    public function filterType()
+    {
+        return $this->hasOne(AttributeFilterType::class);
+    }
 }

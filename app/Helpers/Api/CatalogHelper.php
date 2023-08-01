@@ -3,6 +3,8 @@
 namespace App\Helpers\Api;
 
 use App\Models\Category;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
 
 class CatalogHelper
 {
@@ -57,7 +59,7 @@ class CatalogHelper
 
     static public function setSortBy($collection, $orderBy)
     {
-        if($collection) {
+        if($collection->collection !== null) {
             switch ($orderBy) {
                 case 'new':
                     return $collection->sortByDesc('name');
@@ -73,4 +75,34 @@ class CatalogHelper
         return $collection;
     }
 
+
+    static public function getCategoryFilters($products)
+    {
+        $data = [];
+
+        if ($products->collection !== null) {
+            foreach ($products as $product) {
+                foreach ($product->attributes as $attribute) {
+                    $attrName = $attribute->attribute->name;
+                    $attrValue = $attribute->attributeValue->value;
+                    $filterType = ($attribute->filterType->type) ?? 'checkbox';
+
+                    if (!Arr::exists($data, $attrName)) {
+                        $data[$attrName]['filterType'] = $filterType;
+                        $data[$attrName]['list'][] = [
+                            'value' => $attrValue,
+                            'checked' => false
+                        ];
+                    } elseif (!in_array($attrValue, array_column($data[$attrName]['list'], 'value'))) {
+                        $data[$attrName]['list'][] = [
+                            'value' => $attrValue,
+                            'checked' => false
+                        ];
+                    }
+                }
+            }
+        }
+
+        return $data;
+    }
 }

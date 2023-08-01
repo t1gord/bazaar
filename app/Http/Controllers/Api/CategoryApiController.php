@@ -169,6 +169,7 @@ class CategoryApiController extends Controller
         $query = $request->input('query', false);
         $pick = $request->input('pick', false);
         $additional = $request->input('additional', false);
+        $filters = $pick['filters'] ?? false;
 
         // все категории
         if (!$query) {
@@ -201,6 +202,7 @@ class CategoryApiController extends Controller
                         ->additional([
                             'subCategories' => CategoryCategoryResource::collection($children),
                             'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage)),
+                            'filters' => ($filters) ? CatalogHelper::getCategoryFilters(CategoryProductResource::collection($productsQuery->get())) : []
                         ]);
 
                 } else {
@@ -208,6 +210,7 @@ class CategoryApiController extends Controller
                         ->additional([
                             'subCategories' => CategoryCategoryResource::collection($children),
                             'products' => CategoryProductResource::collection($productsQuery->get()),
+                            'filters' => ($filters) ? CatalogHelper::getCategoryFilters(CategoryProductResource::collection($productsQuery->get())) : []
                         ]);
                 }
             } else {
@@ -276,13 +279,15 @@ class CategoryApiController extends Controller
                     } else {
                         $response = CategoryResource::collection($categoryQuery->get())->additional([
                             'subCategories' => ($subCategories) ?? [],
-                            'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage))
+                            'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage)),
+                            'filters' => ($filters) ? CatalogHelper::getCategoryFilters(CategoryProductResource::collection($productsQuery->get())) : []
                         ]);
                     }
                 } else {
                     $response = CategoryResource::collection($categoryQuery->get())->additional([
                         'subCategories' => ($subCategories) ?? [],
-                        'products' => ($productsQuery) ? CategoryProductResource::collection($productsQuery->get()) : []
+                        'products' => ($productsQuery) ? CategoryProductResource::collection($productsQuery->get()) : [],
+                        'filters' => ($filters) ? CatalogHelper::getCategoryFilters(CategoryProductResource::collection($productsQuery->get())) : []
                     ]);
                 }
             }
