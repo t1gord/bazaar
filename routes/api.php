@@ -72,3 +72,10 @@ Route::patch('cart', [CartApiController::class, 'update']); // update item (quan
 Route::post('deleteCart', [CartApiController::class, 'destroy']); // delete item from cart
 
 Route::post('search', [SearchApiController::class, 'search']);
+
+
+
+
+/** Test Routs Start */
+Route::post('testFilter', [\App\Http\Controllers\TestApiController::class, 'testCategoryFilters']);
+/** Test Routs End */

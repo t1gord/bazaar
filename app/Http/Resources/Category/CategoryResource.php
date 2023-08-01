@@ -19,8 +19,14 @@ class CategoryResource extends JsonResource
     {
 
         $additional = $request->input('additional', false);
+        $orderBy = $additional['orderBy'] ?? false;
+
         $pick = $request->input('pick', false);
+        $pickCategories = $pick['categories'] ?? false;
+
         $invertPick = $additional['invertPick'] ?? false;
+
+        $products = CategoryProductResource::collection($this->whenLoaded('products'));
 
         $data = [
             'id' => $this->when(
@@ -45,7 +51,7 @@ class CategoryResource extends JsonResource
             ),
             'filters' => $this->when(
                 CheckPick::resource($pick, 'filters', $invertPick),
-                $this->filters
+                CatalogHelper::getCategoryFilters($products)
             ),
             'seo_title' => $this->when(
                 CheckPick::resource($pick, 'seo_title', $invertPick),
@@ -68,7 +74,6 @@ class CategoryResource extends JsonResource
                 $this->parent_id
             ),
             'images' => MediaResource::collection($this->whenLoaded('images')),
-            'products' => CategoryProductResource::collection($this->whenLoaded('products')),
 //            'categories' => CategoryResource::collection($this->whenLoaded('descendants')),
             'menu_icon' => $this->when(
                 CheckPick::resource($pick, 'menu_icon', $invertPick),
@@ -79,6 +84,15 @@ class CategoryResource extends JsonResource
                 CatalogHelper::breadcrumbs($this->id)
             )
         ];
+
+        if ($orderBy and ($pick and !$pickCategories)) {
+            $data['products'] = CatalogHelper::setSortBy(
+                $products,
+                $additional['orderBy']
+            );
+        } else {
+            $data['products'] = $products;
+        }
 
         return $data;
     }
