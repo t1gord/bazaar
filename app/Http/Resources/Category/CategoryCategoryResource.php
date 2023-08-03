@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Category;
 
 use App\Helpers\Api\CheckPick;
+use App\Models\SeoFilterCategory;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CategoryCategoryResource extends JsonResource
@@ -36,13 +37,22 @@ class CategoryCategoryResource extends JsonResource
                 CheckPick::resource($pick, 'productsCount', $invertPick),
                 $this->products_count
             ),
-            'parent_id' => $this->when(
-                CheckPick::resource($pick, 'parent_id', $invertPick),
+            'parentId' => $this->when(
+                CheckPick::resource($pick, 'parentId', $invertPick),
                 $this->parent_id
             ),
-            'menu_icon' => $this->when(
-                CheckPick::resource($pick, 'menu_icon', $invertPick),
-                $this->menu_icon
+            'menuIcon' => $this->when(
+                CheckPick::resource($pick, 'menuIcon', $invertPick),
+                ($this->menu_icon) ? '/storage/' . $this->menu_icon : null
+            ),
+            'filterTypes' => TypeMenuFilterCategoryResource::collection(
+                SeoFilterCategory::where('category_id', $this->id)
+                    ->where('filter_type', '!=', null)
+                    ->select('filter_type')->distinct()->get()
+            ),
+            'subCategories' => $this->when(
+                CheckPick::resource($pick, 'subCategories', $invertPick),
+                CategoryCategoryResource::collection($this->children)
             ),
         ];
 

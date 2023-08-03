@@ -26,7 +26,7 @@ class MainPageApiController extends Controller
         //
     }
 
-    public function getPromoblock(Request $request): JsonResponse|\stdClass
+    public function getPromoBlock(Request $request): JsonResponse|\stdClass
     {
         $query = $request['query'];
 
@@ -51,7 +51,7 @@ class MainPageApiController extends Controller
                 $outSlider = new \stdClass();
                 $outSlider->image = $slider->image;
                 if ($query['type'] === 'main') {
-                    $outSlider->image_mobile = $slider->image_mobile;
+                    $outSlider->imageMobile = $slider->image_mobile;
                 }
                 $outSlider->title = $slider->header;
                 $outSlider->link = $slider->link;

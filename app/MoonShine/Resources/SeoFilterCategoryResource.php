@@ -52,7 +52,6 @@ class SeoFilterCategoryResource extends Resource
                         ->default(false)
                         ->sortable(),
                     BelongsTo::make('Тип свойства', 'menuAttribute', fn($item) => ($item->name) ?? '-')
-                        ->hideOnIndex()
                         ->nullable(),
                     Image::make('Иконка в меню', 'menu_icon')
                         ->dir('/images/catalog')

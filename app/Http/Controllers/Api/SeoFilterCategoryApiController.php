@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Category\FilterLinksCategoryResource;
 use App\Http\Resources\Category\SeoFilterCategoryResource;
 use App\Http\Resources\Product\CategoryProductResource;
@@ -30,7 +29,7 @@ class SeoFilterCategoryApiController extends Controller
             if (!$query or !$categoryId)
                 return response()->json(false);
         }
-        
+
         return FilterLinksCategoryResource::collection(Category::find($categoryId)->seoFilters);
 
     }
@@ -43,55 +42,61 @@ class SeoFilterCategoryApiController extends Controller
     {
         $query = $request->input('query');
         $additional = $request->input('additional', false);
-        $category_id = $query['category_id'] ?? null;
-        $seo_url = $query['seo_url'] ?? false;
+        $categoryId = $query['category_id'] ?? null;
+        $seoUrl = $query['seo_url'] ?? false;
 
-        if (!$query or !$seo_url)
+        if (!$query or !$seoUrl)
             return response()->json(false);
 
 
         // получаем настройки фильтра
-        $seoFilterCategory = SeoFilterCategory::where('seo_url', $seo_url)->where('category_id', $category_id);
+        $seoFilterCategory = SeoFilterCategory::where('seo_url', $seoUrl)->where('category_id', $categoryId);
 
-        $filter = $seoFilterCategory->first()->filter;
+        $filter = ($seoFilterCategory->first()) ? $seoFilterCategory->first()->filter : false;
 
         // получаем список id товаров с таким набором атрибутов
         $productAttributes = [];
-        foreach ($filter as $item => $value) {
-            $productIds = ProductAttribute::where('attribute_id', $item)->where('value_id', $value)->pluck('product_id');
-            $productAttributes = \Arr::prepend($productAttributes, $productIds);
+        if ($filter !== false) {
+            foreach ($filter as $item => $value) {
+                $productIds = ProductAttribute::where('attribute_id', $item)->where('value_id', $value)->pluck('product_id');
+                $productAttributes = \Arr::prepend($productAttributes, $productIds);
+            }
+
+            $productAttributes = array_unique(\Arr::collapse($productAttributes));
         }
-
-        $productAttributes = array_unique(\Arr::collapse($productAttributes));
-
 
         // получаем товары этой категории (и дочерних) по списку id
 
-
-        if ($category_id) {
-            $categoryQuery = Category::where('id', $category_id);
-            $subCategories = $categoryQuery->first()->descendants()->withCount('products')->get();
-            $productsQuery = $categoryQuery->first()->products()->whereIn('id', $productAttributes)->with('images');
-            foreach ($subCategories as $child) {
-                $childProductsQuery = $child->products()->whereIn('id', $productAttributes)->with('images');
-                $productsQuery = $childProductsQuery->union($productsQuery);
-            }
-
-            if (isset($additional['limit'])) {
-                $perPage = $additional['limit'];
-                $currentPage = $additional['page'] ?? 1;
-
-                $response = SeoFilterCategoryResource::collection($seoFilterCategory->get())
-                    ->additional([
-                        'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage)),
-                    ]);
-
+        if ($categoryId) {
+            if (!$productAttributes) {
+                $response = SeoFilterCategoryResource::collection($seoFilterCategory->get());
             } else {
-                $response = SeoFilterCategoryResource::collection($seoFilterCategory->get())
-                    ->additional([
-                        'products' => CategoryProductResource::collection($productsQuery->get()),
-                    ]);
+                $categoryQuery = Category::where('id', $categoryId);
+                $subCategories = $categoryQuery->first()->descendants()->withCount('products')->get();
+                $productsQuery = $categoryQuery->first()->products()->whereIn('id', $productAttributes)->with('images');
+                foreach ($subCategories as $child) {
+                    $childProductsQuery = $child->products()->whereIn('id', $productAttributes)->with('images');
+                    $productsQuery = $childProductsQuery->union($productsQuery);
+                }
+
+                if (isset($additional['limit'])) {
+                    $perPage = $additional['limit'];
+                    $currentPage = $additional['page'] ?? 1;
+
+                    $response = SeoFilterCategoryResource::collection($seoFilterCategory->get())
+                        ->additional([
+                            'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage)),
+                        ]);
+
+                } else {
+                    $response = SeoFilterCategoryResource::collection($seoFilterCategory->get())
+                        ->additional([
+                            'products' => CategoryProductResource::collection($productsQuery->get()),
+                        ]);
+                }
             }
+
+
         } else {
             if (isset($additional['limit'])) {
                 $perPage = $additional['limit'];

@@ -18,12 +18,12 @@ class SeoFilterCategoryResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->name,
-            'seo_url' => $this->seo_url,
-            'seo_title' => $this->seo_title,
-            'seo_keywords' => $this->seo_keywords,
-            'seo_description' => $this->seo_description,
+            'code' => $this->seo_url,
+            'seoTitle' => $this->seo_title,
+            'seoKeywords' => $this->seo_keywords,
+            'seoDescription' => $this->seo_description,
             'description' => $this->description,
-            'menu_icon' => $this->menu_icon,
+            'menuIcon' => ($this->menu_icon) ? '/storage/' . $this->menu_icon : null,
         ];
     }
 }

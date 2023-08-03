@@ -32,7 +32,7 @@ Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchS
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
 //Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
 Route::post('getCities', [CityApiController::class, 'getWithPagination']);
-Route::post('getPromoblock', [MainPageApiController::class, 'getPromoblock']);
+Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']);
 
 Route::post('auth', [UserApiController::class, 'auth']);
 Route::get('refreshToken', [UserApiController::class, 'refreshToken']);
