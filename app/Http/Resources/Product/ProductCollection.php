@@ -2,8 +2,10 @@
 
 namespace App\Http\Resources\Product;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
+use Illuminate\Support\Collection;
 
 class ProductCollection extends ResourceCollection
 {
@@ -22,5 +24,34 @@ class ProductCollection extends ResourceCollection
                 'totalItems' => $this->total()
             ]
         ];
+    }
+
+    public function toResponse($request)
+    {
+        $data = $this->collection;
+        if ($data instanceof Collection) {
+            $data = $data->all();
+        }
+
+        $paginated = $this->resource->toArray();
+
+        $json = array_merge_recursive(
+            [
+                self::$wrap => $data
+            ],
+            [
+                'meta' => [
+                    'currentPage' => $paginated['current_page'] ?? null,
+                    'allPages' => $paginated['last_page'] ?? null,
+                    'totalItems' => $paginated['total'] ?? null,
+                ]
+            ],
+            $this->with($request),
+            $this->additional
+        );
+
+        $status = $this->resource instanceof Model && $this->resource->wasRecentlyCreated ? 201 : 200;
+
+        return response()->json($json, $status);
     }
 }

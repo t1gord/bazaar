@@ -81,15 +81,6 @@ class CategoryResource extends JsonResource
             )
         ];
 
-        if ($orderBy and ($pick and !$pickCategories)) {
-            $data['products'] = CatalogHelper::setSortBy(
-                $products,
-                $additional['orderBy']
-            );
-        } else {
-            $data['products'] = $products;
-        }
-
         return $data;
     }
 

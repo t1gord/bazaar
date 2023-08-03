@@ -50,13 +50,13 @@ class ProductResource extends JsonResource
             ),
             'isNew' => $this->when(
                 CheckPick::resource($pick, 'isNew', $invertPick),
-                ProductAttribute::where('product_id', $this->id)
+                (bool)ProductAttribute::where('product_id', $this->id)
                     ->where('attribute_id', Attribute::where('name', 'Новинка')->where('active', true)->pluck('id')->first())
                     ->count()
             ),
             'isHit' => $this->when(
                 CheckPick::resource($pick, 'isHit', $invertPick),
-                ProductAttribute::where('product_id', $this->id)
+                (bool)ProductAttribute::where('product_id', $this->id)
                     ->where('attribute_id', Attribute::where('name', 'Хит')->where('active', true)->pluck('id')->first())
                     ->count()
             ),

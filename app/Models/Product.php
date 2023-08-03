@@ -144,7 +144,7 @@ class Product extends Model
     /**
      * Set personal discount price field
      */
-    public function getPersonalDiscountPriceAttribute(): array
+    public function getPersonalDiscountPriceAttribute()
     {
         if ($this->personalDiscount) {
             if ($this->personalDiscount->percents) {
@@ -163,28 +163,24 @@ class Product extends Model
                 'condition' => $this->personalDiscount->condition
             ];
         }
-
-        return [];
     }
 
     /**
      * Set discount prices field
      */
-    public function getVolumeDiscountPricesAttribute(): array
+    public function getVolumeDiscountPricesAttribute()
     {
-        $return = [];
-
         if ($this->personalDiscount) {
             foreach ($this->discountPrices as $price) {
                 if ($price->percents) {
-                    $return[] = [
+                    return [
                         'price' => round($this->base_price - (($this->base_price * $price->number)/100), 2),
                         'discount' => $price->number . '%',
                         'type' => 'percent',
                         'condition' => $price->condition
                     ];
                 } else {
-                    $return[] = [
+                    return [
                         'price' => round($this->base_price - $price->number, 2),
                         'discount' => $price->number . '₽',
                         'type' => 'number',
@@ -193,8 +189,6 @@ class Product extends Model
                 }
             }
         }
-
-        return $return;
     }
 
 

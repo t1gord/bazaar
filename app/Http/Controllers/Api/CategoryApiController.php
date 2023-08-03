@@ -126,6 +126,7 @@ class CategoryApiController extends Controller
         $query = $request->input('query', false);
         $pick = $request->input('pick', false);
         $additional = $request->input('additional', false);
+        $orderBy = $additional['orderBy'] ?? false;
 
         // все категории
         if (!$query) {
@@ -233,8 +234,17 @@ class CategoryApiController extends Controller
                     $currentPage = $additional['page'] ?? 1;
 
                     if (!$productsQuery) {
-                        $response = CategoryResource::collection($categoryQuery->paginate(perPage: $perPage, page: $currentPage))->additional([
-                            'subCategories' => ($subCategories) ?? [],
+                        $products = new ProductCollection($categoryQuery->first()->products()->paginate(perPage: $perPage, page: $currentPage));
+
+                        if ($orderBy) {
+                            $products = CatalogHelper::setSortBy(
+                                $products,
+                                $additional['orderBy']
+                            );
+                        }
+
+                        $response = CategoryResource::collection($categoryQuery->get())->additional([
+                            'products' => $products,
                             'filters' => (CheckPick::resource($pick, 'filters', $invertPick))
                                 ? CatalogHelper::getCategoryFilters(CategoryProductResource::collection($categoryQuery->first()->products))
                                 : []
