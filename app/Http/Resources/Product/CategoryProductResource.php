@@ -53,13 +53,13 @@ class CategoryProductResource extends JsonResource
             ),
             'isNew' => $this->when(
                 CheckPick::resource($pick, 'isNew', $invertPick),
-                ProductAttribute::where('product_id', $this->id)
+                (bool) ProductAttribute::where('product_id', $this->id)
                     ->where('attribute_id', Attribute::where('name', 'Новинка')->where('active', true)->pluck('id')->first())
                     ->count()
             ),
             'isHit' => $this->when(
                 CheckPick::resource($pick, 'isHit', $invertPick),
-                ProductAttribute::where('product_id', $this->id)
+                (bool) ProductAttribute::where('product_id', $this->id)
                     ->where('attribute_id', Attribute::where('name', 'Хит')->where('active', true)->pluck('id')->first())
                     ->count()
             ),
@@ -69,7 +69,7 @@ class CategoryProductResource extends JsonResource
             ),
             'isFavorite' => $this->when(
                 CheckPick::resource($pick, 'isFavorite', $invertPick),
-                fn() => ($userId and $this->favoriteForUsers()->pluck('id')->contains($userId)) ? 1 : 0
+                fn() => $userId and $this->favoriteForUsers()->pluck('id')->contains($userId)
             ),
             'cartCount' => $this->when(
                 CheckPick::resource($pick, 'cartCount', $invertPick),
@@ -98,7 +98,8 @@ class CategoryProductResource extends JsonResource
                 CheckPick::resource($pick, 'valueType', $invertPick),
                 '₽'
             ),
-            'images' => MediaResource::collection($this->whenLoaded('images')),
+//            'images' => MediaResource::collection($this->whenLoaded('images')),
+            'images' => MediaResource::collection($this->images),
         ];
 
         return $data;

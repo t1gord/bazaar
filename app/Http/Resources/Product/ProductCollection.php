@@ -28,7 +28,7 @@ class ProductCollection extends ResourceCollection
 
     public function toResponse($request)
     {
-        $data = $this->collection;
+        $data = CategoryProductResource::collection($this->collection);
         if ($data instanceof Collection) {
             $data = $data->all();
         }

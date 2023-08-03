@@ -66,7 +66,7 @@ class ProductResource extends JsonResource
             ),
             'isFavorite' => $this->when(
                 CheckPick::resource($pick, 'isFavorite', $invertPick),
-                fn() => ($userId and $this->favoriteForUsers()->pluck('id')->contains($userId)) ? 1 : 0
+                fn() => $userId and $this->favoriteForUsers()->pluck('id')->contains($userId)
             ),
             'cartCount' => $this->when(
                 CheckPick::resource($pick, 'cartCount', $invertPick),
