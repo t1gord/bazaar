@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *
  * @property int $product_id
  * @property int $attribute_id
+ * @property int $value_id
  *
  * @property Product $product
  * @property Attribute $attribute

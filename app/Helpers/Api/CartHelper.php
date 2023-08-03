@@ -6,20 +6,20 @@ use App\Models\Cart;
 
 class CartHelper
 {
-    public static function recordExists($cart_id, $product_id, $user_id)
+    public static function recordExists($cartId, $productId, $userId)
     {
-        if (!$cart_id)
+        if (!$cartId)
             return null;
 
-        return Cart::where('cart_id', $cart_id)
-            ->where('product_id', $product_id)
-            ->where('user_id', $user_id)
+        return Cart::where('cart_id', $cartId)
+            ->where('product_id', $productId)
+            ->where('user_id', $userId)
             ->first();
     }
 
 
-    public static function getCartId($user_id) {
-        $cart = Cart::where('user_id', $user_id)->where('ordered', false)->first();
+    public static function getCartId($userId) {
+        $cart = Cart::where('user_id', $userId)->where('ordered', false)->first();
         if($cart !== null)
             return $cart->cart_id;
 
@@ -27,23 +27,23 @@ class CartHelper
     }
 
 
-    public static function add($cart_id, $product_id, $quantity, $user_id) {
+    public static function add($cartId, $productId, $quantity, $userId) {
         $cart = new Cart;
-        $cart->product_id = $product_id;
+        $cart->product_id = $productId;
         $cart->quantity = $quantity;
-        $cart->user_id = $user_id;
+        $cart->user_id = $userId;
 
         $cart->save();
 
         $cart = Cart::find($cart->id);
 
-        if (!$cart_id)
-            $cart_id = self::getCartId($user_id);
+        if (!$cartId)
+            $cartId = self::getCartId($userId);
 
-        if (!$cart_id) {
+        if (!$cartId) {
             $cart->cart_id = $cart->id;
         } else {
-            $cart->cart_id = $cart_id;
+            $cart->cart_id = $cartId;
         }
 
         $cart->save();

@@ -30,8 +30,6 @@ class ProductResource extends Resource
 
     public static string $orderType = 'ASC';
 
-    protected string $routeAfterSave = 'show';
-
     public function fields(): array
     {
         return [
@@ -50,8 +48,7 @@ class ProductResource extends Resource
                         ->disk('public')
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
                         ->removable()
-                        ->multiple()
-                        ->hideOnIndex(),
+                        ->multiple(),
                     Text::make('Цена', 'base_price')
                         ->required()
                         ->hideOnIndex(),

@@ -49,33 +49,29 @@ class CategoryResource extends JsonResource
                 CheckPick::resource($pick, 'productsCount', $invertPick),
                 $this->products_count
             ),
-            'filters' => $this->when(
-                CheckPick::resource($pick, 'filters', $invertPick),
-                CatalogHelper::getCategoryFilters($products)
-            ),
-            'seo_title' => $this->when(
+            'seoTitle' => $this->when(
                 CheckPick::resource($pick, 'seo_title', $invertPick),
                 $this->seo_title
             ),
-            'seo_description' => $this->when(
+            'seoDescription' => $this->when(
                 CheckPick::resource($pick, 'seo_description', $invertPick),
                 $this->seo_description
             ),
-            'seo_keywords' => $this->when(
+            'seoKeywords' => $this->when(
                 CheckPick::resource($pick, 'seo_keywords', $invertPick),
                 $this->seo_keywords
             ),
-            'seo_filters' => $this->when(
+            'seoFilters' => $this->when(
                 CheckPick::resource($pick, 'seo_keywords', $invertPick),
                 FilterLinksCategoryResource::collection($this->seoFilters)
             ),
-            'parent_id' => $this->when(
+            'parentId' => $this->when(
                 CheckPick::resource($pick, 'parent_id', $invertPick),
                 $this->parent_id
             ),
             'images' => MediaResource::collection($this->whenLoaded('images')),
 //            'categories' => CategoryResource::collection($this->whenLoaded('descendants')),
-            'menu_icon' => $this->when(
+            'menuIcon' => $this->when(
                 CheckPick::resource($pick, 'menu_icon', $invertPick),
                 $this->menu_icon
             ),

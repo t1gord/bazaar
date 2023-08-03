@@ -3,15 +3,14 @@
 namespace App\Helpers\Api;
 
 use App\Models\Category;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 
 class CatalogHelper
 {
 
-    static public function breadcrumbs($category_id, $product = false): array
+    static public function breadcrumbs($categoryId, $product = false): array
     {
-        $category = Category::find($category_id);
+        $category = Category::find($categoryId);
 
         $breadcrumbs = [];
 
@@ -36,7 +35,7 @@ class CatalogHelper
 
     static public function setOrderBy($queryBuilder, $orderBy)
     {
-        if($queryBuilder) {
+        if ($queryBuilder) {
             switch ($orderBy) {
                 case 'new':
                     $queryBuilder = $queryBuilder->orderBy('name', 'desc');
@@ -59,7 +58,7 @@ class CatalogHelper
 
     static public function setSortBy($collection, $orderBy)
     {
-        if($collection->collection !== null) {
+        if ($collection->collection !== null) {
             switch ($orderBy) {
                 case 'new':
                     return $collection->sortByDesc('name');
@@ -76,16 +75,19 @@ class CatalogHelper
     }
 
 
-    static public function getCategoryFilters($products)
+    static public function getCategoryFilters($products): array
     {
-        $data = [];
+        $returnData = [];
 
         if ($products->collection !== null) {
+            $data = [];
+            // проходим циклом по всем продуктам
             foreach ($products as $product) {
+                // проходим циклом по всем свойствам продукта
                 foreach ($product->attributes as $attribute) {
-                    $attrName = $attribute->attribute->name;
-                    $attrValue = $attribute->attributeValue->value;
-                    $filterType = ($attribute->filterType->type) ?? 'checkbox';
+                    $attrName = $attribute->attribute->name; // имя свойства
+                    $attrValue = $attribute->attributeValue->value; // значение свойства
+                    $filterType = ($attribute->filterType->type) ?? 'checkbox'; //получаем тип свойства
 
                     if (!Arr::exists($data, $attrName)) {
                         $data[$attrName]['filterType'] = $filterType;
@@ -99,10 +101,46 @@ class CatalogHelper
                             'checked' => false
                         ];
                     }
+
+                }
+            }
+
+            if (!empty($data)) {
+                foreach ($data as $name => $obj) {
+                    $returnData[] = [
+                        $name => $obj
+                    ];
                 }
             }
         }
 
-        return $data;
+        return $returnData;
+    }
+
+
+    static public function getColors(Category $category, $thisProductId): array
+    {
+
+        $products = $category->products;
+
+        $colors = [];
+        foreach ($products as $product) {
+            if ($product->id !== $thisProductId) {
+                $colorAttr = $product->attributes()->where('attribute_id', 3)->first();
+
+                $color = ($colorAttr) ? $colorAttr->attributeValue->value : false;
+
+                if ($color) {
+                    $colors[] = [
+                        'title' => $product->name,
+                        'code' => $product->seo_url,
+                        'image' => optional($product->images()->first())->image_path,
+                        'color' => $color
+                    ];
+                }
+            }
+        }
+
+        return $colors;
     }
 }

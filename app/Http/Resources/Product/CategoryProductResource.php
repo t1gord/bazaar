@@ -32,7 +32,7 @@ class CategoryProductResource extends JsonResource
         }
 
 
-        $user_id = $additional['user_id'] ?? ($additional['session_id'] ?? false);
+        $userId = $additional['user_id'] ?? ($additional['session_id'] ?? false);
 
         $data = [
             'id' => $this->when(
@@ -69,7 +69,7 @@ class CategoryProductResource extends JsonResource
             ),
             'isFavorite' => $this->when(
                 CheckPick::resource($pick, 'isFavorite', $invertPick),
-                fn() => ($user_id and $this->favoriteForUsers()->pluck('id')->contains($user_id)) ? 1 : 0
+                fn() => ($userId and $this->favoriteForUsers()->pluck('id')->contains($userId)) ? 1 : 0
             ),
             'cartCount' => $this->when(
                 CheckPick::resource($pick, 'cartCount', $invertPick),

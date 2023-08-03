@@ -3,12 +3,12 @@
 namespace App\Helpers;
 
 class Cdek {
-    public static function auth($client_id, $client_secret): array
+    public static function auth($clientId, $clientSecret): array
     {
         try {
             $myCurl = curl_init();
             curl_setopt_array($myCurl, array(
-                CURLOPT_URL => "https://api.cdek.ru/v2/oauth/token?grant_type=client_credentials&client_id=$client_id&client_secret=$client_secret",
+                CURLOPT_URL => "https://api.cdek.ru/v2/oauth/token?grant_type=client_credentials&client_id=$clientId&client_secret=$clientSecret",
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_POST => true,
                 CURLOPT_POSTFIELDS => http_build_query(array('Content-Type: application/x-www-form-urlencoded'))
@@ -101,15 +101,15 @@ class Cdek {
         }
     }
 
-    public static function getOffices($jwt, $city_code, $is_handout = false, $is_reception = false)
+    public static function getOffices($jwt, $cityCode, $isHandout = false, $isReception = false)
     {
-        $myCurl = "https://api.cdek.ru/v2/deliverypoints?city_code=" . $city_code;
+        $myCurl = "https://api.cdek.ru/v2/deliverypoints?city_code=" . $cityCode;
 
-        if ($is_handout) {
-            $myCurl .= "?is_handout=" . $is_handout;
+        if ($isHandout) {
+            $myCurl .= "?is_handout=" . $isHandout;
         }
-        if ($is_reception) {
-            $myCurl .= "?is_reception=" . $is_reception;
+        if ($isReception) {
+            $myCurl .= "?is_reception=" . $isReception;
         }
 
         $myCurl = curl_init($myCurl);

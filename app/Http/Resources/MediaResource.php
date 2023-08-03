@@ -15,7 +15,7 @@ class MediaResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'image_path' => $this->image_path,
+            'imagePath' => $this->image_path,
         ];
     }
 }

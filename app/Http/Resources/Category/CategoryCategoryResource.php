@@ -43,13 +43,17 @@ class CategoryCategoryResource extends JsonResource
             ),
             'menuIcon' => $this->when(
                 CheckPick::resource($pick, 'menuIcon', $invertPick),
-                $this->menu_icon
+                ($this->menu_icon) ? '/storage/' . $this->menu_icon : null
             ),
             'filterTypes' => TypeMenuFilterCategoryResource::collection(
                 SeoFilterCategory::where('category_id', $this->id)
                     ->where('filter_type', '!=', null)
                     ->select('filter_type')->distinct()->get()
-            )
+            ),
+            'subCategories' => $this->when(
+                CheckPick::resource($pick, 'subCategories', $invertPick),
+                CategoryCategoryResource::collection($this->children)
+            ),
         ];
 
         return $data;

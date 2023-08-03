@@ -222,7 +222,7 @@ class UserApiController extends Controller
 
         $return = new \stdClass();
         $return->jwt = $jwt;
-        $return->refresh_jwt = $refreshJwt;
+        $return->refreshJwt = $refreshJwt;
 
         return $return;
     }
@@ -232,26 +232,26 @@ class UserApiController extends Controller
         $token = $_SERVER['HTTP_JWT'] ?? "";
         try {
             $decoded = JWT::decode($token, new Key(env('JWT_KEY'), 'HS256'));
-            $decoded_array = (array)$decoded;
-            if ($decoded_array["type"] == UsersJwtToken::TYPE_REFRESH) {
-                $esxistRefreshToken = UsersJwtToken::where([
-                    'user_id' => $decoded_array['userId'],
+            $decodedArray = (array)$decoded;
+            if ($decodedArray["type"] == UsersJwtToken::TYPE_REFRESH) {
+                $existRefreshToken = UsersJwtToken::where([
+                    'user_id' => $decodedArray['userId'],
                     'token' => $token,
                     'type' => UsersJwtToken::TYPE_REFRESH
                 ])->where('expire_at', '>', Carbon::now()->timestamp)
                     ->first();
-                if ($esxistRefreshToken) {
-                    UsersJwtToken::where(['user_id' => $decoded_array['userId']])->delete();
+                if ($existRefreshToken) {
+                    UsersJwtToken::where(['user_id' => $decodedArray['userId']])->delete();
 
                     $nowTimestamp = Carbon::now()->timestamp;
 
                     $token = new UsersJwtToken();
-                    $token->user_id = $decoded_array['userId'];
+                    $token->user_id = $decodedArray['userId'];
                     $token->type = UsersJwtToken::TYPE_PRIMARY;
                     $token->save();
 
                     $refreshToken = new UsersJwtToken();
-                    $refreshToken->user_id = $decoded_array['userId'];
+                    $refreshToken->user_id = $decodedArray['userId'];
                     $refreshToken->type = UsersJwtToken::TYPE_REFRESH;
                     $refreshToken->save();
 
@@ -260,7 +260,7 @@ class UserApiController extends Controller
                         'exp' => Carbon::now()->addDay()->timestamp,
                         'nbf' => Carbon::now()->subSecond()->timestamp,
                         'jti' => $token->id,
-                        'userId' => $decoded_array['userId'],
+                        'userId' => $decodedArray['userId'],
                         'type' => UsersJwtToken::TYPE_PRIMARY
                     ];
 
@@ -275,7 +275,7 @@ class UserApiController extends Controller
                         'exp' => Carbon::now()->addDays(2)->timestamp,
                         'nbf' => $payloadPrimary['exp'],
                         'jti' => $refreshToken->id,
-                        'userId' => $decoded_array['userId'],
+                        'userId' => $decodedArray['userId'],
                         'type' => UsersJwtToken::TYPE_REFRESH
                     ];
 
@@ -287,7 +287,7 @@ class UserApiController extends Controller
 
                     $return = new \stdClass();
                     $return->jwt = $jwt;
-                    $return->refresh_jwt = $refreshJwt;
+                    $return->refreshJwt = $refreshJwt;
 
                     return $return;
                 } else {
@@ -303,14 +303,14 @@ class UserApiController extends Controller
     public function getFavoriteProducts(Request $request): JsonResponse|AnonymousResourceCollection
     {
         $query = $request->input('query');
-        $user_id = (isset($query['user_id'])) ? $query['user_id'] : null;
+        $userId = (isset($query['user_id'])) ? $query['user_id'] : null;
 
-        if (!$query or !$user_id)
+        if (!$query or !$userId)
             return response()->json(false);
 
         return ProductResource::collection(
             Product::whereIn('id',
-                UserFavoriteProduct::where(['user_id' => $user_id])
+                UserFavoriteProduct::where(['user_id' => $userId])
                     ->pluck('product_id')
                     ->toArray()
             )->get()
@@ -328,16 +328,16 @@ class UserApiController extends Controller
     public function setFavoriteProduct(Request $request): JsonResponse
     {
         $query = $request->input('query', false);
-        $product_id = $query['product_id'] ?? false;
-        $user_id = session('user_id') ?? ($query['user_id'] ?? false);
+        $productId = $query['product_id'] ?? false;
+        $userId = session('user_id') ?? ($query['user_id'] ?? false);
 
-        if ($product_id) {
-            $product = Product::where(['id' => $product_id])->first();
+        if ($productId) {
+            $product = Product::where(['id' => $productId])->first();
             if ($product) {
                 UserFavoriteProduct::firstOrCreate(
                     [
-                        'user_id' => $user_id,
-                        'product_id' => $product_id
+                        'user_id' => $userId,
+                        'product_id' => $productId
                     ]
                 );
                 return response()->json(true);
@@ -352,15 +352,15 @@ class UserApiController extends Controller
     public function unsetFavoriteProduct(Request $request): JsonResponse
     {
         $query = $request->input('query', false);
-        $product_id = $query['product_id'] ?? false;
-        $user_id = session('user_id') ?? ($query['user_id'] ?? false);
+        $productId = $query['product_id'] ?? false;
+        $userId = session('user_id') ?? ($query['user_id'] ?? false);
 
-        if ($product_id) {
-            $product = Product::where(['id' => $product_id])->first();
+        if ($productId) {
+            $product = Product::where(['id' => $productId])->first();
             if ($product) {
                 UserFavoriteProduct::where([
-                    'user_id' => $user_id,
-                    'product_id' => $product_id
+                    'user_id' => $userId,
+                    'product_id' => $productId
                 ])->delete();
                 return response()->json(true);
             } else {

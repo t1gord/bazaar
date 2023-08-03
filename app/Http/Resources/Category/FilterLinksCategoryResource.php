@@ -18,7 +18,7 @@ class FilterLinksCategoryResource extends JsonResource
             'id' => $this->id,
             'title' => $this->name,
             'code' => $this->seo_url,
-            'menu_icon' => '/storage' . $this->menu_icon,
+            'menuIcon' => ($this->menu_icon) ? '/storage/' . $this->menu_icon : null,
         ];
     }
 }

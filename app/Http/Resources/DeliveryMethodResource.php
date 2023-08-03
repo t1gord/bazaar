@@ -22,13 +22,11 @@ class DeliveryMethodResource extends JsonResource
             'house' => $this->house,
             'flat' => $this->flat,
             'comment' => $this->comment,
-            'user_name' => $this->user_name,
-            'user_phone' => $this->user_phone,
-            'user_email' => $this->user_email,
-            'user_inn' => $this->user_inn,
-            'issuing_point_id' => $this->issuing_point_id,
+            'userName' => $this->user_name,
+            'userPhone' => $this->user_phone,
+            'userEmail' => $this->user_email,
+            'userInn' => $this->user_inn,
+            'issuingPointId' => $this->issuing_point_id,
         ];
-
-//        return $data;
     }
 }

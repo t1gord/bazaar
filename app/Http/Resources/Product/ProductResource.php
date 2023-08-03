@@ -25,7 +25,7 @@ class ProductResource extends JsonResource
         $additional = $request->input('additional', false);
         $pick = $request->input('pick', false);
         $invertPick = $additional['invertPick'] ?? false;
-        $user_id = $additional['user_id'] ?? ($additional['session_id'] ?? false);
+        $userId = $additional['user_id'] ?? ($additional['session_id'] ?? false);
 
         $data = [
             'id' => $this->when(
@@ -66,7 +66,7 @@ class ProductResource extends JsonResource
             ),
             'isFavorite' => $this->when(
                 CheckPick::resource($pick, 'isFavorite', $invertPick),
-                fn() => ($user_id and $this->favoriteForUsers()->pluck('id')->contains($user_id)) ? 1 : 0
+                fn() => ($userId and $this->favoriteForUsers()->pluck('id')->contains($userId)) ? 1 : 0
             ),
             'cartCount' => $this->when(
                 CheckPick::resource($pick, 'cartCount', $invertPick),
@@ -94,7 +94,12 @@ class ProductResource extends JsonResource
             ),
             'colors' => $this->when(
                 CheckPick::resource($pick, 'colors', $invertPick),
-                []
+                function () {
+                    if ($this->categories()->first() !== null)
+                        return CatalogHelper::getColors($this->categories()->first(), $this->id);
+
+                    return [];
+                }
             ),
             'props' => $this->when(
                 CheckPick::resource($pick, 'props', $invertPick),
@@ -124,15 +129,15 @@ class ProductResource extends JsonResource
                 CheckPick::resource($pick, 'prices', $invertPick),
                 $this->volume_discount_prices
             ),
-            'seo_title' => $this->when(
+            'seoTitle' => $this->when(
                 CheckPick::resource($pick, 'seo_title', $invertPick),
                 $this->seo_title
             ),
-            'seo_description' => $this->when(
+            'seoDescription' => $this->when(
                 CheckPick::resource($pick, 'seo_description', $invertPick),
                 $this->seo_description
             ),
-            'seo_keywords' => $this->when(
+            'seoKeywords' => $this->when(
                 CheckPick::resource($pick, 'seo_keywords', $invertPick),
                 $this->seo_keywords
             ),
