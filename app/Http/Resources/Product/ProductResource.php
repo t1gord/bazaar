@@ -3,7 +3,6 @@
 namespace App\Http\Resources\Product;
 
 use App\Helpers\Api\CatalogHelper;
-use App\Http\Controllers\Api\WarehouseController;
 use App\Http\Resources\Attribute\ProductAttributeResource;
 use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\MediaResource;
@@ -26,7 +25,7 @@ class ProductResource extends JsonResource
         $additional = $request->input('additional', false);
         $pick = $request->input('pick', false);
         $invertPick = $additional['invertPick'] ?? false;
-        $userId = $additional['user_id'] ?? ($additional['session_id'] ?? false);
+        $userId = $additional['userId'] ?? ($additional['sessionId'] ?? false);
 
         $data = [
             'id' => $this->when(
@@ -73,7 +72,7 @@ class ProductResource extends JsonResource
                 CheckPick::resource($pick, 'cartCount', $invertPick),
                 0
 //                (Cart::where('product_id', $this->id)
-//                    ->where('session_id', $additional['session_id']) //TODO: получать реальную сессию
+//                    ->where('session_id', $additional['sessionId']) //TODO: получать реальную сессию
 //                    ->pluck('quantity')->first()) ?: 0
             ),
             'color' => $this->when(
@@ -102,6 +101,15 @@ class ProductResource extends JsonResource
                     return [];
                 }
             ),
+            'colorCount' => $this->when(
+                CheckPick::resource($pick, 'colorCount', $invertPick),
+                function () {
+                    if ($this->categories()->first() !== null)
+                        return count(CatalogHelper::getColors($this->categories()->first(), $this->id)) + 1;
+
+                    return 0;
+                }
+            ),
             'props' => $this->when(
                 CheckPick::resource($pick, 'props', $invertPick),
                 ProductAttributeResource::collection($this->attributes)
@@ -110,10 +118,6 @@ class ProductResource extends JsonResource
                 CheckPick::resource($pick, 'deliveryInfo', $invertPick),
                 Delivery::all()
             ), // TODO: receive delivery for selected region
-            'colorCount' => $this->when(
-                CheckPick::resource($pick, 'colorCount', $invertPick),
-                0
-            ),
             'basePrice' => $this->when(
                 CheckPick::resource($pick, 'basePrice', $invertPick),
                 $this->base_price
@@ -131,20 +135,20 @@ class ProductResource extends JsonResource
                 $this->volume_discount_prices
             ),
             'seoTitle' => $this->when(
-                CheckPick::resource($pick, 'seo_title', $invertPick),
+                CheckPick::resource($pick, 'seoTitle', $invertPick),
                 $this->seo_title
             ),
             'seoDescription' => $this->when(
-                CheckPick::resource($pick, 'seo_description', $invertPick),
+                CheckPick::resource($pick, 'seoDescription', $invertPick),
                 $this->seo_description
             ),
             'seoKeywords' => $this->when(
-                CheckPick::resource($pick, 'seo_keywords', $invertPick),
+                CheckPick::resource($pick, 'seoKeywords', $invertPick),
                 $this->seo_keywords
             ),
             'images' => MediaResource::collection($this->whenLoaded('images')),
             'breadcrumbs' => $this->when(
-                CheckPick::resource($pick, 'seo_keywords', $invertPick),
+                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
                 CatalogHelper::breadcrumbs($this->categories->first()->id, product: true)
             )
         ];

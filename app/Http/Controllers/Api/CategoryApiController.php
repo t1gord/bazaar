@@ -38,9 +38,11 @@ class CategoryApiController extends Controller
             $menuFilters = new Collection;
 
             foreach (MenuSeoFilterCategory::all() as $item) {
-                $seoFilter = $item->seoFilter->fill(['menu_icon' => $item->menu_icon]);
-
-                $menuFilters = $menuFilters->push($item->seoFilter);
+                $menuFilters = $menuFilters->push(
+                    $item->seoFilter->fill([
+                        'menu_icon' => $item->menu_icon
+                    ])
+                );
             }
 
             return CategoryCategoryResource::collection($query->get())->additional([

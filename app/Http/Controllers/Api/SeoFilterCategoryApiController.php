@@ -24,7 +24,7 @@ class SeoFilterCategoryApiController extends Controller
     {
         if (!$categoryId) {
             $query = $request->input('query', false);
-            $categoryId = $query['category_id'] ?? false;
+            $categoryId = $query['categoryId'] ?? false;
 
             if (!$query or !$categoryId)
                 return response()->json(false);
@@ -42,8 +42,8 @@ class SeoFilterCategoryApiController extends Controller
     {
         $query = $request->input('query');
         $additional = $request->input('additional', false);
-        $categoryId = $query['category_id'] ?? null;
-        $seoUrl = $query['seo_url'] ?? false;
+        $categoryId = $query['categoryId'] ?? null;
+        $seoUrl = $query['seoFilter'] ?? false;
 
         if (!$query or !$seoUrl)
             return response()->json(false);
@@ -66,7 +66,6 @@ class SeoFilterCategoryApiController extends Controller
         }
 
         // получаем товары этой категории (и дочерних) по списку id
-
         if ($categoryId) {
             if (!$productAttributes) {
                 $response = SeoFilterCategoryResource::collection($seoFilterCategory->get());
@@ -125,7 +124,7 @@ class SeoFilterCategoryApiController extends Controller
     public function getMenuFilters(Request $request): JsonResponse|AnonymousResourceCollection
     {
         $query = $request->input('query', false);
-        $filterType = $query['filter_type'] ?? false;
+        $filterType = $query['filterType'] ?? false;
 
         if (!$query or !$filterType)
             return response()->json(false);

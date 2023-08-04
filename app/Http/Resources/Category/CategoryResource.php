@@ -46,33 +46,33 @@ class CategoryResource extends JsonResource
                 $this->products_count
             ),
             'seoTitle' => $this->when(
-                CheckPick::resource($pick, 'seo_title', $invertPick),
+                CheckPick::resource($pick, 'seoTitle', $invertPick),
                 $this->seo_title
             ),
             'seoDescription' => $this->when(
-                CheckPick::resource($pick, 'seo_description', $invertPick),
+                CheckPick::resource($pick, 'seoDescription', $invertPick),
                 $this->seo_description
             ),
             'seoKeywords' => $this->when(
-                CheckPick::resource($pick, 'seo_keywords', $invertPick),
+                CheckPick::resource($pick, 'seoKeywords', $invertPick),
                 $this->seo_keywords
             ),
             'seoFilters' => $this->when(
-                CheckPick::resource($pick, 'seo_keywords', $invertPick),
+                CheckPick::resource($pick, 'seoFilters', $invertPick),
                 FilterLinksCategoryResource::collection($this->seoFilters)
             ),
             'parentId' => $this->when(
-                CheckPick::resource($pick, 'parent_id', $invertPick),
+                CheckPick::resource($pick, 'parentId', $invertPick),
                 $this->parent_id
             ),
             'images' => MediaResource::collection($this->whenLoaded('images')),
 //            'categories' => CategoryResource::collection($this->whenLoaded('descendants')),
             'menuIcon' => $this->when(
-                CheckPick::resource($pick, 'menu_icon', $invertPick),
+                CheckPick::resource($pick, 'menuIcon', $invertPick),
                 $this->menu_icon
             ),
             'breadcrumbs' => $this->when(
-                CheckPick::resource($pick, 'seo_keywords', $invertPick),
+                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
                 CatalogHelper::breadcrumbs($this->id)
             )
         ];

@@ -22,7 +22,7 @@ class DeliveryMethodApiController extends Controller
             return response()->json(false);
         }
 
-        return DeliveryMethodResource::collection(DeliveryMethod::where('user_id', $query['user_id'])->get());
+        return DeliveryMethodResource::collection(DeliveryMethod::where('user_id', $query['userId'])->get());
     }
 
     /**
@@ -40,7 +40,7 @@ class DeliveryMethodApiController extends Controller
     {
         $query = $request->input('query');
 
-        if (isset($query['user_id']) && isset($query['delivery_id']) && isset($query['city'])) {
+        if (isset($query['userId']) && isset($query['deliveryId']) && isset($query['city'])) {
 
             $deliveryMethod = new DeliveryMethod;
 
