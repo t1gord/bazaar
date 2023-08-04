@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Category;
 
 use App\Helpers\Api\CheckPick;
+use App\Http\Resources\MediaResource;
 use App\Models\SeoFilterCategory;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -41,6 +42,7 @@ class CategoryCategoryResource extends JsonResource
                 CheckPick::resource($pick, 'parentId', $invertPick),
                 $this->parent_id
             ),
+            'images' => MediaResource::collection($this->whenLoaded('images')),
             'menuIcon' => $this->when(
                 CheckPick::resource($pick, 'menuIcon', $invertPick),
                 ($this->menu_icon) ? '/storage/' . $this->menu_icon : null

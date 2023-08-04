@@ -39,5 +39,4 @@ class SeoFilterCategory extends Model
     {
         return $this->belongsTo(Attribute::class, 'filter_type', 'id');
     }
-
 }

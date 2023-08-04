@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Product;
 
 use App\Helpers\Api\CatalogHelper;
+use App\Http\Controllers\Api\WarehouseController;
 use App\Http\Resources\Attribute\ProductAttributeResource;
 use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\MediaResource;
@@ -50,13 +51,13 @@ class ProductResource extends JsonResource
             ),
             'isNew' => $this->when(
                 CheckPick::resource($pick, 'isNew', $invertPick),
-                ProductAttribute::where('product_id', $this->id)
+                (bool)ProductAttribute::where('product_id', $this->id)
                     ->where('attribute_id', Attribute::where('name', 'Новинка')->where('active', true)->pluck('id')->first())
                     ->count()
             ),
             'isHit' => $this->when(
                 CheckPick::resource($pick, 'isHit', $invertPick),
-                ProductAttribute::where('product_id', $this->id)
+                (bool)ProductAttribute::where('product_id', $this->id)
                     ->where('attribute_id', Attribute::where('name', 'Хит')->where('active', true)->pluck('id')->first())
                     ->count()
             ),
@@ -66,7 +67,7 @@ class ProductResource extends JsonResource
             ),
             'isFavorite' => $this->when(
                 CheckPick::resource($pick, 'isFavorite', $invertPick),
-                fn() => ($userId and $this->favoriteForUsers()->pluck('id')->contains($userId)) ? 1 : 0
+                fn() => $userId and $this->favoriteForUsers()->pluck('id')->contains($userId)
             ),
             'cartCount' => $this->when(
                 CheckPick::resource($pick, 'cartCount', $invertPick),

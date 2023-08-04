@@ -16,7 +16,6 @@ return new class extends Migration {
             $table->string('seo_description')->nullable();
             $table->text('description')->nullable();
             $table->boolean('active')->default(true);
-            $table->string('menu_icon')->nullable();
         });
     }
 
@@ -27,13 +26,11 @@ return new class extends Migration {
     {
         Schema::table('seo_filter_categories', function (Blueprint $table) {
             $table->dropColumn([
-                'menu_icon',
                 'seo_title',
                 'seo_keywords',
                 'seo_description',
                 'description',
                 'active',
-                'menu_icon',
             ]);
         });
     }

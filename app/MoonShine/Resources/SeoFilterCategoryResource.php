@@ -53,12 +53,6 @@ class SeoFilterCategoryResource extends Resource
                         ->sortable(),
                     BelongsTo::make('Тип свойства', 'menuAttribute', fn($item) => ($item->name) ?? '-')
                         ->nullable(),
-                    Image::make('Иконка в меню', 'menu_icon')
-                        ->dir('/images/catalog')
-                        ->disk('public')
-                        ->allowedExtensions(['jpg', 'gif', 'png', 'webp', 'svg'])
-                        ->removable()
-                        ->hideOnIndex(),
                 ]),
 
                 Tab::make('SEO', [

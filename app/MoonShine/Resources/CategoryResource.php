@@ -28,8 +28,6 @@ class CategoryResource extends Resource
 
     public static string $orderType = 'ASC';
 
-    protected string $routeAfterSave = 'show';
-
     public function fields(): array
     {
         return [

@@ -11,9 +11,11 @@ use App\Http\Resources\Category\FilterLinksCategoryResource;
 use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Models\Category;
+use App\Models\MenuSeoFilterCategory;
 use App\Models\SeoFilterCategory;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Collection;
 
 class CategoryApiController extends Controller
 {
@@ -32,11 +34,17 @@ class CategoryApiController extends Controller
         // Добавляем к пунктам меню 1 уровня ссылки на Seo фильтры: Новинки, Хиты, Распродажа
         $menu = $additional['menu'] ?? false;
 
-        $menuFilters = ['leftovers', 'sale', 'novinki'];
-
         if ($menu) {
+            $menuFilters = new Collection;
+
+            foreach (MenuSeoFilterCategory::all() as $item) {
+                $seoFilter = $item->seoFilter->fill(['menu_icon' => $item->menu_icon]);
+
+                $menuFilters = $menuFilters->push($item->seoFilter);
+            }
+
             return CategoryCategoryResource::collection($query->get())->additional([
-                'menuFilters' => FilterLinksCategoryResource::collection(SeoFilterCategory::whereIn('seo_url', $menuFilters)->get())
+                'menuFilters' => FilterLinksCategoryResource::collection($menuFilters)
             ]);
         }
 
@@ -126,6 +134,7 @@ class CategoryApiController extends Controller
         $query = $request->input('query', false);
         $pick = $request->input('pick', false);
         $additional = $request->input('additional', false);
+        $orderBy = $additional['orderBy'] ?? false;
 
         // все категории
         if (!$query) {
@@ -137,7 +146,7 @@ class CategoryApiController extends Controller
             if (!$pick) {
                 $categoryQuery = $categoryQuery->with('images')->withCount('products');
 
-                $children = $categoryQuery->first()->descendants()->withCount('products')->get();
+                $children = $categoryQuery->first()->descendants()->withCount('products')->with('images')->get();
 
                 $productsQuery = $categoryQuery->first()->products()->with('images');
 
@@ -181,7 +190,7 @@ class CategoryApiController extends Controller
 
                 if (!$invertPick) {
                     if (!isset($pick['subCategories']) or $pick['subCategories'] !== false) {
-                        $children = $categoryQuery->first()->descendants()->withCount('products')->get();
+                        $children = $categoryQuery->first()->descendants()->withCount('products')->with('images')->get();
 
                         if (!isset($pick['products']) or $pick['products'] !== false) {
                             $productsQuery = $categoryQuery->first()->products()->with('images');
@@ -233,8 +242,17 @@ class CategoryApiController extends Controller
                     $currentPage = $additional['page'] ?? 1;
 
                     if (!$productsQuery) {
-                        $response = CategoryResource::collection($categoryQuery->paginate(perPage: $perPage, page: $currentPage))->additional([
-                            'subCategories' => ($subCategories) ?? [],
+                        $products = new ProductCollection($categoryQuery->first()->products()->paginate(perPage: $perPage, page: $currentPage));
+
+                        if ($orderBy) {
+                            $products = CatalogHelper::setSortBy(
+                                $products,
+                                $additional['orderBy']
+                            );
+                        }
+
+                        $response = CategoryResource::collection($categoryQuery->get())->additional([
+                            'products' => $products,
                             'filters' => (CheckPick::resource($pick, 'filters', $invertPick))
                                 ? CatalogHelper::getCategoryFilters(CategoryProductResource::collection($categoryQuery->first()->products))
                                 : []

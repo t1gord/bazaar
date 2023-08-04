@@ -7,13 +7,13 @@ use App\MoonShine\Resources\CityResource;
 use App\MoonShine\Resources\DeliveryResource;
 use App\MoonShine\Resources\MainPromoBlockResource;
 use App\MoonShine\Resources\MenuPromoBlockResource;
+use App\MoonShine\Resources\MenuSeoFilterCategoryResource;
 use App\MoonShine\Resources\OrderResource;
 use App\MoonShine\Resources\PaymentMethodResource;
 use App\MoonShine\Resources\ProductResource;
 use App\MoonShine\Resources\MainSliderResource;
 use App\MoonShine\Resources\MenuSliderResource;
 use App\MoonShine\Resources\SeoFilterCategoryResource;
-use App\MoonShine\Resources\SeoFilterResource;
 use App\MoonShine\Resources\SubscriptionResource;
 use App\MoonShine\Resources\UserResource;
 use Illuminate\Support\ServiceProvider;
@@ -79,6 +79,9 @@ class MoonShineServiceProvider extends ServiceProvider
                     ->translatable()
                     ->icon('heroicons.truck'),
                 MenuItem::make('Seo фильтры', new SeoFilterCategoryResource())
+                    ->translatable()
+                    ->icon('heroicons.adjustments-horizontal'),
+                MenuItem::make('Seo фильтры как категории в меню', new MenuSeoFilterCategoryResource())
                     ->translatable()
                     ->icon('heroicons.adjustments-horizontal'),
             ]),
