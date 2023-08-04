@@ -303,7 +303,7 @@ class UserApiController extends Controller
     public function getFavoriteProducts(Request $request): JsonResponse|AnonymousResourceCollection
     {
         $query = $request->input('query');
-        $userId = (isset($query['user_id'])) ? $query['user_id'] : null;
+        $userId = (isset($query['userId'])) ? $query['userId'] : null;
 
         if (!$query or !$userId)
             return response()->json(false);
@@ -328,8 +328,8 @@ class UserApiController extends Controller
     public function setFavoriteProduct(Request $request): JsonResponse
     {
         $query = $request->input('query', false);
-        $productId = $query['product_id'] ?? false;
-        $userId = session('user_id') ?? ($query['user_id'] ?? false);
+        $productId = $query['productId'] ?? false;
+        $userId = session('userId') ?? ($query['userId'] ?? false);
 
         if ($productId) {
             $product = Product::where(['id' => $productId])->first();
@@ -352,8 +352,8 @@ class UserApiController extends Controller
     public function unsetFavoriteProduct(Request $request): JsonResponse
     {
         $query = $request->input('query', false);
-        $productId = $query['product_id'] ?? false;
-        $userId = session('user_id') ?? ($query['user_id'] ?? false);
+        $productId = $query['productId'] ?? false;
+        $userId = session('userId') ?? ($query['userId'] ?? false);
 
         if ($productId) {
             $product = Product::where(['id' => $productId])->first();

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Product;
 
+use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
 use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\MediaResource;
@@ -19,10 +20,12 @@ class CategoryProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $query = $request->input('query', false);
         $additional = $request->input('additional', false);
-
         $pick = $request->input('pick', false);
         $invertPick = $additional['invertPick'] ?? false;
+
+        $isSeoFilter = isset($query['seoFilter']);
 
         if(isset($pick['products'])) {
             $pick = $pick['products'];
@@ -80,11 +83,21 @@ class CategoryProductResource extends JsonResource
             ),
             'colors' => $this->when(
                 CheckPick::resource($pick, 'colors', $invertPick),
-                []
+                function () {
+                    if ($this->categories()->first() !== null)
+                        return CatalogHelper::getColors($this->categories()->first(), $this->id);
+
+                    return [];
+                }
             ),
             'colorCount' => $this->when(
                 CheckPick::resource($pick, 'colorCount', $invertPick),
-                0
+                function () {
+                    if ($this->categories()->first() !== null)
+                        return count(CatalogHelper::getColors($this->categories()->first(), $this->id)) + 1;
+
+                    return 0;
+                }
             ),
             'basePrice' => $this->when(
                 CheckPick::resource($pick, 'basePrice', $invertPick),
@@ -98,9 +111,15 @@ class CategoryProductResource extends JsonResource
                 CheckPick::resource($pick, 'valueType', $invertPick),
                 '₽'
             ),
-//            'images' => MediaResource::collection($this->whenLoaded('images')),
             'images' => MediaResource::collection($this->images),
         ];
+
+        if($isSeoFilter) {
+            $data['breadcrumbs'] = $this->when(
+                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
+                CatalogHelper::breadcrumbs($this->categories->first()->id, product: true)
+            );
+        }
 
         return $data;
     }

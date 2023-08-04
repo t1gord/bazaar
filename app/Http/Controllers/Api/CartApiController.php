@@ -32,10 +32,10 @@ class CartApiController extends Controller
         if(!$query) {
             return response()->json(false);
         } else {
-            $productId = $query['product_id'] ?? false;
-            $cartId = $query['cart_id'] ?? false;
+            $productId = $query['productId'] ?? false;
+            $cartId = $query['cartId'] ?? false;
             $quantity = $query['quantity'] ?? false;
-            $userId = $query['user_id'] ?? false;
+            $userId = $query['userId'] ?? false;
 
 
             /** START: Перенос товаров из корзины сессии в базу при регистрации */
@@ -105,8 +105,8 @@ class CartApiController extends Controller
     public function show(Request $request)
     {
         $query = $request->input('query', false);
-        $userId = $query['user_id'] ?? false;
-        $cartId = $query['user_id'] ?? false;
+        $userId = $query['userId'] ?? false;
+        $cartId = $query['cartId'] ?? false;
         $cookieCart = $request->cookie('cart', false);
 
         if(!$query) {
@@ -152,10 +152,10 @@ class CartApiController extends Controller
         if(!$query) {
             return response()->json(false);
         } else {
-            $productId = $query['product_id'] ?? false;
-            $cartId = $query['cart_id'] ?? false;
+            $productId = $query['productId'] ?? false;
+            $cartId = $query['cartId'] ?? false;
             $quantity = $query['quantity'] ?? false;
-            $userId = $query['user_id'] ?? false;
+            $userId = $query['userId'] ?? false;
 
             if (!$productId or !$userId) {
                 return response()->json(false);
@@ -188,9 +188,9 @@ class CartApiController extends Controller
         if(!$query) {
             return response()->json(false);
         } else {
-            $productId = $query['product_id'] ?? false;
-            $cartId = $query['cart_id'] ?? false;
-            $userId = $query['user_id'] ?? false;
+            $productId = $query['productId'] ?? false;
+            $cartId = $query['cartId'] ?? false;
+            $userId = $query['userId'] ?? false;
 
             if (!$productId or !$userId or !$cartId)
                 return response()->json(false);

@@ -32,10 +32,10 @@ class OrderApiController extends Controller
         if (!$query) {
             return response()->json(false);
         } else {
-            $cartId = (isset($query['cart_id'])) ? $query['cart_id'] : false;
-            $userId = (isset($query['user_id'])) ? $query['user_id'] : false;
-            $paymentMethodId = (isset($query['payment_method_id'])) ? $query['payment_method_id'] : false;
-            $deliveryMethodId = (isset($query['delivery_method_id'])) ? $query['delivery_method_id'] : false;
+            $cartId = (isset($query['cartId'])) ? $query['cartId'] : false;
+            $userId = (isset($query['userId'])) ? $query['userId'] : false;
+            $paymentMethodId = (isset($query['paymentMethodId'])) ? $query['paymentMethodId'] : false;
+            $deliveryMethodId = (isset($query['deliveryMethodId'])) ? $query['deliveryMethodId'] : false;
 
             if (!$cartId or !$userId) {
                 return response()->json(false);
@@ -69,7 +69,7 @@ class OrderApiController extends Controller
             $order->save();
 
             $return = new \stdClass();
-            $return->order_id = $order->id;
+            $return->orderId = $order->id;
 
             return $return;
         }
@@ -134,10 +134,10 @@ class OrderApiController extends Controller
             return response()->json(false);
         }
 
-        $orderId = (isset($query['order_id'])) ? $query['order_id'] : null;
-        $statusId = (isset($query['status_id'])) ? $query['status_id'] : null;
-        $paymentMethodId = (isset($query['payment_method_id'])) ? $query['payment_method_id'] : null;
-        $deliveryMethodId = (isset($query['delivery_method_id'])) ? $query['delivery_method_id'] : null;
+        $orderId = (isset($query['orderId'])) ? $query['orderId'] : null;
+        $statusId = (isset($query['statusId'])) ? $query['statusId'] : null;
+        $paymentMethodId = (isset($query['paymentMethodId'])) ? $query['paymentMethodId'] : null;
+        $deliveryMethodId = (isset($query['deliveryMethodId'])) ? $query['deliveryMethodId'] : null;
 
         if (!$orderId or !$statusId) {
             return response()->json(false);

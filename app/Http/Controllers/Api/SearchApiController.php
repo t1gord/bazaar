@@ -26,8 +26,8 @@ class SearchApiController extends Controller
 
         $categoryQueryBuilder = Category::search($query['q']);
 
-        if (isset($query['exact_match']))
-            $productQueryBuilder = $productQueryBuilder->where($query['exact_match'], $query['q']);
+        if (isset($query['exactMatch']))
+            $productQueryBuilder = $productQueryBuilder->where($query['exactMatch'], $query['q']);
 
         if (isset($additional['limit'])) {
             if (isset($additional['page'])) {
