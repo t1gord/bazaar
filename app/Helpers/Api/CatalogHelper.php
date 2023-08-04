@@ -90,7 +90,7 @@ class CatalogHelper
                     $filterType = ($attribute->filterType->type) ?? 'checkbox'; //получаем тип свойства
 
                     if (!Arr::exists($data, $attrName)) {
-                        $data[$attrName]['filterType'] = $filterType;
+                        $data[$attrName]['type'] = $filterType;
                         $data[$attrName]['list'][] = [
                             'value' => $attrValue,
                             'checked' => false
@@ -106,10 +106,8 @@ class CatalogHelper
             }
 
             if (!empty($data)) {
-                foreach ($data as $name => $obj) {
-                    $returnData[] = [
-                        $name => $obj
-                    ];
+                foreach ($data as $propertyName => $valuesList) {
+                    $returnData[] = Arr::prepend($valuesList, $propertyName, 'title');
                 }
             }
         }

@@ -19,14 +19,10 @@ class CategoryResource extends JsonResource
     {
 
         $additional = $request->input('additional', false);
-        $orderBy = $additional['orderBy'] ?? false;
 
         $pick = $request->input('pick', false);
-        $pickCategories = $pick['categories'] ?? false;
 
         $invertPick = $additional['invertPick'] ?? false;
-
-        $products = CategoryProductResource::collection($this->whenLoaded('products'));
 
         $data = [
             'id' => $this->when(

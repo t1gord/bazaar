@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Product;
 
 use App\Helpers\Api\CatalogHelper;
+use App\Http\Controllers\Api\WarehouseController;
 use App\Http\Resources\Attribute\ProductAttributeResource;
 use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\MediaResource;

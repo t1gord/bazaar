@@ -5,6 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property string $name
+ */
+
 class Delivery extends Model
 {
     use HasFactory;
@@ -13,7 +17,12 @@ class Delivery extends Model
 
     protected $guarded = [];
 
-    protected $appends = ['value'];
+    protected $appends = [
+        'value',
+        'title'
+    ];
+
+    protected $hidden = ['name'];
 
 
     /**
@@ -22,6 +31,11 @@ class Delivery extends Model
      */
     public function getValueAttribute(): string
     {
-        return "[дата] - [цена]";
+        return "2-3 дня, от 200 ₽";
+    }
+
+    public function getTitleAttribute(): string
+    {
+        return $this->name;
     }
 }

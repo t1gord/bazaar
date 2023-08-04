@@ -14,11 +14,16 @@ class FilterLinksCategoryResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return [
+        $data = [
             'id' => $this->id,
             'title' => $this->name,
             'code' => $this->seo_url,
-            'menuIcon' => ($this->menu_icon) ? '/storage/' . $this->menu_icon : null,
         ];
+
+        if ($this->menu_icon) {
+            $data['menuIcon'] = '/storage/' . $this->menu_icon;
+        }
+
+        return $data;
     }
 }
