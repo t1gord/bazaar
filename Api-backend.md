@@ -136,9 +136,9 @@ interface Request {
 
 ***query:***
 
-| Property      |   Type   | Description  |
-|---------------|:--------:|--------------|
-| `category_id` | `number` | id категории |
+| Property     |   Type   | Description  |
+|--------------|:--------:|--------------|
+| `categoryId` | `number` | id категории |
 
 ### Получить данные и товары конкретного seo-фильтра (как категория)
 
@@ -155,10 +155,10 @@ interface Request {
 
 ***query:***
 
-| Property       |   Type   | Description                      |
-|----------------|:--------:|----------------------------------|
-| `seo_url`      | `string` | псевдоним seo-фильтра для url    |
-| `category_id?` | `number` | id категории, **необязательный** |
+| Property      |   Type   | Description                      |
+|---------------|:--------:|----------------------------------|
+| `seoFilter`   | `string` | псевдоним seo-фильтра для url    |
+| `categoryId?` | `number` | id категории, **необязательный** |
 
 ***additional:***
 
@@ -181,9 +181,9 @@ interface Request {
 
 ***query:***
 
-| Property      |   Type   | Description                                                |
-|---------------|:--------:|------------------------------------------------------------|
-| `filter_type` | `number` | id свойства товара, используемого в качестве типа фильтров |
+| Property     |   Type   | Description                                                |
+|--------------|:--------:|------------------------------------------------------------|
+| `filterType` | `number` | id свойства товара, используемого в качестве типа фильтров |
 
 ## MeiliSearch
 
