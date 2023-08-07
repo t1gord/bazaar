@@ -3,6 +3,7 @@
 namespace App\Helpers\Api;
 
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Support\Arr;
 
 class CatalogHelper
@@ -143,7 +144,8 @@ class CatalogHelper
     }
 
 
-    static public function getCategoryIdByUrl($chainUrl) {
+    static public function getCategoryIdByUrl($chainUrl)
+    {
         $category = false;
 
         if (is_array($chainUrl) and !empty($chainUrl)) {
@@ -163,6 +165,25 @@ class CatalogHelper
 
         if ($category) {
             return $category->id;
+        }
+
+        return false;
+    }
+
+
+    static public function getProductIdByUrl($chainUrl)
+    {
+        if (is_array($chainUrl) and !empty($chainUrl)) {
+            $productCode = array_pop($chainUrl);
+            $categoryId = self::getCategoryIdByUrl($chainUrl);
+
+            if ($categoryId) {
+                foreach (Product::where('seo_url', $productCode)->select('id')->get() as $prod) {
+                    if ((int)$prod->categories()->first()->id === (int)$categoryId) {
+                        return $prod->id;
+                    }
+                }
+            }
         }
 
         return false;

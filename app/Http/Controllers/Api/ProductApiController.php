@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Product\ProductCollection;
@@ -83,7 +84,7 @@ class ProductApiController extends Controller
     /**
      * Make response for Api-request from Front-end
      */
-    public function getProducts(Request $request): AnonymousResourceCollection|ProductCollection
+    public function getProducts(Request $request): JsonResponse|AnonymousResourceCollection|ProductCollection
     {
         $query = $request->input('query', false);
         $pick = $request->input('pick', false);
@@ -92,11 +93,20 @@ class ProductApiController extends Controller
         if (!$query) { // все товары
             return $this->index(pick: $pick, additional: $additional);
         } else {
-            if (is_array($query['id'])) { // несколько товаров по id
-                return $this->index($query['id'], $pick, $additional);
+            $productId = $query['id'] ?? false;
+            $chainUrl = $query['chainUrl'] ?? false;
+
+            if (!$productId and $chainUrl)
+                $productId = CatalogHelper::getProductIdByUrl($chainUrl);
+
+            if (!$productId)
+                return response()->json(false);
+
+            if (is_array($productId)) { // несколько товаров по id
+                return $this->index($productId, $pick, $additional);
             }
 
-            return $this->show($query['id'], $pick, $additional); // один товар
+            return $this->show($productId, $pick, $additional); // один товар
         }
     }
 
