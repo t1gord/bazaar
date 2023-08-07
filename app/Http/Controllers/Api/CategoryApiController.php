@@ -13,9 +13,11 @@ use App\Http\Resources\Product\ProductCollection;
 use App\Models\Category;
 use App\Models\MenuSeoFilterCategory;
 use App\Models\SeoFilterCategory;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class CategoryApiController extends Controller
 {
@@ -131,7 +133,7 @@ class CategoryApiController extends Controller
     }
 
 
-    public function getCategories(Request $request): AnonymousResourceCollection
+    public function getCategories(Request $request): JsonResponse|AnonymousResourceCollection
     {
         $query = $request->input('query', false);
         $pick = $request->input('pick', false);
@@ -142,8 +144,17 @@ class CategoryApiController extends Controller
         if (!$query) {
             $response = $this->index(pick: $pick, additional: $additional);
         } else {
+            $categoryId = $query['id'] ?? false;
+            $chainUrl = $query['chainUrl'] ?? false;
+
+            if (!$categoryId and $chainUrl)
+                $categoryId = CatalogHelper::getCategoryIdByUrl($chainUrl);
+
+            if (!$categoryId)
+                return response()->json(false);
+
             $invertPick = $additional['invertPick'] ?? false;
-            $categoryQuery = Category::where('id', $query['id']);
+            $categoryQuery = Category::where('id', $categoryId);
 
             if (!$pick) {
                 $categoryQuery = $categoryQuery->with('images')->withCount('products');

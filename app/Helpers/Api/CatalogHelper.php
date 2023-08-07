@@ -3,6 +3,7 @@
 namespace App\Helpers\Api;
 
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Support\Arr;
 
 class CatalogHelper
@@ -140,5 +141,51 @@ class CatalogHelper
         }
 
         return $colors;
+    }
+
+
+    static public function getCategoryIdByUrl($chainUrl)
+    {
+        $category = false;
+
+        if (is_array($chainUrl) and !empty($chainUrl)) {
+            foreach ($chainUrl as $id => $url) {
+                if ($id == 0) {
+                    $category = Category::where('seo_url', $url)
+                        ->select('id', 'parent_id')
+                        ->first();
+                } else {
+                    $category = Category::where('seo_url', $url)
+                        ->where('parent_id', $category->id)
+                        ->select('id', 'parent_id')
+                        ->first();
+                }
+            }
+        }
+
+        if ($category) {
+            return $category->id;
+        }
+
+        return false;
+    }
+
+
+    static public function getProductIdByUrl($chainUrl)
+    {
+        if (is_array($chainUrl) and !empty($chainUrl)) {
+            $productCode = array_pop($chainUrl);
+            $categoryId = self::getCategoryIdByUrl($chainUrl);
+
+            if ($categoryId) {
+                foreach (Product::where('seo_url', $productCode)->select('id')->get() as $prod) {
+                    if ((int)$prod->categories()->first()->id === (int)$categoryId) {
+                        return $prod->id;
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 }
