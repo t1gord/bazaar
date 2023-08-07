@@ -141,4 +141,30 @@ class CatalogHelper
 
         return $colors;
     }
+
+
+    static public function getCategoryIdByUrl($chainUrl) {
+        $category = false;
+
+        if (is_array($chainUrl) and !empty($chainUrl)) {
+            foreach ($chainUrl as $id => $url) {
+                if ($id == 0) {
+                    $category = Category::where('seo_url', $url)
+                        ->select('id', 'parent_id')
+                        ->first();
+                } else {
+                    $category = Category::where('seo_url', $url)
+                        ->where('parent_id', $category->id)
+                        ->select('id', 'parent_id')
+                        ->first();
+                }
+            }
+        }
+
+        if ($category) {
+            return $category->id;
+        }
+
+        return false;
+    }
 }
