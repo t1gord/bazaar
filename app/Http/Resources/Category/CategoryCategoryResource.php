@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Category;
 
+use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
 use App\Http\Resources\MediaResource;
 use App\Models\SeoFilterCategory;
@@ -51,6 +52,10 @@ class CategoryCategoryResource extends JsonResource
                 SeoFilterCategory::where('category_id', $this->id)
                     ->where('filter_type', '!=', null)
                     ->select('filter_type')->distinct()->get()
+            ),
+            'breadcrumbs' => $this->when(
+                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
+                CatalogHelper::breadcrumbs($this->id)
             ),
             'subCategories' => $this->when(
                 CheckPick::resource($pick, 'subCategories', $invertPick),
