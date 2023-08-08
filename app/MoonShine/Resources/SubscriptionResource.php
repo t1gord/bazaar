@@ -22,6 +22,8 @@ class SubscriptionResource extends Resource
 
 	public static string $title = 'Виды подписок';
 
+    public string $titleField = 'name';
+
 	public function fields(): array
 	{
         return [
@@ -42,7 +44,7 @@ class SubscriptionResource extends Resource
 
     public function search(): array
     {
-        return ['id'];
+        return ['id', 'name'];
     }
 
     public function filters(): array

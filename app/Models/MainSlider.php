@@ -12,11 +12,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $header
  * @property string|null $subheader
  * @property string $image
- * @property string image_mobile
  * @property string|null $link
  * @property int|null $promo_block_id
- *
  * @package App\Models
+ * @property string|null $image_mobile
+ * @property-read \App\Models\MainPromoBlock|null $promoBlock
+ * @method static \Illuminate\Database\Eloquent\Builder|MainSlider newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|MainSlider newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|MainSlider query()
+ * @method static \Illuminate\Database\Eloquent\Builder|MainSlider whereHeader($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MainSlider whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MainSlider whereImage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MainSlider whereImageMobile($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MainSlider whereLink($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MainSlider wherePromoBlockId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MainSlider whereSubheader($value)
+ * @mixin \Eloquent
  */
 class MainSlider extends Model
 {

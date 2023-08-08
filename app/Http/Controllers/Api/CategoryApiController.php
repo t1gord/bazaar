@@ -146,6 +146,7 @@ class CategoryApiController extends Controller
         } else {
             $categoryId = $query['id'] ?? false;
             $chainUrl = $query['chainUrl'] ?? false;
+            $productsFilter = $query['productsFilter'] ?? false;
 
             if (!$categoryId and $chainUrl)
                 $categoryId = CatalogHelper::getCategoryIdByUrl($chainUrl);
@@ -163,8 +164,15 @@ class CategoryApiController extends Controller
 
                 $productsQuery = $categoryQuery->first()->products()->with('images');
 
+                if ($productsFilter)
+                    $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
+
                 foreach ($children as $child) {
                     $childProductsQuery = $child->products()->with('images');
+
+                    if ($productsFilter)
+                        $childProductsQuery = CatalogHelper::filter($childProductsQuery, $productsFilter);
+
                     $productsQuery = $childProductsQuery->union($productsQuery);
                 }
 
@@ -208,11 +216,17 @@ class CategoryApiController extends Controller
                         if (!isset($pick['products']) or $pick['products'] !== false) {
                             $productsQuery = $categoryQuery->first()->products()->with('images');
 
+                            if ($productsFilter)
+                                $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
+
                             foreach ($children as $child) {
                                 $childProductsQuery = $child->products()->with('images');
+
+                                if ($productsFilter)
+                                    $childProductsQuery = CatalogHelper::filter($childProductsQuery, $productsFilter);
+
                                 $productsQuery = $childProductsQuery->union($productsQuery);
                             }
-
                         }
 
                         $subCategories = CategoryCategoryResource::collection($children);
@@ -230,11 +244,17 @@ class CategoryApiController extends Controller
                         if (isset($pick['products'])) {
                             $productsQuery = $categoryQuery->first()->products()->with('images');
 
+                            if ($productsFilter)
+                                $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
+
                             foreach ($children as $child) {
                                 $childProductsQuery = $child->products()->with('images');
+
+                                if ($productsFilter)
+                                    $childProductsQuery = CatalogHelper::filter($childProductsQuery, $productsFilter);
+
                                 $productsQuery = $childProductsQuery->union($productsQuery);
                             }
-
                         }
 
                         $subCategories = CategoryCategoryResource::collection($children);

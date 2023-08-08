@@ -45,7 +45,7 @@ class CityResource extends Resource
 
     public function search(): array
     {
-        return ['id'];
+        return ['id', 'name'];
     }
 
     public function filters(): array

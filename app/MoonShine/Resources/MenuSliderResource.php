@@ -49,7 +49,7 @@ class MenuSliderResource extends Resource
 
     public function search(): array
     {
-        return ['id'];
+        return ['id', 'header'];
     }
 
     public function filters(): array

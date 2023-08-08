@@ -10,8 +10,14 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property int $id
  * @property string $value
- *
  * @package App\Models
+ * @method static \Database\Factories\AttributeValueFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder|AttributeValue newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|AttributeValue newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|AttributeValue query()
+ * @method static \Illuminate\Database\Eloquent\Builder|AttributeValue whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|AttributeValue whereValue($value)
+ * @mixin \Eloquent
  */
 
 class AttributeValue extends Model

@@ -15,8 +15,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $image
  * @property string|null $link
  * @property int|null $promo_block_id
- *
  * @package App\Models
+ * @property-read \App\Models\MenuPromoBlock|null $promoBlock
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSlider newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSlider newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSlider query()
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSlider whereHeader($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSlider whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSlider whereImage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSlider whereLink($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSlider wherePromoBlockId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSlider whereSubheader($value)
+ * @mixin \Eloquent
  */
 
 class MenuSlider extends Model

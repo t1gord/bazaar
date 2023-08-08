@@ -16,10 +16,20 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $states_after
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- *
  * @property MoonshineUser $moonshine_user
- *
  * @package App\Models
+ * @method static \Illuminate\Database\Eloquent\Builder|MoonshineChangeLog newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|MoonshineChangeLog newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|MoonshineChangeLog query()
+ * @method static \Illuminate\Database\Eloquent\Builder|MoonshineChangeLog whereChangelogableId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MoonshineChangeLog whereChangelogableType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MoonshineChangeLog whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MoonshineChangeLog whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MoonshineChangeLog whereMoonshineUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MoonshineChangeLog whereStatesAfter($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MoonshineChangeLog whereStatesBefore($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MoonshineChangeLog whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
 class MoonshineChangeLog extends Model
 {

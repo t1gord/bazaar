@@ -11,11 +11,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $product_id
  * @property int $category_id
- *
  * @property Product $product
  * @property Category $category
- *
  * @package App\Models
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsCategory newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsCategory newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsCategory query()
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsCategory whereCategoryId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsCategory whereProductId($value)
+ * @mixin \Eloquent
  */
 
 class ProductsCategory extends Model

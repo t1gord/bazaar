@@ -33,7 +33,6 @@ class CheckPick
 
     public static function product($query, $pick, $condition = false)
     {
-
         if (!$condition) {
             if (!isset($pick['images']) or $pick['images'] !== false) {
                 $query = $query->with('images');

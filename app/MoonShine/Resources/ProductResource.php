@@ -89,7 +89,7 @@ class ProductResource extends Resource
 
     public function search(): array
     {
-        return ['id'];
+        return ['id', 'name', 'description', 'seo_title'];
     }
 
     public function filters(): array

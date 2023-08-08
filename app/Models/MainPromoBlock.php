@@ -11,8 +11,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property int $id
  * @property string $title
- *
  * @package App\Models
+ * @property bool $active
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MainSlider> $sliders
+ * @property-read int|null $sliders_count
+ * @method static \Illuminate\Database\Eloquent\Builder|MainPromoBlock newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|MainPromoBlock newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|MainPromoBlock query()
+ * @method static \Illuminate\Database\Eloquent\Builder|MainPromoBlock whereActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MainPromoBlock whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MainPromoBlock whereTitle($value)
+ * @mixin \Eloquent
  */
 
 class MainPromoBlock extends Model

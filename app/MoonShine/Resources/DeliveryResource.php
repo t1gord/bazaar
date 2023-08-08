@@ -23,6 +23,8 @@ class DeliveryResource extends Resource
 
 	public static string $title = 'Типы доставки';
 
+    public string $titleField = 'name';
+
 	public function fields(): array
 	{
         return [
@@ -48,7 +50,7 @@ class DeliveryResource extends Resource
 
     public function search(): array
     {
-        return ['id'];
+        return ['id', 'title'];
     }
 
     public function filters(): array

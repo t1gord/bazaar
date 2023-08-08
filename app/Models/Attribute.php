@@ -15,11 +15,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string|null $value
  * @property bool $filterable
  * @property bool $active
- *
  * @property Product $products
  * @property ProductsPrice $products_prices
- *
  * @package App\Models
+ * @property-read \App\Models\AttributeFilterType|null $filterType
+ * @property-read int|null $products_count
+ * @method static \Database\Factories\AttributeFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder|Attribute newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Attribute newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Attribute query()
+ * @method static \Illuminate\Database\Eloquent\Builder|Attribute whereActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Attribute whereFilterable($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Attribute whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Attribute whereName($value)
+ * @mixin \Eloquent
  */
 
 class Attribute extends Model

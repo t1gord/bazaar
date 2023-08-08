@@ -23,6 +23,8 @@ class SeoFilterCategoryResource extends Resource
 
     public static string $title = 'Seo фильтры';
 
+    public string $titleField = 'name';
+
     public function fields(): array
     {
         return [
@@ -74,7 +76,7 @@ class SeoFilterCategoryResource extends Resource
 
     public function search(): array
     {
-        return ['id'];
+        return ['id', 'name', 'seo_url'];
     }
 
     public function filters(): array

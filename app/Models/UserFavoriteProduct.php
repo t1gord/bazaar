@@ -14,11 +14,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $user_id
  * @property int $product_id
- *
  * @property User $user
  * @property Product $products_product
- *
  * @package App\Models
+ * @property-read \App\Models\Product $product
+ * @method static \Illuminate\Database\Eloquent\Builder|UserFavoriteProduct newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|UserFavoriteProduct newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|UserFavoriteProduct query()
+ * @method static \Illuminate\Database\Eloquent\Builder|UserFavoriteProduct whereProductId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|UserFavoriteProduct whereUserId($value)
+ * @mixin \Eloquent
  */
 class UserFavoriteProduct extends Model
 {

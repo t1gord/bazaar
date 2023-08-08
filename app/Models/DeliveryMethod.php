@@ -18,6 +18,28 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $flat
  * @property string $comment
  * @property string $user_name
+ * @property string|null $user_phone
+ * @property string|null $user_email
+ * @property string|null $user_inn
+ * @property string|null $issuing_point_id
+ * @property-read \App\Models\Delivery|null $delivery
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod query()
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereCity($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereComment($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereDeliveryId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereFlat($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereHouse($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereIssuingPointId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereStreet($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereUserEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereUserInn($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereUserName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereUserPhone($value)
+ * @mixin \Eloquent
  */
 
 class DeliveryMethod extends Model

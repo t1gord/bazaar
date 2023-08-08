@@ -17,7 +17,7 @@ class MenuSeoFilterCategoryResource extends Resource
 
 	public static string $title = 'Seo фильтры как категории в меню';
 
-    public string $titleField = 'header';
+    public string $titleField = 'id';
 
 	public function fields(): array
 	{
@@ -54,4 +54,5 @@ class MenuSeoFilterCategoryResource extends Resource
             FiltersAction::make(trans('moonshine::ui.filters')),
         ];
     }
+
 }

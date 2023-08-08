@@ -15,11 +15,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $media_id
  * @property int $category_id
- *
  * @property Media $media
  * @property Category $category
- *
  * @package App\Models
+ * @method static \Illuminate\Database\Eloquent\Builder|CategoriesMedia newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|CategoriesMedia newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|CategoriesMedia query()
+ * @method static \Illuminate\Database\Eloquent\Builder|CategoriesMedia whereCategoryId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|CategoriesMedia whereMediaId($value)
+ * @mixin \Eloquent
  */
 class CategoriesMedia extends Model
 {

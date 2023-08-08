@@ -13,12 +13,19 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $id
  * @property string $file_name
  * @property string $path
- *
  * @property ProductsMedia $product
  * @property Product $products
  * @property CategoriesMedia $category
- *
  * @package App\Models
+ * @property-read string $image_path
+ * @property-read int|null $products_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Media newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Media newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Media query()
+ * @method static \Illuminate\Database\Eloquent\Builder|Media whereFileName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Media whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Media wherePath($value)
+ * @mixin \Eloquent
  */
 
 class Media extends Model
