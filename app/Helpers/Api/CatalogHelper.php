@@ -30,7 +30,7 @@ class CatalogHelper
             ];
         }
 
-        return $breadcrumbs;
+        return array_reverse($breadcrumbs);
     }
 
 
