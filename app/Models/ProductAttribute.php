@@ -12,11 +12,21 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $product_id
  * @property int $attribute_id
  * @property int $value_id
- *
  * @property Product $product
  * @property Attribute $attribute
- *
  * @package App\Models
+ * @property int $id
+ * @property-read \App\Models\AttributeValue|null $attributeValue
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product> $products
+ * @property-read int|null $products_count
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductAttribute newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductAttribute newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductAttribute query()
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductAttribute whereAttributeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductAttribute whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductAttribute whereProductId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductAttribute whereValueId($value)
+ * @mixin \Eloquent
  */
 
 class ProductAttribute extends Model

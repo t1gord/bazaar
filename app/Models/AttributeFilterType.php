@@ -11,8 +11,14 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $type
  * @property int $attribute_id
- *
  * @package App\Models
+ * @method static \Illuminate\Database\Eloquent\Builder|AttributeFilterType newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|AttributeFilterType newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|AttributeFilterType query()
+ * @method static \Illuminate\Database\Eloquent\Builder|AttributeFilterType whereAttributeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|AttributeFilterType whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|AttributeFilterType whereType($value)
+ * @mixin \Eloquent
  */
 
 class AttributeFilterType extends Model

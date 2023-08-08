@@ -25,7 +25,6 @@ use Laravel\Scout\Searchable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string|null $mysklad_uuid
- *
  * @property ProductsMedia $media
  * @property Media $images
  * @property Category $categories
@@ -34,8 +33,33 @@ use Laravel\Scout\Searchable;
  * @property ProductsCategory $categories_id
  * @property ProductsPrice $personalDiscount
  * @property ProductsPrice $discountPrices
- *
  * @package App\Models
+ * @property-read int|null $attributes_count
+ * @property-read int|null $categories_count
+ * @property-read int|null $categories_id_count
+ * @property-read int|null $discount_prices_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $favoriteForUsers
+ * @property-read int|null $favorite_for_users_count
+ * @property-read mixed $personal_discount_price
+ * @property-read mixed $volume_discount_prices
+ * @property-read int|null $images_count
+ * @property-read int|null $media_count
+ * @method static \Database\Factories\ProductFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder|Product newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Product newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Product query()
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereBasePrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereMyskladUuid($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereSeoDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereSeoKeywords($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereSeoTitle($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereSeoUrl($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
 
 class Product extends Model

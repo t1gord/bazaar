@@ -12,8 +12,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $seo_filter_id
  * @property string $menu_icon
- *
  * @package App\Models
+ * @property-read \App\Models\SeoFilterCategory $seoFilter
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSeoFilterCategory newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSeoFilterCategory newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSeoFilterCategory query()
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSeoFilterCategory whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSeoFilterCategory whereMenuIcon($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuSeoFilterCategory whereSeoFilterId($value)
+ * @mixin \Eloquent
  */
 
 class MenuSeoFilterCategory extends Model

@@ -11,8 +11,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property int $id
  * @property string $title
- *
  * @package App\Models
+ * @property bool $active
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MenuSlider> $sliders
+ * @property-read int|null $sliders_count
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuPromoBlock newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuPromoBlock newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuPromoBlock query()
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuPromoBlock whereActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuPromoBlock whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|MenuPromoBlock whereTitle($value)
+ * @mixin \Eloquent
  */
 
 class MenuPromoBlock extends Model

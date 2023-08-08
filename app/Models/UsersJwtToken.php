@@ -10,17 +10,25 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Class UsersJwtToken
- * 
+ *
  * @property int $id
  * @property int $user_id
  * @property string|null $token
  * @property string $type
  * @property int $expire_at
  * @property int $created_at
- * 
  * @property User $user
- *
  * @package App\Models
+ * @method static \Illuminate\Database\Eloquent\Builder|UsersJwtToken newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|UsersJwtToken newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|UsersJwtToken query()
+ * @method static \Illuminate\Database\Eloquent\Builder|UsersJwtToken whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|UsersJwtToken whereExpireAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|UsersJwtToken whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|UsersJwtToken whereToken($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|UsersJwtToken whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|UsersJwtToken whereUserId($value)
+ * @mixin \Eloquent
  */
 class UsersJwtToken extends Model
 {

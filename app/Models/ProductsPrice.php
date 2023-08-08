@@ -14,11 +14,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $percents
  * @property int $attribute_id
  * @property string $condition
- *
  * @property Product $product
  * @property Attribute $attribute
- *
  * @package App\Models
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice query()
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereAttributeId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereCondition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereNumber($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice wherePercents($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereProductId($value)
+ * @mixin \Eloquent
  */
 class ProductsPrice extends Model
 {
