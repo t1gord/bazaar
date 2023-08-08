@@ -67,7 +67,7 @@ class UserResource extends Resource
 
     public function search(): array
     {
-        return ['id'];
+        return ['id', 'name', 'surname', 'email', 'phone_number'];
     }
 
     public function filters(): array

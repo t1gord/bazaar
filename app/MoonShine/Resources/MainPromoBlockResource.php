@@ -43,7 +43,7 @@ class MainPromoBlockResource extends Resource
 
     public function search(): array
     {
-        return ['id'];
+        return ['id', 'title'];
     }
 
     public function filters(): array

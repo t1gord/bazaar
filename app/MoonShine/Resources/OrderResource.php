@@ -104,7 +104,7 @@ class OrderResource extends Resource
 
     public function search(): array
     {
-        return ['id'];
+        return ['id', 'user_id'];
     }
 
     public function filters(): array
