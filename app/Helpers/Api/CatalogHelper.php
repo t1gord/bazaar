@@ -11,26 +11,30 @@ class CatalogHelper
 
     static public function breadcrumbs($categoryId, $product = false): array
     {
-        $category = Category::find($categoryId);
+        if ($categoryId) {
+            $category = Category::find($categoryId);
 
-        $breadcrumbs = [];
+            $breadcrumbs = [];
 
-        if ($product) {
+            if ($product) {
 
-            $breadcrumbs[] = [
-                'title' => $category->name,
-                'code' => $category->seo_url,
-            ];
+                $breadcrumbs[] = [
+                    'title' => $category->name,
+                    'code' => $category->seo_url,
+                ];
+            }
+
+            while ($category = $category->parent) {
+                $breadcrumbs[] = [
+                    'title' => $category->name,
+                    'code' => $category->seo_url,
+                ];
+            }
+
+            return array_reverse($breadcrumbs);
         }
 
-        while ($category = $category->parent) {
-            $breadcrumbs[] = [
-                'title' => $category->name,
-                'code' => $category->seo_url,
-            ];
-        }
-
-        return array_reverse($breadcrumbs);
+        return [];
     }
 
 
@@ -187,5 +191,77 @@ class CatalogHelper
         }
 
         return false;
+    }
+
+
+    static public function filter($query, $filter = false)
+    {
+        if (!$filter)
+            return $query;
+        
+        $productsQuery = $query;
+
+        foreach ($filter as $filterType => $filterItem) {
+            switch ($filterType) {
+                case 'radio':
+                    foreach ($filterItem as $propertyName => $propertyValue) {
+                        $productsQuery = $productsQuery->where(function ($query) use ($propertyName, $propertyValue) {
+                            $query
+                                ->whereRelation('attributes.attribute', 'name', $propertyName)
+                                ->whereRelation('attributes.attributeValue', 'value', $propertyValue);
+                        });
+                    }
+                    break;
+                case 'checkbox':
+                    foreach ($filterItem as $propertyName => $propertyValues) {
+                        $productsQuery = $productsQuery->where(function ($query) use ($propertyName, $propertyValues) {
+                            foreach ($propertyValues as $propertyValue) {
+                                $query
+                                    ->orWhere(function ($query) use ($propertyName, $propertyValue) {
+                                        $query
+                                            ->whereRelation('attributes.attribute', 'name', $propertyName)
+                                            ->whereRelation('attributes.attributeValue', 'value', $propertyValue);
+                                    }
+                                    );
+                            }
+                        });
+                    }
+                    break;
+                case 'range':
+                    foreach ($filterItem as $propertyName => $propertyValues) {
+                        if ($propertyName == 'basePrice') {
+                            $productsQuery = $productsQuery
+                                ->where(function ($query) use ($propertyValues) {
+                                    $query
+                                        ->where('base_price', '>=', $propertyValues[0])
+                                        ->where('base_price', '<=', $propertyValues[1]);
+                                });
+                        } else {
+                            $productsQuery = $productsQuery
+                                ->where(function ($query) use ($propertyName, $propertyValues) {
+                                    $query
+                                        ->whereRelation('attributes.attribute', 'name', $propertyName)
+                                        ->whereRelation('attributes.attributeValue', 'value', '>', $propertyValues[0])
+                                        ->whereRelation('attributes.attributeValue', 'value', '<', $propertyValues[1]);
+                                });
+                        }
+                    }
+                    break;
+                case 'switch':
+                    foreach ($filterItem as $propertyName => $propertyValue) {
+                        if ($propertyName == 'discountPrice')
+                            $propertyName = 'personalDiscount';
+
+                        if ($propertyValue === true) {
+                            $productsQuery = $productsQuery->has($propertyName);
+                        } else {
+                            $productsQuery = $productsQuery->doesntHave($propertyName);
+                        }
+                    }
+                    break;
+            }
+        }
+
+        return  $productsQuery;
     }
 }

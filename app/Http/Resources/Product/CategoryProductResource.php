@@ -24,8 +24,9 @@ class CategoryProductResource extends JsonResource
         $additional = $request->input('additional', false);
         $pick = $request->input('pick', false);
         $invertPick = $additional['invertPick'] ?? false;
+        $showBreadcrumbs = $additional['breadcrumbs'] ?? true;
 
-        $isSeoFilter = isset($query['seoFilter']);
+        $isSeoFilter = (isset($query['seoFilter']) or $showBreadcrumbs);
 
         if(isset($pick['products'])) {
             $pick = $pick['products'];

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Api\CatalogHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Category\FilterLinksCategoryResource;
 use App\Http\Resources\Category\SeoFilterCategoryResource;
@@ -44,6 +45,7 @@ class SeoFilterCategoryApiController extends Controller
         $additional = $request->input('additional', false);
         $categoryId = $query['categoryId'] ?? null;
         $seoUrl = $query['seoFilter'] ?? false;
+        $productsFilter = $query['productsFilter'] ?? false;
 
         if (!$query or !$seoUrl)
             return response()->json(false);
@@ -73,8 +75,16 @@ class SeoFilterCategoryApiController extends Controller
                 $categoryQuery = Category::where('id', $categoryId);
                 $subCategories = $categoryQuery->first()->descendants()->withCount('products')->get();
                 $productsQuery = $categoryQuery->first()->products()->whereIn('id', $productAttributes)->with('images');
+
+                if ($productsFilter)
+                    $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
+
                 foreach ($subCategories as $child) {
                     $childProductsQuery = $child->products()->whereIn('id', $productAttributes)->with('images');
+
+                    if ($productsFilter)
+                        $childProductsQuery = CatalogHelper::filter($childProductsQuery, $productsFilter);
+
                     $productsQuery = $childProductsQuery->union($productsQuery);
                 }
 

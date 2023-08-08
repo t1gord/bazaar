@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $header
  * @property string|null $subheader
  * @property string $image
- * @property string image_mobile
  * @property string|null $link
  * @property int|null $promo_block_id
  * @package App\Models

@@ -23,6 +23,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::post('getCategories', [CategoryApiController::class, 'getCategories']);
 
 Route::post('getProducts', [ProductApiController::class, 'getProducts']);
+Route::post('getProductsUrl', [ProductApiController::class, 'getProductsUrl']);
 
 Route::post('getSeoFilters', [SeoFilterCategoryApiController::class, 'index']);
 Route::post('getSeoFilter', [SeoFilterCategoryApiController::class, 'show']);

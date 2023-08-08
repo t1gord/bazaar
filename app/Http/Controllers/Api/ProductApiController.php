@@ -7,6 +7,7 @@ use App\Helpers\Api\CheckPick;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Product\ProductCollection;
 use App\Http\Resources\Product\ProductResource;
+use App\Http\Resources\Product\ProductUrlsResource;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -30,12 +31,10 @@ class ProductApiController extends Controller
 
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+
+    public function getProductsUrl(): AnonymousResourceCollection
     {
-        //
+        return ProductUrlsResource::collection(Product::select(['id', 'seo_url'])->get());
     }
 
     /**

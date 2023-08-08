@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Api\CatalogHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Category\FilterLinksCategoryResource;
 use App\Http\Resources\Product\SearchProductResource;
@@ -17,6 +18,7 @@ class SearchApiController extends Controller
     {
         $query = $request->input('query');
         $additional = $request->input('additional', false);
+        $productsFilter = $query['productsFilter'] ?? false;
 
         if (!$query or !isset($query['q'])) {
             return response()->json(false);
@@ -26,9 +28,15 @@ class SearchApiController extends Controller
 
         $categoryQueryBuilder = Category::search($query['q']);
 
+        // если нужно точное вхождение
         if (isset($query['exactMatch']))
             $productQueryBuilder = $productQueryBuilder->where($query['exactMatch'], $query['q']);
 
+        // если есть фильтр
+        if ($productsFilter)
+            $productQueryBuilder = CatalogHelper::filter($productQueryBuilder, $productsFilter);
+
+        // если есть пагинация
         if (isset($additional['limit'])) {
             if (isset($additional['page'])) {
                 return SearchProductResource::collection(
