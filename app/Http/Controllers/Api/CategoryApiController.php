@@ -12,12 +12,10 @@ use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Models\Category;
 use App\Models\MenuSeoFilterCategory;
-use App\Models\SeoFilterCategory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 
 class CategoryApiController extends Controller
 {
@@ -26,7 +24,7 @@ class CategoryApiController extends Controller
      */
     public function index($pick = false, $additional = false): AnonymousResourceCollection
     {
-        $query = Category::where('parent_id', null);
+        $query = Category::whereNull('parent_id')->where('active', '=', true);
 
         $invertPick = $additional['invertPick'] ?? false;
 
@@ -96,18 +94,6 @@ class CategoryApiController extends Controller
     public function destroy(Category $category)
     {
         //
-    }
-
-    /**
-     * Дерево дочерних категорий (для десктопа?)
-     */
-    public function childrenTree($id)
-    {
-        return Category::find($id)
-            ->descendants()
-            ->with('images')
-            ->get()
-            ->toTree();
     }
 
 

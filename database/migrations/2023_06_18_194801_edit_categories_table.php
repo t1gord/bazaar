@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('categories_categories', function (Blueprint $table) {
-            $table->boolean('active')->nullable(false)->default(false);
+            $table->boolean('active')->nullable(false)->default(true);
         });
     }
 
