@@ -82,6 +82,23 @@ class CategoryProductResource extends JsonResource
 //                    ->where('session_id', $additional['session_id']) //TODO: получать реальную сессию
 //                    ->pluck('quantity')->first()) ?: 0
             ),
+            'color' => $this->when(
+                CheckPick::resource($pick, 'color', $invertPick),
+                function () {
+                    $attribute = ProductAttribute::where('product_id', $this->id)
+                        ->where('attribute_id', Attribute::where('name', 'Цвет')
+                            ->where('active', true)
+                            ->pluck('id')
+                            ->first()
+                        )
+                        ->with('attributeValue')
+                        ->first();
+                    if ($attribute)
+                        return $attribute->attributeValue->value;
+
+                    return '';
+                }
+            ),
             'colors' => $this->when(
                 CheckPick::resource($pick, 'colors', $invertPick),
                 function () {
