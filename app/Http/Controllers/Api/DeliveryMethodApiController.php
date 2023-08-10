@@ -16,9 +16,10 @@ class DeliveryMethodApiController extends Controller
      */
     public function index(Request $request): JsonResponse|AnonymousResourceCollection
     {
-        $query = $request->input('query');
+        $query = $request->input('query', false);
+        $userId = $query['userId'] ?? false;
 
-        if (!$query) {
+        if (!$query or !$userId) {
             return response()->json(false);
         }
 
@@ -62,18 +63,19 @@ class DeliveryMethodApiController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request): JsonResponse|AnonymousResourceCollection
+    public function show(Request $request): DeliveryMethodResource|JsonResponse
     {
-        $query = $request->input('query');
+        $query = $request->input('query', false);
+        $deliveryMethodId = $query['id'] ?? false;
 
-        if (!$query or !isset($query['id'])) {
+        if (!$query or !$deliveryMethodId) {
             return response()->json(false);
         }
 
-        $deliveryMethod = DeliveryMethod::find($query['id']);
+        $deliveryMethod = DeliveryMethod::find($deliveryMethodId);
 
         if ($deliveryMethod)
-            return DeliveryMethodResource::collection($deliveryMethod);
+            return DeliveryMethodResource::make($deliveryMethod);
 
         return response()->json(false);
     }
