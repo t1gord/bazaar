@@ -28,7 +28,7 @@ class SeoFilterCategoryApiController extends Controller
             $categoryId = $query['categoryId'] ?? false;
 
             if (!$query or !$categoryId)
-                return response()->json(false);
+                return response()->json(['data' => 'empty']);
         }
 
         return FilterLinksCategoryResource::collection(Category::find($categoryId)->seoFilters);
@@ -48,7 +48,7 @@ class SeoFilterCategoryApiController extends Controller
         $productsFilter = $query['productsFilter'] ?? false;
 
         if (!$query or !$seoUrl)
-            return response()->json(false);
+            return response()->json(['data' => 'empty']);
 
 
         // получаем настройки фильтра
@@ -137,7 +137,7 @@ class SeoFilterCategoryApiController extends Controller
         $filterType = $query['filterType'] ?? false;
 
         if (!$query or !$filterType)
-            return response()->json(false);
+           return response()->json(['data' => 'empty']);
 
         return FilterLinksCategoryResource::collection(SeoFilterCategory::where('filter_type', $filterType)->get());
     }
