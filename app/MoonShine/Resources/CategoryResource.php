@@ -53,7 +53,11 @@ class CategoryResource extends Resource
                         ->hideOnIndex(),
                     Textarea::make('Описание', 'description')
                         ->hideOnIndex(),
-                    BelongsTo::make('Родительская категория', 'parent_id', 'name')
+                    BelongsTo::make(
+                        'Родительская категория',
+                        'parent_id',
+                        fn($item) => ($item and optional($item)->active) ? "{$item->id}. {$item->name} ({$item->seo_url})" : "-"
+                    )
                         ->nullable()
                         ->searchable(),
                     Image::make('Иконка в меню', 'menu_icon')

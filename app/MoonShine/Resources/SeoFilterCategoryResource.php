@@ -11,6 +11,7 @@ use MoonShine\Fields\BelongsTo;
 use MoonShine\Fields\HasOne;
 use MoonShine\Fields\Image;
 use MoonShine\Fields\Json;
+use MoonShine\Fields\Slug;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Resources\Resource;
@@ -34,11 +35,13 @@ class SeoFilterCategoryResource extends Resource
                     Text::make('Заголовок', 'name')
                         ->nullable()
                         ->sortable(),
-                    Text::make('Псевдоним для url', 'seo_url')
+                    Slug::make('Псевдоним для url', 'seo_url')
+                        ->from('name')
+                        ->unique()
                         ->sortable(),
                     BelongsTo::make('Категория', 'category', fn($item) => (($item->id) ?? '') . ". " . (($item->name) ?? ''))
                         ->nullable()
-                        ->hideOnIndex(),
+                        ->searchable(),
                     Json::make('Настройки фильтра', 'filter')
                         ->keyValue('Свойство', 'Значение')
                         ->hideOnIndex(),
