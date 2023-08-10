@@ -47,6 +47,7 @@ class Attribute extends Model
         'name',
         'filterable',
         'active',
+        'mysklad_uuid',
     ];
 
     /**

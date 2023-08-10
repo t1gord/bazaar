@@ -12,7 +12,7 @@ class CatalogHelper
     static public function breadcrumbs($categoryId, $product = false): array
     {
         if ($categoryId) {
-            $category = Category::find($categoryId);
+            $category = Category::where('id', $categoryId)->with('parent:name,seo_url')->first();
 
             $breadcrumbs = [];
 
@@ -198,7 +198,7 @@ class CatalogHelper
     {
         if (!$filter)
             return $query;
-        
+
         $productsQuery = $query;
 
         foreach ($filter as $filterType => $filterItem) {

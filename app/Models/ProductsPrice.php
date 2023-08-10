@@ -39,7 +39,8 @@ class ProductsPrice extends Model
 		'product_id' => 'int',
 		'number' => 'float',
 		'percents' => 'bool',
-		'attribute_id' => 'int'
+		'attribute_id' => 'int',
+        'condition' => 'int'
 	];
 
 	protected $fillable = [

@@ -13,12 +13,17 @@ return new class extends Migration
     {
         Schema::create('products_prices', function (Blueprint $table) {
             $table->unsignedInteger('product_id');
-            $table->foreign('product_id')->references('id')->on('products_products');
+            $table->foreign('product_id')
+                ->references('id')
+                ->on('products_products');
             $table->decimal('number', 11);
-            $table->boolean('percents')->default(1);
+            $table->boolean('percents')
+                ->default(1);
             $table->unsignedInteger('attribute_id');
-            $table->foreign('attribute_id')->references('id')->on('attributes_attributes');
-            $table->text('condition');
+            $table->foreign('attribute_id')
+                ->references('id')
+                ->on('attributes_attributes');
+            $table->integer('condition');
         });
     }
 

@@ -10,6 +10,7 @@ use MoonShine\Decorations\Tab;
 use MoonShine\Fields\BelongsTo;
 use MoonShine\Fields\Image;
 use MoonShine\Fields\Slug;
+use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
 use MoonShine\Resources\Resource;
@@ -40,6 +41,9 @@ class CategoryResource extends Resource
                         ->from('name')
                         ->separator('-')
                         ->unique(),
+                    SwitchBoolean::make('Активность', 'active')
+                        ->default(true)
+                        ->sortable(),
                     BazaarImage::make('Картинка', 'images')
                         ->dir('/images/catalog')
                         ->disk('public')
@@ -49,7 +53,11 @@ class CategoryResource extends Resource
                         ->hideOnIndex(),
                     Textarea::make('Описание', 'description')
                         ->hideOnIndex(),
-                    BelongsTo::make('Родительская категория', 'parent_id', 'name')
+                    BelongsTo::make(
+                        'Родительская категория',
+                        'parent_id',
+                        fn($item) => ($item and optional($item)->active) ? "{$item->id}. {$item->name} ({$item->seo_url})" : "-"
+                    )
                         ->nullable()
                         ->searchable(),
                     Image::make('Иконка в меню', 'menu_icon')

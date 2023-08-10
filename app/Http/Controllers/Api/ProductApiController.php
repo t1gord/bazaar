@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Product\ProductCollection;
 use App\Http\Resources\Product\ProductResource;
 use App\Http\Resources\Product\ProductUrlsResource;
+use App\Http\Resources\Product\ProductUrlsResourceCollection;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -32,9 +33,23 @@ class ProductApiController extends Controller
     }
 
 
-    public function getProductsUrl(): AnonymousResourceCollection
+    public function getProductsUrl(Request $request): ProductUrlsResourceCollection|AnonymousResourceCollection
     {
-        return ProductUrlsResource::collection(Product::select(['id', 'seo_url'])->get());
+        $additional = $request->input('additional', false);
+        $limit = $additional['limit'] ?? false;
+        $page = $additional['page'] ?? 1;
+
+        if ($limit) {
+            return new ProductUrlsResourceCollection(
+                Product::with('categories')
+                    ->select(['id', 'seo_url'])
+                    ->paginate(perPage: $limit, page: $page)
+            );
+        }
+
+        return ProductUrlsResource::collection(
+            Product::with('categories')->select(['id', 'seo_url'])->get()
+        );
     }
 
     /**

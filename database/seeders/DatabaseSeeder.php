@@ -73,16 +73,6 @@ class DatabaseSeeder extends Seeder
 //                    'attribute_id' => $attribute_id,
 //                    'value_id' => rand(1, 100)
 //                ]);
-
-//                if ($i%10 == 0) {
-//                    DB::table('products_prices')->insert([
-//                        'product_id' => $i,
-//                        'number' => rand(0, 5000) / 100,
-//                        'percents' => (rand(1, 500) > 450) ? 0 : 1,
-//                        'attribute_id' => 4,
-//                        'condition' => 'Ваша персональная скидка'
-//                    ]);
-//                }
 //
 //                $discount1 = rand(15, 18);
 //                $discount2 = rand(20, 25);
@@ -92,7 +82,7 @@ class DatabaseSeeder extends Seeder
 //                    'number' => $discount1,
 //                    'percents' => 1,
 //                    'attribute_id' => 5,
-//                    'condition' => "от 5 м"
+//                    'condition' => 5
 //                ]);
 //
 //                DB::table('products_prices')->insert([
@@ -100,7 +90,7 @@ class DatabaseSeeder extends Seeder
 //                    'number' => $discount2,
 //                    'percents' => 1,
 //                    'attribute_id' => 5,
-//                    'condition' => "от 10 м"
+//                    'condition' => 10
 //                ]);
 //
 //            }
