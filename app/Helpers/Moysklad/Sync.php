@@ -16,18 +16,19 @@ use Illuminate\Support\Facades\Log;
 use mysql_xdevapi\Exception;
 use Illuminate\Support\Facades\Storage;
 
-class Sync {
+class Sync
+{
 
     public static function toSeoUrl($value): string
     {
         $converter = array(
-            'а' => 'a',    'б' => 'b',    'в' => 'v',    'г' => 'g',    'д' => 'd',
-            'е' => 'e',    'ё' => 'e',    'ж' => 'zh',   'з' => 'z',    'и' => 'i',
-            'й' => 'y',    'к' => 'k',    'л' => 'l',    'м' => 'm',    'н' => 'n',
-            'о' => 'o',    'п' => 'p',    'р' => 'r',    'с' => 's',    'т' => 't',
-            'у' => 'u',    'ф' => 'f',    'х' => 'h',    'ц' => 'c',    'ч' => 'ch',
-            'ш' => 'sh',   'щ' => 'sch',  'ь' => '',     'ы' => 'y',    'ъ' => '',
-            'э' => 'e',    'ю' => 'yu',   'я' => 'ya',
+            'а' => 'a', 'б' => 'b', 'в' => 'v', 'г' => 'g', 'д' => 'd',
+            'е' => 'e', 'ё' => 'e', 'ж' => 'zh', 'з' => 'z', 'и' => 'i',
+            'й' => 'y', 'к' => 'k', 'л' => 'l', 'м' => 'm', 'н' => 'n',
+            'о' => 'o', 'п' => 'p', 'р' => 'r', 'с' => 's', 'т' => 't',
+            'у' => 'u', 'ф' => 'f', 'х' => 'h', 'ц' => 'c', 'ч' => 'ch',
+            'ш' => 'sh', 'щ' => 'sch', 'ь' => '', 'ы' => 'y', 'ъ' => '',
+            'э' => 'e', 'ю' => 'yu', 'я' => 'ya',
         );
 
         $value = mb_strtolower($value);
@@ -57,7 +58,7 @@ class Sync {
             ->limit($limit)
             ->get();
 
-        foreach($categories->rows as $category) {
+        foreach ($categories->rows as $category) {
             $result[self::toSeoUrl($category->name)] = array(
                 'id' => $category->id,
                 'name' => $category->name,
@@ -72,10 +73,10 @@ class Sync {
             );
             self::updateCategories($upsert);
         }
-        foreach($result as &$item) {
+        foreach ($result as &$item) {
             $pathId = '';
-            if ($item['parent'] && mb_strpos($item['parent'] , '/') !== false) {
-                $path = explode('/', $item['parent'] );
+            if ($item['parent'] && mb_strpos($item['parent'], '/') !== false) {
+                $path = explode('/', $item['parent']);
                 $pathName = self::toSeoUrl(end($path));
                 $pathId = $result[$pathName]['id'];
                 $parent = Category::where('mysklad_uuid', $pathId)->first();
@@ -105,21 +106,22 @@ class Sync {
             Category::upsert($array, ["mysklad_uuid"], ["name", "seo_url", "active"]);
         }
     }
+
     public static function productsImg($url)
     {
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array('Authorization: Basic '.base64_encode(env('MYSKLAD_LOGIN') .':'. env('MYSKLAD_PASS'))));
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array('Authorization: Basic ' . base64_encode(env('MYSKLAD_LOGIN') . ':' . env('MYSKLAD_PASS'))));
         curl_setopt($ch, CURLOPT_HEADER, true);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.11 (KHTML, like Gecko) Chrome/23.0.1271.1 Safari/537.11');
         $res = curl_exec($ch);
         $rescode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch) ;
+        curl_close($ch);
         $explode = explode(PHP_EOL, $res);
-        foreach($explode as $item) {
+        foreach ($explode as $item) {
             if (strpos($item, 'Location') !== false) {
                 $loc = explode("Location:", $item);
                 $ch = curl_init(trim($loc[1]));
@@ -132,7 +134,6 @@ class Sync {
 
             }
         }
-
 
 
     }
@@ -154,22 +155,31 @@ class Sync {
             ->expand(['images'])
             ->get();
 
-        foreach($result->rows as $product) {
+        foreach ($result->rows as $product) {
             $upsert = array(
                 'mysklad_uuid' => $product->id,
                 'name' => $product->name,
                 'seo_url' => self::toSeoUrl($product->name),
             );
-            if (isset($product->description)) {
-                $upsert['description'] = $product->description;
-            }
-            foreach($product->salePrices as $price) {
-                if ($price->priceType->id == 'a9c1c826-4127-11e8-9109-f8fc000b694c') {
-                    $upsert['base_price'] = $price->value;
+
+            // получаем описание из свойства
+            foreach ($product->attributes as $attribute) {
+                if ($attribute->id == '52fc69fb-81d6-11ed-0a80-0140000b7b1e') {
+                    $upsert['description'] = $attribute->value;
                     break;
                 }
             }
-            foreach($product->attributes as $attribute) {
+
+            // Получаем базовую цену товара в массив для обновления/создания
+            foreach ($product->salePrices as $price) {
+                if ($price->priceType->id == 'a9c1c826-4127-11e8-9109-f8fc000b694c') {
+                    $upsert['base_price'] = $price->value / 100;
+                    break;
+                }
+            }
+
+            // Обновляем поля или создаем новый товар
+            foreach ($product->attributes as $attribute) {
                 if ($attribute->id == '68ddda36-8115-11ed-0a80-039900242d33') {
                     if (!$attribute->value) {
                         self::upsertProduct($upsert);
@@ -177,6 +187,18 @@ class Sync {
                     }
                 }
             }
+
+
+            // получаем оптовую цену и добавляем / обновляем для товара
+            $optPriceData = [];
+            foreach ($product->salePrices as $price) {
+                if ($price->priceType->id == '9381503e-828e-11ed-0a80-0140001ec2d5') {
+                    $optPriceData['opt_price'] = intval($price->value / 100);
+                    break;
+                }
+            }
+
+
             if (isset($product->productFolder)) {
 
                 $category = explode("/", $product->productFolder->meta->href);
@@ -187,22 +209,29 @@ class Sync {
                 }
             }
 
-            foreach($product->attributes as $attribute) {
-                if (isset($attribute->value) && !empty($attribute->value)) {
-                    $attr = array(
-                        'id' => $attribute->id,
-                        'name' => $attribute->name,
-                        'value' => $attribute->value
-                    );
-                    if ($productId) {
-                        self::setAttribute($attr, $productId->id);
+            foreach ($product->attributes as $attribute) {
+                if (!empty($attribute->value)) {
+                    // извлекаем условие для оптовой цены
+                    if ($attribute->id == 'ddb10c6d-81d6-11ed-0a80-04de000a9b04') {
+                        $optPriceData['condition'] = $attribute->value;
+                    } else {
+                        $attr = array(
+                            'id' => $attribute->id,
+                            'name' => $attribute->name,
+                            'value' => $attribute->value
+                        );
+                        if ($productId) {
+                            self::setAttribute($attr, $productId->id);
+                        }
                     }
                 }
             }
+
+
             if (isset($product->images->rows)) {
 
-                foreach($product->images->rows as $img) {
-                    Storage::disk('local')->put('/public/images/product/'.$img->filename, self::productsImg($img->meta->downloadHref));
+                foreach ($product->images->rows as $img) {
+                    Storage::disk('local')->put('/public/images/product/' . $img->filename, self::productsImg($img->meta->downloadHref));
                     if ($file = Media::where('file_name', $img->filename)->first()) {
                         $file->path = 'images/product/';
                         $file->refresh();
@@ -215,15 +244,18 @@ class Sync {
                         $media_id = $model->id;
                     }
                     if ($productId) {
-                       ProductsMedia::firstOrCreate(['media_id' => $media_id, 'product_id' => $productId->id]);
+                        ProductsMedia::firstOrCreate(['media_id' => $media_id, 'product_id' => $productId->id]);
                     }
                 }
             }
+
+            self::setOptPrice($optPriceData, $product->id);
         }
         return $result;
     }
 
-    public static function setAttribute($attributes, $product_id) {
+    public static function setAttribute($attributes, $product_id)
+    {
         if ($attr = Attribute::where('mysklad_uuid', $attributes['id'])->first()) {
             $attr_id = $attr->id;
         } else {
@@ -248,7 +280,8 @@ class Sync {
                 $model->save();
                 $valueId = $model->id;
             }
-            if ($prodValue = ProductAttribute::where(['product_id'=>$product_id, 'attribute_id'=>$attr_id])->first()) {
+
+            if ($prodValue = ProductAttribute::where(['product_id' => $product_id, 'attribute_id' => $attr_id])->first()) {
                 $prodValue->value_id = $valueId;
                 $prodValue->refresh();
             } else {
@@ -262,12 +295,26 @@ class Sync {
 
     }
 
+
+    public static function setOptPrice($data, $productUuid): void
+    {
+        $product = Product::where('mysklad_uuid', $productUuid)->first();
+
+        if ($product) {
+            $discountPrice = $product->discountPrices()->whereNull('discount')->firstOrCreate();
+
+            $discountPrice->update($data);
+        }
+    }
+
+
     public static function upsertProduct($upsert)
     {
         Product::upsert($upsert, ['mysklad_uuid'], array_keys($upsert));
     }
 
-    public static function productToCategory($product_id, $category_id) {
+    public static function productToCategory($product_id, $category_id)
+    {
         if ($relations = ProductsCategory::where('product_id', $product_id)->first()) {
             $relations->category_id = $category_id;
             $relations->save();

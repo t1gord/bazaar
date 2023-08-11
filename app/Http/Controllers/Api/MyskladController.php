@@ -32,7 +32,7 @@ class MyskladController extends Controller
     {
         $categories = Sync::products(3000, 500);
 
-
+        return response()->json(true);
 
     }
 }

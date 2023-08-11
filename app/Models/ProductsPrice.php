@@ -10,10 +10,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Class ProductsPrice
  *
  * @property int $product_id
- * @property float $number
- * @property bool $percents
- * @property int $attribute_id
- * @property string $condition
+ * @property float|null $opt_price
+ * @property float|null $discount
+ * @property bool|null $percents
+ * @property int|null $condition
  * @property Product $product
  * @property Attribute $attribute
  * @package App\Models
@@ -32,22 +32,21 @@ class ProductsPrice extends Model
     use HasFactory;
 
 	protected $table = 'products_prices';
-	public $incrementing = false;
 	public $timestamps = false;
 
 	protected $casts = [
 		'product_id' => 'int',
-		'number' => 'float',
+        'opt_price' => 'float',
+		'discount' => 'float',
 		'percents' => 'bool',
-		'attribute_id' => 'int',
         'condition' => 'int'
 	];
 
 	protected $fillable = [
 		'product_id',
-		'number',
+		'opt_price',
+		'discount',
 		'percents',
-		'attribute_id',
 		'condition'
 	];
 
