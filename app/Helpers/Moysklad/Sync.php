@@ -4,30 +4,40 @@ namespace App\Helpers\Moysklad;
 
 use App\Jobs\SyncProducts;
 use App\Models\Attribute;
+use App\Models\AttributeValue;
 use App\Models\Category;
-use App\Models\ProductsAttribute;
+use App\Models\ProductAttribute;
 use App\Models\ProductsCategory;
 use App\Models\Product;
+use App\Models\ProductsMedia;
+use App\Models\Media;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use mysql_xdevapi\Exception;
+use Illuminate\Support\Facades\Storage;
 
-class Sync {
+class Sync
+{
 
-    public static function toSeoUrl($string): string
+    public static function toSeoUrl($value): string
     {
-        $cyr = ['а','б','в','г','д','е','ё','ж','з','и','й','к','л','м','н','о','п', 'р','с','т','у','ф','х','ц','ч','ш','щ','ъ','ы','ь','э','ю','я', 'А','Б','В','Г','Д','Е','Ё','Ж','З','И','Й','К','Л','М','Н','О','П', 'Р','С','Т','У','Ф','Х','Ц','Ч','Ш','Щ','Ъ','Ы','Ь','Э','Ю','Я'
-        ];
-        $lat = ['a','b','v','g','d','e','io','zh','z','i','y','k','l','m','n','o','p', 'r','s','t','u','f','h','ts','ch','sh','sht','a','i','y','e','yu','ya', 'A','B','V','G','D','E','Io','Zh','Z','I','Y','K','L','M','N','O','P', 'R','S','T','U','F','H','Ts','Ch','Sh','Sht','A','I','Y','e','Yu','Ya'
-        ];
-        $string = str_replace($cyr, $lat, $string);
-        $string = strtolower($string);
-        $toRemove = ["'", '"'];
-        $string = str_replace($toRemove, "", $string);
-        $string = str_replace("-", " ", $string);
-        $string = str_replace("  ", " ", $string);
-        $string = str_replace(" ", "-", $string);
-        return str_replace($cyr, $lat, $string);
+        $converter = array(
+            'а' => 'a', 'б' => 'b', 'в' => 'v', 'г' => 'g', 'д' => 'd',
+            'е' => 'e', 'ё' => 'e', 'ж' => 'zh', 'з' => 'z', 'и' => 'i',
+            'й' => 'y', 'к' => 'k', 'л' => 'l', 'м' => 'm', 'н' => 'n',
+            'о' => 'o', 'п' => 'p', 'р' => 'r', 'с' => 's', 'т' => 't',
+            'у' => 'u', 'ф' => 'f', 'х' => 'h', 'ц' => 'c', 'ч' => 'ch',
+            'ш' => 'sh', 'щ' => 'sch', 'ь' => '', 'ы' => 'y', 'ъ' => '',
+            'э' => 'e', 'ю' => 'yu', 'я' => 'ya',
+        );
+
+        $value = mb_strtolower($value);
+        $value = strtr($value, $converter);
+        $value = mb_ereg_replace('[^-0-9a-z]', '-', $value);
+        $value = mb_ereg_replace('[-]+', '-', $value);
+        $value = trim($value, '-');
+
+        return $value;
     }
 
     public static function categories()
@@ -42,102 +52,94 @@ class Sync {
         );
 
         $limit = 1000;
-        $result = $ms->query()
+        $categories = $ms->query()
             ->entity()
             ->method('productfolder')
-            ->filter('pathName', '=', "")
             ->limit($limit)
             ->get();
-        // sync only parents
-        if (isset($result->meta->size) && $result->meta->size > 0) {
-            $count = $result->meta->size;
-            $isEnd = false;
-            $allCategories = [];
-            $allParentsName = [];
-            foreach ($result->rows as $item) {
-                $pathName = (string)$item->pathName;
-                $uuid = (string)$item->id;
-                $allParentsName[$uuid] = $item->name;
-                $name = (string)$item->name;
-                $allCategories[$uuid] = [
-                    "mysklad_uuid" => $uuid,
-                    "name" => $name,
-                    "seo_url" => self::toSeoUrl($name),
-                    "active" => 1
-                ];
-            }
-            $upsert = array_values($allCategories);
-            Category::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url", "active"]);
-            foreach ($allParentsName as $uuid2 => $parentName) {
-                $parentCategoryCategory = Category::where(['mysklad_uuid' => $uuid2])->first();
-                if ($parentCategoryCategory) {
-                    $firstChildrens = $ms->query()
-                        ->entity()
-                        ->method('productfolder')
-                        ->filter('pathName', '=', $parentName)
-                        ->limit(1000)
-                        ->get();
-                    if (isset($firstChildrens->meta->size) && $firstChildrens->meta->size > 0) {
-                        $pathForYungChildrens = [];
-                        $allTopChildrenCategories = [];
-                        foreach ($firstChildrens->rows as $item) {
-                            $allTopChildrenCategories[(string)$item->id] = [
-                                "mysklad_uuid" => (string)$item->id,
-                                "name" => (string)$item->name,
-                                "parent_id" => $parentCategoryCategory->id,
-                                "seo_url" => self::toSeoUrl($item->name),
-                                "active" => 1
-                            ];
-                            $pathForYungChildrens[(string)$item->id] = $parentName . "/" . $item->name;
-                        }
-                        self::updateCategories($allTopChildrenCategories, true);
-                        self::updateAllChildrensCategories($pathForYungChildrens);
-                    }
-                }
+
+        foreach ($categories->rows as $category) {
+            $result[self::toSeoUrl($category->name)] = array(
+                'id' => $category->id,
+                'name' => $category->name,
+                'parent' => $category->pathName
+            );
+
+            $upsert = array(
+                'mysklad_uuid' => $category->id,
+                'name' => $category->name,
+                'seo_url' => self::toSeoUrl($category->name),
+                'active' => 0
+            );
+            self::updateCategories($upsert);
+        }
+        foreach ($result as &$item) {
+            $pathId = '';
+            if ($item['parent'] && mb_strpos($item['parent'], '/') !== false) {
+                $path = explode('/', $item['parent']);
+                $pathName = self::toSeoUrl(end($path));
+                $pathId = $result[$pathName]['id'];
+                $parent = Category::where('mysklad_uuid', $pathId)->first();
+
+                $upsert = array(
+                    'mysklad_uuid' => $item['id'],
+                    'name' => $item['name'],
+                    'seo_url' => self::toSeoUrl($item['name']),
+                    'active' => 0,
+                    'parent_id' => $parent->id
+                );
+                self::updateCategories($upsert, true);
             }
         }
+
+        return true;
+
     }
+
 
     public static function updateCategories($array, $parent = false)
     {
         $upsert = array_values($array);
         if ($parent) {
-            Category::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url", "parent_id", "active"]);
+            Category::upsert($array, ["mysklad_uuid"], ["name", "seo_url", "parent_id", "active"]);
         } else {
-            Category::upsert($upsert, ["mysklad_uuid"], ["name", "seo_url", "active"]);
+            Category::upsert($array, ["mysklad_uuid"], ["name", "seo_url", "active"]);
         }
     }
 
-    public static function updateAllChildrensCategories($array)
+    public static function productsImg($url)
     {
-        $ms = new \Evgeek\Moysklad\MoySklad(
-            credentials: [env('MYSKLAD_LOGIN'), env('MYSKLAD_PASS')],
-            formatter: new \Evgeek\Moysklad\Formatters\StdClassFormat(),
-            requestSenderFactory: new \Evgeek\Moysklad\Http\GuzzleSenderFactory(retries: 3, exceptionTruncateAt: 4000)
-        );
 
-        foreach ($array as $uuid => $pathName) {
-            $result = $ms->query()
-                ->entity()
-                ->method('productfolder')
-                ->filter('pathName', '=', $pathName)
-                ->limit(1000)
-                ->get();
-            if (isset($result->meta->size) && $result->meta->size > 0) {
-                foreach ($result->rows as $item) {
-                    $parentCategory = Category::where(['mysklad_uuid' => $uuid])->first();
-                    if ($parentCategory) {
-                        Category::upsert([
-                            ["mysklad_uuid" => (string)$item->id, "name" => $item->name, "seo_url" => self::toSeoUrl($item->name), "parent_id" => $parentCategory->id, "active" => 1]
-                        ], ["mysklad_uuid"], ["name", "seo_url", "parent_id", "active"]);
-                        self::updateAllChildrensCategories([$uuid => $item->pathName . "/" . $item->name]);
-                    }
-                }
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array('Authorization: Basic ' . base64_encode(env('MYSKLAD_LOGIN') . ':' . env('MYSKLAD_PASS'))));
+        curl_setopt($ch, CURLOPT_HEADER, true);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.11 (KHTML, like Gecko) Chrome/23.0.1271.1 Safari/537.11');
+        $res = curl_exec($ch);
+        $rescode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        $explode = explode(PHP_EOL, $res);
+        foreach ($explode as $item) {
+            if (strpos($item, 'Location') !== false) {
+                $loc = explode("Location:", $item);
+                $ch = curl_init(trim($loc[1]));
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+                curl_setopt($ch, CURLOPT_HEADER, false);
+                $html = curl_exec($ch);
+                curl_close($ch);
+                return $html;
+
             }
         }
+
+
     }
 
-    public static function products()
+
+    public static function products($offset = 0, $limit = 1000)
     {
         $ms = new \Evgeek\Moysklad\MoySklad(
             credentials: [env('MYSKLAD_LOGIN'), env('MYSKLAD_PASS')],
@@ -145,160 +147,183 @@ class Sync {
             requestSenderFactory: new \Evgeek\Moysklad\Http\GuzzleSenderFactory(retries: 3, exceptionTruncateAt: 4000)
         );
 
-        $limit = 100;
-        $offset = $limit;
         $result = $ms->query()
             ->entity()
             ->product()
             ->limit($limit)
+            ->offset($offset)
+            ->expand(['images'])
             ->get();
 
-//        dd($result->rows[0]);
-//        return 1;
+        foreach ($result->rows as $product) {
+            $upsert = array(
+                'mysklad_uuid' => $product->id,
+                'name' => $product->name,
+                'seo_url' => self::toSeoUrl($product->name),
+            );
 
-//        dd($result->rows[1]);
-//        return 1;
-
-        if (isset($result->meta->size) && $result->meta->size > 0) {
-            $count = $result->meta->size;
-            $isEnd = false;
-            while (!$isEnd) {
-                $upsert = [];
-                $allProducts = [];
-                $productCategory = [];
-                $productAttributes = [];
-                foreach ($result->rows as $item) {
-                    $uuid = (string)$item->id;
-                    $name = (string)$item->name;
-                    $price = round($item->salePrices[0]->value / 100, 2);
-                    $allProducts[$uuid] = [
-                        "mysklad_uuid" => $uuid,
-                        "name" => $name,
-                        "base_price" => $price,
-                        "seo_url" => self::toSeoUrl($name)
-                    ];
-                    $productCategory[$uuid] = $item->pathName;
-                    $productAttributes[$uuid] = $item->attributes;
-                }
-                // upsert products
-                $upsert = array_values($allProducts);
-                try {
-                    Product::upsert($upsert, ["mysklad_uuid"], ["name", "base_price", "seo_url"]);
-                } catch (\Exception $e) {
-                    throw new Exception($e);
-                }
-                // upsert product categories
-                foreach ($productCategory as $productUuid => $pathName) {
-                    if (!empty($pathName)) {
-                        $product = Product::where(["mysklad_uuid" => $productUuid])->first();
-                        if ($product) {
-                            $categoryName = $pathName;
-                            if (str_contains($pathName, "/")) {
-                                $categories = explode("/", $pathName);
-                                $categoryName = $categories[count($categories) - 1];
-                            }
-                            $category = Category::where(['name' => $categoryName])
-                                ->where('mysklad_uuid', '<>', NULL)
-                                ->first();
-                            if ($category) {
-                                $product_category = ProductsCategory::create([
-                                    "product_id" => $product->id,
-                                    "category_id" => $category->id,
-                                ])->first();
-                                if (!$product_category) {
-//                                ProductsCategory::where(['product_id' => $product->id])->delete();
-                                    ProductsCategory::create([
-                                        "product_id" => $product->id,
-                                        "category_id" => $category->id,
-                                    ]);
-                                }
-                            }
-                        }
-                    }
-                }
-                // upsert product attributes
-                $importantAttributesNames = [
-                    'weight_g',
-                    'length_cm',
-                    'width_cm',
-                    'height_cm'
-                ];
-                $importantAttributesIds = Attribute::whereIn('name', $importantAttributesNames)->pluck('id')->toArray();
-                $attributesToDeleteIds = Attribute::where('mysklad_uuid', '!=', NULL)->pluck('id')->toArray();
-                foreach ($productAttributes as $product_uuid => $attributes) {
-                    $product = Product::where(["mysklad_uuid" => $product_uuid])->first();
-                    if ($product) {
-                        ProductsAttribute::where(['product_id' => $product->id])
-                            ->whereNotIn('attribute_id', $importantAttributesIds)
-                            ->whereIn('attribute_id', $attributesToDeleteIds)
-                            ->delete();
-                        foreach ($attributes as $attribute) {
-                            $name = $attribute->name;
-                            if (is_object($attribute->value)) {
-                                $value = $attribute->value->name;
-                            } elseif ($attribute->type == "boolean") {
-                                $value = $attribute->value ? "да" : "нет";
-                            } elseif ($attribute->type == "text") {
-                                $value = $attribute->value;
-                            } else {
-                                continue;
-                            }
-                            if ($name == "Описание" && $product->description != $value) {
-                                $product->description = $value;
-//                                $product->seo_description = self::toSeoUrl($value);
-                                $product->save();
-                            } else if ($name == "Не отображать на сайте") {
-                                //TODO smth maybe
-                            } elseif (!in_array($name, $importantAttributesNames)) {
-                                $attributeAttributeAttribute = Attribute::where(['mysklad_uuid' => $attribute->id, "value" => $value])->first();
-//                                $attribute = Attribute::where(['name' => $name, "value" => $value])->first();
-                                if (!$attributeAttributeAttribute) {
-                                    $attributeAttributeAttribute = new Attribute();
-                                    $attributeAttributeAttribute->mysklad_uuid = $attribute->id;
-                                    $attributeAttributeAttribute->name = $name;
-                                    $attributeAttributeAttribute->value = $value;
-                                    $attributeAttributeAttribute->save();
-                                }
-                                $productAttribute = new ProductsAttribute();
-                                $productAttribute->product_id = $product->id;
-                                $productAttribute->attribute_id = $attributeAttributeAttribute->id;
-                                $productAttribute->save();
-                            }
-                        }
-                    }
-                }
-
-                if ($count < $offset + $limit) {
-                    $isEnd = true;
-                } else {
-                    $offset += $limit;
-                    $result = $ms->query()
-                        ->entity()
-                        ->product()
-                        ->limit($limit)
-                        ->offset($offset)
-                        ->get();
+            // получаем описание из свойства
+            foreach ($product->attributes as $attribute) {
+                if ($attribute->id == '52fc69fb-81d6-11ed-0a80-0140000b7b1e') {
+                    $upsert['description'] = $attribute->value;
+                    break;
                 }
             }
-        }
-        // name -> seo_title
-        // attributes -> attributes_attributes && products_attributes
-        // salePrices -> products_prices
 
-//        $result = $ms->query()
-//            ->report()
-//            ->method('stock')
-//            ->method('bystore')
-////            ->byId('00001c03-5227-11e8-9ff4-315000132d57')
-////            ->positions()
-//            ->limit(3)
-//            ->get();
-//
-//        foreach ($result->rows as $item) {
-//            dd($item->stockByStore[0]);
-//        }
-//
-//        dd($result);
-        // stock -> hz
+            // Получаем базовую цену товара в массив для обновления/создания
+            foreach ($product->salePrices as $price) {
+                if ($price->priceType->id == 'a9c1c826-4127-11e8-9109-f8fc000b694c') {
+                    $upsert['base_price'] = $price->value / 100;
+                    break;
+                }
+            }
+
+            // Обновляем поля или создаем новый товар
+            foreach ($product->attributes as $attribute) {
+                if ($attribute->id == '68ddda36-8115-11ed-0a80-039900242d33') {
+                    if (!$attribute->value) {
+                        self::upsertProduct($upsert);
+                        break;
+                    }
+                }
+            }
+
+
+            // получаем оптовую цену и добавляем / обновляем для товара
+            $optPriceData = [];
+            foreach ($product->salePrices as $price) {
+                if ($price->priceType->id == '9381503e-828e-11ed-0a80-0140001ec2d5') {
+                    $optPriceData['opt_price'] = intval($price->value / 100);
+                    break;
+                }
+            }
+
+
+            if (isset($product->productFolder)) {
+
+                $category = explode("/", $product->productFolder->meta->href);
+                $productCategory = Category::where('mysklad_uuid', end($category))->first();
+                $productId = Product::where('mysklad_uuid', $product->id)->first();
+                if ($productId && $productCategory) {
+                    self::productToCategory($productId->id, $productCategory->id);
+                }
+            }
+
+            foreach ($product->attributes as $attribute) {
+                if (!empty($attribute->value)) {
+                    // извлекаем условие для оптовой цены
+                    if ($attribute->id == 'ddb10c6d-81d6-11ed-0a80-04de000a9b04') {
+                        $optPriceData['condition'] = $attribute->value;
+                    } else {
+                        $attr = array(
+                            'id' => $attribute->id,
+                            'name' => $attribute->name,
+                            'value' => $attribute->value
+                        );
+                        if ($productId) {
+                            self::setAttribute($attr, $productId->id);
+                        }
+                    }
+                }
+            }
+
+
+            if (isset($product->images->rows)) {
+
+                foreach ($product->images->rows as $img) {
+                    Storage::disk('local')->put('/public/images/product/' . $img->filename, self::productsImg($img->meta->downloadHref));
+                    if ($file = Media::where('file_name', $img->filename)->first()) {
+                        $file->path = 'images/product/';
+                        $file->refresh();
+                        $media_id = $file->id;
+                    } else {
+                        $model = new Media;
+                        $model->file_name = $img->filename;
+                        $model->path = 'images/product/';
+                        $model->save();
+                        $media_id = $model->id;
+                    }
+                    if ($productId) {
+                        ProductsMedia::firstOrCreate(['media_id' => $media_id, 'product_id' => $productId->id]);
+                    }
+                }
+            }
+
+            self::setOptPrice($optPriceData, $product->id);
+        }
+        return $result;
     }
+
+    public static function setAttribute($attributes, $product_id)
+    {
+        if ($attr = Attribute::where('mysklad_uuid', $attributes['id'])->first()) {
+            $attr_id = $attr->id;
+        } else {
+            $model = new Attribute;
+            $model->name = $attributes['name'];
+            $model->mysklad_uuid = $attributes['id'];
+            $model->save();
+            $attr_id = $model->id;
+        }
+        if (isset($attributes['value']->name)) {
+            $valueName = $attributes['value']->name;
+        } else {
+            $valueName = $attributes['value'];
+        }
+        if ($valueName && mb_strlen($valueName) < 255) {
+            $value = AttributeValue::where('value', $valueName)->first();
+            if ($value) {
+                $valueId = $value->id;
+            } else {
+                $model = new AttributeValue;
+                $model->value = $valueName;
+                $model->save();
+                $valueId = $model->id;
+            }
+
+            if ($prodValue = ProductAttribute::where(['product_id' => $product_id, 'attribute_id' => $attr_id])->first()) {
+                $prodValue->value_id = $valueId;
+                $prodValue->refresh();
+            } else {
+                $model = new ProductAttribute;
+                $model->product_id = $product_id;
+                $model->attribute_id = $attr_id;
+                $model->value_id = $valueId;
+                $model->save();
+            }
+        }
+
+    }
+
+
+    public static function setOptPrice($data, $productUuid): void
+    {
+        $product = Product::where('mysklad_uuid', $productUuid)->first();
+
+        if ($product) {
+            $discountPrice = $product->discountPrices()->whereNull('discount')->firstOrCreate();
+
+            $discountPrice->update($data);
+        }
+    }
+
+
+    public static function upsertProduct($upsert)
+    {
+        Product::upsert($upsert, ['mysklad_uuid'], array_keys($upsert));
+    }
+
+    public static function productToCategory($product_id, $category_id)
+    {
+        if ($relations = ProductsCategory::where('product_id', $product_id)->first()) {
+            $relations->category_id = $category_id;
+            $relations->save();
+        } else {
+            $model = new ProductsCategory;
+            $model->product_id = $product_id;
+            $model->category_id = $category_id;
+            $model->save();
+        }
+    }
+
 }

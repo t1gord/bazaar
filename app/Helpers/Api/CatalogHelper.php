@@ -17,14 +17,13 @@ class CatalogHelper
             $breadcrumbs = [];
 
             if ($product) {
-
                 $breadcrumbs[] = [
                     'title' => $category->name,
                     'code' => $category->seo_url,
                 ];
             }
 
-            while ($category = $category->parent) {
+            while ($category = $category->parent()->first()) {
                 $breadcrumbs[] = [
                     'title' => $category->name,
                     'code' => $category->seo_url,

@@ -11,6 +11,7 @@ use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\BelongsToMany;
 use MoonShine\Fields\HasMany;
+use MoonShine\Fields\HasOne;
 use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\Text;
@@ -52,6 +53,14 @@ class ProductResource extends Resource
                     Text::make('Цена', 'base_price')
                         ->required()
                         ->hideOnIndex(),
+                    HasOne::make('Оптовая цена', 'optPrice', 'opt_price')
+                        ->fields([
+                            ID::make(),
+                            Text::make('Значение', 'opt_price'),
+                            Text::make('Условие', 'condition')
+                        ])
+                        ->hideOnIndex()
+                        ->nullable(),
                     Textarea::make('Описание', 'description')
                         ->hideOnIndex(),
 

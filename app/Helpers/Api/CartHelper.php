@@ -2,18 +2,49 @@
 
 namespace App\Helpers\Api;
 
+use App\Http\Resources\Cart\CartResource;
 use App\Models\Cart;
+use Illuminate\Http\JsonResponse;
 
 class CartHelper
 {
-    public static function recordExists($cartId, $productId, $userId)
+    public static function getCard($userId, $cartId, $clear = false): array|JsonResponse
     {
-        if (!$cartId)
-            return null;
+        $cartQuery = Cart::query();
 
-        return Cart::where('cart_id', $cartId)
-            ->where('product_id', $productId)
+        if ($userId or $cartId) {
+            if ($userId)
+                $cartQuery = $cartQuery->where('user_id', $userId);
+
+            if ($cartId)
+                $cartQuery = $cartQuery->where('cart_id', $cartId);
+        } else {
+            return response()->json('userId and cartId is null');
+        }
+
+        if($clear) {
+            return $cartQuery->where('ordered', false)->pluck('id')->toArray();
+        }
+
+        $carts = $cartQuery->where('ordered', false)->with('product')->get();
+
+        if (optional($carts->first())->cart_id) {
+            return response()->json([
+                'cartId' => $carts->first()->cart_id,
+                'userId' => $carts->first()->user_id,
+                'data' => CartResource::collection($carts)
+            ]);
+        }
+
+        return response()->json(null);
+    }
+
+    
+    public static function recordExists($productId, $userId)
+    {
+        return Cart::where('product_id', $productId)
             ->where('user_id', $userId)
+            ->where('ordered', false)
             ->first();
     }
 
@@ -27,7 +58,8 @@ class CartHelper
     }
 
 
-    public static function add($cartId, $productId, $quantity, $userId) {
+    public static function add($cartId, $productId, $quantity, $userId)
+    {
         $cart = new Cart;
         $cart->product_id = $productId;
         $cart->quantity = $quantity;

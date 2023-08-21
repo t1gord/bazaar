@@ -389,7 +389,7 @@ interface Request {
 
 ### Добавить товар в корзину
 
-`PUT:/api/cart`
+`POST:/api/addCart`
 
 **Структура запроса:**
 
@@ -408,30 +408,9 @@ interface Request {
 | `productId` | `number` | id товара                      |
 | `quantity`  | `number` | количество добавляемого товара |
 
-### Изменить количество товара в корзине
+### Изменить количество товара в корзине / удалить товар из корзины
 
-`PATCH:/api/cart`
-
-**Структура запроса:**
-
-```ts
-interface Request {
-    query: Query
-}
-```
-
-***query:***
-
-| Property    |   Type   | Description                    |
-|-------------|:--------:|--------------------------------|
-| `userId`    | `number` | id пользователя                |
-| `cartId?`   | `number` | id корзины, **необязательный** |
-| `productId` | `number` | id товара                      |
-| `quantity`  | `number` | количество добавляемого товара |
-
-### Удалить товар из корзины
-
-`POST:/api/deleteCart`
+`POST:/api/changeCart`
 
 **Структура запроса:**
 
@@ -443,11 +422,33 @@ interface Request {
 
 ***query:***
 
-| Property    |   Type   | Description     |
-|-------------|:--------:|-----------------|
-| `userId`    | `number` | id пользователя |
-| `cartId`    | `number` | id корзины      |
-| `productId` | `number` | id товара       |
+| Property    |   Type   | Description                                                                       |
+|-------------|:--------:|-----------------------------------------------------------------------------------|
+| `userId`    | `number` | id пользователя                                                                   |
+| `cartId?`   | `number` | id корзины, **необязательный**                                                    |
+| `productId` | `number` | id товара                                                                         |
+| `quantity`  | `number` | количество добавляемого товара. При `quantity` = 0, товар будет удален из корзины |
+
+
+### Очистить корзину
+
+`POST:/api/clearCart`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description     |
+|----------|:--------:|-----------------|
+| `userId` | `number` | id пользователя |
+| `cartId` | `number` | id корзины      |
+
 
 ## Заказ
 
@@ -515,7 +516,7 @@ interface Request {
 
 ### Промо блок на главной
 
-`PATCH:/api/getPromoblock`
+`POST:/api/getPromoblock`
 
 **Структура запроса:**
 

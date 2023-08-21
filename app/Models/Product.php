@@ -31,7 +31,7 @@ use Laravel\Scout\Searchable;
  * @property Attribute $attributes
  * @property ProductAttribute $attribute_id
  * @property ProductsCategory $categories_id
- * @property ProductsPrice $personalDiscount
+ * @property ProductsPrice $optPrice
  * @property ProductsPrice $discountPrices
  * @package App\Models
  * @property-read int|null $attributes_count
@@ -40,7 +40,6 @@ use Laravel\Scout\Searchable;
  * @property-read int|null $discount_prices_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $favoriteForUsers
  * @property-read int|null $favorite_for_users_count
- * @property-read mixed $personal_discount_price
  * @property-read mixed $volume_discount_prices
  * @property-read int|null $images_count
  * @property-read int|null $media_count
@@ -90,7 +89,6 @@ class Product extends Model
     ];
 
     protected $appends = [
-        'personal_discount_price',
         'volume_discount_prices'
     ];
 
@@ -154,42 +152,17 @@ class Product extends Model
     }
 
 
-    public function personalDiscount(): HasOne
-    {
-        return $this->hasOne(ProductsPrice::class, 'product_id')->where('attribute_id', 4);
-    }
-
-
     public function discountPrices(): hasMany
     {
-        return $this->hasMany(ProductsPrice::class, 'product_id')->where('attribute_id', 5);
+        return $this->hasMany(ProductsPrice::class, 'product_id')->whereNotNull('discount');
     }
 
-    /**
-     * Set personal discount price field
-     */
-    public function getPersonalDiscountPriceAttribute(): array
+
+    public function optPrice(): hasOne
     {
-        if ($this->personalDiscount) {
-            if ($this->personalDiscount->percents) {
-                return [
-                    'price' => round($this->base_price - (($this->base_price * $this->personalDiscount->number)/100), 2),
-                    'discount' => $this->personalDiscount->number . '%',
-                    'type' => 'percent',
-                    'condition' => $this->personalDiscount->condition
-                ];
-            }
-
-            return [
-                'price' => round(($this->base_price - $this->personalDiscount->number), 2),
-                'discount' => $this->personalDiscount->number . '₽',
-                'type' => 'number',
-                'condition' => $this->personalDiscount->condition
-            ];
-        }
-
-        return [];
+        return $this->hasOne(ProductsPrice::class, 'product_id')->whereNull('discount');
     }
+
 
     /**
      * Set discount prices field
@@ -198,19 +171,19 @@ class Product extends Model
     {
         $return = [];
 
-        if ($this->personalDiscount) {
+        if ($this->discountPrices) {
             foreach ($this->discountPrices as $price) {
                 if ($price->percents) {
                     $return[] = [
-                        'price' => round($this->base_price - (($this->base_price * $price->number)/100), 2),
-                        'discount' => $price->number . '%',
+                        'price' => round($this->base_price - (($this->base_price * $price->discount)/100), 2),
+                        'discount' => $price->discount . '%',
                         'type' => 'percent',
                         'condition' => $price->condition
                     ];
                 } else {
                     $return[] = [
-                        'price' => round($this->base_price - $price->number, 2),
-                        'discount' => $price->number . '₽',
+                        'price' => round($this->base_price - $price->discount, 2),
+                        'discount' => $price->discount . '₽',
                         'type' => 'number',
                         'condition' => $price->condition
                     ];

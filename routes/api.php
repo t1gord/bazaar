@@ -31,6 +31,7 @@ Route::post('getMenuFilters', [SeoFilterCategoryApiController::class, 'getMenuFi
 
 Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
+Route::get('mysklad/testcategories', [MyskladController::class, 'getCategories']);
 //Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
 Route::post('getCities', [CityApiController::class, 'getWithPagination']);
 Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']);
@@ -68,9 +69,9 @@ Route::post('user/favoriteProducts', [UserApiController::class, 'getFavoriteProd
 //});
 
 Route::post('cart', [CartApiController::class, 'show']); // get Cart with items by id or session_id
-Route::put('cart', [CartApiController::class, 'store']); // add item to cart
-Route::patch('cart', [CartApiController::class, 'update']); // update item (quantity) into cart
-Route::post('deleteCart', [CartApiController::class, 'destroy']); // delete item from cart
+Route::post('addCart', [CartApiController::class, 'store']); // add item to cart
+Route::post('changeCart', [CartApiController::class, 'change']); // update item (quantity) into cart
+Route::post('clearCart', [CartApiController::class, 'clear']); // update item (quantity) into cart
 
 Route::post('search', [SearchApiController::class, 'search']);
 

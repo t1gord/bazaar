@@ -31,10 +31,8 @@ class CartResource extends JsonResource
         }
 
         return [
-            'cartId' => ($this->cart_id) ?? null,
             'product' => $product,
             'quantity' => $quantity,
-            'userId' => ($this->user_id) ?? null
         ];
     }
 }

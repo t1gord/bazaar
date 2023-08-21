@@ -29,7 +29,12 @@ class SyncProducts implements ShouldQueue
     public function handle(): void
     {
         try {
-            Sync::products();
+            for ($i = 1; $i < 35; $i++) {
+                $limit = $i*100;
+                $offset = ($i-1) * 100;
+                Sync::products($offset, $limit);
+                sleep(1);
+            }
         } catch (Exception $e) {
             Log::error($e->getTraceAsString());
         }
