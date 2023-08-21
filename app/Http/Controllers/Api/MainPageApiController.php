@@ -31,7 +31,8 @@ class MainPageApiController extends Controller
         $query = $request['query'];
 
         if (!$query)
-            return response()->json(false);
+            return response()->json(['data' => 'empty']);
+
 
         $result = new \stdClass();
 

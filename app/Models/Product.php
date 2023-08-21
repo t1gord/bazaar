@@ -162,7 +162,13 @@ class Product extends Model
 
     public function discountPrices(): hasMany
     {
-        return $this->hasMany(ProductsPrice::class, 'product_id')->where('attribute_id', 5);
+        return $this->hasMany(ProductsPrice::class, 'product_id');
+    }
+
+
+    public function optPrice(): hasOne
+    {
+        return $this->hasOne(ProductsPrice::class, 'product_id')->whereNull('discount');
     }
 
     /**

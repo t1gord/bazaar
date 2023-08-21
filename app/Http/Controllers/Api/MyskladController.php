@@ -27,4 +27,12 @@ class MyskladController extends Controller
         SyncCategories::dispatch();
         return "ok";
     }
+
+    public function getCategories()
+    {
+        $categories = Sync::products(3000, 500);
+
+        return response()->json(true);
+
+    }
 }
