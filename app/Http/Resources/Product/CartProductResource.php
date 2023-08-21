@@ -2,10 +2,8 @@
 
 namespace App\Http\Resources\Product;
 
-use App\Http\Resources\Attribute\ProductAttributeResource;
+use App\Helpers\Api\CatalogHelper;
 use App\Http\Resources\MediaResource;
-use App\Models\Attribute;
-use App\Models\ProductAttribute;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,29 +16,20 @@ class CartProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $query = $request->input('query', false);
+        $userId = $query['userId'] ?? ($query['sessionId'] ?? false);
+
         return [
             'id' => $this->id,
             'code' => $this->seo_url,
             'title' => $this->name,
-            'isFavorite' => function () {
-                $attribute = ProductAttribute::where('product_id', $this->id)
-                    ->where('attribute_id', Attribute::where('name', 'Цвет')
-                        ->where('active', true)
-                        ->pluck('id')
-                        ->first()
-                    )
-                    ->with('attributeValue')
-                    ->first();
-                if ($attribute)
-                    return $attribute->attributeValue->value;
-
-                return '';
-            },
-            'props' => ProductAttributeResource::collection($this->attributes),
+            'inStock' => true,
+            'isFavorite' => ($userId and $this->favoriteForUsers()->pluck('id')->contains($userId)),
             'basePrice' => $this->base_price,
             'prices' => $this->volume_discount_prices,
             'valueType' => '₽',
-            'images' => MediaResource::collection($this->images)
+            'images' => MediaResource::collection($this->images),
+            'breadcrumbs' => CatalogHelper::breadcrumbs($this->categories->first()->id, product: true)
         ];
     }
 }
