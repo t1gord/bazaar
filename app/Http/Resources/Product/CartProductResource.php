@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources\Product;
 
-use App\Helpers\Api\CheckPick;
 use App\Http\Resources\Attribute\ProductAttributeResource;
 use App\Http\Resources\MediaResource;
 use App\Models\Attribute;
@@ -39,7 +38,7 @@ class CartProductResource extends JsonResource
             },
             'props' => ProductAttributeResource::collection($this->attributes),
             'basePrice' => $this->base_price,
-            'prices' => $this->volume_discount_prices,
+//            'discountPrice' => $this->personal_discount_price,
             'valueType' => '₽',
             'images' => MediaResource::collection($this->images)
         ];

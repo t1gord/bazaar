@@ -1,12 +1,8 @@
 <?php
 
 use App\Http\Resources\Category\CategoryResource;
-use App\Http\Resources\Product\ProductsPriceResource;
-use App\Models\Attribute;
-use \App\Models\Product;
-use App\Http\Controllers\Api\UserApiController;
-use App\Models\DeliveryMethod;
-use App\Models\ProductAttribute;
+use \App\Models\Category;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 
 use App\Helper\JWToken;
@@ -28,22 +24,97 @@ Route::get('/', function () {
 });
 
 Route::get('test', function () {
-    $product = Product::find(117);
 
-//    $category = \App\Models\Category::find(7);
-    $category = $product->categories->first();
+    $product = \App\Models\Product::find(5422);
 
-    dd($category);
+    $discountPrice = $product->discountPrices()->whereNull('discount')->firstOrCreate();
 
-    $breadcrumbs = [];
-    while($category = $category->parent) {
-        $breadcrumbs[] = [
-            'title' => $category->name,
-            'code' => $category->seo_url,
-        ];
-    }
+    $discountPrice->update(
+        ['opt_price' => 5000, 'condition' => 30]
+    );
 
-    return $breadcrumbs;
+    return $product->discountPrices;
+
+//    $productsQuery = Product::query();
+//
+//    $filter = [
+//        'radio' => [
+////            'aut' => 'maxime'
+//        ],
+//        'checkbox' => [
+//            'Цвет' => ['синий', 'красный', 'черный'],
+//            'Страна' => ['Турция']
+//        ],
+//        'range' => [
+//            'basePrice' => [100, 4000]
+//        ],
+//        'switch' => [
+//            'discountPrice' => true
+//        ]
+//    ];
+//
+//    foreach ($filter as $filterType => $filterItem) {
+//        switch ($filterType) {
+//            case 'radio':
+//                foreach ($filterItem as $propertyName => $propertyValue) {
+//                    $productsQuery = $productsQuery->where(function ($query) use ($propertyName, $propertyValue) {
+//                        $query
+//                            ->whereRelation('attributes.attribute', 'name', $propertyName)
+//                            ->whereRelation('attributes.attributeValue', 'value', $propertyValue);
+//                    });
+//                }
+//                break;
+//            case 'checkbox':
+//                foreach ($filterItem as $propertyName => $propertyValues) {
+//                    $productsQuery = $productsQuery->where(function ($query) use ($propertyName, $propertyValues) {
+//                        foreach ($propertyValues as $propertyValue) {
+//                            $query
+//                                ->orWhere(function ($query) use ($propertyName, $propertyValue) {
+//                                    $query
+//                                        ->whereRelation('attributes.attribute', 'name', $propertyName)
+//                                        ->whereRelation('attributes.attributeValue', 'value', $propertyValue);
+//                                }
+//                                );
+//                        }
+//                    });
+//                }
+//                break;
+//            case 'range':
+//                foreach ($filterItem as $propertyName => $propertyValues) {
+//                    if ($propertyName == 'basePrice') {
+//                        $productsQuery = $productsQuery
+//                            ->where(function ($query) use ($propertyValues) {
+//                                $query
+//                                    ->where('base_price', '>=', $propertyValues[0])
+//                                    ->where('base_price', '<=', $propertyValues[1]);
+//                            });
+//                    } else {
+//                        $productsQuery = $productsQuery
+//                            ->where(function ($query) use ($propertyName, $propertyValues) {
+//                                $query
+//                                    ->whereRelation('attributes.attribute', 'name', $propertyName)
+//                                    ->whereRelation('attributes.attributeValue', 'value', '>', $propertyValues[0])
+//                                    ->whereRelation('attributes.attributeValue', 'value', '<', $propertyValues[1]);
+//                            });
+//                    }
+//                }
+//                break;
+//            case 'switch':
+//                foreach ($filterItem as $propertyName => $propertyValue) {
+//                    if ($propertyName == 'discountPrice')
+//                        $propertyName = 'personalDiscount';
+//
+//                    if ($propertyValue === true) {
+//                        $productsQuery = $productsQuery->has($propertyName);
+//                    } else {
+//                        $productsQuery = $productsQuery->doesntHave($propertyName);
+//                    }
+//                }
+//                break;
+//        }
+//    }
+//
+//    return \App\Http\Resources\Product\CategoryProductResource::collection($productsQuery->get());
 });
 
 Route::get('test2', function () {
@@ -56,12 +127,12 @@ Route::get('test2', function () {
      */
 
     $category = new CategoryResource(
-        \App\Models\Category::where('seo_url', 'minus-dolorem')
-        ->where('parent_id', \App\Models\Category::where('seo_url', 'et-eos-soluta')
-            ->where('parent_id', null)
-            ->pluck('id')
-            ->first()
-        )->first()
+        Category::where('seo_url', 'minus-dolorem')
+            ->where('parent_id', Category::where('seo_url', 'et-eos-soluta')
+                ->where('parent_id', null)
+                ->pluck('id')
+                ->first()
+            )->first()
     );
 
     return $category;
@@ -69,29 +140,41 @@ Route::get('test2', function () {
 });
 
 Route::get('test3', function () {
-    $attr = \App\Models\Attribute::where('filterable', true)
-        ->where('active', true)
-        ->get();
+    $products = Category::find(3)->products;
 
-    $arr = [];
-    foreach ($attr as $item) {
-        $arr[] = [
-            'name' => $item->name,
-            'value' => $item->value
-        ];
+    $colors = [];
+    foreach ($products as $product) {
+        $colorAttr = $product->attributes()->where('attribute_id', 3)->first();
+
+        $color = ($colorAttr) ? $colorAttr->attributeValue->value : false;
+
+        if ($color) {
+            $colors[] = [
+                'title' => $product->name,
+                'code' => $product->seo_url,
+                'image' => optional($product->images()->first())->image_path,
+                'color' => $color
+            ];
+        }
+
     }
-    dump($arr);
-//   foreach ($orders as $order) {
-//       $carts = \App\Models\Cart::where('cart_id', $order->cart_id)->with('product')->get();
-//
-//       foreach ($carts as $cart) {
-//           dump($cart->product->name);
-//       }
-//
-//   }
+
+    return $colors;
 });
 
-Route::get('user/favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
+Route::get('test4', function () {
+    $menuSeoFilterCategories = \App\Models\MenuSeoFilterCategory::all();
+
+    $menuFilters = new Collection;
+
+    foreach ($menuSeoFilterCategories as $item) {
+        $menuFilters = $menuFilters->push($item->seoFilter);
+    }
+
+    dd($menuFilters);
+
+    return $item->seoFilter;
+});
 
 Auth::routes();
 

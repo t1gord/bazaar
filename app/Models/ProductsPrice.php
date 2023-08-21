@@ -10,10 +10,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Class ProductsPrice
  *
  * @property int $product_id
- * @property float $opt_price
- * @property bool $percents
- * @property int $attribute_id
- * @property string $condition
+ * @property float|null $opt_price
+ * @property float|null $discount
+ * @property bool|null $percents
+ * @property int|null $condition
  * @property Product $product
  * @property Attribute $attribute
  * @package App\Models
@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice query()
  * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereAttributeId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereCondition($value)
- * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereopt_price($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice wherePercents($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereProductId($value)
  * @mixin \Eloquent
@@ -32,12 +32,12 @@ class ProductsPrice extends Model
     use HasFactory;
 
 	protected $table = 'products_prices';
-	public $incrementing = false;
 	public $timestamps = false;
 
 	protected $casts = [
 		'product_id' => 'int',
-		'opt_price' => 'float',
+        'opt_price' => 'float',
+		'discount' => 'float',
 		'percents' => 'bool',
         'condition' => 'int'
 	];
@@ -45,6 +45,7 @@ class ProductsPrice extends Model
 	protected $fillable = [
 		'product_id',
 		'opt_price',
+		'discount',
 		'percents',
 		'condition'
 	];

@@ -12,18 +12,19 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('products_prices', function (Blueprint $table) {
+            $table->id();
             $table->unsignedInteger('product_id');
             $table->foreign('product_id')
                 ->references('id')
                 ->on('products_products');
-            $table->decimal('number', 11);
+            $table->integer('opt_price')
+                ->nullable();
+            $table->decimal('discount', 11)
+                ->nullable();
             $table->boolean('percents')
-                ->default(1);
-            $table->unsignedInteger('attribute_id');
-            $table->foreign('attribute_id')
-                ->references('id')
-                ->on('attributes_attributes');
-            $table->integer('condition');
+                ->nullable();
+            $table->integer('condition')
+                ->nullable();
         });
     }
 

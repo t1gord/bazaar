@@ -515,7 +515,7 @@ interface Request {
 
 ### Промо блок на главной
 
-`PATCH:/api/getPromoblock`
+`POST:/api/getPromoblock`
 
 **Структура запроса:**
 
