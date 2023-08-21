@@ -114,7 +114,7 @@ class CartApiController extends Controller
                 return CartResource::collection(json_decode($cookieCart));
             }
 
-            return response()->json(false);
+            return response()->json('query is empty!');
         }
 
         $cartQuery = Cart::query();
@@ -126,12 +126,20 @@ class CartApiController extends Controller
             if ($cartId)
                 $cartQuery = $cartQuery->where('cart_id', $cartId);
         } else {
-            return response()->json(false);
+            return response()->json('userId and cartId is null');
         }
 
         $carts = $cartQuery->where('ordered', false)->with('product')->get();
 
-        return CartResource::collection($carts);
+        if (optional($carts->first())->cart_id) {
+            return response()->json([
+                'cartId' => $carts->first()->cart_id,
+                'userId' => $carts->first()->user_id,
+                'data' => CartResource::collection($carts)
+            ]);
+        }
+
+        return response()->json(null);
     }
 
     /**

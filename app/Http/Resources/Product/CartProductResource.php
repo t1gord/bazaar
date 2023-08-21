@@ -38,7 +38,7 @@ class CartProductResource extends JsonResource
             },
             'props' => ProductAttributeResource::collection($this->attributes),
             'basePrice' => $this->base_price,
-//            'discountPrice' => $this->personal_discount_price,
+            'prices' => $this->volume_discount_prices,
             'valueType' => '₽',
             'images' => MediaResource::collection($this->images)
         ];

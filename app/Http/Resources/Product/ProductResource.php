@@ -130,10 +130,10 @@ class ProductResource extends JsonResource
                 CheckPick::resource($pick, 'valueType', $invertPick),
                 '₽'
             ),
-//            'prices' => $this->when(
-//                CheckPick::resource($pick, 'prices', $invertPick),
-//                $this->volume_discount_prices
-//            ),
+            'prices' => $this->when(
+                CheckPick::resource($pick, 'prices', $invertPick),
+                $this->volume_discount_prices
+            ),
             'seoTitle' => $this->when(
                 CheckPick::resource($pick, 'seoTitle', $invertPick),
                 $this->seo_title
