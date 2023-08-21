@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Class ProductsPrice
  *
  * @property int $product_id
- * @property float $number
+ * @property float $opt_price
  * @property bool $percents
  * @property int $attribute_id
  * @property string $condition
@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice query()
  * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereAttributeId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereCondition($value)
- * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereNumber($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereopt_price($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice wherePercents($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereProductId($value)
  * @mixin \Eloquent
@@ -37,17 +37,15 @@ class ProductsPrice extends Model
 
 	protected $casts = [
 		'product_id' => 'int',
-		'number' => 'float',
+		'opt_price' => 'float',
 		'percents' => 'bool',
-		'attribute_id' => 'int',
         'condition' => 'int'
 	];
 
 	protected $fillable = [
 		'product_id',
-		'number',
+		'opt_price',
 		'percents',
-		'attribute_id',
 		'condition'
 	];
 
