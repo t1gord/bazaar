@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Cart\CartResource;
 use App\Models\Cart;
+use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Helpers\Api\CartHelper;
@@ -12,7 +13,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CartApiController extends Controller
 {
-    public function store(Request $request): JsonResponse
+    public function store(Request $request)
     {
         $query = $request->input('query');
         $cookieCart = $request->cookie('cart', false);
@@ -62,18 +63,26 @@ class CartApiController extends Controller
 
 
             if (!$productId or !$userId) {
-                return response()->json('no user_id or product_id!');
+                return response()->json('userId / productId is null');
             } else {
+                if ($quantity === false)
+                    return response()->json('quantity not set');
+
+                if ($quantity != abs($quantity))
+                    return response()->json('quantity must be a positive number');
+
                 $cart = CartHelper::recordExists(
                     $productId,
                     $userId
                 );
 
-
                 if ($cart !== null) {
                     $cart->quantity += $quantity;
                     $cart->save();
                 } else {
+                    if (!Product::find($productId))
+                        return response()->json('this product does not exist');
+
                     CartHelper::add(
                         cartId: $cartId,
                         productId: $productId,
@@ -122,6 +131,12 @@ class CartApiController extends Controller
             if (!$productId or !$userId) {
                 return response()->json('productId / userId is null');
             } else {
+                if ($quantity === false)
+                    return response()->json('quantity not set');
+
+                if ($quantity != abs($quantity))
+                    return response()->json('quantity must be a positive number or zero');
+
                 $cart = CartHelper::recordExists(
                     $productId,
                     $userId
