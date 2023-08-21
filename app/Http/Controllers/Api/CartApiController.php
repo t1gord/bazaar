@@ -30,7 +30,7 @@ class CartApiController extends Controller
         $cookieCart = $request->cookie('cart', false);
 
         if(!$query) {
-            return response()->json(false);
+            return response()->json('query is empty!');
         } else {
             $productId = $query['productId'] ?? false;
             $cartId = $query['cartId'] ?? false;
@@ -41,7 +41,7 @@ class CartApiController extends Controller
             /** START: Перенос товаров из корзины сессии в базу при регистрации */
             if ($cookieCart) {
                 if (!$userId)
-                    return response()->json(false);
+                    return response()->json('no user_id!');
 
                 $i = 0;
 
@@ -74,7 +74,7 @@ class CartApiController extends Controller
 
 
             if (!$productId or !$userId) {
-                return response()->json(false);
+                return response()->json('no user_id or product_id!');
             } else {
                 $cart = CartHelper::recordExists(
                     $cartId,
