@@ -18,8 +18,11 @@ class CartApiController extends Controller
         $query = $request->input('query');
         $cookieCart = $request->cookie('cart', false);
 
-        if(!$query) {
-            return response()->json('query is empty!');
+        if (!$query) {
+            return response()->json([
+                'ok' => false,
+                'data' => ['error' => 'query is empty']
+            ]);
         } else {
             $productId = $query['productId'] ?? false;
             $cartId = $query['cartId'] ?? false;
@@ -29,8 +32,12 @@ class CartApiController extends Controller
 
             /** START: Перенос товаров из корзины сессии в базу при регистрации */
             if ($cookieCart) {
-                if (!$userId)
-                    return response()->json('no user_id!');
+                if (!$userId){
+                    return response()->json([
+                        'ok' => false,
+                        'data' => ['error' => 'userId is null']
+                    ]);
+                }
 
                 $i = 0;
 
@@ -63,13 +70,24 @@ class CartApiController extends Controller
 
 
             if (!$productId or !$userId) {
-                return response()->json('userId / productId is null');
+                return response()->json([
+                    'ok' => false,
+                    'data' => ['error' => 'userId / productId is null']
+                ]);
             } else {
-                if ($quantity === false)
-                    return response()->json('quantity not set');
+                if ($quantity === false){
+                    return response()->json([
+                        'ok' => false,
+                        'data' => ['error' => 'quantity not set']
+                    ]);
+                }
 
-                if ($quantity != abs($quantity))
-                    return response()->json('quantity must be a positive number');
+                if ($quantity != abs($quantity)){
+                    return response()->json([
+                        'ok' => false,
+                        'data' => ['error' => 'quantity must be a positive number']
+                    ]);
+                }
 
                 $cart = CartHelper::recordExists(
                     $productId,
@@ -80,8 +98,12 @@ class CartApiController extends Controller
                     $cart->quantity += $quantity;
                     $cart->save();
                 } else {
-                    if (!Product::find($productId))
-                        return response()->json('this product does not exist');
+                    if (!Product::find($productId)){
+                        return response()->json([
+                            'ok' => false,
+                            'data' => ['error' => 'this product does not exist']
+                        ]);
+                    }
 
                     CartHelper::add(
                         cartId: $cartId,
@@ -104,12 +126,15 @@ class CartApiController extends Controller
         $cartId = $query['cartId'] ?? false;
         $cookieCart = $request->cookie('cart', false);
 
-        if(!$query) {
+        if (!$query) {
             if ($cookieCart) {
                 return CartResource::collection(json_decode($cookieCart));
             }
 
-            return response()->json('query is empty!');
+            return response()->json([
+                'ok' => false,
+                'data' => ['error' => 'query is empty']
+            ]);
         }
 
         return CartHelper::getCard($userId, $cartId);
@@ -120,8 +145,11 @@ class CartApiController extends Controller
     {
         $query = $request->input('query');
 
-        if(!$query) {
-            return response()->json('query is empty');
+        if (!$query) {
+            return response()->json([
+                'ok' => false,
+                'data' => ['error' => 'query is empty']
+            ]);
         } else {
             $productId = $query['productId'] ?? false;
             $cartId = $query['cartId'] ?? false;
@@ -129,13 +157,24 @@ class CartApiController extends Controller
             $userId = $query['userId'] ?? false;
 
             if (!$productId or !$userId) {
-                return response()->json('productId / userId is null');
+                return response()->json([
+                    'ok' => false,
+                    'data' => ['error' => 'productId / userId is null']
+                ]);
             } else {
-                if ($quantity === false)
-                    return response()->json('quantity not set');
+                if ($quantity === false){
+                    return response()->json([
+                        'ok' => false,
+                        'data' => ['error' => 'quantity not set']
+                    ]);
+                }
 
-                if ($quantity != abs($quantity))
-                    return response()->json('quantity must be a positive number or zero');
+                if ($quantity != abs($quantity)){
+                    return response()->json([
+                        'ok' => false,
+                        'data' => ['error' => 'quantity must be a positive number or zero']
+                    ]);
+                }
 
                 $cart = CartHelper::recordExists(
                     $productId,
@@ -154,7 +193,10 @@ class CartApiController extends Controller
 
                     return CartHelper::getCard($userId, $cartId);
                 } else {
-                    return response()->json('такой записи в корзине не существует');
+                    return response()->json([
+                        'ok' => false,
+                        'data' => ['error' => 'there is no such entry in the cart']
+                    ]);
                 }
             }
         }
@@ -165,23 +207,43 @@ class CartApiController extends Controller
     {
         $query = $request->input('query');
 
-        if(!$query)
-            return response()->json('query is empty');
+        if (!$query){
+            return response()->json([
+                'ok' => false,
+                'data' => ['error' => 'query is empty']
+            ]);
+        }
 
-        $cartId = $query['cartId'] ?? false;
+
         $userId = $query['userId'] ?? false;
 
-        if (!$cartId or !$userId)
-            return response()->json('cartId / userId is null');
+        if (!$userId){
+            return response()->json([
+                'ok' => false,
+                'data' => ['error' => 'userId is null']
+            ]);
+        }
+
+        $cartId = $query['cartId'] ?? (CartHelper::getCartId($userId) ?? false);
+
+        if (!$cartId) {
+            return response()->json([
+                'ok' => false,
+                'data' => ['error' => 'no opened cart for this user']
+            ]);
+        }
 
         $cartRecords = CartHelper::getCard($userId, $cartId, true);
 
         if (!empty($cartRecords)) {
             Cart::destroy($cartRecords);
 
-            return response()->json('Cart is cleared');
+            return response()->json(['ok' => true]);
         } else {
-            return response()->json('Cart records not found');
+            return response()->json([
+                'ok' => false,
+                'data' => ['error' => 'Cart records not found']
+            ]);
         }
     }
 }
