@@ -11,7 +11,6 @@ use App\Http\Controllers\Api\UserApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\MyskladController;
-use App\Http\Controllers\Api\CityApiController;
 use App\Http\Controllers\Api\CategoryApiController;
 use App\Http\Controllers\Api\ProductApiController;
 
@@ -33,7 +32,6 @@ Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchS
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
 Route::get('mysklad/testcategories', [MyskladController::class, 'getCategories']);
 //Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
-Route::post('getCities', [CityApiController::class, 'getWithPagination']);
 Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']);
 
 Route::post('auth', [UserApiController::class, 'auth']);
@@ -74,10 +72,3 @@ Route::post('changeCart', [CartApiController::class, 'change']); // update item 
 Route::post('clearCart', [CartApiController::class, 'clear']); // update item (quantity) into cart
 
 Route::post('search', [SearchApiController::class, 'search']);
-
-
-
-
-/** Test Routs Start */
-Route::post('testFilter', [\App\Http\Controllers\TestApiController::class, 'testCategoryFilters']);
-/** Test Routs End */
