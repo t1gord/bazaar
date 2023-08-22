@@ -149,13 +149,19 @@ class Sync
 
         $result = $ms->query()
             ->entity()
-            ->product()
+//            ->product()
+            ->assortment()
+            ->filter([
+                ['pathname', '!=', ''],
+                ['type', '=', 'product'],
+                ['https://online.moysklad.ru/api/remap/1.2/entity/product/metadata/attributes/68ddda36-8115-11ed-0a80-039900242d33', false]
+            ])
             ->limit($limit)
             ->offset($offset)
             ->expand(['images'])
             ->get();
 
-        foreach ($result->rows as $product) {
+        /*foreach ($result->rows as $product) {
             $upsert = array(
                 'mysklad_uuid' => $product->id,
                 'name' => $product->name,
@@ -250,7 +256,7 @@ class Sync
             }
 
             self::setOptPrice($optPriceData, $product->id);
-        }
+        }*/
         return $result;
     }
 
