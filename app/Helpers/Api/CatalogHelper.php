@@ -2,9 +2,11 @@
 
 namespace App\Helpers\Api;
 
+use App\Models\Attribute;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductAttribute;
 use Illuminate\Support\Arr;
 
 class CatalogHelper
@@ -274,5 +276,19 @@ class CatalogHelper
                 ->where('ordered', false)
                 ->first()
         )->quantity) ?? 0;
+    }
+
+    public static function getProductArticle($productId)
+    {
+        $attribute = ProductAttribute::where('product_id', $productId)
+            ->where('attribute_id', Attribute::where('name', 'Артикул')
+                ->where('active', true)
+                ->pluck('id')
+                ->first()
+            )
+            ->with('attributeValue')
+            ->first();
+
+        return $attribute?->attributeValue->value;
     }
 }

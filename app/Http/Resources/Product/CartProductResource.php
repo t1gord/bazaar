@@ -3,7 +3,10 @@
 namespace App\Http\Resources\Product;
 
 use App\Helpers\Api\CatalogHelper;
+use App\Helpers\Api\CheckPick;
 use App\Http\Resources\MediaResource;
+use App\Models\Attribute;
+use App\Models\ProductAttribute;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -25,6 +28,7 @@ class CartProductResource extends JsonResource
             'title' => $this->name,
             'inStock' => true,
             'isFavorite' => ($userId and $this->favoriteForUsers()->pluck('id')->contains($userId)),
+            'article' => CatalogHelper::getProductArticle($this->id),
             'basePrice' => $this->base_price,
             'prices' => $this->volume_discount_prices,
             'salePrice' => optional($this->salePrice)->discount,

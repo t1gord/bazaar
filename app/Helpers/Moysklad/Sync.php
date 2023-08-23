@@ -121,9 +121,10 @@ class Sync
         $rescode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
         $explode = explode(PHP_EOL, $res);
+
         foreach ($explode as $item) {
-            if (strpos($item, 'Location') !== false) {
-                $loc = explode("Location:", $item);
+            if (str_starts_with($item, 'location')) {
+                $loc = explode("location:", $item);
                 $ch = curl_init(trim($loc[1]));
                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
@@ -134,7 +135,6 @@ class Sync
 
             }
         }
-
 
     }
 
@@ -149,7 +149,6 @@ class Sync
 
         $result = $ms->query()
             ->entity()
-//            ->product()
             ->assortment()
             ->filter([
                 ['pathname', '!=', ''],
@@ -165,21 +164,22 @@ class Sync
         /**
          * Получение единицы измерения:
          *
-        $uom = $ms->query()
-        ->entity()
-        ->method('uom')
-        ->byId('061721df-9197-49a5-b637-7f5b4d3be969')
-        ->get();
+         * $uom = $ms->query()
+         * ->entity()
+         * ->method('uom')
+         * ->byId('061721df-9197-49a5-b637-7f5b4d3be969')
+         * ->get();
          */
 
-        /*foreach ($result->rows as $product) {
+        foreach ($result->rows as $product) {
+            // добавляем mysklad_uuid, name и seo_url в массив $upsert для обновления/создания
             $upsert = array(
                 'mysklad_uuid' => $product->id,
                 'name' => $product->name,
                 'seo_url' => self::toSeoUrl($product->name),
             );
 
-            // получаем описание из свойства
+            // добавляем описание из свойств в массив $upsert для обновления/создания
             foreach ($product->attributes as $attribute) {
                 if ($attribute->id == '52fc69fb-81d6-11ed-0a80-0140000b7b1e') {
                     $upsert['description'] = $attribute->value;
@@ -187,7 +187,7 @@ class Sync
                 }
             }
 
-            // Получаем базовую цену товара в массив для обновления/создания
+            // добавляем базовую цену товара в массив $upsert для обновления/создания
             foreach ($product->salePrices as $price) {
                 if ($price->priceType->id == 'a9c1c826-4127-11e8-9109-f8fc000b694c') {
                     $upsert['base_price'] = $price->value / 100;
@@ -195,7 +195,7 @@ class Sync
                 }
             }
 
-            // Обновляем поля или создаем новый товар
+            // Обновляем поля или создаем новый товар с данными из $upsert
             foreach ($product->attributes as $attribute) {
                 if ($attribute->id == '68ddda36-8115-11ed-0a80-039900242d33') {
                     if (!$attribute->value) {
@@ -205,8 +205,11 @@ class Sync
                 }
             }
 
+            // получаем модель товара
+            $productModel = Product::where('mysklad_uuid', $product->id)->first();
 
-            // получаем оптовую цену и добавляем / обновляем для товара
+
+            // получаем оптовую цену в массив $optPriceData
             $optPriceData = [];
             foreach ($product->salePrices as $price) {
                 if ($price->priceType->id == '9381503e-828e-11ed-0a80-0140001ec2d5') {
@@ -215,21 +218,29 @@ class Sync
                 }
             }
 
-
+            // назначаем товару категорию
             if (isset($product->productFolder)) {
-
                 $category = explode("/", $product->productFolder->meta->href);
                 $productCategory = Category::where('mysklad_uuid', end($category))->first();
-                $productId = Product::where('mysklad_uuid', $product->id)->first();
-                if ($productId && $productCategory) {
-                    self::productToCategory($productId->id, $productCategory->id);
+                if ($productModel && $productCategory) {
+                    self::productToCategory($productModel->id, $productCategory->id);
                 }
             }
 
+
+            /**
+             * Свойства товара
+             */
+            // список свойств, которые не нужно добавлять в attributes
+            $skipAttributes = [
+                '68ddda36-8115-11ed-0a80-039900242d33',
+                '52fc69fb-81d6-11ed-0a80-0140000b7b1e',
+            ];
+
             foreach ($product->attributes as $attribute) {
-                if (!empty($attribute->value)) {
-                    // извлекаем условие для оптовой цены
+                if (!empty($attribute->value) and !in_array($attribute->id, $skipAttributes)) {
                     if ($attribute->id == 'ddb10c6d-81d6-11ed-0a80-04de000a9b04') {
+                        // получаем условие для оптовой цены в массив $optPriceData
                         $optPriceData['condition'] = $attribute->value;
                     } else {
                         $attr = array(
@@ -237,37 +248,62 @@ class Sync
                             'name' => $attribute->name,
                             'value' => $attribute->value
                         );
-                        if ($productId) {
-                            self::setAttribute($attr, $productId->id);
+
+                        if ($productModel) {
+                            self::setAttribute($attr, $productModel->id);
                         }
                     }
                 }
             }
 
+            // добавляем артикул товара в attributes
+            if (isset($product->article) and $productModel) {
+                // проверяем наличие атрибута Артикул и если его нет, то создаем
+                $articleAttribute = Attribute::where('name', 'Артикул')->first();
+                if(!$articleAttribute) {
+                    $articleAttribute = new Attribute();
+                    $articleAttribute->name = 'Артикул';
+                    $articleAttribute->save();
+                }
 
+                // проверяем наличие значения атрибута и если его нет, то создаем
+                $attributeValue = AttributeValue::firstOrCreate(['value' => $product->article]);
+
+                // проверяем есть ли у товара свойство Артикул и если нет, то добавляем
+                $productModel->attributes()
+                    ->updateOrCreate(['attribute_id' => $articleAttribute->id], ['value_id' => $attributeValue->id]);
+            }
+
+            /**
+             * Изображения товара
+             */
             if (isset($product->images->rows)) {
 
                 foreach ($product->images->rows as $img) {
-                    Storage::disk('local')->put('/public/images/product/' . $img->filename, self::productsImg($img->meta->downloadHref));
-                    if ($file = Media::where('file_name', $img->filename)->first()) {
-                        $file->path = 'images/product/';
-                        $file->refresh();
-                        $media_id = $file->id;
-                    } else {
-                        $model = new Media;
-                        $model->file_name = $img->filename;
-                        $model->path = 'images/product/';
-                        $model->save();
-                        $media_id = $model->id;
-                    }
-                    if ($productId) {
-                        ProductsMedia::firstOrCreate(['media_id' => $media_id, 'product_id' => $productId->id]);
+                    $contents = self::productsImg($img->meta->downloadHref);
+
+                    if ($contents !== null) {
+                        Storage::disk('public')->put('/images/product/' . $img->filename, $contents);
+                        if ($file = Media::where('file_name', $img->filename)->first()) {
+                            $file->path = 'images/product/';
+                            $file->refresh();
+                            $media_id = $file->id;
+                        } else {
+                            $model = new Media;
+                            $model->file_name = $img->filename;
+                            $model->path = 'images/product/';
+                            $model->save();
+                            $media_id = $model->id;
+                        }
+                        if ($productModel) {
+                            ProductsMedia::firstOrCreate(['media_id' => $media_id, 'product_id' => $productModel->id]);
+                        }
                     }
                 }
             }
 
             self::setOptPrice($optPriceData, $product->id);
-        }*/
+        }
         return $result;
     }
 
