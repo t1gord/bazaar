@@ -260,7 +260,7 @@ class Sync
             if (isset($product->article) and $productModel) {
                 // проверяем наличие атрибута Артикул и если его нет, то создаем
                 $articleAttribute = Attribute::where('name', 'Артикул')->first();
-                if(!$articleAttribute) {
+                if (!$articleAttribute) {
                     $articleAttribute = new Attribute();
                     $articleAttribute->name = 'Артикул';
                     $articleAttribute->save();
@@ -273,6 +273,37 @@ class Sync
                 $productModel->attributes()
                     ->updateOrCreate(['attribute_id' => $articleAttribute->id], ['value_id' => $attributeValue->id]);
             }
+
+            // добавляем единицу измерения товара в attributes
+            if (isset($product->uom) and $productModel) {
+                if ($product->uom->meta->href) {
+                    $array = explode('/', $product->uom->meta->href);
+
+                    // проверяем наличие атрибута Единица измерения и если его нет, то создаем
+                    $uomAttribute = Attribute::where('name', 'Единица измерения')
+                        ->firstOrCreate([
+                            'name' => 'Единица измерения',
+                            'filterable' => false,
+                            'active' => false,
+                        ]);
+
+                    // получаем значение Единицы измерения из Мой Склад
+                    $uom = $ms->query()
+                        ->entity()
+                        ->method('uom')
+                        ->byId(end($array))
+                        ->get();
+
+                    // проверяем наличие значения атрибута и если его нет, то создаем
+                    $uomValue = AttributeValue::firstOrCreate(['value' => $uom->name]);
+
+                    // проверяем есть ли у товара свойство Единицы измерения и если нет, то добавляем
+                    $productModel->attributes()
+                        ->updateOrCreate(['attribute_id' => $uomAttribute->id], ['value_id' => $uomValue->id]);
+
+                }
+            }
+
 
             /**
              * Изображения товара

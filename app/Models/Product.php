@@ -137,11 +137,21 @@ class Product extends Model
 
 
     /**
-     * Получить атрибуты для товара
+     * Все атрибуты для товара
      */
     public function attributes(): HasMany
     {
         return $this->hasMany(ProductAttribute::class );
+    }
+
+
+    /**
+     * Атрибуты товара для показа на странице
+     */
+    public function activeAttributes(): HasMany
+    {
+        return $this->hasMany(ProductAttribute::class )
+            ->whereIn('attribute_id', Attribute::where('active', true)->pluck('id'));
     }
 
 

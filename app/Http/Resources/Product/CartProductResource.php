@@ -29,6 +29,7 @@ class CartProductResource extends JsonResource
             'inStock' => true,
             'isFavorite' => ($userId and $this->favoriteForUsers()->pluck('id')->contains($userId)),
             'article' => CatalogHelper::getProductArticle($this->id),
+            'measure' => CatalogHelper::getProductMeasure($this->id),
             'basePrice' => $this->base_price,
             'prices' => $this->volume_discount_prices,
             'salePrice' => optional($this->salePrice)->discount,

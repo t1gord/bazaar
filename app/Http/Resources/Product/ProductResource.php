@@ -111,9 +111,13 @@ class ProductResource extends JsonResource
                 CheckPick::resource($pick, 'article', $invertPick),
                 CatalogHelper::getProductArticle($this->id)
             ),
+            'measure' => $this->when(
+                CheckPick::resource($pick, 'measure', $invertPick),
+                CatalogHelper::getProductMeasure($this->id)
+            ),
             'props' => $this->when(
                 CheckPick::resource($pick, 'props', $invertPick),
-                ProductAttributeResource::collection($this->attributes)
+                ProductAttributeResource::collection($this->activeAttributes)
             ),
             'deliveryInfo' => $this->when(
                 CheckPick::resource($pick, 'deliveryInfo', $invertPick),

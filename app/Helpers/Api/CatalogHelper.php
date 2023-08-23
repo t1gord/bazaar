@@ -291,4 +291,18 @@ class CatalogHelper
 
         return $attribute?->attributeValue->value;
     }
+
+    public static function getProductMeasure($productId)
+    {
+        $attribute = ProductAttribute::where('product_id', $productId)
+            ->where('attribute_id', Attribute::where('name', 'Единица измерения')
+                ->where('active', true)
+                ->pluck('id')
+                ->first()
+            )
+            ->with('attributeValue')
+            ->first();
+
+        return $attribute?->attributeValue->value;
+    }
 }

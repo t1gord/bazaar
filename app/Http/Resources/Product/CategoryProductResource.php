@@ -110,6 +110,10 @@ class CategoryProductResource extends JsonResource
                     return 0;
                 }
             ),
+            'measure' => $this->when(
+                CheckPick::resource($pick, 'measure', $invertPick),
+                CatalogHelper::getProductMeasure($this->id)
+            ),
             'basePrice' => $this->when(
                 CheckPick::resource($pick, 'basePrice', $invertPick),
                 $this->base_price
