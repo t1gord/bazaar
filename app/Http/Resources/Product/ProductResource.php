@@ -70,10 +70,7 @@ class ProductResource extends JsonResource
             ),
             'cartCount' => $this->when(
                 CheckPick::resource($pick, 'cartCount', $invertPick),
-                0
-//                (Cart::where('product_id', $this->id)
-//                    ->where('session_id', $additional['sessionId']) //TODO: получать реальную сессию
-//                    ->pluck('quantity')->first()) ?: 0
+                CatalogHelper::countProductInCart($this->id, $userId)
             ),
             'color' => $this->when(
                 CheckPick::resource($pick, 'color', $invertPick),
@@ -126,13 +123,17 @@ class ProductResource extends JsonResource
                 CheckPick::resource($pick, 'optPrice', $invertPick),
                 ['value' => optional($this->optPrice)->opt_price, 'condition' => optional($this->optPrice)->condition]
             ),
-            'valueType' => $this->when(
-                CheckPick::resource($pick, 'valueType', $invertPick),
-                '₽'
-            ),
             'prices' => $this->when(
                 CheckPick::resource($pick, 'prices', $invertPick),
                 $this->volume_discount_prices
+            ),
+            'salePrice' => $this->when(
+                CheckPick::resource($pick, 'salePrice', $invertPick),
+                optional($this->salePrice)->discount
+            ),
+            'valueType' => $this->when(
+                CheckPick::resource($pick, 'valueType', $invertPick),
+                '₽'
             ),
             'seoTitle' => $this->when(
                 CheckPick::resource($pick, 'seoTitle', $invertPick),

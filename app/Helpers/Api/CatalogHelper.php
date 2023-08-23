@@ -2,6 +2,7 @@
 
 namespace App\Helpers\Api;
 
+use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Support\Arr;
@@ -261,6 +262,17 @@ class CatalogHelper
             }
         }
 
-        return  $productsQuery;
+        return $productsQuery;
+    }
+
+
+    public static function countProductInCart($productId, $userId)
+    {
+        return (optional(
+            Cart::where('product_id', $productId)
+                ->where('user_id', $userId)
+                ->where('ordered', false)
+                ->first()
+        )->quantity) ?? 0;
     }
 }

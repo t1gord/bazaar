@@ -161,6 +161,17 @@ class Sync
             ->expand(['images'])
             ->get();
 
+
+        /**
+         * Получение единицы измерения:
+         *
+        $uom = $ms->query()
+        ->entity()
+        ->method('uom')
+        ->byId('061721df-9197-49a5-b637-7f5b4d3be969')
+        ->get();
+         */
+
         /*foreach ($result->rows as $product) {
             $upsert = array(
                 'mysklad_uuid' => $product->id,

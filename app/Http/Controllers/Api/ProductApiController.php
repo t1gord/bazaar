@@ -52,13 +52,6 @@ class ProductApiController extends Controller
         );
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
 
     /**
      * Display the specified resource.
@@ -71,29 +64,6 @@ class ProductApiController extends Controller
         return $this->setResponse($additional, $q, $pick);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
 
     /**
      * Make response for Api-request from Front-end
@@ -122,6 +92,34 @@ class ProductApiController extends Controller
 
             return $this->show($productId, $pick, $additional); // один товар
         }
+    }
+
+
+    public function cartCount(Request $request): JsonResponse
+    {
+        $query = $request->input('query', false);
+
+        if (!$query) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'query is empty'
+            ]);
+        }
+
+        $userId = $query['userId'] ?? false;
+        $productId = $query['id'] ?? false;
+
+        if (!$userId or !$productId) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'userId or/and id is empty'
+            ]);
+        }
+
+        return response()->json([
+            'data' => CatalogHelper::countProductInCart($productId, $userId)
+        ]);
+
     }
 
 

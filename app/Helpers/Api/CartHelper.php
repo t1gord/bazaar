@@ -26,7 +26,7 @@ class CartHelper
             return $cartQuery->where('ordered', false)->pluck('id')->toArray();
         }
 
-        $carts = $cartQuery->where('ordered', false)->with('product')->get();
+        $carts = $cartQuery->where('ordered', false)->orderBy('id')->with('product')->get();
 
         if (optional($carts->first())->cart_id) {
             return response()->json([
@@ -39,7 +39,7 @@ class CartHelper
         return response()->json(null);
     }
 
-    
+
     public static function recordExists($productId, $userId)
     {
         return Cart::where('product_id', $productId)

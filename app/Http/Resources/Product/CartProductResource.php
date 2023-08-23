@@ -27,6 +27,7 @@ class CartProductResource extends JsonResource
             'isFavorite' => ($userId and $this->favoriteForUsers()->pluck('id')->contains($userId)),
             'basePrice' => $this->base_price,
             'prices' => $this->volume_discount_prices,
+            'salePrice' => optional($this->salePrice)->discount,
             'valueType' => '₽',
             'images' => MediaResource::collection($this->images),
             'breadcrumbs' => CatalogHelper::breadcrumbs($this->categories->first()->id, product: true)

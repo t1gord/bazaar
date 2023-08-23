@@ -23,6 +23,7 @@ Route::post('getCategories', [CategoryApiController::class, 'getCategories']);
 
 Route::post('getProducts', [ProductApiController::class, 'getProducts']);
 Route::post('getProductsUrl', [ProductApiController::class, 'getProductsUrl']);
+Route::post('getProductsCartCount', [ProductApiController::class, 'cartCount']);
 
 Route::post('getSeoFilters', [SeoFilterCategoryApiController::class, 'index']);
 Route::post('getSeoFilter', [SeoFilterCategoryApiController::class, 'show']);

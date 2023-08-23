@@ -20,7 +20,8 @@ class SearchProductResource extends JsonResource
             'code' => $this->seo_url,
             'title' => $this->name,
             'basePrice' => $this->base_price,
-//            'discountPrice' => $this->personal_discount_price,
+            'prices' => $this->volume_discount_prices,
+            'salePrice' => optional($this->salePrice)->discount,
             'valueType' => '₽',
             'images' => MediaResource::collection($this->images)
         ];
