@@ -296,7 +296,6 @@ class CatalogHelper
     {
         $attribute = ProductAttribute::where('product_id', $productId)
             ->where('attribute_id', Attribute::where('name', 'Единица измерения')
-                ->where('active', true)
                 ->pluck('id')
                 ->first()
             )
