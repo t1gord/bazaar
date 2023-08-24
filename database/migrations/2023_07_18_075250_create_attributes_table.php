@@ -15,7 +15,8 @@ return new class extends Migration
             $table->increments('id');
             $table->string('name', 255);
             $table->boolean('filterable')->default(1);
-            $table->boolean('active')->default(1);
+            $table->boolean('active')->default(0);
+            $table->string('mysklad_uuid')->nullable();
         });
     }
 

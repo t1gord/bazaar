@@ -51,8 +51,7 @@ class ProductResource extends Resource
                         ->removable()
                         ->multiple(),
                     Text::make('Цена', 'base_price')
-                        ->required()
-                        ->hideOnIndex(),
+                        ->required(),
                     HasOne::make('Оптовая цена', 'optPrice', 'opt_price')
                         ->fields([
                             ID::make(),

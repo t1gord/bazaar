@@ -2,8 +2,11 @@
 
 namespace App\Helpers\Api;
 
+use App\Models\Attribute;
+use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductAttribute;
 use Illuminate\Support\Arr;
 
 class CatalogHelper
@@ -261,6 +264,44 @@ class CatalogHelper
             }
         }
 
-        return  $productsQuery;
+        return $productsQuery;
+    }
+
+
+    public static function countProductInCart($productId, $userId)
+    {
+        return (optional(
+            Cart::where('product_id', $productId)
+                ->where('user_id', $userId)
+                ->where('ordered', false)
+                ->first()
+        )->quantity) ?? 0;
+    }
+
+    public static function getProductArticle($productId)
+    {
+        $attribute = ProductAttribute::where('product_id', $productId)
+            ->where('attribute_id', Attribute::where('name', 'Артикул')
+                ->where('active', true)
+                ->pluck('id')
+                ->first()
+            )
+            ->with('attributeValue')
+            ->first();
+
+        return $attribute?->attributeValue->value;
+    }
+
+    public static function getProductMeasure($productId)
+    {
+        $attribute = ProductAttribute::where('product_id', $productId)
+            ->where('attribute_id', Attribute::where('name', 'Единица измерения')
+                ->pluck('id')
+                ->first()
+            )
+            ->with('attributeValue')
+            ->first();
+
+        return $attribute?->attributeValue->value;
     }
 }

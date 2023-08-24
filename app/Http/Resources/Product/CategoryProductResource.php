@@ -75,13 +75,6 @@ class CategoryProductResource extends JsonResource
                 CheckPick::resource($pick, 'isFavorite', $invertPick),
                 fn() => $userId and $this->favoriteForUsers()->pluck('id')->contains($userId)
             ),
-            'cartCount' => $this->when(
-                CheckPick::resource($pick, 'cartCount', $invertPick),
-                0
-//                (Cart::where('product_id', $this->id)
-//                    ->where('session_id', $additional['session_id']) //TODO: получать реальную сессию
-//                    ->pluck('quantity')->first()) ?: 0
-            ),
             'color' => $this->when(
                 CheckPick::resource($pick, 'color', $invertPick),
                 function () {
@@ -117,14 +110,19 @@ class CategoryProductResource extends JsonResource
                     return 0;
                 }
             ),
+            'measure' => $this->when(
+                CheckPick::resource($pick, 'measure', $invertPick),
+                CatalogHelper::getProductMeasure($this->id)
+            ),
             'basePrice' => $this->when(
                 CheckPick::resource($pick, 'basePrice', $invertPick),
                 $this->base_price
             ),
-//            'discountPrice' => $this->when(
-//                CheckPick::resource($pick, 'discountPrice', $invertPick),
-//                $this->personal_discount_price
-//            ),
+            'prices' => $this->when(
+                CheckPick::resource($pick, 'prices', $invertPick),
+                $this->volume_discount_prices
+            ),
+            'salePrice' => optional($this->salePrice)->discount,
             'valueType' => $this->when(
                 CheckPick::resource($pick, 'valueType', $invertPick),
                 '₽'
