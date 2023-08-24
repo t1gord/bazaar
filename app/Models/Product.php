@@ -179,6 +179,13 @@ class Product extends Model
     }
 
 
+    public function isSale(): hasOne
+    {
+        return $this->hasOne(ProductAttribute::class)
+            ->where('attribute_id', Attribute::where('id', 4)->pluck('id'));
+    }
+
+
     /**
      * Set discount prices field
      */

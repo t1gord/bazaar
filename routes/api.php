@@ -33,19 +33,20 @@ Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchS
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
 Route::get('mysklad/testcategories', [MyskladController::class, 'getCategories']);
 //Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
+
 Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']);
 
 Route::post('auth', [UserApiController::class, 'auth']);
 Route::get('refreshToken', [UserApiController::class, 'refreshToken']);
 
 
+Route::post('cdek/countries', [CdekApiController::class, 'countries']);
+Route::post('cdek/regions', [CdekApiController::class, 'regions']);
+Route::post('cdek/cities', [CdekApiController::class, 'cities']);
+Route::post('cdek/pvzs', [CdekApiController::class, 'pvzs']);
 
-Route::get('cdek/countries', [CdekApiController::class, 'countries']);
-Route::get('cdek/regions', [CdekApiController::class, 'regions']);
-Route::get('cdek/cities', [CdekApiController::class, 'cities']);
-Route::get('cdek/pvzs', [CdekApiController::class, 'pvzs']);
+Route::post('cdek/calculateProductShip', [CdekApiController::class, 'calculateProductShip']);
 
-Route::get('cdek/calculateProductShip', [CdekApiController::class, 'calculateProductShip']);
 
 Route::post('user/favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
 //Route::middleware('jwt.user')->group(function () {

@@ -10,20 +10,24 @@ use App\Models\UsersJwtToken;
 use Carbon\Carbon;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Helpers\Auth\AuthByToken;
 
 class CdekApiController extends Controller
 {
-    public function countries(Request $request)
+    public function countries(): array|JsonResponse
     {
         $res = Cdek::auth(env('CDEK_CLIENT_ID'), env('CDEK_CLIENT_SECRET'));
         if (array_key_exists('jwt', $res)) {
             $jwt = $res['jwt'];
-            $countries = Cdek::getCountries($jwt);
-            return $countries;
+
+            return Cdek::getCountries($jwt);
         } else {
-            return "error";
+            return response()->json([
+                'ok' => false,
+                'error' => 'no authorized by CDEK'
+            ]);
         }
     }
 
@@ -32,39 +36,79 @@ class CdekApiController extends Controller
         $res = Cdek::auth(env('CDEK_CLIENT_ID'), env('CDEK_CLIENT_SECRET'));
         if (array_key_exists('jwt', $res)) {
             $jwt = $res['jwt'];
-            $countries = Cdek::getRegions($jwt, $request->country_code);
-            return $countries;
+
+            return Cdek::getRegions($jwt, $request->country_code);
         } else {
-            return "error";
+            return response()->json([
+                'ok' => false,
+                'error' => 'no authorized by CDEK'
+            ]);
         }
     }
 
-    public function cities(Request $request)
+    public function cities(Request $request): array|JsonResponse
     {
+        $query = $request->input('query', false);
+        $regionCode = $query['regionCode'] ?? false;
+        $cityName = $query['cityName'] ?? false;
+
         $res = Cdek::auth(env('CDEK_CLIENT_ID'), env('CDEK_CLIENT_SECRET'));
         if (array_key_exists('jwt', $res)) {
             $jwt = $res['jwt'];
-            $countries = Cdek::getCities($jwt, $request->region_code);
-            return $countries;
+
+            return Cdek::getCities(
+                jwt: $jwt,
+                regionCode: $regionCode,
+                city: $cityName
+            );
         } else {
-            return "error";
+            return response()->json([
+                'ok' => false,
+                'error' => 'no authorized by CDEK'
+            ]);
         }
     }
 
-    public function pvzs(Request $request)
+    public function pvzs(Request $request): array|JsonResponse
     {
+        $query = $request->input('query', false);
+        $cityCode = $query['cityCode'] ?? false;
+        $postalCode = $query['postalCode'] ?? false;
+
         $res = Cdek::auth(env('CDEK_CLIENT_ID'), env('CDEK_CLIENT_SECRET'));
         if (array_key_exists('jwt', $res)) {
             $jwt = $res['jwt'];
-            $countries = Cdek::getOffices($jwt, $request->city_code);
-            return $countries;
+
+            return Cdek::getOffices(
+                jwt: $jwt,
+                cityCode: $cityCode,
+                postalCode: $postalCode,
+                isHandout: true
+            );
         } else {
-            return "error";
+            return response()->json([
+                'ok' => false,
+                'error' => 'no authorized by CDEK'
+            ]);
         }
     }
 
     public function calculateProductShip(Request $request)
     {
-        return 'ok';
+        $query = $request->input('query', false);
+        $fromLocation = $query['fromCityCode'] ?? 44; // 44 - Москва
+        $toLocation = $query['toCityCode'] ?? false;
+
+        $res = Cdek::auth(env('CDEK_CLIENT_ID'), env('CDEK_CLIENT_SECRET'));
+        if (array_key_exists('jwt', $res)) {
+            $jwt = $res['jwt'];
+
+            return Cdek::calcTariff(jwt: $jwt, from: $fromLocation,to: $toLocation);
+        } else {
+            return response()->json([
+                'ok' => false,
+                'error' => 'no authorized by CDEK'
+            ]);
+        }
     }
 }

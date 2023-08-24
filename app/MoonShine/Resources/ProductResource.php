@@ -2,6 +2,7 @@
 
 namespace App\MoonShine\Resources;
 
+use App\Models\AttributeValue;
 use App\MoonShine\Fields\BazaarImage;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Product;
@@ -14,6 +15,7 @@ use MoonShine\Fields\HasMany;
 use MoonShine\Fields\HasOne;
 use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Slug;
+use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
 use MoonShine\Filters\BelongsToManyFilter;
@@ -57,6 +59,17 @@ class ProductResource extends Resource
                             ID::make(),
                             Text::make('Значение', 'opt_price'),
                             Text::make('Условие', 'condition')
+                        ])
+                        ->hideOnIndex()
+                        ->nullable(),
+                    SwitchBoolean::make('Распродажа', 'isSale', fn($item) => optional(AttributeValue::where('id',$item->isSale->value_id)->first())->value)
+                        ->onValue('Да')
+                        ->hideOnIndex()
+                        ->nullable(),
+                    HasOne::make('Цена для Распродажи', 'salePrice', 'discount')
+                        ->fields([
+                            ID::make(),
+                            Text::make('Значение', 'discount'),
                         ])
                         ->hideOnIndex()
                         ->nullable(),
