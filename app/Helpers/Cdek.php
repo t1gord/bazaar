@@ -26,7 +26,7 @@ class Cdek {
         }
     }
 
-    public static function getCountries($jwt)
+    public static function getCountries($jwt): array
     {
         $myCurl = curl_init("https://api.cdek.ru/v2/location/regions");
 
@@ -38,7 +38,7 @@ class Cdek {
 
             $result = curl_exec($myCurl);
             $result = json_decode($result, true);
-//            dd($result);
+
             if (is_array($result) && array_key_exists('country_code', $result[0])) {
                 $return = [];
                 foreach ($result as $region) {
@@ -53,7 +53,7 @@ class Cdek {
         }
     }
 
-    public static function getRegions($jwt, $country = false)
+    public static function getRegions($jwt, $country = false): array
     {
         $myCurl = "https://api.cdek.ru/v2/location/regions";
 
@@ -79,9 +79,17 @@ class Cdek {
         }
     }
 
-    public static function getCities($jwt, $region)
+    public static function getCities($jwt, $regionCode, $city): array
     {
-        $myCurl = curl_init("https://api.cdek.ru/v2/location/cities?region_code=" . $region);
+        $myCurl = "https://api.cdek.ru/v2/location/cities?";
+
+        if ($regionCode) {
+            $myCurl .= "region_code=" . $regionCode;
+        } elseif ($city) {
+            $myCurl .= "city=" . $city;
+        }
+
+        $myCurl = curl_init($myCurl);
 
         try {
             curl_setopt($myCurl, CURLOPT_HTTPHEADER, array('Authorization: Bearer '. $jwt));
@@ -101,15 +109,21 @@ class Cdek {
         }
     }
 
-    public static function getOffices($jwt, $cityCode, $isHandout = false, $isReception = false)
+    public static function getOffices($jwt, $cityCode, $postalCode, $isHandout = false, $isReception = false): array
     {
-        $myCurl = "https://api.cdek.ru/v2/deliverypoints?city_code=" . $cityCode;
+        $myCurl = "https://api.cdek.ru/v2/deliverypoints?";
+
+        if ($cityCode) {
+            $myCurl .= "city_code=" . $cityCode;
+        } elseif ($postalCode) {
+            $myCurl .= "postal_code=" . $postalCode;
+        }
 
         if ($isHandout) {
-            $myCurl .= "?is_handout=" . $isHandout;
+            $myCurl .= "&is_handout=" . $isHandout;
         }
         if ($isReception) {
-            $myCurl .= "?is_reception=" . $isReception;
+            $myCurl .= "&is_reception=" . $isReception;
         }
 
         $myCurl = curl_init($myCurl);
@@ -123,6 +137,47 @@ class Cdek {
             $result = json_decode($result, true);
             if (is_array($result) && array_key_exists('location', $result[0])) {
                 return ['result' => $result];
+            }
+            curl_close($myCurl);
+            return ['result' => false];
+        } catch (\Exception $e) {
+            return ['result' => false];
+        }
+    }
+
+
+    public static function calcTariff($jwt, $from, $to)
+    {
+        $myCurl = curl_init('https://api.cdek.ru/v2/calculator/tarifflist');
+
+        $data = array(
+            'from_location'  => ['code' => $from],
+            'to_location' => ['code' => $to],
+            'packages' => [
+                [
+                    'weight' => 0
+                ]
+            ]
+        );
+
+        try {
+            curl_setopt($myCurl, CURLOPT_HTTPHEADER, array('Authorization: Bearer '. $jwt, 'Content-Type:application/json'));
+            curl_setopt($myCurl, CURLOPT_POST, 1);
+            curl_setopt($myCurl, CURLOPT_POSTFIELDS, json_encode($data, JSON_UNESCAPED_UNICODE));
+            curl_setopt($myCurl, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($myCurl, CURLOPT_SSL_VERIFYPEER, true);
+            curl_setopt($myCurl, CURLOPT_HEADER, false);
+            $result = curl_exec($myCurl);
+            curl_close($myCurl);
+            $result = json_decode($result, true);
+
+            if (is_array($result) && array_key_exists('tariff_codes', $result)) {
+                $deliverySums = [];
+                foreach ($result['tariff_codes'] as $tariff) {
+                    $deliverySums[] = $tariff['delivery_sum'];
+                }
+
+                return ['result' => min($deliverySums)];
             }
             curl_close($myCurl);
             return ['result' => false];
