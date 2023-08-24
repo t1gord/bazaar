@@ -3,9 +3,6 @@
 namespace App\Http\Resources\Category;
 
 use App\Helpers\Api\CatalogHelper;
-use App\Helpers\Api\CheckPick;
-use App\Http\Resources\MediaResource;
-use App\Models\SeoFilterCategory;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -23,7 +20,7 @@ class SubCategoryCategoryResource extends JsonResource
             'id' => $this->id,
             'title' => $this->name,
             'code' => $this->seo_url,
-            'productsCount' => $this->products_count,
+            'productsCount' => CatalogHelper::getProductsCount($this->id),
             'parentId' => $this->parent_id,
         ];
 
