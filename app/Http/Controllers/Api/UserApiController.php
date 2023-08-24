@@ -21,22 +21,6 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class UserApiController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
      * Display the specified resource.
      */
     public function show(Request $request): JsonResponse|\stdClass
@@ -313,7 +297,7 @@ class UserApiController extends Controller
                 UserFavoriteProduct::where(['user_id' => $userId])
                     ->pluck('product_id')
                     ->toArray()
-            )->get()
+            )->with('images')->get()
         );
 
 /*        return ProductResource::collection(

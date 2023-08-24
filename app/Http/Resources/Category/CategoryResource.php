@@ -43,7 +43,7 @@ class CategoryResource extends JsonResource
             ),
             'productsCount' => $this->when(
                 CheckPick::resource($pick, 'productsCount', $invertPick),
-                $this->products_count
+                CatalogHelper::getProductsCount($this->id)
             ),
             'seoTitle' => $this->when(
                 CheckPick::resource($pick, 'seoTitle', $invertPick),

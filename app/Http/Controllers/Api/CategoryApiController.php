@@ -8,6 +8,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Category\CategoryCategoryResource;
 use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Category\FilterLinksCategoryResource;
+use App\Http\Resources\Category\SubCategoryCategoryCollection;
+use App\Http\Resources\Category\SubCategoryCategoryResource;
 use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Models\Category;
@@ -80,42 +82,28 @@ class CategoryApiController extends Controller
         return CategoryResource::collection($query->get());
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function filter($attribute_id, $value_id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Category $category)
-    {
-        //
-    }
-
 
     /**
      * Дочерние категории (первые потомки)
      */
-    public function children($id, $pick = false, $additional = false): AnonymousResourceCollection
+    public function getSubCategories(Request $request)
     {
-        $query = Category::query()
-            ->where('parent_id', $id);
+        $query = $request->input('query', false);
+        $additional = $request->input('additional', false);
+        $parentId = $query['id'] ?? false;
 
-        $invertPick = $additional['invertPick'] ?? false;
+        $parent = Category::where('id', $parentId)->with('descendants')->first();
 
-        $pick = $pick['pick'] ?? false;
+        if (isset($additional['limit'])) {
+            $perPage = $additional['limit'];
+            $currentPage = $additional['page'] ?? 1;
 
-        $properties = CheckPick::category($query, $pick, $invertPick);
-
-        if (!empty($properties)) {
-            return CategoryResource::collection($query->get()->makeHidden($properties));
+            return new SubCategoryCategoryCollection(
+                $parent->children()->withCount('products')->paginate(perPage: $perPage, page: $currentPage)
+            );
         }
 
-        return CategoryResource::collection($query->get());
+        return SubCategoryCategoryResource::collection($parent->children()->withCount('products')->get());
     }
 
 
@@ -146,7 +134,7 @@ class CategoryApiController extends Controller
             if (!$pick) {
                 $categoryQuery = $categoryQuery->with('images')->withCount('products');
 
-                $children = $categoryQuery->first()->descendants()->withCount('products')->with('images')->get();
+                $children = $categoryQuery->first()->descendants()->select('id', 'parent_id')->withCount('products')->get();
 
                 $productsQuery = $categoryQuery->first()->products()->with('images');
 
@@ -172,7 +160,7 @@ class CategoryApiController extends Controller
 
                     $response = CategoryResource::collection($categoryQuery->get())
                         ->additional([
-                            'subCategories' => CategoryCategoryResource::collection($children),
+//                            'subCategories' => CategoryCategoryResource::collection($children),
                             'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage)),
                             'filters' => (CheckPick::resource($pick, 'filters', $invertPick))
                                 ? CatalogHelper::getCategoryFilters(CategoryProductResource::collection($productsQuery->get()))
@@ -182,7 +170,7 @@ class CategoryApiController extends Controller
                 } else {
                     $response = CategoryResource::collection($categoryQuery->get())
                         ->additional([
-                            'subCategories' => CategoryCategoryResource::collection($children),
+//                            'subCategories' => CategoryCategoryResource::collection($children),
                             'products' => CategoryProductResource::collection($productsQuery->get()),
                             'filters' => (CheckPick::resource($pick, 'filters', $invertPick))
                                 ? CatalogHelper::getCategoryFilters(CategoryProductResource::collection($productsQuery->get()))
@@ -197,7 +185,7 @@ class CategoryApiController extends Controller
 
                 if (!$invertPick) {
                     if (!isset($pick['subCategories']) or $pick['subCategories'] !== false) {
-                        $children = $categoryQuery->first()->descendants()->withCount('products')->with('images')->get();
+                        $children = $categoryQuery->first()->descendants()->withCount('products')->get();
 
                         if (!isset($pick['products']) or $pick['products'] !== false) {
                             $productsQuery = $categoryQuery->first()->products()->with('images');
@@ -215,7 +203,7 @@ class CategoryApiController extends Controller
                             }
                         }
 
-                        $subCategories = CategoryCategoryResource::collection($children);
+//                        $subCategories = CategoryCategoryResource::collection($children);
 
                     } else {
                         if (!isset($pick['products']) or $pick['products'] !== false) {
@@ -243,7 +231,7 @@ class CategoryApiController extends Controller
                             }
                         }
 
-                        $subCategories = CategoryCategoryResource::collection($children);
+//                        $subCategories = CategoryCategoryResource::collection($children);
                     } else {
                         if (isset($pick['products'])) {
                             $categoryQuery = $categoryQuery->with('products');
@@ -278,7 +266,7 @@ class CategoryApiController extends Controller
                         ]);
                     } else {
                         $response = CategoryResource::collection($categoryQuery->get())->additional([
-                            'subCategories' => ($subCategories) ?? [],
+//                            'subCategories' => ($subCategories) ?? [],
                             'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage)),
                             'filters' => (CheckPick::resource($pick, 'filters', $invertPick))
                                 ? CatalogHelper::getCategoryFilters(CategoryProductResource::collection($productsQuery->get()))
@@ -287,7 +275,7 @@ class CategoryApiController extends Controller
                     }
                 } else {
                     $response = CategoryResource::collection($categoryQuery->get())->additional([
-                        'subCategories' => ($subCategories) ?? [],
+//                        'subCategories' => ($subCategories) ?? [],
                         'products' => ($productsQuery)
                             ? CategoryProductResource::collection($productsQuery->get())
                             : [],

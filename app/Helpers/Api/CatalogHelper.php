@@ -304,4 +304,20 @@ class CatalogHelper
 
         return $attribute?->attributeValue->value;
     }
+
+
+    public static function getProductsCount($categoryId)
+    {
+        $category = Category::withCount('products')->find($categoryId);
+
+        $productsCount = $category->products_count;
+
+        $descendants = $category->descendants()->withCount('products')->get();
+
+        foreach ($descendants as $category) {
+            $productsCount += $category->products_count;
+        }
+
+        return $productsCount;
+    }
 }
