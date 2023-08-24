@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\User\OrderListResource;
 use App\Models\Cart;
 use App\Models\DeliveryMethod;
 use App\Models\Order;
@@ -16,9 +17,32 @@ class OrderApiController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $query = $request->input('query', false);
+        $userId = $query['userId'] ?? false;
+
+        if (!$query) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'query is empty'
+            ]);
+        }
+
+        if ($userId) {
+            $orders = Order::where('user_id', $userId)
+                ->with('user', 'status')
+                ->withCount('carts')
+                ->get();
+
+            return OrderListResource::collection($orders);
+
+        }
+
+        return response()->json([
+            'ok' => false,
+            'error' => 'userId is empty'
+        ]);
     }
 
 
@@ -115,13 +139,6 @@ class OrderApiController extends Controller
         }
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Order $order)
-    {
-        //
-    }
 
     /**
      * Update the specified resource in storage.
@@ -155,13 +172,5 @@ class OrderApiController extends Controller
         $order->save();
 
         return collect($order);
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Order $order)
-    {
-        //
     }
 }
