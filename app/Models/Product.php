@@ -58,6 +58,12 @@ use Laravel\Scout\Searchable;
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereSeoTitle($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereSeoUrl($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereUpdatedAt($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductAttribute> $activeAttributes
+ * @property-read int|null $active_attributes_count
+ * @property-read \App\Models\ProductAttribute|null $isSale
+ * @property-read \App\Models\ProductsPrice|null $salePrice
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductWarehouse> $warehouses
+ * @property-read int|null $warehouses_count
  * @mixin \Eloquent
  */
 
@@ -220,5 +226,24 @@ class Product extends Model
     public function favoriteForUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_favorite_products');
+    }
+
+
+    public function warehouses(): HasMany
+    {
+        return $this->hasMany(ProductWarehouse::class);
+    }
+
+
+    public function delete(): ?bool
+    {
+        $this->images()->delete();
+        $this->attributes()->delete();
+        $this->categories_id()->delete();
+        $this->discountPrices()->delete();
+        $this->optPrice()->delete();
+        $this->salePrice()->delete();
+
+        return parent::delete();
     }
 }

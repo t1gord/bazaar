@@ -7,6 +7,7 @@ use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductAttribute;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 
 class CatalogHelper
@@ -131,9 +132,11 @@ class CatalogHelper
         $colors = [];
         foreach ($products as $product) {
             if ($product->id !== $thisProductId) {
-                $colorAttr = $product->attributes()->where('attribute_id', 3)->first();
+                $colorAttr = $product->attributes()
+                    ->where('attribute_id', Attribute::where('mysklad_uuid', '21c6dfb4-81f0-11ed-0a80-04de0010c6ac')->pluck('id'))
+                    ->first();
 
-                $color = ($colorAttr) ? $colorAttr->attributeValue->value : false;
+                $color = ($colorAttr) ? $colorAttr->attributeValue->value : null;
 
                 if ($color) {
                     $colors[] = [
@@ -277,6 +280,19 @@ class CatalogHelper
                 ->first()
         )->quantity) ?? 0;
     }
+
+
+    public static function countProductInStock(Product $product)
+    {
+        $quantity = 0;
+
+        foreach ($product->warehouses as $warehouse) {
+            $quantity += $warehouse->quantity;
+        }
+
+        return $quantity;
+    }
+
 
     public static function getProductArticle($productId)
     {

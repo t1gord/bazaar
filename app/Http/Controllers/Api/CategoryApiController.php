@@ -107,7 +107,7 @@ class CategoryApiController extends Controller
     }
 
 
-    public function getCategories(Request $request): JsonResponse|AnonymousResourceCollection
+    public function getCategories(Request $request)
     {
         $query = $request->input('query', false);
         $pick = $request->input('pick', false);

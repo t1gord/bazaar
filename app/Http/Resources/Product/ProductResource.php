@@ -62,7 +62,7 @@ class ProductResource extends JsonResource
             ),
             'inStock' => $this->when(
                 CheckPick::resource($pick, 'inStock', $invertPick),
-                true
+                CatalogHelper::countProductInStock($this->resource)
             ),
             'isFavorite' => $this->when(
                 CheckPick::resource($pick, 'isFavorite', $invertPick),
@@ -158,7 +158,7 @@ class ProductResource extends JsonResource
             'images' => MediaResource::collection($this->whenLoaded('images')),
             'breadcrumbs' => $this->when(
                 CheckPick::resource($pick, 'breadcrumbs', $invertPick),
-                CatalogHelper::breadcrumbs($this->categories->first()->id, product: true)
+                CatalogHelper::breadcrumbs(optional($this->categories->first())->id, product: true)
             )
         ];
 

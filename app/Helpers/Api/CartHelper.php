@@ -60,26 +60,37 @@ class CartHelper
 
     public static function add($cartId, $productId, $quantity, $userId)
     {
-        $cart = new Cart;
-        $cart->product_id = $productId;
-        $cart->quantity = $quantity;
-        $cart->user_id = $userId;
-
-        $cart->save();
-
-        $cart = Cart::find($cart->id);
-
-        if (!$cartId)
-            $cartId = self::getCartId($userId);
-
         if (!$cartId) {
-            $cart->cart_id = $cart->id;
+            return Cart::updateOrCreate(
+                ['user_id' => $userId, 'ordered' => false, 'product_id' => $productId],
+                ['quantity' => $quantity]
+            );
         } else {
-            $cart->cart_id = $cartId;
+            return Cart::updateOrCreate(
+                ['cart_id' => $cartId, 'user_id' => $userId, 'ordered' => false, 'product_id' => $productId],
+                ['quantity' => $quantity]
+            );
         }
 
-        $cart->save();
+//        $cart->product_id = $productId;
+//        $cart->quantity = $quantity;
+//        $cart->user_id = $userId;
+//
+//        $cart->save();
 
-        return $cart;
+//        $cart = Cart::find($cart->id);
+//
+//        if (!$cartId)
+//            $cartId = self::getCartId($userId);
+//
+//        if (!$cartId) {
+//            $cart->cart_id = $cart->id;
+//        } else {
+//            $cart->cart_id = $cartId;
+//        }
+//
+//        $cart->save();
+//
+//        return $cart;
     }
 }

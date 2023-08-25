@@ -26,7 +26,7 @@ class CartProductResource extends JsonResource
             'id' => $this->id,
             'code' => $this->seo_url,
             'title' => $this->name,
-            'inStock' => true,
+            'inStock' => CatalogHelper::countProductInStock($this->resource),
             'isFavorite' => ($userId and $this->favoriteForUsers()->pluck('id')->contains($userId)),
             'article' => CatalogHelper::getProductArticle($this->id),
             'measure' => CatalogHelper::getProductMeasure($this->id),
@@ -35,7 +35,7 @@ class CartProductResource extends JsonResource
             'salePrice' => optional($this->salePrice)->discount,
             'valueType' => '₽',
             'images' => MediaResource::collection($this->images),
-            'breadcrumbs' => CatalogHelper::breadcrumbs($this->categories->first()->id, product: true)
+            'breadcrumbs' => CatalogHelper::breadcrumbs(optional($this->categories->first())->id, product: true)
         ];
     }
 }

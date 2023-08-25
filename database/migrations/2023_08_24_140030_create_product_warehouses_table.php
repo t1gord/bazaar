@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->integer('product_id');
             $table->integer('warehouse_id');
-            $table->integer('quantity');
+            $table->float('quantity');
         });
     }
 

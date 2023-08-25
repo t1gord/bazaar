@@ -30,7 +30,7 @@ class CartApiController extends Controller
             $userId = $query['userId'] ?? false;
 
 
-            /** START: Перенос товаров из корзины сессии в базу при регистрации */
+            /** START: Перенос товаров из корзины сессии в базу при авторизации */
             if ($cookieCart) {
                 if (!$userId){
                     return response()->json([
