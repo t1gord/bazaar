@@ -18,7 +18,7 @@ class ProductUrlsResource extends JsonResource
         return [
             'id' => $this->id,
             'code' => $this->seo_url,
-            'breadcrumbs' => CatalogHelper::breadcrumbs(optional($this->categories->first())->id, product: true)
+            'breadcrumbs' => CatalogHelper::breadcrumbs(optional($this->categories()->first())->id, product: true)
         ];
     }
 }

@@ -62,7 +62,7 @@ class ProductResource extends Resource
                         ])
                         ->hideOnIndex()
                         ->nullable(),
-                    SwitchBoolean::make('Распродажа', 'isSale', fn($item) => optional(AttributeValue::where('id',$item->isSale->value_id)->first())->value)
+                    SwitchBoolean::make('Распродажа', 'isSale', fn($item) => optional(AttributeValue::where('id', optional($item->isSale)->value_id)->first())->value)
                         ->onValue('Да')
                         ->hideOnIndex()
                         ->nullable(),

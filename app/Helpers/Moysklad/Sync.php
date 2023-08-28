@@ -11,6 +11,8 @@ use App\Models\ProductsCategory;
 use App\Models\Product;
 use App\Models\ProductsMedia;
 use App\Models\Media;
+use App\Models\ProductWarehouse;
+use App\Models\Warehouse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use mysql_xdevapi\Exception;
@@ -139,6 +141,23 @@ class Sync
     }
 
 
+    public static function getWarehouses($ms): void
+    {
+        $result = $ms->query()
+            ->entity()
+            ->method('store')
+            ->get();
+
+        foreach ($result->rows as $store) {
+            Warehouse::updateOrCreate(
+                ['mysklad_uuid' => $store->id],
+                ['name' => $store->name, 'address' => $store->address]
+            );
+
+        }
+    }
+
+
     public static function products($offset = 0, $limit = 1000)
     {
         $ms = new \Evgeek\Moysklad\MoySklad(
@@ -146,6 +165,10 @@ class Sync
             formatter: new \Evgeek\Moysklad\Formatters\StdClassFormat(),
             requestSenderFactory: new \Evgeek\Moysklad\Http\GuzzleSenderFactory(retries: 3, exceptionTruncateAt: 4000)
         );
+
+        //склады
+//        self::getWarehouses($ms); // TODO::уточнить, нужно ли выгружать остатки по складам, если нет, то удалить этот метод
+
 
         $result = $ms->query()
             ->entity()
@@ -159,17 +182,6 @@ class Sync
             ->offset($offset)
             ->expand(['images'])
             ->get();
-
-
-        /**
-         * Получение единицы измерения:
-         *
-         * $uom = $ms->query()
-         * ->entity()
-         * ->method('uom')
-         * ->byId('061721df-9197-49a5-b637-7f5b4d3be969')
-         * ->get();
-         */
 
         foreach ($result->rows as $product) {
             // добавляем mysklad_uuid, name и seo_url в массив $upsert для обновления/создания
@@ -207,6 +219,9 @@ class Sync
 
             // получаем модель товара
             $productModel = Product::where('mysklad_uuid', $product->id)->first();
+
+            // Получаем или обновляем остаток товара
+            self::setProductStock($productModel->id, 1, $product->stock);
 
 
             // получаем оптовую цену в массив $optPriceData
@@ -389,6 +404,15 @@ class Sync
 
             $discountPrice->update($data);
         }
+    }
+
+
+    public static function setProductStock($productId, $warehouseId, $quantity): void
+    {
+        ProductWarehouse::updateOrCreate(
+            ['product_id' => $productId, 'warehouse_id' => $warehouseId],
+            ['quantity' => $quantity]
+        );
     }
 
 

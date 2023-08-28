@@ -60,7 +60,6 @@ class Order extends Model
         return $this->HasMany(Cart::class, 'cart_id', 'cart_id');
     }
 
-
     public function user(): BelongsTo
     {
         return $this->BelongsTo(User::class);

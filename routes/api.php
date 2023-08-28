@@ -64,6 +64,7 @@ Route::post('user/favoriteProducts', [UserApiController::class, 'getFavoriteProd
     Route::patch('user/deliveryMethod', [DeliveryMethodApiController::class, 'update']);
     Route::post('user/deleteDeliveryMethod', [DeliveryMethodApiController::class, 'destroy']);
 
+    Route::post('user/orders', [OrderApiController::class, 'index']); // get Orders by userId
     Route::post('order', [OrderApiController::class, 'show']); // get Order by id
     Route::put('order', [OrderApiController::class, 'store']); // add new Order from Carts
     Route::patch('order', [OrderApiController::class, 'update']); // update Order by id

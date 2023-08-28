@@ -4,6 +4,7 @@ namespace App\Http\Resources\Product;
 
 use App\Helpers\Api\CatalogHelper;
 use App\Http\Resources\MediaResource;
+use Config;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -24,7 +25,7 @@ class SearchProductResource extends JsonResource
             'basePrice' => $this->base_price,
             'prices' => $this->volume_discount_prices,
             'salePrice' => optional($this->salePrice)->discount,
-            'valueType' => '₽',
+            'currency' => Config::get('constants.currency'),
             'images' => MediaResource::collection($this->images)
         ];
     }
