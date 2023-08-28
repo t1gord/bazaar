@@ -9,6 +9,7 @@ use App\Http\Resources\MediaResource;
 use App\Models\Attribute;
 use App\Models\Delivery;
 use App\Models\ProductAttribute;
+use Config;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Helpers\Api\CheckPick;
@@ -139,9 +140,9 @@ class ProductResource extends JsonResource
                 CheckPick::resource($pick, 'salePrice', $invertPick),
                 optional($this->salePrice)->discount
             ),
-            'valueType' => $this->when(
-                CheckPick::resource($pick, 'valueType', $invertPick),
-                '₽'
+            'currency' => $this->when(
+                CheckPick::resource($pick, 'currency', $invertPick),
+                Config::get('constants.currency')
             ),
             'seoTitle' => $this->when(
                 CheckPick::resource($pick, 'seoTitle', $invertPick),

@@ -282,7 +282,7 @@ class CatalogHelper
     }
 
 
-    public static function countProductInStock(Product $product)
+    public static function countProductInStock($product)
     {
         $quantity = 0;
 

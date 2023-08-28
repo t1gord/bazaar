@@ -167,7 +167,7 @@ class Sync
         );
 
         //склады
-        self::getWarehouses($ms);
+//        self::getWarehouses($ms); // TODO::уточнить, нужно ли выгружать остатки по складам, если нет, то удалить этот метод
 
 
         $result = $ms->query()
@@ -221,13 +221,8 @@ class Sync
             $productModel = Product::where('mysklad_uuid', $product->id)->first();
 
             // Получаем или обновляем остаток товара
+            self::setProductStock($productModel->id, 1, $product->stock);
 
-            ProductWarehouse::updateOrCreate([
-                ['product_id' => $productModel->id, 'warehouse_id' => 1],
-                ['quantity' => $product->stock]
-            ]);
-
-            dd($product->stock);
 
             // получаем оптовую цену в массив $optPriceData
             $optPriceData = [];
@@ -409,6 +404,15 @@ class Sync
 
             $discountPrice->update($data);
         }
+    }
+
+
+    public static function setProductStock($productId, $warehouseId, $quantity): void
+    {
+        ProductWarehouse::updateOrCreate(
+            ['product_id' => $productId, 'warehouse_id' => $warehouseId],
+            ['quantity' => $quantity]
+        );
     }
 
 

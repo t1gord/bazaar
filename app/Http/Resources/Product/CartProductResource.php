@@ -7,6 +7,7 @@ use App\Helpers\Api\CheckPick;
 use App\Http\Resources\MediaResource;
 use App\Models\Attribute;
 use App\Models\ProductAttribute;
+use Config;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -33,7 +34,7 @@ class CartProductResource extends JsonResource
             'basePrice' => $this->base_price,
             'prices' => $this->volume_discount_prices,
             'salePrice' => optional($this->salePrice)->discount,
-            'valueType' => '₽',
+            'currency' => Config::get('constants.currency'),
             'images' => MediaResource::collection($this->images),
             'breadcrumbs' => CatalogHelper::breadcrumbs(optional($this->categories->first())->id, product: true)
         ];

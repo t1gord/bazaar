@@ -188,5 +188,4 @@ return [
         // 'Example' => App\Facades\Example::class,
         'MoyskladSync' => App\Helpers\Moysklad\Sync::class,
     ])->toArray(),
-
 ];
