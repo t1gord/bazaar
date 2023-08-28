@@ -409,6 +409,10 @@ class Sync
 
     public static function setProductStock($productId, $warehouseId, $quantity): void
     {
+        // если $quantity - отрицательное, записывать 0
+        if ($quantity != abs($quantity))
+            $quantity = 0;
+
         ProductWarehouse::updateOrCreate(
             ['product_id' => $productId, 'warehouse_id' => $warehouseId],
             ['quantity' => $quantity]

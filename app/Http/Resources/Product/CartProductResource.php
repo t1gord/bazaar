@@ -3,10 +3,7 @@
 namespace App\Http\Resources\Product;
 
 use App\Helpers\Api\CatalogHelper;
-use App\Helpers\Api\CheckPick;
 use App\Http\Resources\MediaResource;
-use App\Models\Attribute;
-use App\Models\ProductAttribute;
 use Config;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

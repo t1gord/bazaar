@@ -4,6 +4,7 @@ namespace App\Helpers\Api;
 
 use App\Http\Resources\Cart\CartResource;
 use App\Models\Cart;
+use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 
 class CartHelper
@@ -13,16 +14,16 @@ class CartHelper
         $cartQuery = Cart::query();
 
         if ($userId or $cartId) {
-            if ($userId)
+            if ($userId) {
                 $cartQuery = $cartQuery->where('user_id', $userId);
-
-            if ($cartId)
+            } else {
                 $cartQuery = $cartQuery->where('cart_id', $cartId);
+            }
         } else {
             return response()->json('userId and cartId is null');
         }
 
-        if($clear) {
+        if ($clear) {
             return $cartQuery->where('ordered', false)->pluck('id')->toArray();
         }
 
@@ -36,7 +37,7 @@ class CartHelper
             ]);
         }
 
-        return response()->json(null);
+        return response()->json(['data' => null]);
     }
 
 
@@ -49,9 +50,10 @@ class CartHelper
     }
 
 
-    public static function getCartId($userId) {
+    public static function getCartId($userId)
+    {
         $cart = Cart::where('user_id', $userId)->where('ordered', false)->first();
-        if($cart !== null)
+        if ($cart !== null)
             return $cart->cart_id;
 
         return false;
@@ -60,37 +62,40 @@ class CartHelper
 
     public static function add($cartId, $productId, $quantity, $userId)
     {
+        if (!$cartId)
+            $cartId = self::getCartId($userId);
+
         if (!$cartId) {
-            return Cart::updateOrCreate(
+            $quantity = self::checkAvailableQuantity(0, $quantity, $productId);
+
+            $cart =  Cart::updateOrCreate(
                 ['user_id' => $userId, 'ordered' => false, 'product_id' => $productId],
                 ['quantity' => $quantity]
             );
+
+            if (!$cart->cart_id) {
+                $cart->cart_id = $cart->id;
+                $cart->save();
+            }
+
+            return $cart;
         } else {
+            $quantity = self::checkAvailableQuantity(Cart::find($cartId)->quantity, $quantity, $productId);
+
             return Cart::updateOrCreate(
                 ['cart_id' => $cartId, 'user_id' => $userId, 'ordered' => false, 'product_id' => $productId],
                 ['quantity' => $quantity]
             );
         }
+    }
 
-//        $cart->product_id = $productId;
-//        $cart->quantity = $quantity;
-//        $cart->user_id = $userId;
-//
-//        $cart->save();
 
-//        $cart = Cart::find($cart->id);
-//
-//        if (!$cartId)
-//            $cartId = self::getCartId($userId);
-//
-//        if (!$cartId) {
-//            $cart->cart_id = $cart->id;
-//        } else {
-//            $cart->cart_id = $cartId;
-//        }
-//
-//        $cart->save();
-//
-//        return $cart;
+    public static function checkAvailableQuantity($cartQuantity, $quantity, $productId)
+    {
+        if (($cartQuantity + $quantity) > CatalogHelper::countProductInStock(Product::find($productId))) {
+            return $quantity;
+        } else {
+            return $cartQuantity + $quantity;
+        }
     }
 }

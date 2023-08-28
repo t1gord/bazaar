@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Api\CatalogHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Cart\CartResource;
 use App\Models\Cart;
@@ -32,7 +33,7 @@ class CartApiController extends Controller
 
             /** START: Перенос товаров из корзины сессии в базу при авторизации */
             if ($cookieCart) {
-                if (!$userId){
+                if (!$userId) {
                     return response()->json([
                         'ok' => false,
                         'data' => ['error' => 'userId is null']
@@ -75,45 +76,37 @@ class CartApiController extends Controller
                     'data' => ['error' => 'userId / productId is null']
                 ]);
             } else {
-                if ($quantity === false){
+                if ($quantity === false) {
                     return response()->json([
                         'ok' => false,
                         'data' => ['error' => 'quantity not set']
                     ]);
                 }
 
-                if ($quantity != abs($quantity)){
+                if ($quantity != abs($quantity)) {
                     return response()->json([
                         'ok' => false,
                         'data' => ['error' => 'quantity must be a positive number']
                     ]);
                 }
 
-                $cart = CartHelper::recordExists(
-                    $productId,
-                    $userId
-                );
-
-                if ($cart !== null) {
-                    $cart->quantity += $quantity;
-                    $cart->save();
-                } else {
-                    if (!Product::find($productId)){
-                        return response()->json([
-                            'ok' => false,
-                            'data' => ['error' => 'this product does not exist']
-                        ]);
-                    }
-
-                    CartHelper::add(
-                        cartId: $cartId,
-                        productId: $productId,
-                        quantity: $quantity,
-                        userId: $userId
-                    );
+                if (!Product::find($productId)) {
+                    return response()->json([
+                        'ok' => false,
+                        'data' => ['error' => 'this product does not exist']
+                    ]);
                 }
 
-                return CartHelper::getCard($userId, $cartId);
+
+                $cart = CartHelper::add(
+                    cartId: $cartId,
+                    productId: $productId,
+                    quantity: $quantity,
+                    userId: $userId
+                );
+
+
+                return CartHelper::getCard($userId, $cart->cart_id);
             }
         }
     }
@@ -162,17 +155,24 @@ class CartApiController extends Controller
                     'data' => ['error' => 'productId / userId is null']
                 ]);
             } else {
-                if ($quantity === false){
+                if ($quantity === false) {
                     return response()->json([
                         'ok' => false,
                         'data' => ['error' => 'quantity not set']
                     ]);
                 }
 
-                if ($quantity != abs($quantity)){
+                if ($quantity != abs($quantity)) {
                     return response()->json([
                         'ok' => false,
                         'data' => ['error' => 'quantity must be a positive number or zero']
+                    ]);
+                }
+
+                if ($quantity > CatalogHelper::countProductInStock(Product::find($productId))) {
+                    return response()->json([
+                        'ok' => false,
+                        'data' => ['error' => 'quantity more than available in stock']
                     ]);
                 }
 
@@ -185,7 +185,7 @@ class CartApiController extends Controller
                     if ($quantity == 0) {
                         $cart->delete();
 
-                        return CartHelper::getCard($userId, $cartId);
+                        return CartHelper::getCard($userId, $cart->cart_id);
                     }
 
                     $cart->quantity = $quantity;
@@ -207,7 +207,7 @@ class CartApiController extends Controller
     {
         $query = $request->input('query');
 
-        if (!$query){
+        if (!$query) {
             return response()->json([
                 'ok' => false,
                 'data' => ['error' => 'query is empty']
@@ -217,7 +217,7 @@ class CartApiController extends Controller
 
         $userId = $query['userId'] ?? false;
 
-        if (!$userId){
+        if (!$userId) {
             return response()->json([
                 'ok' => false,
                 'data' => ['error' => 'userId is null']

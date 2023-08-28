@@ -30,11 +30,11 @@ class MyskladController extends Controller
 
     public function getCategories()
     {
-//        $categories = Sync::products(3000, 500);
-        $categories = Sync::products(100, 10);
+        $categories = Sync::products(3500, 500);
+//        $categories = Sync::products(100, 10);
 
-//        return response()->json(true);
-        return response()->json($categories);
+        return response()->json(true);
+//        return response()->json($categories);
 
     }
 }
