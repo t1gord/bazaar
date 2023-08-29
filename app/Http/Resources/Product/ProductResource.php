@@ -65,10 +65,10 @@ class ProductResource extends JsonResource
                 CheckPick::resource($pick, 'isFavorite', $invertPick),
                 fn() => $userId and $this->favoriteForUsers()->pluck('id')->contains($userId)
             ),
-            'inStock' => $this->when(
-                CheckPick::resource($pick, 'inStock', $invertPick),
-                CatalogHelper::countProductInStock($this->resource)
-            ),
+//            'inStock' => $this->when(
+//                CheckPick::resource($pick, 'inStock', $invertPick),
+//                CatalogHelper::countProductInStock($this->resource)
+//            ),
             'cartCount' => $this->when(
                 CheckPick::resource($pick, 'cartCount', $invertPick),
                 CatalogHelper::countProductInCart($this->id, $userId)

@@ -24,7 +24,7 @@ class CartProductResource extends JsonResource
             'id' => $this->id,
             'code' => $this->seo_url,
             'title' => $this->name,
-            'inStock' => CatalogHelper::countProductInStock($this->resource),
+//            'inStock' => CatalogHelper::countProductInStock($this->resource),
             'isFavorite' => ($userId and $this->favoriteForUsers()->pluck('id')->contains($userId)),
             'article' => CatalogHelper::getProductArticle($this->id),
             'measure' => CatalogHelper::getProductMeasure($this->id),

@@ -6,12 +6,9 @@ use App\Helpers\Moysklad\Sync;
 use App\Http\Controllers\Controller;
 use App\Jobs\SyncCategories;
 use App\Jobs\SyncProducts;
-use App\Models\Category;
-use App\Models\Product;
-use Evgeek\Moysklad\MoySklad;
 use Illuminate\Http\Request;
-use MongoDB\Driver\Exception\ExecutionTimeoutException;
-use mysql_xdevapi\Exception;
+use Illuminate\Support\Facades\Log;
+use Exception;
 
 class MyskladController extends Controller
 {
@@ -30,7 +27,21 @@ class MyskladController extends Controller
 
     public function getCategories()
     {
-        $categories = Sync::products(3500, 500);
+//        ini_set('max_execution_time', 6000);
+//
+//        try {
+//            for ($i = 1; $i < 36; $i++) {
+//                $offset = ($i-1) * 100;
+//                Sync::products($offset, 100);
+//                file_put_contents($_SERVER['DOCUMENT_ROOT'] . '/mmyskladsynchlog.txt', $i . "\n", FILE_APPEND);
+//                sleep(1);
+//            }
+//        } catch (Exception $e) {
+//            Log::error($e->getTraceAsString());
+//            return $e->getTraceAsString();
+//        }
+
+        $categories = Sync::products(300, 100);
 //        $categories = Sync::products(100, 10);
 
         return response()->json(true);

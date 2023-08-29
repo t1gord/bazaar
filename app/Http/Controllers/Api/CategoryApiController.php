@@ -91,8 +91,26 @@ class CategoryApiController extends Controller
         $query = $request->input('query', false);
         $additional = $request->input('additional', false);
         $parentId = $query['id'] ?? false;
+        $chainUrl = $query['chainUrl'] ?? false;
+
+        if(!$parentId and !$chainUrl) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'id or/and chainUrl is empty'
+            ]);
+        }
+
+        if (!$parentId and $chainUrl) {
+            $parentId = CatalogHelper::getCategoryIdByUrl($chainUrl);
+        }
 
         $parent = Category::where('id', $parentId)->with('descendants')->first();
+
+        if (!$parent) {
+            return response()->json([
+                'data' => []
+            ]);
+        }
 
         if (isset($additional['limit'])) {
             $perPage = $additional['limit'];

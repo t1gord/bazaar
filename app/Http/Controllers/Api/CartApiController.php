@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Helpers\Api\CatalogHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Cart\CartResource;
 use App\Models\Cart;
@@ -169,12 +168,12 @@ class CartApiController extends Controller
                     ]);
                 }
 
-                if ($quantity > CatalogHelper::countProductInStock(Product::find($productId))) {
-                    return response()->json([
-                        'ok' => false,
-                        'data' => ['error' => 'quantity more than available in stock']
-                    ]);
-                }
+//                if ($quantity > CatalogHelper::countProductInStock(Product::find($productId))) {
+//                    return response()->json([
+//                        'ok' => false,
+//                        'data' => ['error' => 'quantity more than available in stock']
+//                    ]);
+//                }
 
                 $cart = CartHelper::recordExists(
                     $productId,

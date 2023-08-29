@@ -66,7 +66,7 @@ class CartHelper
             $cartId = self::getCartId($userId);
 
         if (!$cartId) {
-            $quantity = self::checkAvailableQuantity(0, $quantity, $productId);
+//            $quantity = self::checkAvailableQuantity(0, $quantity, $productId);
 
             $cart =  Cart::updateOrCreate(
                 ['user_id' => $userId, 'ordered' => false, 'product_id' => $productId],
@@ -80,7 +80,7 @@ class CartHelper
 
             return $cart;
         } else {
-            $quantity = self::checkAvailableQuantity(Cart::find($cartId)->quantity, $quantity, $productId);
+//            $quantity = self::checkAvailableQuantity(Cart::find($cartId)->quantity, $quantity, $productId);
 
             return Cart::updateOrCreate(
                 ['cart_id' => $cartId, 'user_id' => $userId, 'ordered' => false, 'product_id' => $productId],

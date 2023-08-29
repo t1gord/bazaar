@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\CartApiController;
 use App\Http\Controllers\Api\CdekApiController;
+use App\Http\Controllers\Api\CityApiController;
 use App\Http\Controllers\Api\DeliveryMethodApiController;
 use App\Http\Controllers\Api\MainPageApiController;
 use App\Http\Controllers\Api\OrderApiController;
@@ -76,3 +77,5 @@ Route::post('changeCart', [CartApiController::class, 'change']); // update item 
 Route::post('clearCart', [CartApiController::class, 'clear']); // update item (quantity) into cart
 
 Route::post('search', [SearchApiController::class, 'search']);
+
+Route::post('getCities', [CityApiController::class, 'getCities']);
