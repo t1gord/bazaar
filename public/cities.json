@@ -1,0 +1,487 @@
+[
+    {
+        "name": "Адлер",
+        "address": "https://adler.bazaar-tex.ru",
+        "contact_address": "Адлер, Жемчужная улица, 37"
+    },
+    {
+        "name": "Арзамас",
+        "address": "https://arzamas.bazaar-tex.ru",
+        "contact_address": "Арзамас, улица Калинина, 25"
+    },
+    {
+        "name": "Армавир",
+        "address": "https://armavir.bazaar-tex.ru",
+        "contact_address": "Армавир, улица Карла Маркса, 3-5"
+    },
+    {
+        "name": "Архангельск",
+        "address": "https://arkhangelsk.bazaar-tex.ru",
+        "contact_address": "Архангельск,  проспект Ломоносова, 81"
+    },
+    {
+        "name": "Астрахань",
+        "address": "https://astrakhan.bazaar-tex.ru",
+        "contact_address": "Астрахань, Звездная улица, 11к1"
+    },
+    {
+        "name": "Балаково",
+        "address": "https://balakovo.bazaar-tex.ru",
+        "contact_address": "г. Балаково, Степная 23/2"
+    },
+    {
+        "name": "Балашиха",
+        "address": "https://balashikha.bazaar-tex.ru",
+        "contact_address": "Балашиха, микрорайон Дзержинского, 37"
+    },
+    {
+        "name": "Барнаул",
+        "address": "https://barnaul.bazaar-tex.ru",
+        "contact_address": "Барнаул, Новороссийская улица, 78"
+    },
+    {
+        "name": "Белгород",
+        "address": "https://belgorod.bazaar-tex.ru",
+        "contact_address": "Белгород, Преображенская улица, 161"
+    },
+    {
+        "name": "Бийск",
+        "address": "https://biysk.bazaar-tex.ru",
+        "contact_address": ""
+    },
+    {
+        "name": "Благовещенск",
+        "address": "https://blagoveschensk.bazaar-tex.ru",
+        "contact_address": "Благовещенск, Рабочая улица, 161"
+    },
+    {
+        "name": "Брянск",
+        "address": "https://bryansk.bazaar-tex.ru",
+        "contact_address": "Брянск, улица Красина, 9"
+    },
+    {
+        "name": "Великий Новгород",
+        "address": "https://vnovgorod.bazaar-tex.ru",
+        "contact_address": "Великий Новгород, улица Ломоносова, 18к1"
+    },
+    {
+        "name": "Владивосток",
+        "address": "https://vladivostok.bazaar-tex.ru",
+        "contact_address": "Владивосток, Снеговая улица, 1с11"
+    },
+    {
+        "name": "Владимир",
+        "address": "https://vladimir.bazaar-tex.ru",
+        "contact_address": "Владимир, улица Большие Ременники, 2А"
+    },
+    {
+        "name": "Волгоград",
+        "address": "https://volgograd.bazaar-tex.ru",
+        "contact_address": "Волгоград, улица Скрябина, 1"
+    },
+    {
+        "name": "Волжский",
+        "address": "https://volzhsky.bazaar-tex.ru",
+        "contact_address": "Волжский, Молодёжная улица, 46"
+    },
+    {
+        "name": "Вологда",
+        "address": "https://vologda.bazaar-tex.ru",
+        "contact_address": "Вологда, улица Кирова, 8"
+    },
+    {
+        "name": "Воронеж",
+        "address": "https://voronezh.bazaar-tex.ru",
+        "contact_address": "Воронеж, Гражданский переулок, 28"
+    },
+    {
+        "name": "Грозный",
+        "address": "https://Grozny.bazaar-tex.ru",
+        "contact_address": ""
+    },
+    {
+        "name": "Екатеринбург",
+        "address": "https://ekaterinburg.bazaar-tex.ru",
+        "contact_address": "Екатеринбург, Базовый переулок, 47Л"
+    },
+    {
+        "name": "Иваново",
+        "address": "https://ivanovo.bazaar-tex.ru",
+        "contact_address": "Иваново, 10-я Земледельческая улица, 9"
+    },
+    {
+        "name": "Ижевск",
+        "address": "https://izhevsk.bazaar-tex.ru",
+        "contact_address": "Ижевск, Восточная улица, 2"
+    },
+    {
+        "name": "Иркутск",
+        "address": "https://irkutsk.bazaar-tex.ru",
+        "contact_address": "Иркутск, улица Станиславского, 1/1"
+    },
+    {
+        "name": "Йошкар-Ола",
+        "address": "https://yoshkar_ola.bazaar-tex.ru",
+        "contact_address": ""
+    },
+    {
+        "name": "Казань",
+        "address": "https://kazan.bazaar-tex.ru",
+        "contact_address": "Казань, улица Сурикова, 8"
+    },
+    {
+        "name": "Калининград",
+        "address": "https://kaliningrad.bazaar-tex.ru",
+        "contact_address": "Калининград, улица Зои Космодемьянской, 2"
+    },
+    {
+        "name": "Калуга",
+        "address": "https://kaluga.bazaar-tex.ru",
+        "contact_address": "Калуга,  улица Максима Горького, 4/26"
+    },
+    {
+        "name": "Кемерово",
+        "address": "https://kemerovo.bazaar-tex.ru",
+        "contact_address": "Кемерово, улица Мичурина, 116А"
+    },
+    {
+        "name": "Киров",
+        "address": "https://kirov.bazaar-tex.ru",
+        "contact_address": "Киров, Солнечная улица, 31к1"
+    },
+    {
+        "name": "Коломна",
+        "address": "https://kolomna.bazaar-tex.ru",
+        "contact_address": "Коломна, Пионерская улица, 54"
+    },
+    {
+        "name": "Комсомольск-на-Амуре",
+        "address": "https://komsomolskonamur.bazaar-tex.ru",
+        "contact_address": ""
+    },
+    {
+        "name": "Королёв",
+        "address": "https://korolev.bazaar-tex.ru",
+        "contact_address": "Королёв, улица Горького, 79к8"
+    },
+    {
+        "name": "Кострома",
+        "address": "https://kostroma.bazaar-tex.ru",
+        "contact_address": "Кострома, улица Юных Пионеров, 3"
+    },
+    {
+        "name": "Краснодар",
+        "address": "https://krasnodar.bazaar-tex.ru",
+        "contact_address": "Краснодар, улица Героев-Разведчиков, 22"
+    },
+    {
+        "name": "Красноярск",
+        "address": "https://krasnoyarsk.bazaar-tex.ru",
+        "contact_address": "Красноярск, 2-я Брянская улица, 12"
+    },
+    {
+        "name": "Курган",
+        "address": "https://kurgan.bazaar-tex.ru",
+        "contact_address": "Курган, улица Володарского, 29"
+    },
+    {
+        "name": "Курск",
+        "address": "https://kursk.bazaar-tex.ru",
+        "contact_address": "Курск, улица Овечкина, 3"
+    },
+    {
+        "name": "Липецк",
+        "address": "https://lipetsk.bazaar-tex.ru",
+        "contact_address": "Липецк, проезд Строителей, 16"
+    },
+    {
+        "name": "Люберцы",
+        "address": "https://lyubertsy.bazaar-tex.ru",
+        "contact_address": "Люберцы, Волковская улица, 43"
+    },
+    {
+        "name": "Магнитогорск",
+        "address": "https://magnitogorsk.bazaar-tex.ru",
+        "contact_address": "Магнитогорск, улица Советской Армии, 5"
+    },
+    {
+        "name": "Махачкала",
+        "address": "https://mahachkala.bazaar-tex.ru",
+        "contact_address": "Махачкала, улица Олега Кошевого, 32"
+    },
+    {
+        "name": "Мурманск",
+        "address": "https://murmansk.bazaar-tex.ru",
+        "contact_address": "Мурманск, улица Софьи Перовской, 8"
+    },
+    {
+        "name": "Набережные Челны",
+        "address": "https://nchelni.bazaar-tex.ru",
+        "contact_address": "Набережные Челны, 17-й комплекс, 8"
+    },
+    {
+        "name": "Нефтекамск",
+        "address": "https://neftekamsk.bazaar-tex.ru",
+        "contact_address": "Нефтекамск, улица Нефтяников, 19"
+    },
+    {
+        "name": "Нижневартовск",
+        "address": "https://nvartovsk.bazaar-tex.ru",
+        "contact_address": ""
+    },
+    {
+        "name": "Нижний Новгород",
+        "address": "https://nnovgorod.bazaar-tex.ru",
+        "contact_address": "Нижний Новгород, улица Козицкого, 5 к1"
+    },
+    {
+        "name": "Нижний Тагил",
+        "address": "https://ntagil.bazaar-tex.ru",
+        "contact_address": "Нижний Тагил, улица Карла Маркса, 75"
+    },
+    {
+        "name": "Новокузнецк",
+        "address": "https://novokuznetsk.bazaar-tex.ru",
+        "contact_address": "Новокузнецк, улица Челюскина, 51А"
+    },
+    {
+        "name": "Новороссийск",
+        "address": "https://novorossisk.bazaar-tex.ru",
+        "contact_address": "Новороссийск, Астраханская улица, 14"
+    },
+    {
+        "name": "Новосибирск",
+        "address": "https://novosibirsk.bazaar-tex.ru",
+        "contact_address": "Новосибирск, Валдайская улица, 4"
+    },
+    {
+        "name": "Норильск",
+        "address": "https://norilsk.bazaar-tex.ru",
+        "contact_address": "Норильск, улица Кирова, 13"
+    },
+    {
+        "name": "Омск",
+        "address": "https://omsk.bazaar-tex.ru",
+        "contact_address": "Омск, 9-я Дунайская улица, 27"
+    },
+    {
+        "name": "Орел",
+        "address": "https://orel.bazaar-tex.ru",
+        "contact_address": "Орёл, Черкасская улица, 36"
+    },
+    {
+        "name": "Оренбург",
+        "address": "https://orenburg.bazaar-tex.ru",
+        "contact_address": "Оренбург, улица Шевченко, 255"
+    },
+    {
+        "name": "Пенза",
+        "address": "https://penza.bazaar-tex.ru",
+        "contact_address": "Пенза, улица Свердлова, 79А"
+    },
+    {
+        "name": "Пермь",
+        "address": "https://perm.bazaar-tex.ru",
+        "contact_address": "Пермь, Казахская улица, 106"
+    },
+    {
+        "name": "Петрозаводск",
+        "address": "https://petrozavodsk.bazaar-tex.ru",
+        "contact_address": "Петрозаводск, улица Антикайнена, 21"
+    },
+    {
+        "name": "Подольск",
+        "address": "https://podolsk.bazaar-tex.ru",
+        "contact_address": ""
+    },
+    {
+        "name": "Псков",
+        "address": "https://pskov.bazaar-tex.ru",
+        "contact_address": "Псков, Гражданская улица, 15А"
+    },
+    {
+        "name": "Ростов",
+        "address": "https://rostov-velikiy.bazaar-tex.ru",
+        "contact_address": "Ростов, улица Некрасова, 66К1"
+    },
+    {
+        "name": "Ростов-на-Дону",
+        "address": "https://rostovnadonu.bazaar-tex.ru",
+        "contact_address": "Ростов-на-Дону, 3-я Акварельная улица, 28"
+    },
+    {
+        "name": "Рязань",
+        "address": "https://ryazan.bazaar-tex.ru",
+        "contact_address": "Рязань, улица Островского, 36"
+    },
+    {
+        "name": "Самара",
+        "address": "https://samara.bazaar-tex.ru",
+        "contact_address": "Самара, Гаражная улица, 17"
+    },
+    {
+        "name": "Санкт-Петербург",
+        "address": "https://spb.bazaar-tex.ru",
+        "contact_address": "Санкт-Петербург, Малая Балканская улица, 38"
+    },
+    {
+        "name": "Саранск",
+        "address": "https://saransk.bazaar-tex.ru",
+        "contact_address": "Саранск, Загородная улица, 18"
+    },
+    {
+        "name": "Саратов",
+        "address": "https://saratov.bazaar-tex.ru",
+        "contact_address": "Саратов, Гвардейская улица, 43"
+    },
+    {
+        "name": "Сергиев Посад",
+        "address": "https://sergiyevposad.bazaar-tex.ru",
+        "contact_address": "Сергиев Посад, Валовая улица, 21/5"
+    },
+    {
+        "name": "Симферополь",
+        "address": "https://simferopoly.bazaar-tex.ru",
+        "contact_address": "Симферополь, улица Героев Сталинграда, 5"
+    },
+    {
+        "name": "Смоленск",
+        "address": "https://smolensk.bazaar-tex.ru",
+        "contact_address": "Смоленск, улица 8 Марта, 7"
+    },
+    {
+        "name": "Сочи",
+        "address": "https://sochi.bazaar-tex.ru",
+        "contact_address": "Сочи, улица Пирогова, 24"
+    },
+    {
+        "name": "Ставрополь",
+        "address": "https://stavropol.bazaar-tex.ru",
+        "contact_address": "Ставрополь, улица Тельмана, 238/1"
+    },
+    {
+        "name": "Старый Оскол",
+        "address": "https://staryoskol.bazaar-tex.ru",
+        "contact_address": ""
+    },
+    {
+        "name": "Стерлитамак",
+        "address": "https://sterlitamak.bazaar-tex.ru",
+        "contact_address": ""
+    },
+    {
+        "name": "Сургут",
+        "address": "https://surgut.bazaar-tex.ru",
+        "contact_address": "Сургут, Сибирская улица, 15"
+    },
+    {
+        "name": "Сыктывкар",
+        "address": "https://syktyvkar.bazaar-tex.ru",
+        "contact_address": "Сыктывкар,  улица Чернова, 8"
+    },
+    {
+        "name": "Таганрог",
+        "address": "https://taganrog.bazaar-tex.ru",
+        "contact_address": "Таганрог, Водопроводная улица, 11"
+    },
+    {
+        "name": "Тамбов",
+        "address": "https://tambov.bazaar-tex.ru",
+        "contact_address": "Тамбов, улица Маяковского, 10"
+    },
+    {
+        "name": "Тверь",
+        "address": "https://tver.bazaar-tex.ru",
+        "contact_address": "Тверь, Спортивный переулок, 3"
+    },
+    {
+        "name": "Тольятти",
+        "address": "https://tolyatty.bazaar-tex.ru",
+        "contact_address": "Тольятти, улица Баныкина, 21"
+    },
+    {
+        "name": "Томск",
+        "address": "https://tomsk.bazaar-tex.ru",
+        "contact_address": "Томск,  Алтайская улица, 135"
+    },
+    {
+        "name": "Тула",
+        "address": "https://tula.bazaar-tex.ru",
+        "contact_address": "Тула, Орловская улица, 13"
+    },
+    {
+        "name": "Тюмень",
+        "address": "https://tyumen.bazaar-tex.ru",
+        "contact_address": "Тюмень,  улица Революции, 105"
+    },
+    {
+        "name": "Улан-Удэ",
+        "address": "https://ulanude.bazaar-tex.ru",
+        "contact_address": "Улан-Удэ, Ермаковская улица, 39"
+    },
+    {
+        "name": "Ульяновск",
+        "address": "https://ulyanovsk.bazaar-tex.ru",
+        "contact_address": "Ульяновск,  улица 12 Сентября, 87"
+    },
+    {
+        "name": "Уфа",
+        "address": "https://ufa.bazaar-tex.ru",
+        "contact_address": "Уфа, улица Октябрьской Революции, 23"
+    },
+    {
+        "name": "Хабаровск",
+        "address": "https://khabarovsk.bazaar-tex.ru",
+        "contact_address": "Хабаровск, Засыпной переулок, 14Г"
+    },
+    {
+        "name": "Химки",
+        "address": "https://himki.bazaar-tex.ru",
+        "contact_address": "Химки, Юбилейный проспект, 32"
+    },
+    {
+        "name": "Чебоксары",
+        "address": "https://cheboksary.bazaar-tex.ru",
+        "contact_address": "Чебоксары,  улица Академика А.Н. Крылова, 7"
+    },
+    {
+        "name": "Челябинск",
+        "address": "https://chelyabinsk.bazaar-tex.ru",
+        "contact_address": "Челябинск, улица Дзержинского, 10"
+    },
+    {
+        "name": "Череповец",
+        "address": "https://cherepovets.bazaar-tex.ru",
+        "contact_address": "Череповец, улица Ленина, 108"
+    },
+    {
+        "name": "Чехов",
+        "address": "https://chehov.bazaar-tex.ru",
+        "contact_address": "Чехов, Молодёжная улица, 14"
+    },
+    {
+        "name": "Чита",
+        "address": "https://chita.bazaar-tex.ru",
+        "contact_address": "Чита, улица Богомягкова, 22"
+    },
+    {
+        "name": "Энгельс",
+        "address": "https://engels.bazaar-tex.ru",
+        "contact_address": ""
+    },
+    {
+        "name": "Южно-Сахалинск",
+        "address": "https://yuzhnosakhalinsk.bazaar-tex.ru",
+        "contact_address": "Южно-Сахалинск, Тихоокеанская улица, 32"
+    },
+    {
+        "name": "Якутск",
+        "address": "https://yakutsk.bazaar-tex.ru",
+        "contact_address": "Якутск, Октябрьская улица, 16"
+    },
+    {
+        "name": "Ярославль",
+        "address": "https://yaroslavl.bazaar-tex.ru",
+        "contact_address": "Ярославль, проспект Толбухина, 26"
+    }
+]

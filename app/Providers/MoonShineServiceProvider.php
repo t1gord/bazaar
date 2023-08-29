@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\City;
 use App\MoonShine\Resources\BazaarMoonShineUserResource;
 use App\MoonShine\Resources\CategoryResource;
+use App\MoonShine\Resources\CityResource;
 use App\MoonShine\Resources\DeliveryResource;
 use App\MoonShine\Resources\MainPromoBlockResource;
 use App\MoonShine\Resources\MenuPromoBlockResource;
@@ -46,6 +48,10 @@ class MoonShineServiceProvider extends ServiceProvider
             ])->translatable(),
 
             MenuGroup::make('Информационные блоки', [
+                MenuItem::make('Города', new CityResource())
+                    ->translatable()
+                    ->icon('heroicons.home')
+                    ->badge(fn() => City::query()->count()),
                 MenuItem::make('Промо-блоки для главной', new MainPromoBlockResource())
                     ->translatable()
                     ->icon('heroicons.cog-6-tooth'),

@@ -221,7 +221,7 @@ class Sync
             $productModel = Product::where('mysklad_uuid', $product->id)->first();
 
             // Получаем или обновляем остаток товара
-            self::setProductStock($productModel->id, 1, $product->stock);
+//            self::setProductStock($productModel->id, 1, $product->stock);
 
 
             // получаем оптовую цену в массив $optPriceData
@@ -409,6 +409,10 @@ class Sync
 
     public static function setProductStock($productId, $warehouseId, $quantity): void
     {
+        // если $quantity - отрицательное, записывать 0
+        if ($quantity != abs($quantity))
+            $quantity = 0;
+
         ProductWarehouse::updateOrCreate(
             ['product_id' => $productId, 'warehouse_id' => $warehouseId],
             ['quantity' => $quantity]

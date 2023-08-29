@@ -61,14 +61,14 @@ class ProductResource extends JsonResource
                     ->where('attribute_id', Attribute::where('name', 'Хит')->where('active', true)->pluck('id')->first())
                     ->count()
             ),
-            'inStock' => $this->when(
-                CheckPick::resource($pick, 'inStock', $invertPick),
-                CatalogHelper::countProductInStock($this->resource)
-            ),
             'isFavorite' => $this->when(
                 CheckPick::resource($pick, 'isFavorite', $invertPick),
                 fn() => $userId and $this->favoriteForUsers()->pluck('id')->contains($userId)
             ),
+//            'inStock' => $this->when(
+//                CheckPick::resource($pick, 'inStock', $invertPick),
+//                CatalogHelper::countProductInStock($this->resource)
+//            ),
             'cartCount' => $this->when(
                 CheckPick::resource($pick, 'cartCount', $invertPick),
                 CatalogHelper::countProductInCart($this->id, $userId)
