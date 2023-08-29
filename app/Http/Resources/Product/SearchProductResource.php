@@ -26,7 +26,8 @@ class SearchProductResource extends JsonResource
             'prices' => $this->volume_discount_prices,
             'salePrice' => optional($this->salePrice)->discount,
             'currency' => Config::get('constants.currency'),
-            'images' => MediaResource::collection($this->images)
+            'images' => MediaResource::collection($this->images),
+            'url' => optional($this->url)->url
         ];
     }
 }

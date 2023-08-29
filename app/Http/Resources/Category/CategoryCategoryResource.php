@@ -53,9 +53,13 @@ class CategoryCategoryResource extends JsonResource
                     ->where('filter_type', '!=', null)
                     ->select('filter_type')->distinct()->get()
             ),
-            'breadcrumbs' => $this->when(
-                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
-                CatalogHelper::breadcrumbs($this->id)
+//            'breadcrumbs' => $this->when(
+//                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
+//                CatalogHelper::breadcrumbs($this->id)
+//            ),
+            'url' => $this->when(
+                CheckPick::resource($pick, 'url', $invertPick),
+                optional($this->url)->url
             ),
             'subCategories' => $this->when(
                 CheckPick::resource($pick, 'subCategories', $invertPick),

@@ -157,10 +157,15 @@ class ProductResource extends JsonResource
                 $this->seo_keywords
             ),
             'images' => MediaResource::collection($this->whenLoaded('images')),
-            'breadcrumbs' => $this->when(
-                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
-                CatalogHelper::breadcrumbs(optional($this->categories->first())->id, product: true)
-            )
+//            'breadcrumbs' => $this->when(
+//                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
+//                CatalogHelper::breadcrumbs(optional($this->categories->first())->id, product: true)
+//            ),
+            'url' => $this->when(
+                CheckPick::resource($pick, 'url', $invertPick),
+                optional($this->url)->url
+            ),
+
         ];
 
         return $data;

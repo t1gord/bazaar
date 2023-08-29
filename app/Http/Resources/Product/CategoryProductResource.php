@@ -132,9 +132,9 @@ class CategoryProductResource extends JsonResource
         ];
 
         if($isSeoFilter) {
-            $data['breadcrumbs'] = $this->when(
-                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
-                CatalogHelper::breadcrumbs(optional($this->categories->first())->id, product: true)
+            $data['url'] = $this->when(
+                CheckPick::resource($pick, 'url', $invertPick),
+                optional($this->url)->url
             );
         }
 

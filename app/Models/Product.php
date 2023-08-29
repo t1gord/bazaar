@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Laravel\Scout\Searchable;
 
 
@@ -64,6 +65,7 @@ use Laravel\Scout\Searchable;
  * @property-read \App\Models\ProductsPrice|null $salePrice
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductWarehouse> $warehouses
  * @property-read int|null $warehouses_count
+ * @property-read \App\Models\Url|null $url
  * @mixin \Eloquent
  */
 
@@ -161,7 +163,6 @@ class Product extends Model
     }
 
 
-
     public function categories_id(): HasMany
     {
         return $this->HasMany(ProductsCategory::class, 'product_id');
@@ -189,6 +190,15 @@ class Product extends Model
     {
         return $this->hasOne(ProductAttribute::class)
             ->where('attribute_id', Attribute::where('id', 4)->pluck('id'));
+    }
+
+
+    /**
+     * Получить url товара.
+     */
+    public function url(): MorphOne
+    {
+        return $this->morphOne(Url::class, 'urlable');
     }
 
 

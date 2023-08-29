@@ -71,9 +71,13 @@ class CategoryResource extends JsonResource
                 CheckPick::resource($pick, 'menuIcon', $invertPick),
                 $this->menu_icon
             ),
-            'breadcrumbs' => $this->when(
-                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
-                CatalogHelper::breadcrumbs($this->id)
+//            'breadcrumbs' => $this->when(
+//                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
+//                CatalogHelper::breadcrumbs($this->id)
+//            ),
+            'url' => $this->when(
+                CheckPick::resource($pick, 'url', $invertPick),
+                optional($this->url)->url
             )
         ];
 
