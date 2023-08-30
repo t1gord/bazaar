@@ -186,6 +186,39 @@ class Product extends Model
     }
 
 
+    public function getIsSaleAttribute()
+    {
+        $attribute = $this->attributes()->where('attribute_id', 4)->first();
+
+        if (!$attribute) {
+            return null;
+        }
+
+        return optional(AttributeValue::find($attribute->value_id))->value;
+    }
+
+
+    public function setIsSaleAttribute($value): void
+    {
+        $attribute = $this->attributes()->where('attribute_id', 4)->first();
+
+        if ($value === 'Да') {
+            $attributeValue = AttributeValue::firstOrCreate(['value' => 'Да']);
+
+            if (!$attribute) {
+                $this->attributes()->create([
+                    'attribute_id' => 4,
+                    'value_id' => $attributeValue->id
+                ]);
+            } else {
+                $attribute->update(['value_id' => $attributeValue->id]);
+            }
+        } elseif ($attribute) {
+            $attribute->delete();
+        }
+    }
+
+
     public function isSale(): hasOne
     {
         return $this->hasOne(ProductAttribute::class)

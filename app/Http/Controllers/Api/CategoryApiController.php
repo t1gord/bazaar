@@ -169,8 +169,8 @@ class CategoryApiController extends Controller
                     $perPage = $additional['limit'];
                     $currentPage = $additional['page'] ?? 1;
 
-                    if ($request->method() == 'GET')
-                        return view('test', ['data' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage))]);
+//                    if ($request->method() == 'GET')
+//                        return view('test', ['data' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage))]);
 
                     $response = CategoryResource::collection($categoryQuery->get())
                         ->additional([
