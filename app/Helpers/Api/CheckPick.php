@@ -22,6 +22,10 @@ class CheckPick
                 $query = $query->withCount('products');
             }
 
+            if (!isset($pick['colorsCount']) or $pick['colorsCount'] !== false) {
+                $query = $query->withCount('productsWithColor');
+            }
+
         } else {
             if (isset($pick['images']) and $pick['images'] === true) {
                 $query = $query->with('images');
@@ -33,6 +37,10 @@ class CheckPick
 
             if (isset($pick['productsCount']) and $pick['productsCount'] === true) {
                 $query = $query->withCount('products');
+            }
+
+            if (isset($pick['colorsCount']) and $pick['colorsCount'] === true) {
+                $query = $query->withCount('productsWithColor');
             }
         }
 

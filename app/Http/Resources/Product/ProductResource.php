@@ -7,6 +7,7 @@ use App\Http\Resources\Attribute\ProductAttributeResource;
 use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\MediaResource;
 use App\Models\Attribute;
+use App\Models\Category;
 use App\Models\Delivery;
 use App\Models\ProductAttribute;
 use Config;
@@ -93,21 +94,35 @@ class ProductResource extends JsonResource
             'colors' => $this->when(
                 CheckPick::resource($pick, 'colors', $invertPick),
                 function () {
+                    $prods = optional($this->categories()->with(['productsWithColor', 'productsWithColor.color', 'productsWithColor.images'])->first())->productsWithColor;
+                    $colors = [];
+                    foreach ($prods as $prod) {
+                        $colors[] = [
+                            'title' => $prod->name,
+                            'color' => $prod->color,
+                            'code' => $prod->seo_url,
+                            'image' => optional($prod->images()->first())->image_path
+                        ];
+                    }
+
+                    return $colors;
+                }
+/*                function () {
                     if ($this->categories()->first() !== null)
                         return CatalogHelper::getColors($this->categories()->first(), $this->id);
 
                     return [];
-                }
+                }*/
             ),
-            'colorCount' => $this->when(
-                CheckPick::resource($pick, 'colorCount', $invertPick),
-                function () {
-                    if ($this->categories()->first() !== null)
-                        return count(CatalogHelper::getColors($this->categories()->first(), $this->id)) + 1;
-
-                    return 0;
-                }
-            ),
+//            'colorCount' => $this->when(
+//                CheckPick::resource($pick, 'colorCount', $invertPick),
+//                function () {
+//                    if ($this->categories()->first() !== null)
+//                        return count(CatalogHelper::getColors($this->categories()->first(), $this->id)) + 1;
+//
+//                    return 0;
+//                }
+//            ),
             'article' => $this->when(
                 CheckPick::resource($pick, 'article', $invertPick),
                 CatalogHelper::getProductArticle($this->id)

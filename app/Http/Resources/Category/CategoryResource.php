@@ -45,6 +45,10 @@ class CategoryResource extends JsonResource
                 CheckPick::resource($pick, 'productsCount', $invertPick),
                 CatalogHelper::getProductsCount($this->id)
             ),
+            'colorsCount' => $this->when(
+                CheckPick::resource($pick, 'colorsCount', $invertPick),
+                $this->products_with_color_count
+            ),
             'seoTitle' => $this->when(
                 CheckPick::resource($pick, 'seoTitle', $invertPick),
                 $this->seo_title

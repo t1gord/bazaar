@@ -163,6 +163,24 @@ class Product extends Model
     }
 
 
+    public function color()
+    {
+        return $this->hasOne(ProductAttribute::class)
+            ->where('attribute_id', Attribute::where('id', 11)->pluck('id'));
+    }
+
+
+    public function getColorAttribute()
+    {
+        $attribute = $this->color()->first();
+
+        if (!$attribute) {
+            return null;
+        }
+
+        return optional(AttributeValue::find($attribute->value_id))->value;
+    }
+
     public function categories_id(): HasMany
     {
         return $this->HasMany(ProductsCategory::class, 'product_id');
@@ -179,6 +197,7 @@ class Product extends Model
     {
         return $this->hasOne(ProductsPrice::class, 'product_id')->whereNull('discount');
     }
+
 
     public function salePrice(): hasOne
     {

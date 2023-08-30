@@ -97,7 +97,7 @@ class CategoryApiController extends Controller
             $parentId = CatalogHelper::getIdByUrl($chainUrl);
         }
 
-        $parent = Category::where('id', $parentId)->with('descendants')->first();
+        $parent = Category::where('id', $parentId)->with('descendants')->withCount('productsWithColor')->first();
 
         if (!$parent) {
             return response()->json([
@@ -110,11 +110,12 @@ class CategoryApiController extends Controller
             $currentPage = $additional['page'] ?? 1;
 
             return new SubCategoryCategoryCollection(
-                $parent->children()->withCount('products')->paginate(perPage: $perPage, page: $currentPage)
+                $parent->descendants()->withCount(['products', 'productsWithColor'])->paginate(perPage: $perPage, page: $currentPage)
             );
         }
 
-        return SubCategoryCategoryResource::collection($parent->children()->withCount('products')->get());
+//        return $parent->children()->withCount(['products', 'productsWithColor'])->get();
+        return SubCategoryCategoryResource::collection($parent->descendants()->withCount(['products', 'productsWithColor'])->get());
     }
 
 
@@ -143,7 +144,7 @@ class CategoryApiController extends Controller
             $categoryQuery = Category::where('id', $categoryId);
 
             if (!$pick) {
-                $categoryQuery = $categoryQuery->with(['images', 'url'])->withCount('products');
+                $categoryQuery = $categoryQuery->with(['images', 'url'])->withCount(['products', 'productsWithColor']);
 
                 $children = $categoryQuery->first()->descendants()->select('id', 'parent_id')->with('url')->withCount('products')->get();
 

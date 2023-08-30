@@ -169,6 +169,11 @@ class Category extends Model
     }
 
 
+    public function productsWithColor()
+    {
+        return $this->belongsToMany(Product::class, 'products_categories')->has('color');
+    }
+
     public function seoFilters(): HasMany
     {
         return $this->hasMany(SeoFilterCategory::class);
