@@ -47,6 +47,7 @@ class SeoFilterCategoryApiController extends Controller
         $seoUrl = $query['seoFilter'] ?? false;
         $productsFilter = $query['productsFilter'] ?? false;
 
+
         if (!$query or !$seoUrl)
             return response()->json(['data' => 'empty']);
 

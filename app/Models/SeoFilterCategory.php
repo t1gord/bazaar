@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 /**
  * Class SeoFilterCategory
@@ -69,5 +70,13 @@ class SeoFilterCategory extends Model
     public function menuAttribute(): BelongsTo
     {
         return $this->belongsTo(Attribute::class, 'filter_type', 'id');
+    }
+
+    /**
+     * Получить url SEO фильтра.
+     */
+    public function url(): MorphOne
+    {
+        return $this->morphOne(Url::class, 'urlable');
     }
 }

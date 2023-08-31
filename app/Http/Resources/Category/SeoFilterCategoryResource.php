@@ -19,6 +19,7 @@ class SeoFilterCategoryResource extends JsonResource
             'id' => $this->id,
             'title' => $this->name,
             'code' => $this->seo_url,
+            'url' => optional($this->url)->url,
             'seoTitle' => $this->seo_title,
             'seoKeywords' => $this->seo_keywords,
             'seoDescription' => $this->seo_description,

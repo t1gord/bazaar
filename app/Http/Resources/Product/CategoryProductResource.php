@@ -36,7 +36,6 @@ class CategoryProductResource extends JsonResource
                 $invertPick = false;
         }
 
-
         $userId = $additional['user_id'] ?? ($additional['session_id'] ?? false);
 
         $data = [
@@ -50,7 +49,7 @@ class CategoryProductResource extends JsonResource
             ),
             'category' => $this->when(
                 CheckPick::resource($pick, 'category', $invertPick),
-                ProductCategoryResource::collection($this->resource->resource->categories()->withCount('productsWithColor')->get())
+                ProductCategoryResource::collection($this->categories()->withCount('productsWithColor')->get())
             ),
             'title' => $this->when(
                 CheckPick::resource($pick, 'title', $invertPick),
