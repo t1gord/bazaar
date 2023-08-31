@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Kalnoy\Nestedset\NodeTrait;
 use Laravel\Scout\Searchable;
 
@@ -100,6 +101,7 @@ use Laravel\Scout\Searchable;
  * @method static \Kalnoy\Nestedset\QueryBuilder|Category whereUpdatedAt($value)
  * @method static \Kalnoy\Nestedset\QueryBuilder|Category withDepth(string $as = 'depth')
  * @method static \Kalnoy\Nestedset\QueryBuilder|Category withoutRoot()
+ * @property-read \App\Models\Url|null $url
  * @mixin \Eloquent
  */
 class Category extends Model
@@ -167,9 +169,23 @@ class Category extends Model
     }
 
 
-    public function seoFilters()
+    public function productsWithColor()
+    {
+        return $this->belongsToMany(Product::class, 'products_categories')->has('color');
+    }
+
+    public function seoFilters(): HasMany
     {
         return $this->hasMany(SeoFilterCategory::class);
+    }
+
+
+    /**
+     * Получить url категории.
+     */
+    public function url(): MorphOne
+    {
+        return $this->morphOne(Url::class, 'urlable');
     }
 
 

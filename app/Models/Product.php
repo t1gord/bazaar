@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Laravel\Scout\Searchable;
 
 
@@ -64,6 +65,7 @@ use Laravel\Scout\Searchable;
  * @property-read \App\Models\ProductsPrice|null $salePrice
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductWarehouse> $warehouses
  * @property-read int|null $warehouses_count
+ * @property-read \App\Models\Url|null $url
  * @mixin \Eloquent
  */
 
@@ -161,6 +163,23 @@ class Product extends Model
     }
 
 
+    public function color()
+    {
+        return $this->hasOne(ProductAttribute::class)
+            ->where('attribute_id', Attribute::where('id', 11)->pluck('id'));
+    }
+
+
+    public function getColorAttribute()
+    {
+        $attribute = $this->color()->first();
+
+        if (!$attribute) {
+            return null;
+        }
+
+        return optional(AttributeValue::find($attribute->value_id))->value;
+    }
 
     public function categories_id(): HasMany
     {
@@ -179,9 +198,43 @@ class Product extends Model
         return $this->hasOne(ProductsPrice::class, 'product_id')->whereNull('discount');
     }
 
+
     public function salePrice(): hasOne
     {
         return $this->hasOne(ProductsPrice::class, 'product_id')->whereNotNull('discount')->whereNull('condition');
+    }
+
+
+    public function getIsSaleAttribute()
+    {
+        $attribute = $this->attributes()->where('attribute_id', 4)->first();
+
+        if (!$attribute) {
+            return null;
+        }
+
+        return optional(AttributeValue::find($attribute->value_id))->value;
+    }
+
+
+    public function setIsSaleAttribute($value): void
+    {
+        $attribute = $this->attributes()->where('attribute_id', 4)->first();
+
+        if ($value === 'Да') {
+            $attributeValue = AttributeValue::firstOrCreate(['value' => 'Да']);
+
+            if (!$attribute) {
+                $this->attributes()->create([
+                    'attribute_id' => 4,
+                    'value_id' => $attributeValue->id
+                ]);
+            } else {
+                $attribute->update(['value_id' => $attributeValue->id]);
+            }
+        } elseif ($attribute) {
+            $attribute->delete();
+        }
     }
 
 
@@ -189,6 +242,15 @@ class Product extends Model
     {
         return $this->hasOne(ProductAttribute::class)
             ->where('attribute_id', Attribute::where('id', 4)->pluck('id'));
+    }
+
+
+    /**
+     * Получить url товара.
+     */
+    public function url(): MorphOne
+    {
+        return $this->morphOne(Url::class, 'urlable');
     }
 
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\CityCollection;
 use App\Http\Resources\CityResource;
 use App\Models\City;
 use Illuminate\Http\JsonResponse;
@@ -17,20 +18,36 @@ class CityApiController extends Controller
     public function getCities(Request $request): mixed
     {
         $query = $request->input('query');
+        $additional = $request->input('additional');
 
         if (!$query) {
             $prioritizedCities = City::where('priority', '>', 0)
                 ->orderBy('priority', 'asc')
                 ->get();
 
-            $otherCities = City::where('priority', 0)
-                ->orderBy('name', 'asc')
-                ->get();
+            if (isset($additional['limit'])) {
+                $limit = $additional['limit'];
+                $page = $additional['page'] ?? 1;
+
+                $otherCities = new CityCollection(
+                    City::where('priority', 0)
+                        ->orderBy('name', 'asc')
+                        ->paginate(perPage: $limit, page: $page)
+                );
+
+            } else {
+                $otherCities = CityResource::collection(
+                    City::where('priority', 0)
+                        ->orderBy('name', 'asc')
+                        ->get()
+                );
+            }
+
 
             return [
                 'data' => [
                     'prioritized' => CityResource::collection($prioritizedCities),
-                    'others' => CityResource::collection($otherCities)
+                    'others' => $otherCities
                 ]
 
             ];

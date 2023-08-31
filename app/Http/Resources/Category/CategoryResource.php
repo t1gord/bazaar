@@ -45,6 +45,10 @@ class CategoryResource extends JsonResource
                 CheckPick::resource($pick, 'productsCount', $invertPick),
                 CatalogHelper::getProductsCount($this->id)
             ),
+            'colorsCount' => $this->when(
+                CheckPick::resource($pick, 'colorsCount', $invertPick),
+                $this->products_with_color_count
+            ),
             'seoTitle' => $this->when(
                 CheckPick::resource($pick, 'seoTitle', $invertPick),
                 $this->seo_title
@@ -71,9 +75,13 @@ class CategoryResource extends JsonResource
                 CheckPick::resource($pick, 'menuIcon', $invertPick),
                 $this->menu_icon
             ),
-            'breadcrumbs' => $this->when(
-                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
-                CatalogHelper::breadcrumbs($this->id)
+//            'breadcrumbs' => $this->when(
+//                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
+//                CatalogHelper::breadcrumbs($this->id)
+//            ),
+            'url' => $this->when(
+                CheckPick::resource($pick, 'url', $invertPick),
+                optional($this->url)->url
             )
         ];
 

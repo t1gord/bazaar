@@ -22,7 +22,7 @@ class ProductApiController extends Controller
      */
     public function index($ids = false, $pick = false, $additional = false): AnonymousResourceCollection|ProductCollection
     {
-        $q = Product::query();
+        $q = Product::query()->with('url');
 
         if ($ids) {
             $q = $q->whereIn('id', $ids);
@@ -81,7 +81,7 @@ class ProductApiController extends Controller
             $chainUrl = $query['chainUrl'] ?? false;
 
             if (!$productId and $chainUrl)
-                $productId = CatalogHelper::getProductIdByUrl($chainUrl);
+                $productId = CatalogHelper::getIdByUrl($chainUrl);
 
             if (!$productId)
                 return response()->json(false);

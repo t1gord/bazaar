@@ -14,16 +14,33 @@ class CheckPick
                 $query = $query->with('images');
             }
 
+            if (!isset($pick['url']) or $pick['url'] !== false) {
+                $query = $query->with('url');
+            }
+
             if (!isset($pick['productsCount']) or $pick['productsCount'] !== false) {
                 $query = $query->withCount('products');
             }
+
+            if (!isset($pick['colorsCount']) or $pick['colorsCount'] !== false) {
+                $query = $query->withCount('productsWithColor');
+            }
+
         } else {
             if (isset($pick['images']) and $pick['images'] === true) {
                 $query = $query->with('images');
             }
 
+            if (isset($pick['url']) and $pick['url'] === true) {
+                $query = $query->with('url');
+            }
+
             if (isset($pick['productsCount']) and $pick['productsCount'] === true) {
                 $query = $query->withCount('products');
+            }
+
+            if (isset($pick['colorsCount']) and $pick['colorsCount'] === true) {
+                $query = $query->withCount('productsWithColor');
             }
         }
 
@@ -37,9 +54,15 @@ class CheckPick
             if (!isset($pick['images']) or $pick['images'] !== false) {
                 $query = $query->with('images');
             }
+            if (!isset($pick['url']) or $pick['url'] !== false) {
+                $query = $query->with('url');
+            }
         } else {
             if (isset($pick['images']) and $pick['images'] === true) {
                 $query = $query->with('images');
+            }
+            if (isset($pick['url']) and $pick['url'] === true) {
+                $query = $query->with('url');
             }
         }
 

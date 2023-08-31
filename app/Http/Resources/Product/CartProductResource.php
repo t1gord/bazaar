@@ -33,7 +33,7 @@ class CartProductResource extends JsonResource
             'salePrice' => optional($this->salePrice)->discount,
             'currency' => Config::get('constants.currency'),
             'images' => MediaResource::collection($this->images),
-            'breadcrumbs' => CatalogHelper::breadcrumbs(optional($this->categories->first())->id, product: true)
+            'url' =>  optional($this->url)->url
         ];
     }
 }

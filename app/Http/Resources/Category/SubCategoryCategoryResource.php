@@ -20,7 +20,9 @@ class SubCategoryCategoryResource extends JsonResource
             'id' => $this->id,
             'title' => $this->name,
             'code' => $this->seo_url,
-            'productsCount' => CatalogHelper::getProductsCount($this->id),
+            'productsCount' => $this->products_count,
+            'colorsCount' => $this->products_with_color_count,
+//            'productsCount' => CatalogHelper::getProductsCount($this->id),
             'parentId' => $this->parent_id,
         ];
 

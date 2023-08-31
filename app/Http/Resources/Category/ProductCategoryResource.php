@@ -17,7 +17,8 @@ class ProductCategoryResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->name,
-            'code' => $this->seo_url
+            'code' => $this->seo_url,
+            'colorsCount' => $this->products_with_color_count,
         ];
     }
 }
