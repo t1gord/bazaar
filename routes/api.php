@@ -21,7 +21,6 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 Route::post('getCategories', [CategoryApiController::class, 'getCategories']);
-Route::get('getCategories', [CategoryApiController::class, 'getCategories']);
 Route::post('subCategories', [CategoryApiController::class, 'getSubCategories']);
 
 Route::post('getProducts', [ProductApiController::class, 'getProducts']);

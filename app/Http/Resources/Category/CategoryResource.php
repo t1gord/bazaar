@@ -24,6 +24,8 @@ class CategoryResource extends JsonResource
 
         $invertPick = $additional['invertPick'] ?? false;
 
+        $url = optional($this->url)->url;
+
         $data = [
             'id' => $this->when(
                 CheckPick::resource($pick, 'id', $invertPick),
@@ -75,13 +77,13 @@ class CategoryResource extends JsonResource
                 CheckPick::resource($pick, 'menuIcon', $invertPick),
                 $this->menu_icon
             ),
-//            'breadcrumbs' => $this->when(
-//                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
-//                CatalogHelper::breadcrumbs($this->id)
-//            ),
+            'breadcrumbs' => $this->when(
+                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
+                CatalogHelper::breadcrumbs($url, $this->id)
+            ),
             'url' => $this->when(
                 CheckPick::resource($pick, 'url', $invertPick),
-                optional($this->url)->url
+                $url
             )
         ];
 

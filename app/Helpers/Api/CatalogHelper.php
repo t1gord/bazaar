@@ -2,42 +2,44 @@
 
 namespace App\Helpers\Api;
 
+use App\Http\Resources\Category\BreadcrumbsCategoryResource;
 use App\Models\Attribute;
 use App\Models\Cart;
 use App\Models\Category;
-use App\Models\Product;
 use App\Models\ProductAttribute;
+use App\Models\SeoFilterCategory;
 use App\Models\Url;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Arr;
 
 class CatalogHelper
 {
 
-    static public function breadcrumbs($categoryId, $product = false): array
+    static public function breadcrumbs($url, $categoryId, $isFilter = false): AnonymousResourceCollection|array
     {
-        if ($categoryId) {
-            $category = Category::where('id', $categoryId)->with('parent:name,seo_url')->first();
+            if (!$url) {
+                if ($categoryId) {
+                    if ($isFilter) {
+                        $url = optional(SeoFilterCategory::find($categoryId)->url)->url;
+                    } else {
+                        $url = optional(Category::find($categoryId)->url)->url;
+                    }
+                }
+            }
+
+            if (!$url)
+                return [];
+
+            $seoUrls = explode('/', $url);
+
+            array_pop($seoUrls);
 
             $breadcrumbs = [];
-
-            if ($product) {
-                $breadcrumbs[] = [
-                    'title' => $category->name,
-                    'code' => $category->seo_url,
-                ];
+            foreach ($seoUrls as $seoUrl) {
+                $breadcrumbs[] = Category::where('seo_url', $seoUrl)->select(['id', 'name', 'seo_url'])->first();
             }
 
-            while ($category = $category->parent()->first()) {
-                $breadcrumbs[] = [
-                    'title' => $category->name,
-                    'code' => $category->seo_url,
-                ];
-            }
-
-            return array_reverse($breadcrumbs);
-        }
-
-        return [];
+        return BreadcrumbsCategoryResource::collection($breadcrumbs);
     }
 
 

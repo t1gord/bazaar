@@ -47,6 +47,9 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
  * @method static \Illuminate\Database\Eloquent\Builder|SeoFilterCategory whereSeoUrl($value)
  * @method static \Illuminate\Database\Eloquent\Builder|SeoFilterCategory whereShowInMenu($value)
  * @method static \Illuminate\Database\Eloquent\Builder|SeoFilterCategory whereUpdatedAt($value)
+ * @property string|null $menu_icon
+ * @property-read \App\Models\Url|null $url
+ * @method static \Illuminate\Database\Eloquent\Builder|SeoFilterCategory whereMenuIcon($value)
  * @mixin \Eloquent
  */
 
