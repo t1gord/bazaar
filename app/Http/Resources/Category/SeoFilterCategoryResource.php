@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Category;
 
+use App\Helpers\Api\CatalogHelper;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,16 +15,19 @@ class SeoFilterCategoryResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $url = optional($this->url)->url;
 
         return [
             'id' => $this->id,
             'title' => $this->name,
             'code' => $this->seo_url,
+            'url' => $url,
             'seoTitle' => $this->seo_title,
             'seoKeywords' => $this->seo_keywords,
             'seoDescription' => $this->seo_description,
             'description' => $this->description,
             'menuIcon' => ($this->menu_icon) ? '/storage/' . $this->menu_icon : null,
+            'breadcrumbs' => CatalogHelper::breadcrumbs($url, $this->id, true)
         ];
     }
 }

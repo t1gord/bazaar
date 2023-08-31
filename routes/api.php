@@ -21,7 +21,6 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 Route::post('getCategories', [CategoryApiController::class, 'getCategories']);
-Route::get('getCategories', [CategoryApiController::class, 'getCategories']);
 Route::post('subCategories', [CategoryApiController::class, 'getSubCategories']);
 
 Route::post('getProducts', [ProductApiController::class, 'getProducts']);
@@ -34,7 +33,8 @@ Route::post('getMenuFilters', [SeoFilterCategoryApiController::class, 'getMenuFi
 
 Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
-Route::get('mysklad/testcategories', [MyskladController::class, 'getCategories']);
+Route::get('mysklad/testProducts', [MyskladController::class, 'getProducts']);
+Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']);
 //Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
 
 Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']);

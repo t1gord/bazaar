@@ -60,42 +60,93 @@ class Sync
             ->limit($limit)
             ->get();
 
-        foreach ($categories->rows as $category) {
-            $result[self::toSeoUrl($category->name)] = array(
-                'id' => $category->id,
-                'name' => $category->name,
-                'parent' => $category->pathName
-            );
 
-            $upsert = array(
-                'mysklad_uuid' => $category->id,
-                'name' => $category->name,
-                'seo_url' => self::toSeoUrl($category->name),
-                'active' => 0
-            );
-            self::updateCategories($upsert);
+        $result = [];
+
+        // Получаем и записываем в базу все категории
+        foreach ($categories->rows as $category) {
+            if ($category->externalCode !== 'xmeN8jQwha1QNrvEn48nX1') {
+                $parentUuid = '';
+                if ($category->pathName) {
+                    $parentUuid = $category->productFolder->meta->uuidHref;
+                }
+
+                if ($parentUuid) {
+                    $parentUuid = explode('id=', $parentUuid);
+                    $parentUuid = array_pop($parentUuid);
+                }
+
+                $result[self::toSeoUrl($category->name)] = array(
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'parent' => $category->pathName,
+                    'parentUuid' => $parentUuid
+                );
+
+                $upsert = array(
+                    'mysklad_uuid' => $category->id,
+                    'name' => $category->name,
+                    'seo_url' => self::toSeoUrl($category->name),
+                    'active' => 1
+                );
+
+                self::updateCategories($upsert);
+            }
         }
+
+        // Распределяем "детей" по "родителям"
         foreach ($result as &$item) {
-            $pathId = '';
-            if ($item['parent'] && mb_strpos($item['parent'], '/') !== false) {
-                $path = explode('/', $item['parent']);
-                $pathName = self::toSeoUrl(end($path));
-                $pathId = $result[$pathName]['id'];
-                $parent = Category::where('mysklad_uuid', $pathId)->first();
+
+            if ($item['parent']) {
+                $parent = Category::where('mysklad_uuid', $item['parentUuid'])->first();
 
                 $upsert = array(
                     'mysklad_uuid' => $item['id'],
                     'name' => $item['name'],
                     'seo_url' => self::toSeoUrl($item['name']),
-                    'active' => 0,
+                    'active' => 1,
                     'parent_id' => $parent->id
                 );
+
                 self::updateCategories($upsert, true);
             }
         }
 
+        Category::fixTree(); // генерируем правильное дерево категорий
+
+        self::setCategoryUrls(); // генерируем и записываем в базу url для категорий
+
         return true;
 
+    }
+
+
+    public static function setCategoryUrls(): void
+    {
+        $categories = Category::all();
+
+        foreach ($categories as $category) {
+            $url = [];
+            $thisCategoryModel = $category;
+            $categorySeoUrl = $category->seo_url;
+
+            while ($category = $category->parent) {
+                $url[] = $category->seo_url;
+            }
+
+            if ($url) {
+                $url = array_reverse($url);
+                $url = implode('/',$url);
+                $url .= '/' . $categorySeoUrl;
+            } else {
+                $url = $categorySeoUrl;
+            }
+
+            $thisCategoryModel->url()->updateOrCreate(
+                [],
+                ['url' => $url]
+            );
+        }
     }
 
 
@@ -103,11 +154,12 @@ class Sync
     {
         $upsert = array_values($array);
         if ($parent) {
-            Category::upsert($array, ["mysklad_uuid"], ["name", "seo_url", "parent_id", "active"]);
+            Category::upsert($array, ["mysklad_uuid"], ["parent_id"]);
         } else {
             Category::upsert($array, ["mysklad_uuid"], ["name", "seo_url", "active"]);
         }
     }
+
 
     public static function productsImg($url)
     {
@@ -166,9 +218,6 @@ class Sync
             requestSenderFactory: new \Evgeek\Moysklad\Http\GuzzleSenderFactory(retries: 3, exceptionTruncateAt: 4000)
         );
 
-        //склады
-//        self::getWarehouses($ms); // TODO::уточнить, нужно ли выгружать остатки по складам, если нет, то удалить этот метод
-
 
         $result = $ms->query()
             ->entity()
@@ -220,10 +269,6 @@ class Sync
             // получаем модель товара
             $productModel = Product::where('mysklad_uuid', $product->id)->first();
 
-            // Получаем или обновляем остаток товара
-//            self::setProductStock($productModel->id, 1, $product->stock);
-
-
             // получаем оптовую цену в массив $optPriceData
             $optPriceData = [];
             foreach ($product->salePrices as $price) {
@@ -233,14 +278,28 @@ class Sync
                 }
             }
 
-            // назначаем товару категорию
+            // назначаем товару категорию и получаем значение url
+            $url = '';
+
             if (isset($product->productFolder)) {
                 $category = explode("/", $product->productFolder->meta->href);
                 $productCategory = Category::where('mysklad_uuid', end($category))->first();
                 if ($productModel && $productCategory) {
                     self::productToCategory($productModel->id, $productCategory->id);
+
+                    $url = optional($productCategory->url)->url . '/' . $productModel->seo_url;
                 }
+            } else {
+                $url = $productModel->seo_url;
             }
+
+            // записываем в базу url для товара
+            $productModel->url()->updateOrCreate(
+                [],
+                ['url' => $url]
+            );
+
+            unset($url);
 
 
             /**
@@ -348,7 +407,7 @@ class Sync
                 }
             }
 
-            self::setOptPrice($optPriceData, $product->id);
+            self::setOptPrice($optPriceData, $product->id); // устанавливаем оптовую цену товару
         }
         return $result;
     }

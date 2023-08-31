@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 /**
  * Class SeoFilterCategory
@@ -46,6 +47,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @method static \Illuminate\Database\Eloquent\Builder|SeoFilterCategory whereSeoUrl($value)
  * @method static \Illuminate\Database\Eloquent\Builder|SeoFilterCategory whereShowInMenu($value)
  * @method static \Illuminate\Database\Eloquent\Builder|SeoFilterCategory whereUpdatedAt($value)
+ * @property string|null $menu_icon
+ * @property-read \App\Models\Url|null $url
+ * @method static \Illuminate\Database\Eloquent\Builder|SeoFilterCategory whereMenuIcon($value)
  * @mixin \Eloquent
  */
 
@@ -69,5 +73,13 @@ class SeoFilterCategory extends Model
     public function menuAttribute(): BelongsTo
     {
         return $this->belongsTo(Attribute::class, 'filter_type', 'id');
+    }
+
+    /**
+     * Получить url SEO фильтра.
+     */
+    public function url(): MorphOne
+    {
+        return $this->morphOne(Url::class, 'urlable');
     }
 }
