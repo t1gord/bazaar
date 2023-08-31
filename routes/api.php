@@ -33,7 +33,8 @@ Route::post('getMenuFilters', [SeoFilterCategoryApiController::class, 'getMenuFi
 
 Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
-Route::get('mysklad/testcategories', [MyskladController::class, 'getCategories']);
+Route::get('mysklad/testProducts', [MyskladController::class, 'getProducts']);
+Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']);
 //Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
 
 Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']);

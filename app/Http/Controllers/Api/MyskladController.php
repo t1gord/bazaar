@@ -27,7 +27,15 @@ class MyskladController extends Controller
 
     public function getCategories()
     {
-//        ini_set('max_execution_time', 6000);
+        $categories = Sync::categories();
+
+        return $categories;
+        return response()->json(true);
+    }
+
+    public function getProducts()
+    {
+        //        ini_set('max_execution_time', 6000);
 //
 //        try {
 //            for ($i = 1; $i < 36; $i++) {
@@ -41,11 +49,10 @@ class MyskladController extends Controller
 //            return $e->getTraceAsString();
 //        }
 
-        $categories = Sync::products(300, 100);
-//        $categories = Sync::products(100, 10);
+        $products = Sync::products(200, 10);
+//        $products = Sync::products(100, 10);
 
         return response()->json(true);
-//        return response()->json($categories);
-
+//        return response()->json($products);
     }
 }

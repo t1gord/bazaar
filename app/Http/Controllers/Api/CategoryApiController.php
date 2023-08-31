@@ -110,12 +110,12 @@ class CategoryApiController extends Controller
             $currentPage = $additional['page'] ?? 1;
 
             return new SubCategoryCategoryCollection(
-                $parent->descendants()->withCount(['products', 'productsWithColor'])->paginate(perPage: $perPage, page: $currentPage)
+                $parent->children()->withCount(['products', 'productsWithColor'])->paginate(perPage: $perPage, page: $currentPage)
             );
         }
 
 //        return $parent->children()->withCount(['products', 'productsWithColor'])->get();
-        return SubCategoryCategoryResource::collection($parent->descendants()->withCount(['products', 'productsWithColor'])->get());
+        return SubCategoryCategoryResource::collection($parent->children()->withCount(['products', 'productsWithColor'])->get());
     }
 
 
