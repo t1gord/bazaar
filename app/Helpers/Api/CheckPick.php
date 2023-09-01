@@ -7,9 +7,13 @@ class CheckPick
     /**
      * Check additional params of Api-request
      */
-    public static function category($query, $pick, $condition = false)
+    public static function category($query, $pick = false, $condition = false)
     {
         if (!$condition) {
+            if (!isset($pick['products']) or $pick['products'] !== false) {
+                $query = $query->with('products');
+            }
+
             if (!isset($pick['images']) or $pick['images'] !== false) {
                 $query = $query->with('images');
             }
@@ -27,6 +31,10 @@ class CheckPick
             }
 
         } else {
+            if (!isset($pick['products']) or $pick['products'] !== false) {
+                $query = $query->with('products');
+            }
+
             if (isset($pick['images']) and $pick['images'] === true) {
                 $query = $query->with('images');
             }

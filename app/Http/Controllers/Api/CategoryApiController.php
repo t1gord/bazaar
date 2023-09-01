@@ -14,6 +14,7 @@ use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Models\Category;
 use App\Models\MenuSeoFilterCategory;
+use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -86,16 +87,17 @@ class CategoryApiController extends Controller
         $parentId = $query['id'] ?? false;
         $chainUrl = $query['chainUrl'] ?? false;
 
-        if(!$parentId and !$chainUrl) {
-            return response()->json([
-                'ok' => false,
-                'error' => 'id or/and chainUrl is empty'
-            ]);
-        }
+        if (!$parentId) {
+            if (!$chainUrl) {
+                return response()->json([
+                    'ok' => false,
+                    'error' => 'id or/and chainUrl is empty'
+                ]);
+            }
 
-        if (!$parentId and $chainUrl) {
             $parentId = CatalogHelper::getIdByUrl($chainUrl);
         }
+
 
         $parent = Category::where('id', $parentId)->with('descendants')->withCount('productsWithColor')->first();
 
@@ -121,188 +123,75 @@ class CategoryApiController extends Controller
 
     public function getCategories(Request $request)
     {
-        $query = $request->input('query', false);
-        $pick = $request->input('pick', false);
-        $additional = $request->input('additional', false);
-        $orderBy = $additional['orderBy'] ?? false;
+        $query = $request->input('query');
+        $categoryId = $query['id'] ?? false;
+        $chainUrl = $query['chainUrl'] ?? false;
+
+        $pick = $request->input('pick');
+
+        $additional = $request->input('additional');
+        $invertPick = $additional['invertPick'] ?? false;
 
         // все категории
         if (!$query) {
             $response = $this->index(pick: $pick, additional: $additional);
         } else {
-            $categoryId = $query['id'] ?? false;
-            $chainUrl = $query['chainUrl'] ?? false;
-            $productsFilter = $query['productsFilter'] ?? false;
+            $response = [];
 
-            if (!$categoryId and $chainUrl)
+            if (!$categoryId) {
+                if (!$chainUrl) {
+                    return response()->json([
+                        'ok' => false,
+                        'error' => 'id / chainUrl is empty'
+                    ]);
+                }
+
                 $categoryId = CatalogHelper::getIdByUrl($chainUrl);
 
-            if (!$categoryId)
-                return response()->json(false);
-
-            $invertPick = $additional['invertPick'] ?? false;
-            $categoryQuery = Category::where('id', $categoryId);
-
-            if (!$pick) {
-                $categoryQuery = $categoryQuery->with(['images', 'url'])->withCount(['products', 'productsWithColor']);
-
-                $children = $categoryQuery->first()->descendants()->select('id', 'parent_id')->with('url')->withCount('products')->get();
-
-                $productsQuery = $categoryQuery->first()->products()->with(['images', 'url']);
-
-                if ($productsFilter)
-                    $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
-
-                foreach ($children as $child) {
-                    $childProductsQuery = $child->products()->with(['images', 'url']);
-
-                    if ($productsFilter)
-                        $childProductsQuery = CatalogHelper::filter($childProductsQuery, $productsFilter);
-
-                    $productsQuery = $childProductsQuery->union($productsQuery);
-                }
-
-                if (isset($additional['orderBy'])) {
-                    $productsQuery = CatalogHelper::setOrderBy($productsQuery, $additional['orderBy']);
-                }
-
-                if (isset($additional['limit'])) {
-                    $perPage = $additional['limit'];
-                    $currentPage = $additional['page'] ?? 1;
-
-//                    if ($request->method() == 'GET')
-//                        return view('test', ['data' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage))]);
-
-                    $response = CategoryResource::collection($categoryQuery->get())
-                        ->additional([
-//                            'subCategories' => CategoryCategoryResource::collection($children),
-                            'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage)),
-//                            'filters' => (CheckPick::resource($pick, 'filters', $invertPick))
-//                                ? CatalogHelper::getCategoryFilters(CategoryProductResource::collection($productsQuery->get()))
-//                                : []
-                        ]);
-
-                } else {
-                    $response = CategoryResource::collection($categoryQuery->get())
-                        ->additional([
-//                            'subCategories' => CategoryCategoryResource::collection($children),
-                            'products' => CategoryProductResource::collection($productsQuery->get()),
-//                            'filters' => (CheckPick::resource($pick, 'filters', $invertPick))
-//                                ? CatalogHelper::getCategoryFilters(CategoryProductResource::collection($productsQuery->get()))
-//                                : []
-                        ]);
-                }
-            } else {
-
-                $subCategories = $productsQuery = '';
-
-                $categoryQuery = CheckPick::category($categoryQuery, $pick, $invertPick);
-
-                if (!$invertPick) {
-                    if (!isset($pick['subCategories']) or $pick['subCategories'] !== false) {
-                        $children = $categoryQuery->first()->descendants()->withCount('products')->with('url')->get();
-
-                        if (!isset($pick['products']) or $pick['products'] !== false) {
-                            $productsQuery = $categoryQuery->first()->products()->with(['images', 'url']);
-
-                            if ($productsFilter)
-                                $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
-
-                            foreach ($children as $child) {
-                                $childProductsQuery = $child->products()->with(['images', 'url']);
-
-                                if ($productsFilter)
-                                    $childProductsQuery = CatalogHelper::filter($childProductsQuery, $productsFilter);
-
-                                $productsQuery = $childProductsQuery->union($productsQuery);
-                            }
-                        }
-
-//                        $subCategories = CategoryCategoryResource::collection($children);
-
-                    } else {
-                        if (!isset($pick['products']) or $pick['products'] !== false) {
-                            $categoryQuery = $categoryQuery->with('products');
-                        }
-                    }
-
-                } else {
-                    if (isset($pick['subCategories']) and $pick['subCategories'] === true) {
-                        $children = $categoryQuery->first()->descendants()->withCount('products')->with('url')->get();
-
-                        if (isset($pick['products'])) {
-                            $productsQuery = $categoryQuery->first()->products()->with(['images', 'url']);
-
-                            if ($productsFilter)
-                                $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
-
-                            foreach ($children as $child) {
-                                $childProductsQuery = $child->products()->with(['images', 'url']);
-
-                                if ($productsFilter)
-                                    $childProductsQuery = CatalogHelper::filter($childProductsQuery, $productsFilter);
-
-                                $productsQuery = $childProductsQuery->union($productsQuery);
-                            }
-                        }
-
-//                        $subCategories = CategoryCategoryResource::collection($children);
-                    } else {
-                        if (isset($pick['products'])) {
-                            $categoryQuery = $categoryQuery->with('products');
-                        }
-                    }
-
-                }
-
-                if (isset($additional['orderBy'])) {
-                    $productsQuery = CatalogHelper::setOrderBy($productsQuery, $additional['orderBy']);
-                }
-
-                if (isset($additional['limit'])) {
-                    $perPage = $additional['limit'];
-                    $currentPage = $additional['page'] ?? 1;
-
-                    if (!$productsQuery) {
-                        $products = new ProductCollection($categoryQuery->first()->products()->with('url')->paginate(perPage: $perPage, page: $currentPage));
-
-                        if ($orderBy) {
-                            $products = CatalogHelper::setSortBy(
-                                $products,
-                                $additional['orderBy']
-                            );
-                        }
-
-                        $response = CategoryResource::collection($categoryQuery->get())->additional([
-                            'products' => $products,
-//                            'filters' => (CheckPick::resource($pick, 'filters', $invertPick))
-//                                ? CatalogHelper::getCategoryFilters(CategoryProductResource::collection($categoryQuery->first()->products))
-//                                : []
-                        ]);
-                    } else {
-                        $response = CategoryResource::collection($categoryQuery->get())->additional([
-//                            'subCategories' => ($subCategories) ?? [],
-                            'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage)),
-//                            'filters' => (CheckPick::resource($pick, 'filters', $invertPick))
-//                                ? CatalogHelper::getCategoryFilters(CategoryProductResource::collection($productsQuery->get()))
-//                                : []
-                        ]);
-                    }
-                } else {
-                    $response = CategoryResource::collection($categoryQuery->get())->additional([
-//                        'subCategories' => ($subCategories) ?? [],
-                        'products' => ($productsQuery)
-                            ? CategoryProductResource::collection($productsQuery->get())
-                            : [],
-//                        'filters' => (CheckPick::resource($pick, 'filters', $invertPick) and $productsQuery)
-//                            ? CatalogHelper::getCategoryFilters(CategoryProductResource::collection($productsQuery->get()))
-//                            : []
+                if (!$categoryId) {
+                    return response()->json([
+                        'ok' => false,
+                        'error' => 'category with such chainUrl is not found'
                     ]);
                 }
             }
+
+            // Начало построения запроса получения этой категории
+            $categoryQuery = Category::where('id', $categoryId);
+
+            // настраиваем "отложенную" загрузку связанных отношений
+            $categoryQuery = CheckPick::category($categoryQuery, $pick, $invertPick);
+
+            $category = $categoryQuery->first();
+
+            $response['data'] = new CategoryResource($category);
+
+
+            if (CheckPick::resource($pick, 'products', $invertPick)) {
+                $productsQuery = CatalogHelper::setCategoryProductsQuery($category, $query, $pick, $additional);
+
+                if (CheckPick::resource($pick, 'filters', $invertPick)) {
+                    $productsIds = $productsQuery
+                        ->with(['activeAttributes', 'activeAttributes.attributeValue', 'activeAttributes.attribute'])
+                        ->pluck('mysklad_uuid');
+
+                    $response['filters'] = CatalogHelper::getCategoryFilters($productsIds);
+                }
+
+                if (isset($additional['limit'])) {
+                    $perPage = $additional['limit'];
+                    $currentPage = $additional['page'] ?? 1;
+
+                    $products = new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage));
+                } else {
+                    $products = CategoryProductResource::collection($productsQuery->get());
+                }
+
+                $response['products'] = $products;
+            }
         }
 
-        return $response;
+        return response()->json($response);
     }
 
 }
