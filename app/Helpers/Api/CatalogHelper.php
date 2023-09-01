@@ -12,11 +12,11 @@ use App\Models\ProductAttribute;
 use App\Models\SeoFilterCategory;
 use App\Models\Url;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Arr;
+
 
 class CatalogHelper
 {
-    static public function setCategoryProductsQuery($category, $query, $pick, $additional)
+    static public function getCategoryProductsQuery($category, $query, $pick, $additional)
     {
         $productsFilter = $query['productsFilter'] ?? false;
         $orderBy = $additional['orderBy'] ?? false;
@@ -132,39 +132,6 @@ class CatalogHelper
                 })->pluck('value')->toArray()
             ];
         }
-
-        /*if ($products) {
-            $data = [];
-            // проходим циклом по всем продуктам
-            foreach ($products as $product) {
-                // проходим циклом по всем свойствам продукта
-                foreach ($product->attributes as $attribute) {
-                    $attrName = $attribute->attribute->name; // имя свойства
-                    $attrValue = $attribute->attributeValue->value; // значение свойства
-                    $filterType = ($attribute->filterType->type) ?? 'checkbox'; //получаем тип свойства
-
-                    if (!Arr::exists($data, $attrName)) {
-                        $data[$attrName]['type'] = $filterType;
-                        $data[$attrName]['list'][] = [
-                            'value' => $attrValue,
-                            'checked' => false
-                        ];
-                    } elseif (!in_array($attrValue, array_column($data[$attrName]['list'], 'value'))) {
-                        $data[$attrName]['list'][] = [
-                            'value' => $attrValue,
-                            'checked' => false
-                        ];
-                    }
-
-                }
-            }
-
-            if (!empty($data)) {
-                foreach ($data as $propertyName => $valuesList) {
-                    $returnData[] = Arr::prepend($valuesList, $propertyName, 'title');
-                }
-            }
-        }*/
 
         return $returnData;
     }

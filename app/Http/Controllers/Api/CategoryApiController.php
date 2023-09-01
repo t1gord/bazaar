@@ -166,17 +166,10 @@ class CategoryApiController extends Controller
 
             $response['data'] = new CategoryResource($category);
 
+            $productsQuery = false;
 
             if (CheckPick::resource($pick, 'products', $invertPick)) {
-                $productsQuery = CatalogHelper::setCategoryProductsQuery($category, $query, $pick, $additional);
-
-                if (CheckPick::resource($pick, 'filters', $invertPick)) {
-                    $productsIds = $productsQuery
-                        ->with(['activeAttributes', 'activeAttributes.attributeValue', 'activeAttributes.attribute'])
-                        ->pluck('mysklad_uuid');
-
-                    $response['filters'] = CatalogHelper::getCategoryFilters($productsIds);
-                }
+                $productsQuery = CatalogHelper::getCategoryProductsQuery($category, $query, $pick, $additional);
 
                 if (isset($additional['limit'])) {
                     $perPage = $additional['limit'];
@@ -188,6 +181,17 @@ class CategoryApiController extends Controller
                 }
 
                 $response['products'] = $products;
+            }
+
+            if (CheckPick::resource($pick, 'filter', $invertPick)) {
+                if (!$productsQuery)
+                    $productsQuery = CatalogHelper::getCategoryProductsQuery($category, $query, $pick, $additional);
+
+                $productsIds = $productsQuery
+                    ->with(['activeAttributes', 'activeAttributes.attributeValue', 'activeAttributes.attribute'])
+                    ->pluck('mysklad_uuid');
+
+                $response['filter'] = CatalogHelper::getCategoryFilters($productsIds);
             }
         }
 
