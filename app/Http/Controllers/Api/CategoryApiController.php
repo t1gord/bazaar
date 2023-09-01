@@ -25,7 +25,7 @@ class CategoryApiController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index($pick = false, $additional = false): AnonymousResourceCollection
+    public function index($pick = false, $additional = false)
     {
         $query = Category::whereNull('parent_id')->where('active', '=', true);
 
@@ -48,7 +48,8 @@ class CategoryApiController extends Controller
                 );
             }
 
-            return CategoryCategoryResource::collection($query->get())->additional([
+            return CategoryCategoryResource::collection($query->get())
+                ->additional([
                 'menuFilters' => FilterLinksCategoryResource::collection($menuFilters)
             ]);
         }
@@ -116,7 +117,6 @@ class CategoryApiController extends Controller
             );
         }
 
-//        return $parent->children()->withCount(['products', 'productsWithColor'])->get();
         return SubCategoryCategoryResource::collection($parent->children()->withCount(['products', 'productsWithColor'])->get());
     }
 
@@ -132,12 +132,13 @@ class CategoryApiController extends Controller
         $additional = $request->input('additional');
         $invertPick = $additional['invertPick'] ?? false;
 
+        $additionalToResource = [];
+
         // все категории
         if (!$query) {
             $response = $this->index(pick: $pick, additional: $additional);
-        } else {
-            $response = [];
 
+        } else {
             if (!$categoryId) {
                 if (!$chainUrl) {
                     return response()->json([
@@ -162,14 +163,15 @@ class CategoryApiController extends Controller
             // настраиваем "отложенную" загрузку связанных отношений
             $categoryQuery = CheckPick::category($categoryQuery, $pick, $invertPick);
 
-            $category = $categoryQuery->first();
+            $category = $categoryQuery->get();
 
-            $response['data'] = new CategoryResource($category);
+            $response = CategoryResource::collection($category);
 
-            $productsQuery = false;
+
+            $productsQuery  = false;
 
             if (CheckPick::resource($pick, 'products', $invertPick)) {
-                $productsQuery = CatalogHelper::getCategoryProductsQuery($category, $query, $pick, $additional);
+                $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $query, $pick, $additional);
 
                 if (isset($additional['limit'])) {
                     $perPage = $additional['limit'];
@@ -180,22 +182,26 @@ class CategoryApiController extends Controller
                     $products = CategoryProductResource::collection($productsQuery->get());
                 }
 
-                $response['products'] = $products;
+                $additionalToResource['products'] = $products;
             }
+
 
             if (CheckPick::resource($pick, 'filter', $invertPick)) {
                 if (!$productsQuery)
-                    $productsQuery = CatalogHelper::getCategoryProductsQuery($category, $query, $pick, $additional);
+                    $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $query, $pick, $additional);
 
                 $productsIds = $productsQuery
                     ->with(['activeAttributes', 'activeAttributes.attributeValue', 'activeAttributes.attribute'])
                     ->pluck('mysklad_uuid');
 
-                $response['filter'] = CatalogHelper::getCategoryFilters($productsIds);
+                $additionalToResource['filter'] = CatalogHelper::getCategoryFilters($productsIds);
             }
         }
 
-        return response()->json($response);
+        if ($additionalToResource)
+            $response->additional($additionalToResource);
+
+        return $response;
     }
 
 }
