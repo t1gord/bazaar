@@ -29,4 +29,11 @@ class AttributeValue extends Model
     protected $fillable = [
         'value',
     ];
+
+
+    public function filterAttributes()
+    {
+        return $this->belongsToMany(Attribute::class, 'product_attributes', 'value_id', 'attribute_id')
+            ->where('filterable', true);
+    }
 }

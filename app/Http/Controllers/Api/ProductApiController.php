@@ -80,11 +80,23 @@ class ProductApiController extends Controller
             $productId = $query['id'] ?? false;
             $chainUrl = $query['chainUrl'] ?? false;
 
-            if (!$productId and $chainUrl)
+            if (!$productId) {
+                if(!$chainUrl) {
+                    return response()->json([
+                        'ok' => false,
+                        'error' => 'id / chainUrl is empty'
+                    ]);
+                }
+
                 $productId = CatalogHelper::getIdByUrl($chainUrl);
 
-            if (!$productId)
-                return response()->json(false);
+                if (!$productId) {
+                    return response()->json([
+                        'ok' => false,
+                        'error' => 'no Product with such chainUrl'
+                    ]);
+                }
+            }
 
             if (is_array($productId)) { // несколько товаров по id
                 return $this->index($productId, $pick, $additional);

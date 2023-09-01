@@ -4,8 +4,10 @@ namespace App\Helpers\Api;
 
 use App\Http\Resources\Category\BreadcrumbsCategoryResource;
 use App\Models\Attribute;
+use App\Models\AttributeValue;
 use App\Models\Cart;
 use App\Models\Category;
+use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\SeoFilterCategory;
 use App\Models\Url;
@@ -14,30 +16,58 @@ use Illuminate\Support\Arr;
 
 class CatalogHelper
 {
+    static public function setCategoryProductsQuery($category, $query, $pick, $additional)
+    {
+        $productsFilter = $query['productsFilter'] ?? false;
+        $orderBy = $additional['orderBy'] ?? false;
+        $invertPick = $additional['invertPick'] ?? false;
+
+        $productCategoryIds = $category->descendants()->pluck('id')->push($category->id);
+
+        $productsQuery = CheckPick::product(
+            Product::whereHas('categories', function ($query) use ($productCategoryIds) {
+                $query->whereIn('id', $productCategoryIds);
+            }),
+            $pick['products']['pick'] ?? false,
+            $invertPick
+        );
+
+        // TODO: check and setting filter for new request
+        if ($productsFilter)
+            $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
+
+        // TODO: check and setting sorting for new request
+        if (isset($additional['orderBy'])) {
+            $productsQuery = CatalogHelper::setOrderBy($productsQuery, $orderBy);
+        }
+
+        return $productsQuery;
+    }
+
 
     static public function breadcrumbs($url, $categoryId, $isFilter = false): AnonymousResourceCollection|array
     {
-            if (!$url) {
-                if ($categoryId) {
-                    if ($isFilter) {
-                        $url = optional(SeoFilterCategory::find($categoryId)->url)->url;
-                    } else {
-                        $url = optional(Category::find($categoryId)->url)->url;
-                    }
+        if (!$url) {
+            if ($categoryId) {
+                if ($isFilter) {
+                    $url = optional(SeoFilterCategory::find($categoryId)->url)->url;
+                } else {
+                    $url = optional(Category::find($categoryId)->url)->url;
                 }
             }
+        }
 
-            if (!$url)
-                return [];
+        if (!$url)
+            return [];
 
-            $seoUrls = explode('/', $url);
+        $seoUrls = explode('/', $url);
 
-            array_pop($seoUrls);
+        array_pop($seoUrls);
 
-            $breadcrumbs = [];
-            foreach ($seoUrls as $seoUrl) {
-                $breadcrumbs[] = Category::where('seo_url', $seoUrl)->select(['id', 'name', 'seo_url'])->first();
-            }
+        $breadcrumbs = [];
+        foreach ($seoUrls as $seoUrl) {
+            $breadcrumbs[] = Category::where('seo_url', $seoUrl)->select(['id', 'name', 'seo_url'])->first();
+        }
 
         return BreadcrumbsCategoryResource::collection($breadcrumbs);
     }
@@ -89,7 +119,21 @@ class CatalogHelper
     {
         $returnData = [];
 
-        if ($products->collection !== null) {
+        $attributes = Attribute::whereHas('products', function ($prodQuery) use ($products) {
+            $prodQuery->whereIn('mysklad_uuid', $products->toArray());
+        })->where('filterable', true)->get();
+
+        foreach ($attributes as $attribute) {
+            $returnData[] = [
+                'type' => optional($attribute->filterType)->type,
+                'title' => $attribute->name,
+                'values' => AttributeValue::whereHas('filterAttributes', function ($query) use ($attribute) {
+                    $query->where('mysklad_uuid', $attribute->mysklad_uuid);
+                })->pluck('value')->toArray()
+            ];
+        }
+
+        /*if ($products) {
             $data = [];
             // проходим циклом по всем продуктам
             foreach ($products as $product) {
@@ -120,7 +164,7 @@ class CatalogHelper
                     $returnData[] = Arr::prepend($valuesList, $propertyName, 'title');
                 }
             }
-        }
+        }*/
 
         return $returnData;
     }

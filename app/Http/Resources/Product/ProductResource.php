@@ -8,6 +8,7 @@ use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\MediaResource;
 use App\Models\Attribute;
 use App\Models\Category;
+use App\Models\City;
 use App\Models\Delivery;
 use App\Models\ProductAttribute;
 use Config;
@@ -24,10 +25,11 @@ class ProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $additional = $request->input('additional', false);
-        $pick = $request->input('pick', false);
+        $additional = $request->input('additional');
+        $pick = $request->input('pick');
         $invertPick = $additional['invertPick'] ?? false;
         $userId = $additional['userId'] ?? ($additional['sessionId'] ?? false);
+        $city = $request->cookie('city');
 
         $data = [
             'id' => $this->when(
@@ -66,10 +68,6 @@ class ProductResource extends JsonResource
                 CheckPick::resource($pick, 'isFavorite', $invertPick),
                 fn() => $userId and $this->favoriteForUsers()->pluck('id')->contains($userId)
             ),
-//            'inStock' => $this->when(
-//                CheckPick::resource($pick, 'inStock', $invertPick),
-//                CatalogHelper::countProductInStock($this->resource)
-//            ),
             'cartCount' => $this->when(
                 CheckPick::resource($pick, 'cartCount', $invertPick),
                 CatalogHelper::countProductInCart($this->id, $userId)
@@ -107,22 +105,7 @@ class ProductResource extends JsonResource
 
                     return $colors;
                 }
-/*                function () {
-                    if ($this->categories()->first() !== null)
-                        return CatalogHelper::getColors($this->categories()->first(), $this->id);
-
-                    return [];
-                }*/
             ),
-//            'colorCount' => $this->when(
-//                CheckPick::resource($pick, 'colorCount', $invertPick),
-//                function () {
-//                    if ($this->categories()->first() !== null)
-//                        return count(CatalogHelper::getColors($this->categories()->first(), $this->id)) + 1;
-//
-//                    return 0;
-//                }
-//            ),
             'article' => $this->when(
                 CheckPick::resource($pick, 'article', $invertPick),
                 CatalogHelper::getProductArticle($this->id)
@@ -137,6 +120,9 @@ class ProductResource extends JsonResource
             ),
             'deliveryInfo' => $this->when(
                 CheckPick::resource($pick, 'deliveryInfo', $invertPick),
+//                function () use ($city) {
+//                    return City::find($city);
+//                }
                 Delivery::all()
             ), // TODO: receive delivery for selected region
             'basePrice' => $this->when(

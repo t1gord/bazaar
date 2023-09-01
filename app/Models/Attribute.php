@@ -55,12 +55,18 @@ class Attribute extends Model
      */
     public function products(): BelongsToMany
     {
-        return $this->belongsToMany(Product::class, 'product_attributes');
+        return $this->belongsToMany(Product::class, 'product_attributes', 'attribute_id', 'product_id');
     }
 
 
     public function filterType()
     {
         return $this->hasOne(AttributeFilterType::class);
+    }
+
+
+    public function values()
+    {
+        return $this->belongsToMany(AttributeValue::class, 'product_attributes');
     }
 }

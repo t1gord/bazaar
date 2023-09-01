@@ -21,9 +21,9 @@ class CategoryProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $query = $request->input('query', false);
-        $additional = $request->input('additional', false);
-        $pick = $request->input('pick', false);
+        $query = $request->input('query');
+        $additional = $request->input('additional');
+        $pick = $request->input('pick');
         $invertPick = $additional['invertPick'] ?? false;
         $showBreadcrumbs = $additional['breadcrumbs'] ?? true;
 
@@ -36,7 +36,7 @@ class CategoryProductResource extends JsonResource
                 $invertPick = false;
         }
 
-        $userId = $additional['user_id'] ?? ($additional['session_id'] ?? false);
+        $userId = $additional['userId'] ?? ($additional['sessionId'] ?? false);
 
         $data = [
             'id' => $this->when(
@@ -67,10 +67,6 @@ class CategoryProductResource extends JsonResource
                     ->where('attribute_id', Attribute::where('name', 'Хит')->where('active', true)->pluck('id')->first())
                     ->count()
             ),
-//            'inStock' => $this->when(
-//                CheckPick::resource($pick, 'inStock', $invertPick),
-//                CatalogHelper::countProductInStock($this->resource)
-//            ),
             'isFavorite' => $this->when(
                 CheckPick::resource($pick, 'isFavorite', $invertPick),
                 fn() => $userId and $this->favoriteForUsers()->pluck('id')->contains($userId)
@@ -92,24 +88,6 @@ class CategoryProductResource extends JsonResource
                     return '';
                 }
             ),
-//            'colors' => $this->when(
-//                CheckPick::resource($pick, 'colors', $invertPick),
-//                function () {
-//                    if ($this->categories()->first() !== null)
-//                        return CatalogHelper::getColors($this->categories()->first(), $this->id);
-//
-//                    return [];
-//                }
-//            ),
-//            'colorCount' => $this->when(
-//                CheckPick::resource($pick, 'colorCount', $invertPick),
-//                function () {
-//                    if ($this->categories()->first() !== null)
-//                        return count(CatalogHelper::getColors($this->categories()->first(), $this->id)) + 1;
-//
-//                    return 0;
-//                }
-//            ),
             'measure' => $this->when(
                 CheckPick::resource($pick, 'measure', $invertPick),
                 CatalogHelper::getProductMeasure($this->id)
