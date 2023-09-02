@@ -93,7 +93,8 @@ class Product extends Model
         'description',
         'seo_url',
         'base_price',
-        'mysklad_uuid'
+        'mysklad_uuid',
+        'active'
     ];
 
     protected $appends = [
@@ -149,7 +150,7 @@ class Product extends Model
      */
     public function attributes(): HasMany
     {
-        return $this->hasMany(ProductAttribute::class );
+        return $this->hasMany(ProductAttribute::class, 'product_id', 'id');
     }
 
 
@@ -162,13 +163,11 @@ class Product extends Model
             ->whereIn('attribute_id', Attribute::where('active', true)->pluck('id'));
     }
 
-
     public function color()
     {
         return $this->hasOne(ProductAttribute::class)
             ->where('attribute_id', Attribute::where('id', 11)->pluck('id'));
     }
-
 
     public function getColorAttribute()
     {
@@ -202,6 +201,20 @@ class Product extends Model
     public function salePrice(): hasOne
     {
         return $this->hasOne(ProductsPrice::class, 'product_id')->whereNotNull('discount')->whereNull('condition');
+    }
+    public function getSalePriceValueAttribute()
+    {
+        return $this->salePrice ? $this->salePrice->discount : 0;
+    }
+    public function setSalePriceValueAttribute($value)
+    {
+        $salePriceRelation = $this->salePrice();
+
+        if ($salePriceRelation->exists()) {
+            $salePriceRelation->update(['discount' => $value]);
+        } else {
+            $salePriceRelation->create(['discount' => $value, 'condition' => null]);
+        }
     }
 
 

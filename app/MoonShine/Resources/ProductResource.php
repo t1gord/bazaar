@@ -2,26 +2,28 @@
 
 namespace App\MoonShine\Resources;
 
+use App\Models\Attribute;
 use App\Models\AttributeValue;
-use App\MoonShine\Fields\BazaarImage;
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Product;
-
+use App\MoonShine\Fields\BazaarImage;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use MoonShine\Actions\FiltersAction;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\BelongsToMany;
 use MoonShine\Fields\HasMany;
+use MoonShine\Fields\HasManyThrough;
 use MoonShine\Fields\HasOne;
+use MoonShine\Fields\ID;
 use MoonShine\Fields\NoInput;
+use MoonShine\Fields\Select;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
 use MoonShine\Filters\BelongsToManyFilter;
 use MoonShine\Resources\Resource;
-use MoonShine\Fields\ID;
-use MoonShine\Actions\FiltersAction;
 
 class ProductResource extends Resource
 {
@@ -46,6 +48,9 @@ class ProductResource extends Resource
                         ->from('name')
                         ->separator('-')
                         ->unique(),
+                    SwitchBoolean::make('Активность', 'active')
+                        ->default(true)
+                        ->sortable(),
                     BazaarImage::make('Картинка', 'images')
                         ->dir('/images/product')
                         ->disk('public')
@@ -62,21 +67,13 @@ class ProductResource extends Resource
                         ])
                         ->hideOnIndex()
                         ->nullable(),
-//                    SwitchBoolean::make('Распродажа', 'isSale', fn($item) => optional(AttributeValue::where('id', optional($item->isSale)->value_id)->first())->value)
-//                        ->onValue('Да')
-//                        ->hideOnIndex()
-//                        ->nullable(),
                     SwitchBoolean::make('Распродажа', 'isSale')
                         ->onValue('Да')
                         ->hideOnIndex()
                         ->nullable(),
-                    HasOne::make('Цена для Распродажи', 'salePrice', 'discount')
-                        ->fields([
-                            ID::make(),
-                            Text::make('Значение', 'discount'),
-                        ])
-                        ->hideOnIndex()
-                        ->nullable(),
+                    Text::make('Цена для распродажи', 'salePriceValue')
+                        ->hideOnIndex(),
+
                     Textarea::make('Описание', 'description')
                         ->hideOnIndex(),
 
@@ -84,8 +81,7 @@ class ProductResource extends Resource
                         foreach ($item->attributes as $productAttribute) {
                             echo "<p><strong>{$productAttribute->attribute->name}:</strong> {$productAttribute->attributeValue->value}</p>";
                         }
-                    }
-                    )
+                    })
                         ->hideOnIndex(),
                 ]),
 
