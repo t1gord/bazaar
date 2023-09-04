@@ -458,7 +458,7 @@ class Sync
     {
         $product = Product::where('mysklad_uuid', $productUuid)->first();
 
-        $product?->optPrice()->updateOrCreate($data, ['opt_price' => 100]);
+        $product?->optPrice()->updateOrCreate($data, $data);
     }
 
 
