@@ -65,4 +65,12 @@ class ProductAttribute extends Model
     {
         return $this->hasMany(Product::class, 'id', 'product_id');
     }
+    public function getAttributeNameDisplayAttribute()
+    {
+        return optional($this->attribute)->name;
+    }
+     public function getAttributeValueDisplayAttribute()
+    {
+        return optional($this->attributeValue)->value;
+    }
 }
