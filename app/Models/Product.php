@@ -153,8 +153,7 @@ class Product extends Model
         return $this->hasMany(ProductAttribute::class, 'product_id', 'id');
     }
 
-
-    /**
+     /**
      * Атрибуты товара для показа на странице
      */
     public function activeAttributes(): HasMany

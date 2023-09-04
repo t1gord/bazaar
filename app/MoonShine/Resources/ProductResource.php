@@ -2,9 +2,8 @@
 
 namespace App\MoonShine\Resources;
 
-use App\Models\Attribute;
-use App\Models\AttributeValue;
 use App\Models\Product;
+use App\MoonShine\Fields\Attributes;
 use App\MoonShine\Fields\BazaarImage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -12,12 +11,9 @@ use MoonShine\Actions\FiltersAction;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\BelongsToMany;
-use MoonShine\Fields\HasMany;
-use MoonShine\Fields\HasManyThrough;
 use MoonShine\Fields\HasOne;
 use MoonShine\Fields\ID;
 use MoonShine\Fields\NoInput;
-use MoonShine\Fields\Select;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
@@ -77,14 +73,14 @@ class ProductResource extends Resource
                     Textarea::make('Описание', 'description')
                         ->hideOnIndex(),
 
-                    NoInput::make('Свойства товара', 'attributes', function ($item) {
-                        foreach ($item->attributes as $productAttribute) {
-                            echo "<p><strong>{$productAttribute->attribute->name}:</strong> {$productAttribute->attributeValue->value}</p>";
-                        }
-                    })
+                    Attributes::make('Свойства товара', 'attributes')
+                        ->fields([
+                            ID::make(),
+                            NoInput::make('Атрибут', 'attribute_name_display')->readonly(),
+                            Text::make('Значение', 'attribute_value_display')
+                        ])
                         ->hideOnIndex(),
                 ]),
-
                 Tab::make('Категория', [
                     BelongsToMany::make('Категория', 'categories')
                         ->tree('parent_id')
