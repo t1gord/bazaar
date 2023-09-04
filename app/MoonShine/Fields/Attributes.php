@@ -39,22 +39,18 @@ final class Attributes extends HasMany
             $requestValues[$identity] = $value;
         }
 
-            foreach ($item->{$this->relation} as $attribute) {
-                //$attribute->value = $requestValues[$attribute->id];
-                if ($attribute->attribute_id == 4) {
-                    continue;
-                }
-                if ($attribute->attributeValue()->exists()) {
-                    $attribute->attributeValue()->update([
-                        'value' => $requestValues[$attribute->id]
-                    ]);
-                } else {
-                    /* $attribute->attributeValue()->create([
-                         'value' => $requestValues[$attribute]
-                     ]);*/
-                }
+        foreach($item->{$this->relation} as $attribute) {
+            //$attribute->value = $requestValues[$attribute->id];
+            if ($attribute->attributeValue()->exists()) {
+                $attribute->attributeValue()->update([
+                    'value' => $requestValues[$attribute->id]
+                ]);
+            } else {
+               /* $attribute->attributeValue()->create([
+                    'value' => $requestValues[$attribute]
+                ]);*/
             }
-
+        }
 
         return $item;
     }
