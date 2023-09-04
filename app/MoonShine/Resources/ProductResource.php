@@ -73,7 +73,7 @@ class ProductResource extends Resource
                     Textarea::make('Описание', 'description')
                         ->hideOnIndex(),
 
-                    Attributes::make('Свойства товара', 'attributes')
+                    Attributes::make('Свойства товара', 'activeAttributes')
                         ->fields([
                             ID::make(),
                             NoInput::make('Атрибут', 'attribute_name_display')->readonly(),
