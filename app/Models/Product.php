@@ -201,19 +201,20 @@ class Product extends Model
     {
         return $this->hasOne(ProductsPrice::class, 'product_id')->whereNotNull('discount')->whereNull('condition');
     }
+
+
     public function getSalePriceValueAttribute()
     {
-        return $this->salePrice ? $this->salePrice->discount : 0;
+        return optional($this->salePrice)->discount ?? 0;
     }
+
+
     public function setSalePriceValueAttribute($value)
     {
-        $salePriceRelation = $this->salePrice();
-
-        if ($salePriceRelation->exists()) {
-            $salePriceRelation->update(['discount' => $value]);
-        } else {
-            $salePriceRelation->create(['discount' => $value, 'condition' => null]);
-        }
+        $this->salePrice()->updateOrCreate(
+            ['product_id' => $this->id, 'condition' => null],
+            ['discount' => $value]
+        );
     }
 
 
