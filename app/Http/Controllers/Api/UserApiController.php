@@ -25,18 +25,25 @@ class UserApiController extends Controller
      */
     public function show(Request $request): JsonResponse|\stdClass
     {
-//        $jwt = $request->input('access_token');
+        $jwt = $request->cookie('jwt_token');
+        $jwtRefresh = $request->cookie('jwt_refresh');
         $query = $request->input('query');
-//
-//        if ($jwt) {
-//            $user = AuthByToken::getUser($jwt);
-//
-//            if (!$user) {
-//                return false;
-//            }
-//        } else {
-//            return false;
-//        }
+
+        if ($jwt) {
+            $user = AuthByToken::getUser($jwt);
+
+            if (!$user) {
+                return response()->json([
+                    'ok' => false,
+                    'error' => 'user with this token was not found'
+                ]);
+            }
+        } else {
+            return response()->json([
+                'ok' => false,
+                'error' => 'token missing from request'
+            ]);
+        }
 
         if (!$query or !isset($query['id'])) {
             return response()->json(false);
@@ -142,26 +149,40 @@ class UserApiController extends Controller
 
     public function auth(Request $request): JsonResponse|\stdClass
     {
-        $login = $request->server('PHP_AUTH_USER');
-        $pass = $request->server('PHP_AUTH_PW');
-//        $login = $request->input("login", false);
-//        $pass = $request->input("password", false);
+//        $login = $request->server('PHP_AUTH_USER');
+//        $pass = $request->server('PHP_AUTH_PW');
+        $query = $request->input('query');
+        $login = $query['login'] ?? false;
+        $pass = $query['password'] ?? false;
 
         if (!$login || !$pass) {
-            return response()->json(false);
+            return response()->json([
+                'ок' => false,
+                'error' => 'login or/and password are not filled'
+            ]);
         }
+
         $user = User::where(function ($query) use ($login) {
             $query->where(['email' => $login])
                 ->orWhere(['name' => $login]);
         })->first();
 
         if (!$user) {
-            return response()->json(false);
+            return response()->json([
+                'ок' => false,
+                'error' => 'user with this login was not found'
+            ]);
         }
+
         if (!password_verify($pass, $user->password)) {
-            return response()->json(false);
+            return response()->json([
+                'ок' => false,
+                'error' => 'password is wrong'
+            ]);
         }
+
         UsersJwtToken::where(['user_id' => $user->id])->delete();
+
         $nowTimestamp = Carbon::now()->timestamp;
 
         $token = new UsersJwtToken();
@@ -184,6 +205,7 @@ class UserApiController extends Controller
         ];
 
         $jwt = JWT::encode($payloadPrimary, env('JWT_KEY'), 'HS256');
+
         $token->token = $jwt;
         $token->expire_at = $payloadPrimary['exp'];
         $token->created_at = $nowTimestamp;
@@ -199,6 +221,7 @@ class UserApiController extends Controller
         ];
 
         $refreshJwt = JWT::encode($payloadRefresh, env('JWT_KEY'), 'HS256');
+
         $refreshToken->token = $refreshJwt;
         $refreshToken->expire_at = $payloadRefresh['exp'];
         $refreshToken->created_at = $nowTimestamp;
