@@ -39,94 +39,73 @@ class SeoFilterCategoryApiController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request): JsonResponse|AnonymousResourceCollection
+    public function show(Request $request): JsonResponse|array
     {
         $query = $request->input('query');
-        $additional = $request->input('additional', false);
         $categoryId = $query['categoryId'] ?? null;
-        $seoUrl = $query['seoFilter'] ?? false;
+        $seoFilter = $query['seoFilter'] ?? false;
         $productsFilter = $query['productsFilter'] ?? false;
+        $url = $query['url'] ?? false;
 
+        $additional = $request->input('additional');
 
-        if (!$query or !$seoUrl)
-            return response()->json(['data' => 'empty']);
-
-
-        // получаем настройки фильтра
-        $seoFilterCategory = SeoFilterCategory::where('seo_url', $seoUrl)->where('category_id', $categoryId);
-
-        $filter = ($seoFilterCategory->first()) ? $seoFilterCategory->first()->filter : false;
-
-        // получаем список id товаров с таким набором атрибутов
-        $productAttributes = [];
-        if ($filter !== false) {
-            foreach ($filter as $item => $value) {
-                $productIds = ProductAttribute::where('attribute_id', $item)->where('value_id', $value)->pluck('product_id');
-                $productAttributes = \Arr::prepend($productAttributes, $productIds);
-            }
-
-            $productAttributes = array_unique(\Arr::collapse($productAttributes));
+        if (!$query) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'query is empty'
+            ]);
         }
 
-        // получаем товары этой категории (и дочерних) по списку id
-        if ($categoryId) {
-            if (!$productAttributes) {
-                $response = SeoFilterCategoryResource::collection($seoFilterCategory->get());
-            } else {
-                $categoryQuery = Category::where('id', $categoryId);
-                $subCategories = $categoryQuery->first()->descendants()->withCount('products')->get();
-                $productsQuery = $categoryQuery->first()->products()->whereIn('id', $productAttributes)->with('images');
-
-                if ($productsFilter)
-                    $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
-
-                foreach ($subCategories as $child) {
-                    $childProductsQuery = $child->products()->whereIn('id', $productAttributes)->with('images');
-
-                    if ($productsFilter)
-                        $childProductsQuery = CatalogHelper::filter($childProductsQuery, $productsFilter);
-
-                    $productsQuery = $childProductsQuery->union($productsQuery);
-                }
-
-                if (isset($additional['limit'])) {
-                    $perPage = $additional['limit'];
-                    $currentPage = $additional['page'] ?? 1;
-
-                    $response = SeoFilterCategoryResource::collection($seoFilterCategory->get())
-                        ->additional([
-                            'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage)),
-                        ]);
-
-                } else {
-                    $response = SeoFilterCategoryResource::collection($seoFilterCategory->get())
-                        ->additional([
-                            'products' => CategoryProductResource::collection($productsQuery->get()),
-                        ]);
-                }
+        // получаем настройки фильтра
+        if ($url) {
+            $seoFilterCategory = SeoFilterCategory::whereRelation('url', 'url', '=', $url)->first();
+            if (!$seoFilterCategory) {
+                return response()->json([
+                    'ok' => false,
+                    'error' => 'seo-filter with such url is not found'
+                ]);
             }
 
+        } else {
+            $seoFilterCategory = SeoFilterCategory::where('seo_url', $seoFilter)->where('category_id', $categoryId)->first();
+        }
+
+        $filter = optional($seoFilterCategory)->filter;
+
+        if ($filter) {
+            $filterAttributes = array_keys($filter);
+            $filterValues = array_values($filter);
+
+            $productsQuery = Product::whereHas('attributes', function ($query) use ($filterAttributes, $filterValues) {
+                $query->whereIn('attribute_id', $filterAttributes)->whereIn('value_id', $filterValues);
+            });
+
+        }
+
+        if (!$filter) {
+            $response = ['data' => new SeoFilterCategoryResource($seoFilterCategory)];
 
         } else {
+            if ($productsFilter)
+                $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
+
             if (isset($additional['limit'])) {
                 $perPage = $additional['limit'];
                 $currentPage = $additional['page'] ?? 1;
 
-                $response = SeoFilterCategoryResource::collection($seoFilterCategory->get())
-                    ->additional([
-                        'products' => new ProductCollection(Product::whereIn('id', $productAttributes)
-                            ->paginate(perPage: $perPage, page: $currentPage)),
-                    ]);
+                $response = [
+                    'data' => new SeoFilterCategoryResource($seoFilterCategory),
+                    'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage))
+                ];
 
             } else {
-                $response = SeoFilterCategoryResource::collection($seoFilterCategory->get())
-                    ->additional([
-                        'products' => CategoryProductResource::collection(Product::whereIn('id', $productAttributes)
-                            ->get()),
-                    ]);
+                $response = [
+                    'data' => new SeoFilterCategoryResource($seoFilterCategory),
+                    'products' => CategoryProductResource::collection($productsQuery->get())
+                ];
+
             }
         }
-
 
         return $response;
     }
@@ -138,7 +117,7 @@ class SeoFilterCategoryApiController extends Controller
         $filterType = $query['filterType'] ?? false;
 
         if (!$query or !$filterType)
-           return response()->json(['data' => 'empty']);
+            return response()->json(['data' => 'empty']);
 
         return FilterLinksCategoryResource::collection(SeoFilterCategory::where('filter_type', $filterType)->get());
     }
