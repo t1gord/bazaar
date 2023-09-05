@@ -303,7 +303,7 @@ interface Request {
 }
 ```
 
-2. SEO-фильтр по его url
+3. SEO-фильтр по его url
 ```JSON
 {
     "query": {
