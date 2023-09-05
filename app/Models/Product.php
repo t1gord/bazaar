@@ -153,6 +153,7 @@ class Product extends Model
         return $this->hasMany(ProductAttribute::class, 'product_id', 'id');
     }
 
+
      /**
      * Атрибуты товара для показа на странице
      */
@@ -161,6 +162,7 @@ class Product extends Model
         return $this->hasMany(ProductAttribute::class )
             ->whereIn('attribute_id', Attribute::where('active', true)->pluck('id'));
     }
+
 
     public function color()
     {
