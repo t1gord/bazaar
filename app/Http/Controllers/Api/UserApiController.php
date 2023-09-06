@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Helper\JWToken;
+use App\Helpers\Auth\UpdateJwt;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Product\ProductResource;
 use App\Models\Order;
@@ -25,25 +26,25 @@ class UserApiController extends Controller
      */
     public function show(Request $request): JsonResponse|\stdClass
     {
-        $jwt = $request->cookie('jwt_token');
-        $jwtRefresh = $request->cookie('jwt_refresh');
+//        $jwt = $request->cookie('jwt_token');
+//        $jwtRefresh = $request->cookie('jwt_refresh');
         $query = $request->input('query');
 
-        if ($jwt) {
-            $user = AuthByToken::getUser($jwt);
-
-            if (!$user) {
-                return response()->json([
-                    'ok' => false,
-                    'error' => 'user with this token was not found'
-                ]);
-            }
-        } else {
-            return response()->json([
-                'ok' => false,
-                'error' => 'token missing from request'
-            ]);
-        }
+//        if ($jwt) {
+//            $user = AuthByToken::getUser($jwt);
+//
+//            if (!$user) {
+//                return response()->json([
+//                    'ok' => false,
+//                    'error' => 'user with this token was not found'
+//                ]);
+//            }
+//        } else {
+//            return response()->json([
+//                'ok' => false,
+//                'error' => 'token missing from request'
+//            ]);
+//        }
 
         if (!$query or !isset($query['id'])) {
             return response()->json(false);
@@ -181,7 +182,11 @@ class UserApiController extends Controller
             ]);
         }
 
-        UsersJwtToken::where(['user_id' => $user->id])->delete();
+        $jwt = UpdateJwt::primary($user->id);
+
+        $refreshJwt = UpdateJwt::refresh($user->id);
+
+        /*UsersJwtToken::where(['user_id' => $user->id])->delete();
 
         $nowTimestamp = Carbon::now()->timestamp;
 
@@ -225,7 +230,7 @@ class UserApiController extends Controller
         $refreshToken->token = $refreshJwt;
         $refreshToken->expire_at = $payloadRefresh['exp'];
         $refreshToken->created_at = $nowTimestamp;
-        $refreshToken->save();
+        $refreshToken->save();*/
 
         $return = new \stdClass();
         $return->jwt = $jwt;
