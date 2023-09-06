@@ -52,13 +52,13 @@ Route::post('cdek/calculateProductShip', [CdekApiController::class, 'calculatePr
 
 
 Route::post('user/favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
-//Route::middleware('jwt.user')->group(function () {
+Route::middleware('jwt.user')->group(function () {
 
     Route::post('user/setFavoriteProduct', [UserApiController::class, 'setFavoriteProduct']);
     Route::post('user/unsetFavoriteProduct', [UserApiController::class, 'unsetFavoriteProduct']);
 
     Route::post('user', [UserApiController::class, 'show']);
-    Route::patch('user', [UserApiController::class, 'update']);
+    Route::post('userUpdate', [UserApiController::class, 'update']);
 
     Route::post('user/deliveryMethods', [DeliveryMethodApiController::class, 'index']);
     Route::post('user/deliveryMethod', [DeliveryMethodApiController::class, 'show']);
@@ -70,7 +70,7 @@ Route::post('user/favoriteProducts', [UserApiController::class, 'getFavoriteProd
     Route::post('order', [OrderApiController::class, 'show']); // get Order by id
     Route::put('order', [OrderApiController::class, 'store']); // add new Order from Carts
     Route::patch('order', [OrderApiController::class, 'update']); // update Order by id
-//});
+});
 
 Route::post('cart', [CartApiController::class, 'show']); // get Cart with items by id or session_id
 Route::post('addCart', [CartApiController::class, 'store']); // add item to cart
