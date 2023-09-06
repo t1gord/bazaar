@@ -113,6 +113,10 @@ class Cdek {
     {
         $allOffices = [];
 
+        if (!is_array($cityCodes)) {
+            $cityCodes = [$cityCodes];
+        }
+
         foreach ($cityCodes as $cityCode) {
             $myCurl = "https://api.cdek.ru/v2/deliverypoints?";
 
@@ -142,7 +146,6 @@ class Cdek {
                 if (is_array($result) && array_key_exists('location', $result[0])) {
                     $allOffices = array_merge($allOffices, $result);
                 }
-//dd($allOffices);
                 curl_close($myCurl);
 
             } catch (\Exception $e) {

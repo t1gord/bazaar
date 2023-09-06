@@ -114,20 +114,14 @@ class CdekApiController extends Controller
 
     public function orderStatus(Request $request): array|JsonResponse
     {
-        $uuid = $request->input('uuid', false);
-
-        if (!$uuid) {
-            return response()->json([
-                'ok' => false,
-                'error' => 'Cdek $uuid is error.'
-            ]);
-        }
+        $query = $request->input('query', false);
+        $uuid = $query['uuid'] ?? false;
 
         $res = Cdek::auth(env('CDEK_CLIENT_ID'), env('CDEK_CLIENT_SECRET'));
         if (array_key_exists('jwt', $res)) {
             $jwt = $res['jwt'];
 
-            return Cdek::getOrderStatus($jwt, $uuid);
+            return Cdek::getOrderStatus(jwt: $jwt, uuid: $uuid);
         } else {
             return response()->json([
                 'ok' => false,
