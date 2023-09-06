@@ -11,6 +11,7 @@ use MoonShine\Fields\ID;
 use MoonShine\Fields\Number;
 use MoonShine\Fields\Phone;
 use MoonShine\Fields\Slug;
+use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Filters\TextFilter;
 use MoonShine\QueryTags\QueryTag;
@@ -45,6 +46,9 @@ class CityResource extends Resource
                     ->hint('Телефон в формате (7 999 999-99-99)'),
                 Email::make('E-mail', 'email'),
                 Text::make('Адрес', 'address'),
+                SwitchBoolean::make('Склад', 'sklad')
+                    ->default(false)
+                    ->sortable(),
                 Number::make('Приоритетность', 'priority')
                     ->sortable()
                     ->hint('Только число')
