@@ -109,38 +109,50 @@ class Cdek {
         }
     }
 
-    public static function getOffices($jwt, $cityCode, $postalCode, $isHandout = false, $isReception = false): array
+    public static function getOffices($jwt, $cityCodes, $postalCode = null, $isHandout = false, $isReception = false): array
     {
-        $myCurl = "https://api.cdek.ru/v2/deliverypoints?";
+        $allOffices = [];
 
-        if ($cityCode) {
-            $myCurl .= "city_code=" . $cityCode;
-        } elseif ($postalCode) {
-            $myCurl .= "postal_code=" . $postalCode;
-        }
+        foreach ($cityCodes as $cityCode) {
+            $myCurl = "https://api.cdek.ru/v2/deliverypoints?";
 
-        if ($isHandout) {
-            $myCurl .= "&is_handout=" . $isHandout;
-        }
-        if ($isReception) {
-            $myCurl .= "&is_reception=" . $isReception;
-        }
-
-        $myCurl = curl_init($myCurl);
-        try {
-            curl_setopt($myCurl, CURLOPT_HTTPHEADER, array('Authorization: Bearer '. $jwt));
-            curl_setopt($myCurl, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($myCurl, CURLOPT_SSL_VERIFYPEER, true);
-            curl_setopt($myCurl, CURLOPT_HEADER, false);
-
-            $result = curl_exec($myCurl);
-            $result = json_decode($result, true);
-            if (is_array($result) && array_key_exists('location', $result[0])) {
-                return ['result' => $result];
+            if ($cityCode) {
+                $myCurl .= "city_code=" . $cityCode;
+            } elseif ($postalCode) {
+                $myCurl .= "postal_code=" . $postalCode;
             }
-            curl_close($myCurl);
-            return ['result' => false];
-        } catch (\Exception $e) {
+
+            if ($isHandout) {
+                $myCurl .= "&is_handout=" . $isHandout;
+            }
+            if ($isReception) {
+                $myCurl .= "&is_reception=" . $isReception;
+            }
+
+            $myCurl = curl_init($myCurl);
+            try {
+                curl_setopt($myCurl, CURLOPT_HTTPHEADER, array('Authorization: Bearer '. $jwt));
+                curl_setopt($myCurl, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($myCurl, CURLOPT_SSL_VERIFYPEER, true);
+                curl_setopt($myCurl, CURLOPT_HEADER, false);
+
+                $result = curl_exec($myCurl);
+                $result = json_decode($result, true);
+
+                if (is_array($result) && array_key_exists('location', $result[0])) {
+                    $allOffices = array_merge($allOffices, $result);
+                }
+//dd($allOffices);
+                curl_close($myCurl);
+
+            } catch (\Exception $e) {
+                //
+            }
+        }
+
+        if (count($allOffices) > 0) {
+            return ['result' => $allOffices];
+        } else {
             return ['result' => false];
         }
     }
@@ -184,5 +196,31 @@ class Cdek {
         } catch (\Exception $e) {
             return ['result' => false];
         }
+    }
+
+    public static function getOrderStatus($jwt, $uuid): array
+    {
+        $myCurl = curl_init("https://api.cdek.ru/v2/orders/$uuid");
+        $headers = ['Authorization: Bearer ' . $jwt];
+
+        curl_setopt_array($myCurl, [
+            CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_HEADER => false
+        ]);
+
+        $result = json_decode(curl_exec($myCurl), true);
+        curl_close($myCurl);
+
+        if (isset($result['entity'])) {
+            return [
+                'statuses' => $result['entity']['statuses'] ?? null,
+                'weight' => $result['entity']['packages'][0]['weight'] ?? null,
+                'trackingLink' => isset($result['entity']['cdek_number']) ?
+                    "https://www.cdek.ru/ru/tracking?order_id={$result['entity']['cdek_number']}" : "Нет номера отслеживания"
+            ];
+        }
+        return ['result' => false];
     }
 }

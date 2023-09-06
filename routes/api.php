@@ -47,6 +47,7 @@ Route::post('cdek/countries', [CdekApiController::class, 'countries']);
 Route::post('cdek/regions', [CdekApiController::class, 'regions']);
 Route::post('cdek/cities', [CdekApiController::class, 'cities']);
 Route::post('cdek/pvzs', [CdekApiController::class, 'pvzs']);
+Route::post('cdek/status', [CdekApiController::class, 'orderStatus']);
 
 Route::post('cdek/calculateProductShip', [CdekApiController::class, 'calculateProductShip']);
 

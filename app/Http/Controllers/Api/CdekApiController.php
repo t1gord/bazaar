@@ -71,8 +71,8 @@ class CdekApiController extends Controller
 
     public function pvzs(Request $request): array|JsonResponse
     {
-        $query = $request->input('query', false);
-        $cityCode = $query['cityCode'] ?? false;
+        $query = $request->input('query', []);
+        $cityCodes = $query['cityCodes'] ?? [];
         $postalCode = $query['postalCode'] ?? false;
 
         $res = Cdek::auth(env('CDEK_CLIENT_ID'), env('CDEK_CLIENT_SECRET'));
@@ -81,7 +81,7 @@ class CdekApiController extends Controller
 
             return Cdek::getOffices(
                 jwt: $jwt,
-                cityCode: $cityCode,
+                cityCodes: $cityCodes,
                 postalCode: $postalCode,
                 isHandout: true
             );
@@ -104,6 +104,30 @@ class CdekApiController extends Controller
             $jwt = $res['jwt'];
 
             return Cdek::calcTariff(jwt: $jwt, from: $fromLocation,to: $toLocation);
+        } else {
+            return response()->json([
+                'ok' => false,
+                'error' => 'no authorized by CDEK'
+            ]);
+        }
+    }
+
+    public function orderStatus(Request $request): array|JsonResponse
+    {
+        $uuid = $request->input('uuid', false);
+
+        if (!$uuid) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'Cdek $uuid is error.'
+            ]);
+        }
+
+        $res = Cdek::auth(env('CDEK_CLIENT_ID'), env('CDEK_CLIENT_SECRET'));
+        if (array_key_exists('jwt', $res)) {
+            $jwt = $res['jwt'];
+
+            return Cdek::getOrderStatus($jwt, $uuid);
         } else {
             return response()->json([
                 'ok' => false,
