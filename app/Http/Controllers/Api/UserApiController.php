@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Helper\JWToken;
 use App\Helpers\Auth\UpdateJwt;
+use App\Helpers\CheckQuery;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Product\ProductResource;
 use App\Models\Order;
@@ -341,7 +342,7 @@ class UserApiController extends Controller
     {
         $query = $request->input('query', false);
         $productId = $query['productId'] ?? false;
-        $userId = session('userId') ?? ($query['userId'] ?? false);
+        $userId = $query['userId'] ?? false;
 
         if ($productId) {
             $product = Product::where(['id' => $productId])->first();
@@ -352,14 +353,52 @@ class UserApiController extends Controller
                         'product_id' => $productId
                     ]
                 );
-                return response()->json(true);
+                return response()->json(['ok' => true]);
             } else {
-                return response()->json(false);
+                return response()->json([
+                    'ok' =>false,
+                    'error' => 'productId was not found'
+                ]);
             }
         } else {
-            return response()->json(false);
+            return response()->json([
+                'ok' =>false,
+                'error' => 'query.productId is empty'
+            ]);
         }
     }
+
+
+    public function importFavoriteFromCookies(Request $request)
+    {
+        $query = new CheckQuery($request);
+
+        if (!$request->cookie('favorites')) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'cookies "favorites" was not found'
+            ]);
+        }
+
+        try {
+            UserFavoriteProduct::upsert(
+                $request->cookie('favorites'),
+                ['user_id', 'product_id'],
+                ['user_id', 'product_id']
+            );
+        } catch (\Exception $e) {
+            return response()->json([
+                'ok' => false,
+                'error' => $e->getMessage()
+            ]);
+        }
+
+        return response()->json([
+            'ok' => true
+        ]);
+
+    }
+
 
     public function unsetFavoriteProduct(Request $request): JsonResponse
     {
