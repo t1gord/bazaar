@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -26,6 +27,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @method static \Illuminate\Database\Eloquent\Builder|ProductAttribute whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ProductAttribute whereProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ProductAttribute whereValueId($value)
+ * @property-read mixed $attribute_name_display
+ * @property-read mixed $attribute_value_display
  * @mixin \Eloquent
  */
 
@@ -61,14 +64,18 @@ class ProductAttribute extends Model
     }
 
 
-    public function products()
+    public function products(): HasMany
     {
         return $this->hasMany(Product::class, 'id', 'product_id');
     }
+
+
     public function getAttributeNameDisplayAttribute()
     {
         return optional($this->attribute)->name;
     }
+
+    
      public function getAttributeValueDisplayAttribute()
     {
         return optional($this->attributeValue)->value;

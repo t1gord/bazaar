@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Helpers\Auth\UpdateJwt;
+use App\Helpers\CheckQuery;
 use App\Models\UsersJwtToken;
 use Carbon\Carbon;
 use Closure;
@@ -78,18 +79,35 @@ class JwtUser
     {
         $token = $request->cookie('jwtPrimary');
         $refreshToken = $request->cookie('jwtRefresh');
+
+        if (!$token) {
+            return response()->json([
+                'ok' => false,
+                'error' => "cookie.jwtPrimary is not found"
+            ]);
+        }
+
+        if (!$refreshToken) {
+            return response()->json([
+                'ok' => false,
+                'error' => "cookie.jwtRefresh is not found"
+            ]);
+        }
+
         $error = [];
         $decodedToken = false;
 
         try {
-            $decodedToken = JWT::decode($token, new Key(env('JWT_KEY'), 'HS256'));
+//            $decodedToken = JWT::decode($token, new Key(env('JWT_KEY'), 'HS256'));
+            $decodedToken = JWT::decode($token, new Key('d65f7d81-89cd-44e2-a735-00e807ebd05e', 'HS256'));
         } catch (\Exception $e) {
             $error['jwtPrimary'] = $e->getMessage();
         }
 
         try {
             if (!$decodedToken) {
-                $decodedRefresh = JWT::decode($refreshToken, new Key(env('JWT_KEY'), 'HS256'));
+//                $decodedRefresh = JWT::decode($refreshToken, new Key(env('JWT_KEY'), 'HS256'));
+                $decodedRefresh = JWT::decode($refreshToken, new Key('d65f7d81-89cd-44e2-a735-00e807ebd05e', 'HS256'));
 
                 $jwt = UpdateJwt::primary($decodedRefresh->userId);
 

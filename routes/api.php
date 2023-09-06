@@ -47,29 +47,30 @@ Route::post('cdek/countries', [CdekApiController::class, 'countries']);
 Route::post('cdek/regions', [CdekApiController::class, 'regions']);
 Route::post('cdek/cities', [CdekApiController::class, 'cities']);
 Route::post('cdek/pvzs', [CdekApiController::class, 'pvzs']);
+Route::post('cdek/status', [CdekApiController::class, 'orderStatus']);
 
 Route::post('cdek/calculateProductShip', [CdekApiController::class, 'calculateProductShip']);
 
+Route::post('favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
 
-Route::post('user/favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
 Route::middleware('jwt.user')->group(function () {
-
-    Route::post('user/setFavoriteProduct', [UserApiController::class, 'setFavoriteProduct']);
-    Route::post('user/unsetFavoriteProduct', [UserApiController::class, 'unsetFavoriteProduct']);
+    Route::post('setFavoriteProduct', [UserApiController::class, 'setFavoriteProduct']);
+    Route::post('unsetFavoriteProduct', [UserApiController::class, 'unsetFavoriteProduct']);
+    Route::post('importFavoriteProducts', [UserApiController::class, 'importFavoriteFromCookies']);
 
     Route::post('user', [UserApiController::class, 'show']);
     Route::post('userUpdate', [UserApiController::class, 'update']);
 
-    Route::post('user/deliveryMethods', [DeliveryMethodApiController::class, 'index']);
-    Route::post('user/deliveryMethod', [DeliveryMethodApiController::class, 'show']);
-    Route::put('user/deliveryMethod', [DeliveryMethodApiController::class, 'store']);
-    Route::patch('user/deliveryMethod', [DeliveryMethodApiController::class, 'update']);
-    Route::post('user/deleteDeliveryMethod', [DeliveryMethodApiController::class, 'destroy']);
+    Route::post('userDeliveries', [DeliveryMethodApiController::class, 'index']);
+    Route::post('userDelivery', [DeliveryMethodApiController::class, 'show']);
+    Route::post('addUserDelivery', [DeliveryMethodApiController::class, 'store']);
+    Route::post('updateUserDelivery', [DeliveryMethodApiController::class, 'update']);
+    Route::post('deleteUserDelivery', [DeliveryMethodApiController::class, 'destroy']);
 
-    Route::post('user/orders', [OrderApiController::class, 'index']); // get Orders by userId
+    Route::post('orders', [OrderApiController::class, 'index']); // get Orders by userId
     Route::post('order', [OrderApiController::class, 'show']); // get Order by id
-    Route::put('order', [OrderApiController::class, 'store']); // add new Order from Carts
-    Route::patch('order', [OrderApiController::class, 'update']); // update Order by id
+    Route::post('addOrder', [OrderApiController::class, 'store']); // add new Order from Carts
+    Route::post('updateOrder', [OrderApiController::class, 'update']); // update Order by id
 });
 
 Route::post('cart', [CartApiController::class, 'show']); // get Cart with items by id or session_id

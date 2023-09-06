@@ -31,7 +31,8 @@ class UpdateJwt
             'type' => UsersJwtToken::TYPE_PRIMARY
         ];
 
-        $jwt = JWT::encode($payloadPrimary, env('JWT_KEY'), 'HS256');
+//        $jwt = JWT::encode($payloadPrimary, env('JWT_KEY'), 'HS256');
+        $jwt = JWT::encode($payloadPrimary, 'd65f7d81-89cd-44e2-a735-00e807ebd05e', 'HS256');
 
         $token->token = $jwt;
         $token->expire_at = $payloadPrimary['exp'];
@@ -51,7 +52,8 @@ class UpdateJwt
         if (!$nbf) {
             $jwt = UsersJwtToken::where('user_id', $userId)->where('type', 'primary')->first();
 
-            $nbf = JWT::decode($jwt->token, new Key(env('JWT_KEY'), 'HS256'))->nbf;
+//            $nbf = JWT::decode($jwt->token, new Key(env('JWT_KEY'), 'HS256'))->nbf;
+            $nbf = JWT::decode($jwt->token, new Key('d65f7d81-89cd-44e2-a735-00e807ebd05e', 'HS256'))->nbf;
         }
 
         $refreshToken = new UsersJwtToken();
@@ -68,7 +70,8 @@ class UpdateJwt
             'type' => UsersJwtToken::TYPE_REFRESH
         ];
 
-        $refreshJwt = JWT::encode($payloadRefresh, env('JWT_KEY'), 'HS256');
+//        $refreshJwt = JWT::encode($payloadRefresh, env('JWT_KEY'), 'HS256');
+        $refreshJwt = JWT::encode($payloadRefresh, 'd65f7d81-89cd-44e2-a735-00e807ebd05e', 'HS256');
 
         $refreshToken->token = $refreshJwt;
         $refreshToken->expire_at = $payloadRefresh['exp'];

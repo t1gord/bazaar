@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Helper\JWToken;
 use App\Helpers\Auth\UpdateJwt;
+use App\Helpers\CheckQuery;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Product\ProductResource;
+use App\Http\Resources\User\AuthUserResource;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
@@ -100,9 +102,7 @@ class UserApiController extends Controller
         return $return;
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+
     public function update(Request $request): JsonResponse|\stdClass
     {
 
@@ -139,29 +139,13 @@ class UserApiController extends Controller
         return $return;
     }
 
-//    /**
-//     * Remove the specified resource from storage.
-//     */
-//    public function destroy(City $city)
-//    {
-//        //
-//    }
-
 
     public function auth(Request $request): JsonResponse|\stdClass
     {
-//        $login = $request->server('PHP_AUTH_USER');
-//        $pass = $request->server('PHP_AUTH_PW');
-        $query = $request->input('query');
-        $login = $query['login'] ?? false;
-        $pass = $query['password'] ?? false;
+        $query = CheckQuery::get($request);
+        $login = CheckQuery::field($query,'login');
+        $pass = CheckQuery::field($query, 'password');
 
-        if (!$login || !$pass) {
-            return response()->json([
-                'ок' => false,
-                'error' => 'login or/and password are not filled'
-            ]);
-        }
 
         $user = User::where(function ($query) use ($login) {
             $query->where(['email' => $login])
@@ -186,58 +170,15 @@ class UserApiController extends Controller
 
         $refreshJwt = UpdateJwt::refresh($user->id);
 
-        /*UsersJwtToken::where(['user_id' => $user->id])->delete();
-
-        $nowTimestamp = Carbon::now()->timestamp;
-
-        $token = new UsersJwtToken();
-        $token->user_id = $user->id;
-        $token->type = UsersJwtToken::TYPE_PRIMARY;
-        $token->save();
-
-        $refreshToken = new UsersJwtToken();
-        $refreshToken->user_id = $user->id;
-        $refreshToken->type = UsersJwtToken::TYPE_REFRESH;
-        $refreshToken->save();
-
-        $payloadPrimary = [
-            'sub' => 'user',
-            'exp' => Carbon::now()->addDay()->timestamp,
-            'nbf' => Carbon::now()->subSecond()->timestamp,
-            'jti' => $token->id,
-            'userId' => $user->id,
-            'type' => UsersJwtToken::TYPE_PRIMARY
-        ];
-
-        $jwt = JWT::encode($payloadPrimary, env('JWT_KEY'), 'HS256');
-
-        $token->token = $jwt;
-        $token->expire_at = $payloadPrimary['exp'];
-        $token->created_at = $nowTimestamp;
-        $token->save();
-
-        $payloadRefresh = [
-            'sub' => 'user',
-            'exp' => Carbon::now()->addDays(2)->timestamp,
-            'nbf' => $payloadPrimary['nbf'],//$payloadPrimary['exp'],
-            'jti' => $refreshToken->id,
-            'userId' => $user->id,
-            'type' => UsersJwtToken::TYPE_REFRESH
-        ];
-
-        $refreshJwt = JWT::encode($payloadRefresh, env('JWT_KEY'), 'HS256');
-
-        $refreshToken->token = $refreshJwt;
-        $refreshToken->expire_at = $payloadRefresh['exp'];
-        $refreshToken->created_at = $nowTimestamp;
-        $refreshToken->save();*/
 
         $return = new \stdClass();
-        $return->jwt = $jwt;
-        $return->refreshJwt = $refreshJwt;
+        $return->jwtPrimery = $jwt;
+        $return->jwtRefresh = $refreshJwt;
+        $return->user = new AuthUserResource($user);
 
         return $return;
     }
+
 
     public function refreshToken(): JsonResponse|\stdClass
     {
@@ -312,13 +253,11 @@ class UserApiController extends Controller
         }
     }
 
+
     public function getFavoriteProducts(Request $request): JsonResponse|AnonymousResourceCollection
     {
-        $query = $request->input('query');
-        $userId = (isset($query['userId'])) ? $query['userId'] : null;
-
-        if (!$query or !$userId)
-            return response()->json(false);
+        $query = CheckQuery::get($request);
+        $userId = CheckQuery::field($query, 'userId');
 
         return ProductResource::collection(
             Product::whereIn('id',
@@ -327,21 +266,13 @@ class UserApiController extends Controller
                     ->toArray()
             )->with('images')->get()
         );
-
-/*        return ProductResource::collection(
-            Product::whereIn('id',
-                UserFavoriteProduct::where(['user_id' => session('user_id')])
-                    ->pluck('product_id')
-                    ->toArray()
-            )->get()
-        );*/
     }
 
     public function setFavoriteProduct(Request $request): JsonResponse
     {
         $query = $request->input('query', false);
         $productId = $query['productId'] ?? false;
-        $userId = session('userId') ?? ($query['userId'] ?? false);
+        $userId = $query['userId'] ?? false;
 
         if ($productId) {
             $product = Product::where(['id' => $productId])->first();
@@ -352,14 +283,60 @@ class UserApiController extends Controller
                         'product_id' => $productId
                     ]
                 );
-                return response()->json(true);
+                return response()->json(['ok' => true]);
             } else {
-                return response()->json(false);
+                return response()->json([
+                    'ok' =>false,
+                    'error' => 'productId was not found'
+                ]);
             }
         } else {
-            return response()->json(false);
+            return response()->json([
+                'ok' =>false,
+                'error' => 'query.productId is empty'
+            ]);
         }
     }
+
+
+    public function importFavoriteFromCookies(Request $request): JsonResponse
+    {
+        $query = new CheckQuery($request);
+
+        if (!$request->cookie('favorites')) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'cookies "favorites" was not found'
+            ]);
+        }
+
+        $userId = CheckQuery::field($query, 'userId');
+
+
+        $upsertData = [];
+        foreach ($request->cookie('favorites') as $productId) {
+            $upsertData[] = ['user_id' => $userId, 'product_id' => $productId];
+        }
+
+        try {
+            UserFavoriteProduct::upsert(
+                $upsertData,
+                ['user_id', 'product_id'],
+                ['user_id', 'product_id']
+            );
+        } catch (\Exception $e) {
+            return response()->json([
+                'ok' => false,
+                'error' => $e->getMessage()
+            ]);
+        }
+
+        return response()->json([
+            'ok' => true
+        ]);
+
+    }
+
 
     public function unsetFavoriteProduct(Request $request): JsonResponse
     {

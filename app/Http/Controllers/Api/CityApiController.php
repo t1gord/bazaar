@@ -22,7 +22,12 @@ class CityApiController extends Controller
 
         if (!$query) {
             $prioritizedCities = City::where('priority', '>', 0)
-                ->orderBy('priority', 'asc')
+                ->orderBy('priority')
+                ->get();
+
+            $citiesWithSklad = City::where('sklad', true)
+                ->orderBy('priority', 'desc')
+                ->select(['id', 'name', 'address'])
                 ->get();
 
             if (isset($additional['limit'])) {
@@ -43,13 +48,12 @@ class CityApiController extends Controller
                 );
             }
 
-
             return [
                 'data' => [
                     'prioritized' => CityResource::collection($prioritizedCities),
-                    'others' => $otherCities
+                    'others' => $otherCities,
+                    'citiesWithSklad' => $citiesWithSklad,
                 ]
-
             ];
         }
 

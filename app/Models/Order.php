@@ -39,6 +39,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @method static \Illuminate\Database\Eloquent\Builder|Order whereStatusId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Order whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Order whereUserId($value)
+ * @property string|null $inner_id
+ * @method static \Illuminate\Database\Eloquent\Builder|Order whereInnerId($value)
  * @mixin \Eloquent
  */
 
