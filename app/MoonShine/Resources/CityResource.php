@@ -53,7 +53,6 @@ class CityResource extends Resource
                     ->sortable()
                     ->hint('Только число')
                     ->default(0),
-
             ])
 
 
