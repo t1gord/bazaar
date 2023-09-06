@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * Class AttributeValue
@@ -17,6 +18,8 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|AttributeValue query()
  * @method static \Illuminate\Database\Eloquent\Builder|AttributeValue whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|AttributeValue whereValue($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Attribute> $filterAttributes
+ * @property-read int|null $filter_attributes_count
  * @mixin \Eloquent
  */
 
@@ -31,7 +34,7 @@ class AttributeValue extends Model
     ];
 
 
-    public function filterAttributes()
+    public function filterAttributes(): BelongsToMany
     {
         return $this->belongsToMany(Attribute::class, 'product_attributes', 'value_id', 'attribute_id')
             ->where('filterable', true);

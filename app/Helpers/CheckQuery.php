@@ -2,11 +2,13 @@
 
 namespace App\Helpers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CheckQuery
 {
-    public function __construct(Request $request)
+
+    public static function get(Request $request)
     {
         $query = $request->input('query');
 
@@ -18,5 +20,33 @@ class CheckQuery
         }
 
         return $query;
+    }
+
+
+    public static function field($array, $field)
+    {
+        if (!isset($array[$field])) {
+            return response()->json([
+                'ok' => false,
+                'error' => "query.$field is empty"
+            ]);
+        }
+
+        return $array[$field];
+    }
+
+
+    public static function cookie(Request $request, $field): JsonResponse|array|string
+    {
+        $cookie = $request->cookie($field);
+
+        if (!$cookie) {
+            return response()->json([
+                'ok' => false,
+                'error' => "cookie.$field is not found"
+            ]);
+        }
+
+        return $cookie;
     }
 }

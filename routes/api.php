@@ -51,12 +51,12 @@ Route::post('cdek/status', [CdekApiController::class, 'orderStatus']);
 
 Route::post('cdek/calculateProductShip', [CdekApiController::class, 'calculateProductShip']);
 
+Route::post('favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
 
-Route::post('user/favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
 Route::middleware('jwt.user')->group(function () {
-
     Route::post('setFavoriteProduct', [UserApiController::class, 'setFavoriteProduct']);
     Route::post('unsetFavoriteProduct', [UserApiController::class, 'unsetFavoriteProduct']);
+    Route::post('importFavoriteProducts', [UserApiController::class, 'importFavoriteFromCookies']);
 
     Route::post('user', [UserApiController::class, 'show']);
     Route::post('userUpdate', [UserApiController::class, 'update']);

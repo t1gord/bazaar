@@ -29,6 +29,8 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|City wherePriority($value)
  * @method static \Illuminate\Database\Eloquent\Builder|City whereSlug($value)
  * @method static \Illuminate\Database\Eloquent\Builder|City whereUpdatedAt($value)
+ * @property bool $sklad
+ * @method static \Illuminate\Database\Eloquent\Builder|City whereSklad($value)
  * @mixin \Eloquent
  */
 class City extends Model

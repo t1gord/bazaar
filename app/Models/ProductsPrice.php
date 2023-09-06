@@ -25,6 +25,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice wherePercents($value)
  * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereProductId($value)
+ * @property int $id
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereDiscount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|ProductsPrice whereOptPrice($value)
  * @mixin \Eloquent
  */
 class ProductsPrice extends Model
@@ -50,11 +54,13 @@ class ProductsPrice extends Model
 		'condition'
 	];
 
+
 	public function product(): belongsTo
 	{
 		return $this->belongsTo(Product::class, 'product_id');
 	}
 
+    
 	public function attribute(): belongsTo
 	{
 		return $this->belongsTo(Attribute::class, 'attribute_id');
