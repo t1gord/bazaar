@@ -21,7 +21,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'phone' => $this->phone_number,
             'avatar' => new MediaResource($this->avatar->first()),
-            'legalEntity' => $this->type
+            'type' => ($this->type) ? 'business' : 'private'
         ];
     }
 }

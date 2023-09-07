@@ -147,6 +147,8 @@ class UserApiController extends Controller
             } else {
                 if ($name == 'password') {
                     $update[$name] = password_hash($value, null);
+                } elseif ($name == 'type') {
+                    $update[$name] = $value == 'business';
                 } else {
                     $update[$name] = $value;
                 }
