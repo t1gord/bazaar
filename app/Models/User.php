@@ -118,4 +118,10 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Product::class, 'user_favorite_products');
     }
+
+
+    public function avatar(): BelongsToMany
+    {
+        return $this->belongsToMany(Media::class, 'user_media');
+    }
 }

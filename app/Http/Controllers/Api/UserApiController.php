@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Helper\JWToken;
+use App\Helpers\Api\ImageHelper;
 use App\Helpers\Auth\UpdateJwt;
-use App\Helpers\CheckQuery;
+use App\Helpers\Error;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Product\ProductResource;
 use App\Http\Resources\User\AuthUserResource;
+use App\Http\Resources\User\UserResource;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
@@ -18,41 +20,89 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Helpers\Auth\AuthByToken;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class UserApiController extends Controller
 {
-    /**
-     * Display the specified resource.
-     */
-    public function show(Request $request): JsonResponse|\stdClass
+
+    public function auth(Request $request): JsonResponse|\stdClass
     {
-//        $jwt = $request->cookie('jwt_token');
-//        $jwtRefresh = $request->cookie('jwt_refresh');
         $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
 
-//        if ($jwt) {
-//            $user = AuthByToken::getUser($jwt);
-//
-//            if (!$user) {
-//                return response()->json([
-//                    'ok' => false,
-//                    'error' => 'user with this token was not found'
-//                ]);
-//            }
-//        } else {
-//            return response()->json([
-//                'ok' => false,
-//                'error' => 'token missing from request'
-//            ]);
-//        }
+        $login = $query['login'] ?? false;
+        if (!$login)
+            return Error::empty('query.login');
 
-        if (!$query or !isset($query['id'])) {
-            return response()->json(false);
+        $pass = $query['password'] ?? false;
+        if (!$pass)
+            return Error::empty('query.password');
+
+
+        $user = User::where(function ($query) use ($login) {
+            $query->where(['email' => $login])
+                ->orWhere(['name' => $login]);
+        })->first();
+
+        if (!$user) {
+            return response()->json([
+                'ок' => false,
+                'error' => 'user with this login was not found'
+            ]);
         }
 
-        $user = User::find($query['id']);
+        if (!password_verify($pass, $user->password)) {
+            return response()->json([
+                'ок' => false,
+                'error' => 'password is wrong'
+            ]);
+        }
+
+        $jwt = UpdateJwt::primary($user->id);
+
+        $refreshJwt = UpdateJwt::refresh($user->id);
+
+
+        $return = new \stdClass();
+        $return->jwtPrimary = $jwt;
+        $return->jwtPrimaryExp = 1;
+        $return->jwtRefresh = $refreshJwt;
+        $return->jwtRefreshExp = 30;
+        $return->user = new AuthUserResource($user);
+
+        return $return;
+    }
+
+
+    public function checkAuth(Request $request): JsonResponse|UserResource
+    {
+        $jwt = $request->cookie('jwtPrimary');
+
+        $userId = UsersJwtToken::where('token', $jwt)->where('type', 'primary'
+        )->pluck('user_id');
+
+        $user = User::where('id', $userId)->first();
+
+        if (!$user)
+            return Error::notFound($userId, User::class);
+
+        return new UserResource($user);
+    }
+
+
+    public function show(Request $request): JsonResponse|UserResource
+    {
+        $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
+
+        $userId = $query['userId'] ?? false;
+        if (!$userId)
+            return Error::empty('query.userId');
+
+
+        $user = User::find($userId);
 
         $return = new \stdClass();
         $return->user = $user;
@@ -99,84 +149,81 @@ class UserApiController extends Controller
             // TODO: add notifications
         }
 
-        return $return;
+        return new UserResource($user);
     }
 
 
-    public function update(Request $request): JsonResponse|\stdClass
+    public function update(Request $request)
     {
-
-        $jwt = $request->input('access_token');
         $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
 
-        if ($jwt) {
-            $user = AuthByToken::getUser($jwt);
-        } else {
-            return response()->json(false);
+        $userId = $query['userId'] ?? false;
+        if (!$userId)
+            return Error::empty('query.userId');
+
+        $data = $query['data'] ?? false;
+        if (!$data)
+            return Error::empty('query.data');
+
+        $user = User::find($userId);
+        if (!$user)
+            return Error::notFound($userId, User::class);
+
+        $avatar = $request->file('avatar');
+
+        $deleteAvatar = $query['deleteAvatar'] ?? false;
+
+        if ($deleteAvatar) {
+            $oldAvatar = $user->avatar;
+            if (!$oldAvatar->isEmpty()) {
+                ImageHelper::delete($oldAvatar, true, $user, 'avatar');
+            }
         }
 
-        if (!$user or !$query) {
-            return response()->json(false);
-        }
-
-        $data = $query['data'];
-
-        if ($data) {
-            foreach ($data as $name => $value) {
-                if ($name == 'subscriptions') {
-                    $user->subscriptions()->sync($value);
-                } else {
-                    $user->{$name} = $value;
-                }
+        if ($avatar) {
+            // удаляем старую картинку если она есть
+            $oldAvatar = $user->avatar;
+            if (!$oldAvatar->isEmpty()) {
+                ImageHelper::delete($oldAvatar);
             }
 
-            $user->save();
+            $newAvatar = ImageHelper::save(
+                $user,
+                $avatar,
+                'user',
+                'avatar_' . $user->id . '.' . $avatar->getFileName()
+            );
+
+            if ($newAvatar !== true)
+                return Error::notSaved($newAvatar);
         }
 
-        $return = new \stdClass();
-        $return->user = $user;
 
-        return $return;
-    }
+        $update = [];
 
+        foreach ($data as $name => $value) {
+            if ($name == 'phone') {
+                $name = 'phone_number';
+            }
 
-    public function auth(Request $request): JsonResponse|\stdClass
-    {
-        $query = CheckQuery::get($request);
-        $login = CheckQuery::field($query,'login');
-        $pass = CheckQuery::field($query, 'password');
-
-
-        $user = User::where(function ($query) use ($login) {
-            $query->where(['email' => $login])
-                ->orWhere(['name' => $login]);
-        })->first();
-
-        if (!$user) {
-            return response()->json([
-                'ок' => false,
-                'error' => 'user with this login was not found'
-            ]);
+            if ($name == 'subscriptions') {
+                $user->subscriptions()->sync($value);
+            } else {
+                if ($name == 'password') {
+                    $update[$name] = password_hash($value, null);
+                } elseif ($name == 'type') {
+                    $update[$name] = $value == 'business';
+                } else {
+                    $update[$name] = $value;
+                }
+            }
         }
 
-        if (!password_verify($pass, $user->password)) {
-            return response()->json([
-                'ок' => false,
-                'error' => 'password is wrong'
-            ]);
-        }
+        $user->update($update);
 
-        $jwt = UpdateJwt::primary($user->id);
-
-        $refreshJwt = UpdateJwt::refresh($user->id);
-
-
-        $return = new \stdClass();
-        $return->jwtPrimery = $jwt;
-        $return->jwtRefresh = $refreshJwt;
-        $return->user = new AuthUserResource($user);
-
-        return $return;
+        return new UserResource($user);
     }
 
 
@@ -256,8 +303,14 @@ class UserApiController extends Controller
 
     public function getFavoriteProducts(Request $request): JsonResponse|AnonymousResourceCollection
     {
-        $query = CheckQuery::get($request);
-        $userId = CheckQuery::field($query, 'userId');
+        $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
+
+        $userId = $query['userId'] ?? false;
+        if (!$userId)
+            return Error::empty('query.userId');
+
 
         return ProductResource::collection(
             Product::whereIn('id',
@@ -286,13 +339,13 @@ class UserApiController extends Controller
                 return response()->json(['ok' => true]);
             } else {
                 return response()->json([
-                    'ok' =>false,
+                    'ok' => false,
                     'error' => 'productId was not found'
                 ]);
             }
         } else {
             return response()->json([
-                'ok' =>false,
+                'ok' => false,
                 'error' => 'query.productId is empty'
             ]);
         }
@@ -301,7 +354,9 @@ class UserApiController extends Controller
 
     public function importFavoriteFromCookies(Request $request): JsonResponse
     {
-        $query = new CheckQuery($request);
+        $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
 
         if (!$request->cookie('favorites')) {
             return response()->json([
@@ -310,7 +365,9 @@ class UserApiController extends Controller
             ]);
         }
 
-        $userId = CheckQuery::field($query, 'userId');
+        $userId = $query['userId'] ?? false;
+        if (!$userId)
+            return Error::empty('query.userId');
 
 
         $upsertData = [];

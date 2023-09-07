@@ -63,7 +63,7 @@ class UpdateJwt
 
         $payloadRefresh = [
             'sub' => 'user',
-            'exp' => Carbon::now()->addDays(2)->timestamp,
+            'exp' => Carbon::now()->addDays(30)->timestamp,
             'nbf' => $nbf,
             'jti' => $refreshToken->id,
             'userId' => $userId,
@@ -77,6 +77,7 @@ class UpdateJwt
         $refreshToken->expire_at = $payloadRefresh['exp'];
         $refreshToken->created_at = $nowTimestamp;
         $refreshToken->save();
+        $refreshToken->refresh();
 
         return $refreshJwt;
     }

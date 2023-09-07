@@ -2,6 +2,7 @@
 
 namespace App\MoonShine\Resources;
 
+use App\MoonShine\Fields\BazaarImage;
 use App\MoonShine\Fields\BazaarSwitchBoolean;
 use MoonShine\Fields\NoInput;
 use MoonShine\Fields\SwitchBoolean;
@@ -25,14 +26,14 @@ use function Clue\StreamFilter\fun;
 
 class UserResource extends Resource
 {
-	public static string $model = User::class;
+    public static string $model = User::class;
 
-	public static string $title = 'Пользователи';
+    public static string $title = 'Пользователи';
 
     public string $titleField = 'name';
 
-	public function fields(): array
-	{
+    public function fields(): array
+    {
         return [
             Tabs::make([
                 Tab::make('Основные настройки', [
@@ -41,28 +42,31 @@ class UserResource extends Resource
                         ->required(),
                     Text::make('Имя', 'name')
                         ->required(),
-                    Text::make('Отчество', 'last_name'),
-                    Text::make('Фамилия', 'surname'),
                     Phone::make('Номер телефона', 'phone_number')
                         ->hideOnIndex(),
+                    BazaarImage::make('Аватар', 'avatar')
+                        ->dir('/images/user')
+                        ->disk('public')
+                        ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
+                        ->removable(),
                     Date::make('Создан', 'created_at')
                         ->withTime()
                         ->hideOnIndex(),
                     Date::make('Обновлен', 'updated_at')
                         ->withTime()
                         ->hideOnIndex(),
-                    BazaarSwitchBoolean::make('Тип', 'type')
+                    BazaarSwitchBoolean::make('Юр. лицо', 'type')
                         ->autoUpdate(false)
                         ->onValue(1)
                         ->offValue(0),
                 ])
             ])
         ];
-	}
+    }
 
-	public function rules(Model $item): array
-	{
-	    return [];
+    public function rules(Model $item): array
+    {
+        return [];
     }
 
     public function search(): array

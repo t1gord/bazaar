@@ -3,6 +3,7 @@
 namespace App\Http\Resources\User;
 
 use App\Helpers\Api\CartHelper;
+use App\Http\Resources\MediaResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,7 +21,7 @@ class AuthUserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone_number,
-            'avatar' => null,
+            'avatar' => new MediaResource($this->avatar->first()),
             'cartCount' => $this->carts->count(),
             'favoriteCount' => $this->favorite->count()
         ];
