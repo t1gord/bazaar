@@ -25,7 +25,73 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class UserApiController extends Controller
 {
 
-    public function show(Request $request): JsonResponse|\stdClass
+    public function auth(Request $request): JsonResponse|\stdClass
+    {
+        $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
+
+        $login = $query['login'] ?? false;
+        if (!$login)
+            return Error::empty('query.login');
+
+        $pass = $query['password'] ?? false;
+        if (!$pass)
+            return Error::empty('query.password');
+
+
+        $user = User::where(function ($query) use ($login) {
+            $query->where(['email' => $login])
+                ->orWhere(['name' => $login]);
+        })->first();
+
+        if (!$user) {
+            return response()->json([
+                'ок' => false,
+                'error' => 'user with this login was not found'
+            ]);
+        }
+
+        if (!password_verify($pass, $user->password)) {
+            return response()->json([
+                'ок' => false,
+                'error' => 'password is wrong'
+            ]);
+        }
+
+        $jwt = UpdateJwt::primary($user->id);
+
+        $refreshJwt = UpdateJwt::refresh($user->id);
+
+
+        $return = new \stdClass();
+        $return->jwtPrimary = $jwt;
+        $return->jwtPrimaryExp = 1;
+        $return->jwtRefresh = $refreshJwt;
+        $return->jwtRefreshExp = 30;
+        $return->user = new AuthUserResource($user);
+
+        return $return;
+    }
+
+
+    public function checkAuth(Request $request): JsonResponse|UserResource
+    {
+        $jwt = $request->cookie('jwtPrimary');
+
+        $userId = UsersJwtToken::where('token', $jwt)->where('type', 'primary'
+        )->pluck('user_id');
+
+        $user = User::where('id', $userId)->first();
+
+        if (!$user)
+            return Error::notFound($userId, User::class);
+
+        return new UserResource($user);
+    }
+
+
+    public function show(Request $request): JsonResponse|UserResource
     {
         $query = $request->input('query');
         if (!$query)
@@ -83,7 +149,7 @@ class UserApiController extends Controller
             // TODO: add notifications
         }
 
-        return $return;
+        return new UserResource($user);
     }
 
 
@@ -158,54 +224,6 @@ class UserApiController extends Controller
         $user->update($update);
 
         return new UserResource($user);
-    }
-
-
-    public function auth(Request $request): JsonResponse|\stdClass
-    {
-        $query = $request->input('query');
-        if (!$query)
-            return Error::empty('query');
-
-        $login = $query['login'] ?? false;
-        if (!$login)
-            return Error::empty('query.login');
-
-        $pass = $query['password'] ?? false;
-        if (!$pass)
-            return Error::empty('query.password');
-
-
-        $user = User::where(function ($query) use ($login) {
-            $query->where(['email' => $login])
-                ->orWhere(['name' => $login]);
-        })->first();
-
-        if (!$user) {
-            return response()->json([
-                'ок' => false,
-                'error' => 'user with this login was not found'
-            ]);
-        }
-
-        if (!password_verify($pass, $user->password)) {
-            return response()->json([
-                'ок' => false,
-                'error' => 'password is wrong'
-            ]);
-        }
-
-        $jwt = UpdateJwt::primary($user->id);
-
-        $refreshJwt = UpdateJwt::refresh($user->id);
-
-
-        $return = new \stdClass();
-        $return->jwtPrimary = $jwt;
-        $return->jwtRefresh = $refreshJwt;
-        $return->user = new AuthUserResource($user);
-
-        return $return;
     }
 
 
