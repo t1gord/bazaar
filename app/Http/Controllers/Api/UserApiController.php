@@ -145,7 +145,11 @@ class UserApiController extends Controller
             if ($name == 'subscriptions') {
                 $user->subscriptions()->sync($value);
             } else {
-                $update[$name] = $value;
+                if ($name == 'password') {
+                    $update[$name] = password_hash($value, null);
+                } else {
+                    $update[$name] = $value;
+                }
             }
         }
 
