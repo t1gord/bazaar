@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\MyskladController;
 use App\Http\Controllers\Api\CategoryApiController;
 use App\Http\Controllers\Api\ProductApiController;
+use Illuminate\Support\Facades\Storage;
 
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
@@ -81,3 +82,9 @@ Route::post('clearCart', [CartApiController::class, 'clear']); // update item (q
 Route::post('search', [SearchApiController::class, 'search']);
 
 Route::post('getCities', [CityApiController::class, 'getCities']);
+
+/*Route::post('testFile', function (Request $request) {
+//    Storage::disk('public')->put('images/test' . 'test.png', $request->file());
+
+    return $request->allFiles();
+});*/
