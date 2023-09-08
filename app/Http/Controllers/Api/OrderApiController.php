@@ -99,9 +99,7 @@ class OrderApiController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     */
+
     public function show(Request $request): JsonResponse|\stdClass
     {
         $query = $request->input('query', false);

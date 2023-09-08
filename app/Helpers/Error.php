@@ -32,4 +32,13 @@ class Error
             'error' => 'failed to save file: ' . $error
         ]);
     }
+
+
+    public static function notMake($error): JsonResponse
+    {
+        return response()->json([
+            'ok' => false,
+            'error' => $error
+        ]);
+    }
 }
