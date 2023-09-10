@@ -75,7 +75,8 @@ class UserApiController extends Controller
     }
 
 
-    public function registration (Request $request) {
+    public function registration (Request $request): JsonResponse|\stdClass
+    {
 
         $query = $request->input('query');
         if (!$query)
@@ -107,11 +108,22 @@ class UserApiController extends Controller
                 'phone_number' => $phone,
                 'password' => password_hash($phone, null)
             ]);
+
+            $jwt = UpdateJwt::primary($newUser->id);
+
+            $refreshJwt = UpdateJwt::refresh($newUser->id);
         } catch (\Exception $e) {
             return Error::notSaved($e->getMessage());
         }
 
-        return new UserResource($newUser);
+        $return = new \stdClass();
+        $return->jwtPrimary = $jwt;
+        $return->jwtPrimaryExp = 1;
+        $return->jwtRefresh = $refreshJwt;
+        $return->jwtRefreshExp = 30;
+        $return->user = new AuthUserResource($newUser);
+
+        return $return;
     }
 
 
