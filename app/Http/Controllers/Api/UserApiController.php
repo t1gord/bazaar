@@ -75,6 +75,46 @@ class UserApiController extends Controller
     }
 
 
+    public function registration (Request $request) {
+
+        $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
+
+        $phone = $query['phone'] ?? false;
+        if (!$phone)
+            return Error::empty('query.phone');
+
+        $smsCode = $query['smsCode'] ?? false;
+
+        if (!$smsCode) {
+            if (User::where('phone_number', $phone)->first()) {
+                return response()->json([
+                    'ok' => false,
+                    'error' => 'user with this phone number already exists'
+                ]);
+            }
+
+            return response()->json([
+                'smsCode' => 1234,
+            ]);
+        }
+
+        // TODO: сделать отправку и проверку SMS кода
+
+        try {
+            $newUser = User::create([
+                'phone_number' => $phone,
+                'password' => password_hash($phone, null)
+            ]);
+        } catch (\Exception $e) {
+            return Error::notSaved($e->getMessage());
+        }
+
+        return new UserResource($newUser);
+    }
+
+
 /*    public function checkAuth(Request $request): JsonResponse|UserResource
     {
         $jwt = $request->input('jwt');

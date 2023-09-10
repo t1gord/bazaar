@@ -41,6 +41,7 @@ Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']
 Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']);
 
 Route::post('auth', [UserApiController::class, 'auth']);
+Route::post('reg', [UserApiController::class, 'registration']);
 Route::get('refreshToken', [UserApiController::class, 'refreshToken']);
 
 
