@@ -3,12 +3,12 @@
 namespace App\Http\Middleware;
 
 use App\Helpers\Auth\UpdateJwt;
-use App\Helpers\CheckQuery;
 use App\Http\Resources\User\UserResource;
 use App\Models\User;
 use App\Models\UsersJwtToken;
 use Carbon\Carbon;
 use Closure;
+use Config;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 
@@ -101,16 +101,14 @@ class JwtUser
         $decodedToken = false;
 
         try {
-//            $decodedToken = JWT::decode($primary, new Key(env('JWT_KEY'), 'HS256'));
-            $decodedToken = JWT::decode($primary, new Key('d65f7d81-89cd-44e2-a735-00e807ebd05e', 'HS256'));
+            $decodedToken = JWT::decode($primary, new Key(config('services.jwt.key'), 'HS256'));
         } catch (\Exception $e) {
             $error['jwtPrimary'] = $e->getMessage();
         }
 
         try {
             if (!$decodedToken) {
-//                $decodedRefresh = JWT::decode($refresh, new Key(env('JWT_KEY'), 'HS256'));
-                $decodedRefresh = JWT::decode($refresh, new Key('d65f7d81-89cd-44e2-a735-00e807ebd05e', 'HS256'));
+                $decodedRefresh = JWT::decode($refresh, new Key(config('services.jwt.key'), 'HS256'));
 
                 $jwt = UpdateJwt::primary($decodedRefresh->userId);
 
