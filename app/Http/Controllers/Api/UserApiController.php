@@ -42,7 +42,7 @@ class UserApiController extends Controller
 
         $user = User::where(function ($query) use ($login) {
             $query->where(['email' => $login])
-                ->orWhere(['name' => $login]);
+                ->orWhere(['phone_number' => $login]);
         })->first();
 
         if (!$user) {
