@@ -64,6 +64,10 @@ final class BazaarImage extends File
             $item instanceof User => 'images/user/',
         };
 
+        if (!$item->exists) {
+            $item->save();
+        }
+
         // новый список изображений
         $newImages = request(
             'hidden_id_' . $this->nameDot(),
