@@ -45,13 +45,12 @@ Route::post('reg', [UserApiController::class, 'registration']);
 Route::get('refreshToken', [UserApiController::class, 'refreshToken']);
 
 
-Route::post('cdek/countries', [CdekApiController::class, 'countries']);
-Route::post('cdek/regions', [CdekApiController::class, 'regions']);
-Route::post('cdek/cities', [CdekApiController::class, 'cities']);
-Route::post('cdek/pvzs', [CdekApiController::class, 'pvzs']);
-Route::post('cdek/status', [CdekApiController::class, 'orderStatus']);
-
-Route::post('cdek/calculateProductShip', [CdekApiController::class, 'calculateProductShip']);
+Route::post('cdekCountries', [CdekApiController::class, 'countries']);
+Route::post('cdekRegions', [CdekApiController::class, 'regions']);
+Route::post('cdekCities', [CdekApiController::class, 'cities']);
+Route::post('cdekPvzs', [CdekApiController::class, 'pvzs']);
+Route::post('cdekStatus', [CdekApiController::class, 'orderStatus']);
+Route::post('cdekCalculateShip', [CdekApiController::class, 'calculateProductShip']);
 
 Route::middleware('jwt.user')->group(function () {
     // проверка аутентификации по jwt

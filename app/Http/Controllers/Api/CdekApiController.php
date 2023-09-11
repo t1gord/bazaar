@@ -93,7 +93,7 @@ class CdekApiController extends Controller
         }
     }
 
-    public function calculateProductShip(Request $request)
+    public function calculateProductShip(Request $request): array|JsonResponse
     {
         $query = $request->input('query', false);
         $fromLocation = $query['fromCityCode'] ?? 44; // 44 - Москва
