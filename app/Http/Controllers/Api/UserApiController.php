@@ -47,10 +47,7 @@ class UserApiController extends Controller
         })->first();
 
         if (!$user) {
-            return response()->json([
-                'ок' => false,
-                'error' => 'user with this login was not found'
-            ]);
+            return Error::notFound($login, 'user', 'login');
         }
 
         if (!password_verify($pass, $user->password)) {
@@ -153,7 +150,7 @@ class UserApiController extends Controller
     public function checkAuth(Request $request): JsonResponse|UserResource
     {
         $jwt = $request->input('jwt');
-        $token = $jwt['primary'] ?? false;
+        $token = $request->cookie('jwtPrimary') ?? ($jwt['primary'] ?? false);
 
         $userId = UsersJwtToken::where('token', $token)->where('type', 'primary'
         )->pluck('user_id');
@@ -179,38 +176,8 @@ class UserApiController extends Controller
 
 
         $user = User::find($userId);
-
-        $return = new \stdClass();
-        $return->user = $user;
-
-        if (isset($query['orders']) && $query['orders'] == true) {
-            $ordersQuery = Order::where('user_id', $user->id)->with('carts.product', 'status');
-
-            if (isset($query['orderBy'])) {
-                $orderBy = (isset($query['orderBy']['column'])) ? $query['orderBy']['column'] : 'id';
-                $orderDirection = (isset($query['orderBy']['direction'])) ? $query['orderBy']['direction'] : 'desc';
-
-                $ordersQuery = $ordersQuery->orderBy($orderBy, $orderDirection);
-            }
-
-            if (isset($query['skip']) && isset($query['take'])) {
-                $ordersQuery = $ordersQuery->skip($query['skip'])->take($query['take']);
-            }
-
-            $orders = $ordersQuery->get();
-
-            if ($orders) {
-                $ordersData = [];
-
-                foreach ($orders as $id => $order) {
-                    $ordersData[$id]['id'] = $order->id;
-                    $ordersData[$id]['status'] = $order->status->name;
-                    $ordersData[$id]['items'] = $order->carts;
-                }
-
-                $return->orders = $ordersData;
-            }
-        }
+        if (!$user)
+            return Error::notFound($userId, 'user');
 
 //            if (isset($query['delivery_methods']) && $query['delivery_methods'] == true) {
 //                $return->deliveryMethods = DeliveryMethodResource::collection($user->deliveryMethods);

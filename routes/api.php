@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\CityApiController;
 use App\Http\Controllers\Api\DeliveryMethodApiController;
 use App\Http\Controllers\Api\MainPageApiController;
 use App\Http\Controllers\Api\OrderApiController;
+use App\Http\Controllers\Api\RussianPostController;
 use App\Http\Controllers\Api\SearchApiController;
 use App\Http\Controllers\Api\SeoFilterCategoryApiController;
 use App\Http\Controllers\Api\UserApiController;
@@ -44,13 +45,17 @@ Route::post('auth', [UserApiController::class, 'auth']);
 Route::post('reg', [UserApiController::class, 'registration']);
 Route::get('refreshToken', [UserApiController::class, 'refreshToken']);
 
-
+// CDEK
 Route::post('cdekCountries', [CdekApiController::class, 'countries']);
 Route::post('cdekRegions', [CdekApiController::class, 'regions']);
 Route::post('cdekCities', [CdekApiController::class, 'cities']);
 Route::post('cdekPvzs', [CdekApiController::class, 'pvzs']);
 Route::post('cdekStatus', [CdekApiController::class, 'orderStatus']);
 Route::post('cdekCalculateShip', [CdekApiController::class, 'calculateProductShip']);
+
+// Почта России
+Route::post('post/offices', [RussianPostController::class, 'postOffices']);
+Route::get('post/offices', [RussianPostController::class, 'postOffices']);
 
 Route::middleware('jwt.user')->group(function () {
     // проверка аутентификации по jwt

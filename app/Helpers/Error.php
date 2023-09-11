@@ -16,11 +16,11 @@ class Error
     }
 
 
-    public static function notFound($id, $model): JsonResponse
+    public static function notFound($value, $model, $name = 'id'): JsonResponse
     {
         return response()->json([
             'ok' => false,
-            'error' => "Item of $model with id $id was not found"
+            'error' => "$model with $name $value was not found"
         ]);
     }
 
