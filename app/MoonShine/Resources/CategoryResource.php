@@ -2,12 +2,14 @@
 
 namespace App\MoonShine\Resources;
 
+use Illuminate\Contracts\Database\Eloquent\Builder;
 use App\MoonShine\Fields\BazaarImage;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Category;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Decorations\Tab;
 use MoonShine\Fields\BelongsTo;
+use MoonShine\Fields\BelongsToMany;
 use MoonShine\Fields\Image;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\SwitchBoolean;
@@ -66,7 +68,11 @@ class CategoryResource extends Resource
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp', 'svg'])
                         ->removable(),
                 ]),
-
+                Tab::make('Свойства категории', [
+                    BelongsToMany::make('Title', 'attributes', 'name')
+                        ->valuesQuery(fn(Builder $query) => $query->where('active', true))
+                        ->hideOnIndex(),
+                ]),
                 Tab::make('SEO', [
                     Text::make('Title', 'seo_title')
                         ->hideOnIndex(),

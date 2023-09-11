@@ -204,5 +204,11 @@ class Category extends Model
         ];
     }
 
+
+    public function attributes(): BelongsToMany
+    {
+        return $this->belongsToMany(Attribute::class, 'category_attributes', 'category_id', 'attribute_id')
+            ->where('attributes_attributes.active', true);
+    }
 }
 

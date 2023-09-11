@@ -62,6 +62,10 @@ final class BazaarImage extends File
             $item instanceof Category => 'images/catalog/',
         };
 
+        if (!$item->exists) {
+            $item->save();
+        }
+
         // новый список изображений
         $newImages = request(
             'hidden_id_' . $this->nameDot(),
