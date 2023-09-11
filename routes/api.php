@@ -93,6 +93,8 @@ Route::post('clearCart', [CartApiController::class, 'clear']); // update item (q
 Route::post('payments', [OrderApiController::class, 'payments']);
 Route::post('orderStatuses', [OrderApiController::class, 'statuses']);
 
+Route::post('newUserOrder', [OrderApiController::class, 'newUserStore']);
+
 Route::post('search', [SearchApiController::class, 'search']);
 
 Route::post('getCities', [CityApiController::class, 'getCities']);

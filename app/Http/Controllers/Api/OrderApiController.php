@@ -11,6 +11,7 @@ use App\Models\DeliveryMethod;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\PaymentMethod;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -49,54 +50,115 @@ class OrderApiController extends Controller
     }
 
 
-    public function store(Request $request): JsonResponse|\stdClass
+    public function store(Request $request, $newUser = false, $cartId = false, $userId = false): JsonResponse|\stdClass
+    {
+        $query = $request->input('query');
+        if ($newUser)
+            $query = $query['order'] ?? false;
+
+        if (!$query)
+            return Error::empty('query');
+
+        if (!$cartId)
+            $cartId = (isset($query['cartId'])) ? $query['cartId'] : false;
+
+        if (!$userId)
+            $userId = (isset($query['userId'])) ? $query['userId'] : false;
+
+        $paymentId = (isset($query['paymentId'])) ? $query['paymentId'] : false;
+        $deliveryId = (isset($query['deliveryId'])) ? $query['deliveryId'] : false;
+
+        if ($newUser) {
+            $deliveryId = new DeliveryMethodApiController();
+            $deliveryId = $deliveryId->action($request, true, $userId);
+        }
+
+
+        if (!$cartId or !$userId)
+            return Error::empty('query.cartId or query.userId');
+
+
+        $cartItems = Cart::where('cart_id', $cartId)->where('ordered', false)->get();
+
+        if ($cartItems->isEmpty()) {
+            return response()->json('товары из этой корзины уже в заказе');
+        }
+
+        foreach ($cartItems as $item) {
+            $item->ordered = true;
+            $item->save();
+        }
+
+        $order = new Order;
+        $order->cart_id = $cartId;
+        $order->user_id = $userId;
+
+        if ($paymentId)
+            $order->payment_method_id = $paymentId;
+
+        if ($deliveryId)
+            $order->delivery_method_id = $deliveryId;
+
+        if (!$paymentId or !$deliveryId) {
+            $order->status_id = 6;
+        }
+
+        $order->save();
+
+        $return = new \stdClass();
+        $return->orderId = $order->id;
+
+        return $return;
+
+    }
+
+
+    public function newUserStore(Request $request)
     {
         $query = $request->input('query', false);
+        if (!$query)
+            return Error::empty('query');
 
-        if (!$query) {
-            return response()->json(false);
-        } else {
-            $cartId = (isset($query['cartId'])) ? $query['cartId'] : false;
-            $userId = (isset($query['userId'])) ? $query['userId'] : false;
-            $paymentId = (isset($query['paymentId'])) ? $query['paymentId'] : false;
-            $deliveryId = (isset($query['deliveryId'])) ? $query['deliveryId'] : false;
 
-            if (!$cartId or !$userId) {
-                return response()->json(false);
-            }
+        // создаем нового пользователя
+        $userData = $query['user'] ?? false;
+        if (!$userData)
+            return Error::empty('query.user');
 
-            $cartItems = Cart::where('cart_id', $cartId)->where('ordered', false)->get();
+        $user = new UserApiController();
+        $user = $user->registration($request, true);
+        if (isset($user['error']))
+            return $user;
 
-            if ($cartItems->isEmpty()) {
-                return response()->json('товары из этой корзины уже в заказе');
-            }
 
-            foreach ($cartItems as $item) {
-                $item->ordered = true;
-                $item->save();
-            }
+        // переносим корзину из cookies в БД
+        $cartData = $query['cart'] ?? false;
+        if (!$cartData)
+            return Error::empty('query.cart');
 
-            $order = new Order;
-            $order->cart_id = $cartId;
-            $order->user_id = $userId;
+        $cart = new CartApiController();
+        $cartId = $cart->store($request, true, $user->id);
+        if (isset($cartId['error']))
+            return $cartId;
 
-            if ($paymentId)
-                $order->payment_method_id = $paymentId;
 
-            if ($deliveryId)
-                $order->delivery_method_id = $deliveryId;
+        // переносим избранное из cookies в БД
+        $favoriteData = $query['favorite'] ?? false;
+        if (!$favoriteData)
+            return Error::empty('query.favorite');
 
-            if (!$paymentId or !$deliveryId) {
-                $order->status_id = 6;
-            }
+        $favorite = new UserApiController();
+        $favorite = $favorite->importFavoriteFromCookies($request, true, $user->id);
+        if (isset($favorite['error']))
+            return $favorite;
 
-            $order->save();
 
-            $return = new \stdClass();
-            $return->orderId = $order->id;
+        // создаем новый заказ
+        $orderData = $query['order'] ?? false;
+        if (!$orderData)
+            return Error::empty('query.order');
 
-            return $return;
-        }
+        return $this->store($request, true, $user->id);
     }
 
 

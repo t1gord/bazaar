@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 /**
@@ -52,7 +52,6 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
  * @method static \Illuminate\Database\Eloquent\Builder|SeoFilterCategory whereMenuIcon($value)
  * @mixin \Eloquent
  */
-
 class SeoFilterCategory extends Model
 {
     use HasFactory;
@@ -68,7 +67,10 @@ class SeoFilterCategory extends Model
     {
         return $this->belongsTo(Category::class, 'category_id', 'id');
     }
-
+    public function categories():BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'category_attributes', 'attribute_id', 'category_id');
+    }
 
     public function menuAttribute(): BelongsTo
     {

@@ -106,6 +106,10 @@ class Product extends Model
         'volume_discount_prices'
     ];
 
+    protected $attributes = [
+        'base_price' => 0.00,
+    ];
+
     public function searchableAs(): string
     {
         return 'product_index';
@@ -218,6 +222,10 @@ class Product extends Model
 
     public function setSalePriceValueAttribute($value): void
     {
+        if (!$this->exists) {
+            return;
+        }
+
         $this->salePrice()->updateOrCreate(
             ['product_id' => $this->id, 'condition' => null],
             ['discount' => $value]
@@ -239,6 +247,9 @@ class Product extends Model
 
     public function setIsSaleAttribute($value): void
     {
+        if (!$this->exists) {
+            $this->save();
+        }
         $attribute = $this->attributes()->where('attribute_id', 4)->first();
 
         if ($value === 'Да') {
