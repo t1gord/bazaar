@@ -35,4 +35,14 @@ return [
         'key' => env('JWT_KEY'),
     ],
 
+    'cdek' => [
+        'clientId' => env('CDEK_CLIENT_ID'),
+        'clientSecret' => env('CDEK_CLIENT_SECRET'),
+    ],
+
+    'post' => [
+        'key' => env('POST_AUTH_KEY'),
+        'token' => env('POST_AUTH_TOKEN'),
+    ],
+
 ];

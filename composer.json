@@ -7,20 +7,21 @@
     "require": {
         "php": "^8.2",
         "ext-curl": "*",
+        "ext-mbstring": "*",
         "ext-zip": "*",
         "evgeek/moysklad": "0.7.0",
         "firebase/php-jwt": "*",
         "guzzlehttp/guzzle": "^7.2",
         "http-interop/http-factory-guzzle": "^1.2",
         "kalnoy/nestedset": "^6.0",
+        "lapaygroup/russianpost": "^0.9.21",
         "laravel/framework": "^10.8",
         "laravel/sanctum": "^3.2",
         "laravel/scout": "^10.2",
         "laravel/tinker": "^2.8",
         "laravel/ui": "^4.2",
         "meilisearch/meilisearch-php": "^1.2",
-        "moonshine/moonshine": "^1.56",
-        "ext-mbstring": "*"
+        "moonshine/moonshine": "^1.56"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.8",

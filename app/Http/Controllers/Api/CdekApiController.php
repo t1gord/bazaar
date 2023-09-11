@@ -18,7 +18,7 @@ class CdekApiController extends Controller
 {
     public function countries(): array|JsonResponse
     {
-        $res = Cdek::auth(env('CDEK_CLIENT_ID'), env('CDEK_CLIENT_SECRET'));
+        $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
         if (array_key_exists('jwt', $res)) {
             $jwt = $res['jwt'];
 
@@ -33,7 +33,7 @@ class CdekApiController extends Controller
 
     public function regions(Request $request)
     {
-        $res = Cdek::auth(env('CDEK_CLIENT_ID'), env('CDEK_CLIENT_SECRET'));
+        $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
         if (array_key_exists('jwt', $res)) {
             $jwt = $res['jwt'];
 
@@ -52,7 +52,7 @@ class CdekApiController extends Controller
         $regionCode = $query['regionCode'] ?? false;
         $cityName = $query['cityName'] ?? false;
 
-        $res = Cdek::auth(env('CDEK_CLIENT_ID'), env('CDEK_CLIENT_SECRET'));
+        $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
         if (array_key_exists('jwt', $res)) {
             $jwt = $res['jwt'];
 
@@ -75,7 +75,7 @@ class CdekApiController extends Controller
         $cityCodes = $query['cityCodes'] ?? [];
         $postalCode = $query['postalCode'] ?? false;
 
-        $res = Cdek::auth(env('CDEK_CLIENT_ID'), env('CDEK_CLIENT_SECRET'));
+        $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
         if (array_key_exists('jwt', $res)) {
             $jwt = $res['jwt'];
 
@@ -99,7 +99,7 @@ class CdekApiController extends Controller
         $fromLocation = $query['fromCityCode'] ?? 44; // 44 - Москва
         $toLocation = $query['toCityCode'] ?? false;
 
-        $res = Cdek::auth(env('CDEK_CLIENT_ID'), env('CDEK_CLIENT_SECRET'));
+        $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
         if (array_key_exists('jwt', $res)) {
             $jwt = $res['jwt'];
 
@@ -117,7 +117,7 @@ class CdekApiController extends Controller
         $query = $request->input('query', false);
         $uuid = $query['uuid'] ?? false;
 
-        $res = Cdek::auth(env('CDEK_CLIENT_ID'), env('CDEK_CLIENT_SECRET'));
+        $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
         if (array_key_exists('jwt', $res)) {
             $jwt = $res['jwt'];
 

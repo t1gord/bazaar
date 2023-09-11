@@ -80,8 +80,8 @@ class JwtUser
     public function handle($request, Closure $next)
     {
         $jwt = $request->input('jwt');
-        $primary = $jwt['primary'] ?? false;
-        $refresh = $jwt['refresh'] ?? false;
+        $primary = $request->cookie('jwtPrimary') ?? ($jwt['primary'] ?? false);
+        $refresh = $request->cookie('jwtRefresh') ?? ($jwt['refresh'] ?? false);
 
         if (!$primary) {
             return response()->json([
