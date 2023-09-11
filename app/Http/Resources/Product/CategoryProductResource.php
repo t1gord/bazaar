@@ -8,7 +8,6 @@ use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\MediaResource;
 use App\Models\Attribute;
 use App\Models\ProductAttribute;
-use Config;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -103,7 +102,7 @@ class CategoryProductResource extends JsonResource
             'salePrice' => optional($this->salePrice)->discount,
             'currency' => $this->when(
                 CheckPick::resource($pick, 'currency', $invertPick),
-                Config::get('constants.currency')
+                config('constants.currency')
             ),
             'images' => MediaResource::collection($this->images),
         ];

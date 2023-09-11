@@ -7,11 +7,8 @@ use App\Http\Resources\Attribute\ProductAttributeResource;
 use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\MediaResource;
 use App\Models\Attribute;
-use App\Models\Category;
-use App\Models\City;
 use App\Models\Delivery;
 use App\Models\ProductAttribute;
-use Config;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Helpers\Api\CheckPick;
@@ -143,7 +140,7 @@ class ProductResource extends JsonResource
             ),
             'currency' => $this->when(
                 CheckPick::resource($pick, 'currency', $invertPick),
-                Config::get('constants.currency')
+                config('constants.currency')
             ),
             'seoTitle' => $this->when(
                 CheckPick::resource($pick, 'seoTitle', $invertPick),

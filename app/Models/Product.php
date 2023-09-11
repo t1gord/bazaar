@@ -66,6 +66,11 @@ use Laravel\Scout\Searchable;
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductWarehouse> $warehouses
  * @property-read int|null $warehouses_count
  * @property-read \App\Models\Url|null $url
+ * @property bool $active
+ * @property-read \App\Models\ProductAttribute|null $color
+ * @property mixed $is_sale
+ * @property mixed $sale_price_value
+ * @method static \Illuminate\Database\Eloquent\Builder|Product whereActive($value)
  * @mixin \Eloquent
  */
 
@@ -157,6 +162,7 @@ class Product extends Model
         return $this->hasMany(ProductAttribute::class, 'product_id', 'id');
     }
 
+
      /**
      * Атрибуты товара для показа на странице
      */
@@ -166,7 +172,8 @@ class Product extends Model
             ->whereIn('attribute_id', Attribute::where('active', true)->pluck('id'));
     }
 
-    public function color()
+
+    public function color(): HasOne
     {
         return $this->hasOne(ProductAttribute::class)
             ->where('attribute_id', Attribute::where('id', 11)->pluck('id'));
@@ -213,7 +220,7 @@ class Product extends Model
     }
 
 
-    public function setSalePriceValueAttribute($value)
+    public function setSalePriceValueAttribute($value): void
     {
         if (!$this->exists) {
             return;

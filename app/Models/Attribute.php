@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 
 /**
@@ -28,6 +29,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @method static \Illuminate\Database\Eloquent\Builder|Attribute whereFilterable($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Attribute whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Attribute whereName($value)
+ * @property string|null $mysklad_uuid
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\AttributeValue> $values
+ * @property-read int|null $values_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Attribute whereMyskladUuid($value)
  * @mixin \Eloquent
  */
 
@@ -59,13 +64,13 @@ class Attribute extends Model
     }
 
 
-    public function filterType()
+    public function filterType(): HasOne
     {
         return $this->hasOne(AttributeFilterType::class);
     }
 
 
-    public function values()
+    public function values(): BelongsToMany
     {
         return $this->belongsToMany(AttributeValue::class, 'product_attributes');
     }

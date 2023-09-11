@@ -5,6 +5,7 @@ namespace App\MoonShine;
 use App\Models\Order;
 use App\Models\User;
 use App\MoonShine\Resources\OrderResource;
+use Config;
 use MoonShine\Dashboard\DashboardBlock;
 use MoonShine\Dashboard\DashboardScreen;
 use MoonShine\Dashboard\ResourcePreview;
@@ -19,7 +20,7 @@ class Dashboard extends DashboardScreen
         return [
             DashboardBlock::make([
                 TextBlock::make(
-                    'Добро пожаловать в ' . env('MOONSHINE_TITLE', '') . '!',
+                    'Добро пожаловать в ' . config('constants.MOONSHINE_TITLE') . '!',
                     'Это главная страница панели управления сайтом. Разделы панели управления находятся в меню слева.'
                 )
             ]),

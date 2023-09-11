@@ -3,8 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Helper\JWToken;
+use App\Helpers\Api\ImageHelper;
+use App\Helpers\Auth\UpdateJwt;
+use App\Helpers\Error;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Product\ProductResource;
+use App\Http\Resources\User\AuthUserResource;
+use App\Http\Resources\User\UserResource;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
@@ -15,34 +20,142 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Helpers\Auth\AuthByToken;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class UserApiController extends Controller
 {
-    /**
-     * Display the specified resource.
-     */
-    public function show(Request $request): JsonResponse|\stdClass
-    {
-//        $jwt = $request->input('access_token');
-        $query = $request->input('query');
-//
-//        if ($jwt) {
-//            $user = AuthByToken::getUser($jwt);
-//
-//            if (!$user) {
-//                return false;
-//            }
-//        } else {
-//            return false;
-//        }
 
-        if (!$query or !isset($query['id'])) {
-            return response()->json(false);
+    public function auth(Request $request): JsonResponse|\stdClass
+    {
+        $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
+
+        $login = $query['login'] ?? false;
+        if (!$login)
+            return Error::empty('query.login');
+
+        $pass = $query['password'] ?? false;
+        if (!$pass)
+            return Error::empty('query.password');
+
+
+        $user = User::where(function ($query) use ($login) {
+            $query->where(['email' => $login])
+                ->orWhere(['phone_number' => $login]);
+        })->first();
+
+        if (!$user) {
+            return response()->json([
+                'ок' => false,
+                'error' => 'user with this login was not found'
+            ]);
         }
 
-        $user = User::find($query['id']);
+        if (!password_verify($pass, $user->password)) {
+            return response()->json([
+                'ок' => false,
+                'error' => 'password is wrong'
+            ]);
+        }
+
+        $jwt = UpdateJwt::primary($user->id);
+
+        $refreshJwt = UpdateJwt::refresh($user->id);
+
+
+        $return = new \stdClass();
+        $return->jwtPrimary = $jwt;
+        $return->jwtPrimaryExp = 1;
+        $return->jwtRefresh = $refreshJwt;
+        $return->jwtRefreshExp = 30;
+        $return->user = new AuthUserResource($user);
+
+        return $return;
+    }
+
+
+    public function registration (Request $request): JsonResponse|\stdClass
+    {
+
+        $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
+
+        $phone = $query['phone'] ?? false;
+        if (!$phone)
+            return Error::empty('query.phone');
+
+        $smsCode = $query['smsCode'] ?? false;
+
+        if (!$smsCode) {
+            if (User::where('phone_number', $phone)->first()) {
+                return response()->json([
+                    'ok' => false,
+                    'error' => 'user with this phone number already exists'
+                ]);
+            }
+
+            return response()->json([
+                'smsCode' => 1234,
+            ]);
+        }
+
+        // TODO: сделать отправку и проверку SMS кода
+
+        try {
+            $newUser = User::create([
+                'phone_number' => $phone,
+                'password' => password_hash($phone, null)
+            ]);
+
+            $jwt = UpdateJwt::primary($newUser->id);
+
+            $refreshJwt = UpdateJwt::refresh($newUser->id);
+        } catch (\Exception $e) {
+            return Error::notSaved($e->getMessage());
+        }
+
+        $return = new \stdClass();
+        $return->jwtPrimary = $jwt;
+        $return->jwtPrimaryExp = 1;
+        $return->jwtRefresh = $refreshJwt;
+        $return->jwtRefreshExp = 30;
+        $return->user = new AuthUserResource($newUser);
+
+        return $return;
+    }
+
+
+/*    public function checkAuth(Request $request): JsonResponse|UserResource
+    {
+        $jwt = $request->input('jwt');
+        $token = $jwt['primary'] ?? false;
+
+        $userId = UsersJwtToken::where('token', $token)->where('type', 'primary'
+        )->pluck('user_id');
+
+        $user = User::where('id', $userId)->first();
+
+        if (!$user)
+            return Error::notFound($userId, User::class);
+
+        return new UserResource($user);
+    }*/
+
+
+    public function show(Request $request): JsonResponse|UserResource
+    {
+        $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
+
+        $userId = $query['userId'] ?? false;
+        if (!$userId)
+            return Error::empty('query.userId');
+
+
+        $user = User::find($userId);
 
         $return = new \stdClass();
         $return->user = $user;
@@ -89,127 +202,83 @@ class UserApiController extends Controller
             // TODO: add notifications
         }
 
-        return $return;
+        return new UserResource($user);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request): JsonResponse|\stdClass
+
+    public function update(Request $request)
     {
-
-        $jwt = $request->input('access_token');
         $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
 
-        if ($jwt) {
-            $user = AuthByToken::getUser($jwt);
-        } else {
-            return response()->json(false);
+        $userId = $query['userId'] ?? false;
+        if (!$userId)
+            return Error::empty('query.userId');
+
+        $data = $query['data'] ?? false;
+        if (!$data)
+            return Error::empty('query.data');
+
+        $user = User::find($userId);
+        if (!$user)
+            return Error::notFound($userId, User::class);
+
+        $avatar = $request->file('avatar');
+
+        $deleteAvatar = $query['deleteAvatar'] ?? false;
+
+        if ($deleteAvatar) {
+            $oldAvatar = $user->avatar;
+            if (!$oldAvatar->isEmpty()) {
+                ImageHelper::delete($oldAvatar, true, $user, 'avatar');
+            }
         }
 
-        if (!$user or !$query) {
-            return response()->json(false);
-        }
-
-        $data = $query['data'];
-
-        if ($data) {
-            foreach ($data as $name => $value) {
-                if ($name == 'subscriptions') {
-                    $user->subscriptions()->sync($value);
-                } else {
-                    $user->{$name} = $value;
-                }
+        if ($avatar) {
+            // удаляем старую картинку если она есть
+            $oldAvatar = $user->avatar;
+            if (!$oldAvatar->isEmpty()) {
+                ImageHelper::delete($oldAvatar);
             }
 
-            $user->save();
+            $newAvatar = ImageHelper::save(
+                $user,
+                $avatar,
+                'user',
+                'avatar_' . $user->id . '.' . $avatar->getFileName()
+            );
+
+            if ($newAvatar !== true)
+                return Error::notSaved($newAvatar);
         }
 
-        $return = new \stdClass();
-        $return->user = $user;
 
-        return $return;
+        $update = [];
+
+        foreach ($data as $name => $value) {
+            if ($name == 'phone') {
+                $name = 'phone_number';
+            }
+
+            if ($name == 'subscriptions') {
+                $user->subscriptions()->sync($value);
+            } else {
+                if ($name == 'password') {
+                    $update[$name] = password_hash($value, null);
+                } elseif ($name == 'type') {
+                    $update[$name] = $value == 'business';
+                } else {
+                    $update[$name] = $value;
+                }
+            }
+        }
+
+        $user->update($update);
+
+        return new UserResource($user);
     }
 
-//    /**
-//     * Remove the specified resource from storage.
-//     */
-//    public function destroy(City $city)
-//    {
-//        //
-//    }
-
-
-    public function auth(Request $request): JsonResponse|\stdClass
-    {
-        $login = $request->server('PHP_AUTH_USER');
-        $pass = $request->server('PHP_AUTH_PW');
-//        $login = $request->input("login", false);
-//        $pass = $request->input("password", false);
-
-        if (!$login || !$pass) {
-            return response()->json(false);
-        }
-        $user = User::where(function ($query) use ($login) {
-            $query->where(['email' => $login])
-                ->orWhere(['name' => $login]);
-        })->first();
-
-        if (!$user) {
-            return response()->json(false);
-        }
-        if (!password_verify($pass, $user->password)) {
-            return response()->json(false);
-        }
-        UsersJwtToken::where(['user_id' => $user->id])->delete();
-        $nowTimestamp = Carbon::now()->timestamp;
-
-        $token = new UsersJwtToken();
-        $token->user_id = $user->id;
-        $token->type = UsersJwtToken::TYPE_PRIMARY;
-        $token->save();
-
-        $refreshToken = new UsersJwtToken();
-        $refreshToken->user_id = $user->id;
-        $refreshToken->type = UsersJwtToken::TYPE_REFRESH;
-        $refreshToken->save();
-
-        $payloadPrimary = [
-            'sub' => 'user',
-            'exp' => Carbon::now()->addDay()->timestamp,
-            'nbf' => Carbon::now()->subSecond()->timestamp,
-            'jti' => $token->id,
-            'userId' => $user->id,
-            'type' => UsersJwtToken::TYPE_PRIMARY
-        ];
-
-        $jwt = JWT::encode($payloadPrimary, env('JWT_KEY'), 'HS256');
-        $token->token = $jwt;
-        $token->expire_at = $payloadPrimary['exp'];
-        $token->created_at = $nowTimestamp;
-        $token->save();
-
-        $payloadRefresh = [
-            'sub' => 'user',
-            'exp' => Carbon::now()->addDays(2)->timestamp,
-            'nbf' => $payloadPrimary['nbf'],//$payloadPrimary['exp'],
-            'jti' => $refreshToken->id,
-            'userId' => $user->id,
-            'type' => UsersJwtToken::TYPE_REFRESH
-        ];
-
-        $refreshJwt = JWT::encode($payloadRefresh, env('JWT_KEY'), 'HS256');
-        $refreshToken->token = $refreshJwt;
-        $refreshToken->expire_at = $payloadRefresh['exp'];
-        $refreshToken->created_at = $nowTimestamp;
-        $refreshToken->save();
-
-        $return = new \stdClass();
-        $return->jwt = $jwt;
-        $return->refreshJwt = $refreshJwt;
-
-        return $return;
-    }
 
     public function refreshToken(): JsonResponse|\stdClass
     {
@@ -284,13 +353,17 @@ class UserApiController extends Controller
         }
     }
 
+
     public function getFavoriteProducts(Request $request): JsonResponse|AnonymousResourceCollection
     {
         $query = $request->input('query');
-        $userId = (isset($query['userId'])) ? $query['userId'] : null;
+        if (!$query)
+            return Error::empty('query');
 
-        if (!$query or !$userId)
-            return response()->json(false);
+        $userId = $query['userId'] ?? false;
+        if (!$userId)
+            return Error::empty('query.userId');
+
 
         return ProductResource::collection(
             Product::whereIn('id',
@@ -299,59 +372,86 @@ class UserApiController extends Controller
                     ->toArray()
             )->with('images')->get()
         );
-
-/*        return ProductResource::collection(
-            Product::whereIn('id',
-                UserFavoriteProduct::where(['user_id' => session('user_id')])
-                    ->pluck('product_id')
-                    ->toArray()
-            )->get()
-        );*/
     }
 
-    public function setFavoriteProduct(Request $request): JsonResponse
+
+    public function changeFavoriteProduct(Request $request): JsonResponse
     {
-        $query = $request->input('query', false);
+        $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
+
         $productId = $query['productId'] ?? false;
-        $userId = session('userId') ?? ($query['userId'] ?? false);
+        if (!$productId)
+            return Error::empty('query.productId');
 
-        if ($productId) {
-            $product = Product::where(['id' => $productId])->first();
-            if ($product) {
-                UserFavoriteProduct::firstOrCreate(
-                    [
-                        'user_id' => $userId,
-                        'product_id' => $productId
-                    ]
-                );
-                return response()->json(true);
-            } else {
-                return response()->json(false);
-            }
-        } else {
-            return response()->json(false);
-        }
-    }
+        $userId = $query['userId'] ?? false;
+        if (!$userId)
+            return Error::empty('query.userId');
 
-    public function unsetFavoriteProduct(Request $request): JsonResponse
-    {
-        $query = $request->input('query', false);
-        $productId = $query['productId'] ?? false;
-        $userId = session('userId') ?? ($query['userId'] ?? false);
 
-        if ($productId) {
-            $product = Product::where(['id' => $productId])->first();
-            if ($product) {
-                UserFavoriteProduct::where([
+        $product = Product::where(['id' => $productId])->first();
+        if (!$product)
+            return Error::notFound($productId, Product::class);
+
+
+        if ($request->getRequestUri() == '/api/setFavoriteProduct') {
+            UserFavoriteProduct::firstOrCreate(
+                [
                     'user_id' => $userId,
                     'product_id' => $productId
-                ])->delete();
-                return response()->json(true);
-            } else {
-                return response()->json(false);
-            }
-        } else {
-            return response()->json(false);
+                ]
+            );
+        } elseif ($request->getRequestUri() == '/api/unsetFavoriteProduct') {
+            UserFavoriteProduct::where([
+                'user_id' => $userId,
+                'product_id' => $productId
+            ])->delete();
         }
+
+        return response()->json(['ok' => true]);
+    }
+
+
+    public function importFavoriteFromCookies(Request $request): JsonResponse
+    {
+        $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
+
+        if (!$request->cookie('favorites')) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'cookies "favorites" was not found'
+            ]);
+        }
+
+        $userId = $query['userId'] ?? false;
+        if (!$userId)
+            return Error::empty('query.userId');
+
+
+        $upsertData = [];
+        foreach ($request->cookie('favorites') as $productId) {
+            $upsertData[] = ['user_id' => $userId, 'product_id' => $productId];
+        }
+
+        try {
+            UserFavoriteProduct::upsert(
+                $upsertData,
+                ['user_id', 'product_id'],
+                ['user_id', 'product_id']
+            );
+        } catch (\Exception $e) {
+            return response()->json([
+                'ok' => false,
+                'error' => $e->getMessage()
+            ]);
+        }
+
+        return response()->json([
+            'ok' => true
+        ]);
+
     }
 }

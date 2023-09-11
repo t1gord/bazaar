@@ -28,7 +28,7 @@ class ProductApiController extends Controller
             $q = $q->whereIn('id', $ids);
         }
 
-        return $this->setResponse($additional, $q, $pick);
+        return $this->setResponse($additional, $q, $pick, true);
 
     }
 
@@ -141,7 +141,7 @@ class ProductApiController extends Controller
      * @param mixed $pick
      * @return ProductCollection|AnonymousResourceCollection
      */
-    public function setResponse(mixed $additional, Builder $q, mixed $pick): ProductCollection|AnonymousResourceCollection
+    public function setResponse(mixed $additional, Builder $q, mixed $pick, $list = false): ProductCollection|AnonymousResourceCollection
     {
         $invertPick = $additional['invertPick'] ?? false;
 

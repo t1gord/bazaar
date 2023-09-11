@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -102,6 +103,8 @@ use Laravel\Scout\Searchable;
  * @method static \Kalnoy\Nestedset\QueryBuilder|Category withDepth(string $as = 'depth')
  * @method static \Kalnoy\Nestedset\QueryBuilder|Category withoutRoot()
  * @property-read \App\Models\Url|null $url
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product> $productsWithColor
+ * @property-read int|null $products_with_color_count
  * @mixin \Eloquent
  */
 class Category extends Model
@@ -169,7 +172,7 @@ class Category extends Model
     }
 
 
-    public function productsWithColor()
+    public function productsWithColor(): Builder|BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'products_categories')->has('color');
     }

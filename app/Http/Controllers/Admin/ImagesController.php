@@ -10,8 +10,12 @@ use Illuminate\Support\Str;
 
 class ImagesController extends Controller
 {
-    public static function add(Model $item, $newImages, $folder): void
+    public static function add(Model $item, $newImages, $folder, $relation): void
     {
+        if(!is_array($newImages)) {
+            $newImages = [$newImages];
+        }
+
         foreach ($newImages as $file) {
             $content = $file->getContent();
             $extension = $file->guessExtension();
@@ -30,22 +34,23 @@ class ImagesController extends Controller
                 ]);
 
                 // добавить запись в pivot таблицу
-                $item->images()->attach($newImage->id);
+                $item->$relation()->attach($newImage->id);
             }
         }
     }
 
-    public static function delete(Model $item, $toDelete, $oldImages): void
+    public static function delete(Model $item, $toDelete, $oldImages, $relation): void
     {
         // удалить файл
         $filesPaths = [];
         foreach ($toDelete as $id) {
             $filesPaths[] = $oldImages[$id];
         }
+        
         Storage::disk('public')->delete($filesPaths);
 
         // удалить записи в pivot таблице
-        $item->images()->detach($toDelete);
+        $item->$relation()->detach($toDelete);
 
         // удалить записи в таблице 'media_media'
         Media::destroy($toDelete);

@@ -54,6 +54,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @method static \Illuminate\Database\Eloquent\Builder|User whereSurname($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereUpdatedAt($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product> $favorite
+ * @property-read int|null $favorite_count
  * @mixin \Eloquent
  */
 class User extends Authenticatable
@@ -83,23 +85,43 @@ class User extends Authenticatable
     ];
 
 
+    public function carts(): HasMany
+    {
+        return $this->hasMany(Cart::class)->where('ordered', false);
+    }
+
     public function orders(): HasMany
     {
         return $this->HasMany(Order::class);
     }
+
 
     public function properties(): HasMany
     {
         return $this->HasMany(UserProperty::class);
     }
 
+
     public function subscriptions(): BelongsToMany
     {
         return $this->BelongsToMany(Subscription::class);
     }
 
+
     public function deliveryMethods(): HasMany
     {
         return $this->HasMany(DeliveryMethod::class);
+    }
+
+
+    public function favorite(): BelongsToMany
+    {
+        return $this->belongsToMany(Product::class, 'user_favorite_products');
+    }
+
+
+    public function avatar(): BelongsToMany
+    {
+        return $this->belongsToMany(Media::class, 'user_media');
     }
 }

@@ -5,6 +5,7 @@ namespace App\MoonShine\Fields;
 use App\Http\Controllers\Admin\ImagesController;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use MoonShine\Fields\File;
@@ -60,6 +61,7 @@ final class BazaarImage extends File
         $folder = match (true) {
             $item instanceof Product => 'images/product/',
             $item instanceof Category => 'images/catalog/',
+            $item instanceof User => 'images/user/',
         };
 
         if (!$item->exists) {
@@ -71,6 +73,7 @@ final class BazaarImage extends File
             'hidden_id_' . $this->nameDot(),
             old('hidden_id_' . $this->nameDot(), false)
         );
+
         if (!$newImages) {
             $newImages = [];
         }
@@ -80,11 +83,11 @@ final class BazaarImage extends File
         $toDelete = array_diff(array_keys($oldImages), $newImages); // список на удаление
 
         if (!empty($toDelete)) {
-            ImagesController::delete($item, $toDelete, $oldImages);
+            ImagesController::delete($item, $toDelete, $oldImages, $this->nameDot());
         }
 
-        if (request()->files->get('images')) {
-            ImagesController::add($item, request()->files->get('images'), $folder);
+        if (request()->files->get($this->nameDot())) {
+            ImagesController::add($item, request()->files->get($this->nameDot()), $folder, $this->nameDot());
         }
 
         return $item;

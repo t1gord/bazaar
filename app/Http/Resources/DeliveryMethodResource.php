@@ -16,7 +16,12 @@ class DeliveryMethodResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'delivery' => $this->delivery,
+            'delivery' => [
+                'id' => $this->delivery->id,
+                'type' => $this->delivery->type,
+                'logo' => 'storage/' . $this->delivery->logo,
+                'title' => $this->delivery->name
+            ],
             'city' => $this->city,
             'street' => $this->street,
             'house' => $this->house,
@@ -27,6 +32,8 @@ class DeliveryMethodResource extends JsonResource
             'userEmail' => $this->user_email,
             'userInn' => $this->user_inn,
             'issuingPointId' => $this->issuing_point_id,
+            'type' => $this->type,
+            'default' => $this->default
         ];
     }
 }

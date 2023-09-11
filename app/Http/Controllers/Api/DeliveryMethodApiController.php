@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Error;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\DeliveryMethodResource;
 use App\Models\DeliveryMethod;
@@ -11,130 +12,120 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class DeliveryMethodApiController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index(Request $request): JsonResponse|AnonymousResourceCollection
     {
-        $query = $request->input('query', false);
+        $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
+
         $userId = $query['userId'] ?? false;
+        if (!$userId)
+            return Error::empty('query.userId');
 
-        if (!$query or !$userId) {
-            return response()->json(false);
-        }
 
-        return DeliveryMethodResource::collection(DeliveryMethod::where('user_id', $query['userId'])->get());
+        return DeliveryMethodResource::collection(DeliveryMethod::where('user_id', $userId)->get());
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request): JsonResponse|\stdClass
+    public function action(Request $request): JsonResponse
     {
         $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
 
-        if (isset($query['userId']) && isset($query['deliveryId']) && isset($query['city'])) {
+        $userId = $query['userId'] ?? false;
+        if (!$userId)
+            return Error::empty('query.userId');
 
-            $deliveryMethod = new DeliveryMethod;
+        $data = $query['data'] ?? false;
+        if (!$data)
+            return Error::empty('query.data');
 
-            foreach ($query as $name => $value) {
-                $deliveryMethod->{$name} = $value;
+        $newData = ['user_id' => $userId];
+
+        if (is_array($data)) {
+            foreach ($data as $name => $value) {
+                switch ($name) {
+                    case 'deliveryId':
+                        $newData['delivery_id'] = $value;
+                        break;
+                    case 'userName':
+                        $newData['user_name'] = $value;
+                        break;
+                    case 'userPhone':
+                        $newData['user_phone'] = $value;
+                        break;
+                    case 'userEmail':
+                        $newData['user_email'] = $value;
+                        break;
+                    case 'userInn':
+                        $newData['user_inn'] = $value;
+                        break;
+                    case 'issuingPointId':
+                        $newData['issuing_point_id'] = $value;
+                        break;
+                    default:
+                        $newData[$name] = $value;
+                }
+            }
+        }
+
+        if ($request->getRequestUri() == 'api/addUserDelivery') {
+            try {
+                DeliveryMethod::create($newData);
+            } catch (\Exception $e) {
+                return Error::notSaved($e->getMessage());
             }
 
-            $deliveryMethod->save();
+        } elseif ($request->getRequestUri() == 'api/updateUserDelivery') {
+            $methodId = $query['id'] ?? false;
+            if (!$methodId)
+                return Error::empty('query.id');
 
-            $return = new \stdClass();
-            $return->id = $deliveryMethod->id;
+            try {
+                $method = DeliveryMethod::find($methodId);
 
-            return $return;
+                $method->update($newData);
+            } catch (\Exception $e) {
+                return Error::notSaved($e->getMessage());
+            }
+
+        } elseif ($request->getRequestUri() == 'api/deleteUserDelivery') {
+            $methodId = $query['id'] ?? false;
+            if (!$methodId)
+                return Error::empty('query.id');
+
+            try {
+                $method = DeliveryMethod::find($methodId);
+
+                $method->delete();
+            } catch (\Exception $e) {
+                return Error::notMake($e->getMessage());
+            }
         }
 
-        return response()->json(false);
+
+        return response()->json(['ok' => true]);
     }
 
-    /**
-     * Display the specified resource.
-     */
+
     public function show(Request $request): DeliveryMethodResource|JsonResponse
     {
-        $query = $request->input('query', false);
-        $deliveryMethodId = $query['id'] ?? false;
+        $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
 
-        if (!$query or !$deliveryMethodId) {
-            return response()->json(false);
-        }
+        $deliveryMethodId = $query['id'] ?? false;
+        if (!$deliveryMethodId)
+            return Error::empty('query.id');
 
         $deliveryMethod = DeliveryMethod::find($deliveryMethodId);
 
-        if ($deliveryMethod)
-            return DeliveryMethodResource::make($deliveryMethod);
+        if (!$deliveryMethod)
+            return Error::notFound($deliveryMethodId, DeliveryMethod::class);
 
-        return response()->json(false);
+        return new DeliveryMethodResource($deliveryMethod);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request)
-    {
-        $query = $request->input('query');
-
-        if (!$query or !isset($query['id'])) {
-            return response()->json(false);
-        }
-
-        $deliveryMethod = DeliveryMethod::where('id', $query['id'])->first();
-
-        if ($deliveryMethod && isset($query['data'])) {
-            foreach ($query['data'] as $name => $value) {
-                $deliveryMethod->{$name} = $value;
-            }
-
-            $deliveryMethod->save();
-
-            return $deliveryMethod;
-        }
-
-        return response()->json(false);
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Request $request): JsonResponse|string
-    {
-        $query = $request->input('query');
-
-        if (!$query) {
-            return response()->json(false);
-        }
-
-        if (isset($query['id'])) {
-            $deliveryMethod = DeliveryMethod::find($query['id']);
-
-            if ($deliveryMethod && isset($query['destroy']) && $query['destroy'] == 'true') {
-                $deliveryMethod->delete();
-
-                return "Delivery method id:{$deliveryMethod->id} has been removed";
-            }
-        }
-
-        return response()->json(false);
-    }
 }

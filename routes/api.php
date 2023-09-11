@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\MyskladController;
 use App\Http\Controllers\Api\CategoryApiController;
 use App\Http\Controllers\Api\ProductApiController;
+use Illuminate\Support\Facades\Storage;
 
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
@@ -40,6 +41,7 @@ Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']
 Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']);
 
 Route::post('auth', [UserApiController::class, 'auth']);
+Route::post('reg', [UserApiController::class, 'registration']);
 Route::get('refreshToken', [UserApiController::class, 'refreshToken']);
 
 
@@ -51,27 +53,39 @@ Route::post('cdek/status', [CdekApiController::class, 'orderStatus']);
 
 Route::post('cdek/calculateProductShip', [CdekApiController::class, 'calculateProductShip']);
 
+Route::middleware('jwt.user')->group(function () {
+    // проверка аутентификации по jwt
+    Route::post('authenticate', function () {
+        return true;
+    });
 
-Route::post('user/favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
-//Route::middleware('jwt.user')->group(function () {
+    // Избранное
+    Route::post('favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
+    // добавить/удалить из избранного
+    Route::post('setFavoriteProduct', [UserApiController::class, 'changeFavoriteProduct']);
+    Route::post('unsetFavoriteProduct', [UserApiController::class, 'changeFavoriteProduct']);
+    // импорт избранных из cookie в бд при регистрации/авторизации
+    Route::post('importFavoriteProducts', [UserApiController::class, 'importFavoriteFromCookies']);
 
-    Route::post('user/setFavoriteProduct', [UserApiController::class, 'setFavoriteProduct']);
-    Route::post('user/unsetFavoriteProduct', [UserApiController::class, 'unsetFavoriteProduct']);
-
+    // страница пользователя
     Route::post('user', [UserApiController::class, 'show']);
-    Route::patch('user', [UserApiController::class, 'update']);
+    // обновление данных пользователя
+    Route::post('userUpdate', [UserApiController::class, 'update']);
 
-    Route::post('user/deliveryMethods', [DeliveryMethodApiController::class, 'index']);
-    Route::post('user/deliveryMethod', [DeliveryMethodApiController::class, 'show']);
-    Route::put('user/deliveryMethod', [DeliveryMethodApiController::class, 'store']);
-    Route::patch('user/deliveryMethod', [DeliveryMethodApiController::class, 'update']);
-    Route::post('user/deleteDeliveryMethod', [DeliveryMethodApiController::class, 'destroy']);
+    // Сохраненные способы доставки пользователя
+    Route::post('userDeliveries', [DeliveryMethodApiController::class, 'index']);
+    // Способ доставки детально
+    Route::post('userDelivery', [DeliveryMethodApiController::class, 'show']);
+    // добавить/изменить/удалить способ доставки
+    Route::post('addUserDelivery', [DeliveryMethodApiController::class, 'action']);
+    Route::post('updateUserDelivery', [DeliveryMethodApiController::class, 'action']);
+    Route::post('deleteUserDelivery', [DeliveryMethodApiController::class, 'action']);
 
-    Route::post('user/orders', [OrderApiController::class, 'index']); // get Orders by userId
+    Route::post('orders', [OrderApiController::class, 'index']); // get Orders by userId
     Route::post('order', [OrderApiController::class, 'show']); // get Order by id
-    Route::put('order', [OrderApiController::class, 'store']); // add new Order from Carts
-    Route::patch('order', [OrderApiController::class, 'update']); // update Order by id
-//});
+    Route::post('addOrder', [OrderApiController::class, 'store']); // add new Order from Carts
+    Route::post('updateOrder', [OrderApiController::class, 'update']); // update Order by id
+});
 
 Route::post('cart', [CartApiController::class, 'show']); // get Cart with items by id or session_id
 Route::post('addCart', [CartApiController::class, 'store']); // add item to cart
@@ -81,3 +95,9 @@ Route::post('clearCart', [CartApiController::class, 'clear']); // update item (q
 Route::post('search', [SearchApiController::class, 'search']);
 
 Route::post('getCities', [CityApiController::class, 'getCities']);
+
+/*Route::post('testFile', function (Request $request) {
+//    Storage::disk('public')->put('images/test' . 'test.png', $request->file());
+
+    return $request->allFiles();
+});*/

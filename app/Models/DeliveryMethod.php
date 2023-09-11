@@ -39,6 +39,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereUserInn($value)
  * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereUserName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereUserPhone($value)
+ * @property string|null $type
+ * @property bool|null $default
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereDefault($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereType($value)
  * @mixin \Eloquent
  */
 
