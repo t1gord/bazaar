@@ -28,17 +28,22 @@ class DeliveryMethodApiController extends Controller
     }
 
 
-    public function action(Request $request): JsonResponse
+    public function action(Request $request, $order = false, $userId = false): JsonResponse
     {
         $query = $request->input('query');
+        if ($order)
+            $query = $query['order'] ?? false;
+
         if (!$query)
             return Error::empty('query');
 
-        $userId = $query['userId'] ?? false;
+        if (!$userId)
+            $userId = $query['userId'] ?? false;
+
         if (!$userId)
             return Error::empty('query.userId');
 
-        $data = $query['data'] ?? false;
+        $data = ($order) ? $query['delivery'] ?? false :  $query['data'] ?? false;
         if (!$data)
             return Error::empty('query.data');
 
@@ -71,9 +76,12 @@ class DeliveryMethodApiController extends Controller
             }
         }
 
-        if ($request->getRequestUri() == 'api/addUserDelivery') {
+        if ($request->getRequestUri() == 'api/addUserDelivery' or $order) {
             try {
-                DeliveryMethod::create($newData);
+                $delivery = DeliveryMethod::create($newData);
+
+                if ($order)
+                    return $delivery->id;
             } catch (\Exception $e) {
                 return Error::notSaved($e->getMessage());
             }

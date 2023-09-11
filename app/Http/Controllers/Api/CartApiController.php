@@ -13,10 +13,13 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CartApiController extends Controller
 {
-    public function store(Request $request)
+    public function store(Request $request, $order = false, $userId = false)
     {
         $query = $request->input('query');
-        $cookieCart = $request->cookie('cart', false);
+        if ($order)
+            $query = $query['cart'] ?? false;
+
+        $cookieCart = $query['cookieCart'] ?? false;
 
         if (!$query) {
             return response()->json([
@@ -27,7 +30,9 @@ class CartApiController extends Controller
             $productId = $query['productId'] ?? false;
             $cartId = $query['cartId'] ?? false;
             $quantity = $query['quantity'] ?? false;
-            $userId = $query['userId'] ?? false;
+
+            if (!$userId)
+                $userId = $query['userId'] ?? false;
 
 
             /** START: Перенос товаров из корзины сессии в базу при авторизации */
@@ -63,6 +68,9 @@ class CartApiController extends Controller
 
                     $i++;
                 }
+
+                if ($order)
+                    return $cartId;
 
                 return response()->json(['cartId]' => $cartId]);
             }

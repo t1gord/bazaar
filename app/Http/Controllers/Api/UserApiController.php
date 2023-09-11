@@ -18,6 +18,7 @@ use App\Models\UsersJwtToken;
 use Carbon\Carbon;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -75,10 +76,13 @@ class UserApiController extends Controller
     }
 
 
-    public function registration (Request $request): JsonResponse|\stdClass
+    public function registration (Request $request, $order = false): Model|User|JsonResponse|\stdClass
     {
 
         $query = $request->input('query');
+        if ($order)
+            $query = $query['user'] ?? false;
+
         if (!$query)
             return Error::empty('query');
 
@@ -86,9 +90,15 @@ class UserApiController extends Controller
         if (!$phone)
             return Error::empty('query.phone');
 
+        $email = $query['email'] ?? '';
+        $name = $query['name'] ?? '';
+        $type = ($query['type'] ?? false) == 'business';
+        $inn = $query['inn'] ?? '';
+
+
         $smsCode = $query['smsCode'] ?? false;
 
-        if (!$smsCode) {
+        if (!$smsCode and !$order) {
             if (User::where('phone_number', $phone)->first()) {
                 return response()->json([
                     'ok' => false,
@@ -102,7 +112,7 @@ class UserApiController extends Controller
         }
 
         // TODO: сделать отправку и проверку SMS кода
-        if ($smsCode !== 1234) {
+        if ($smsCode !== 1234 and !$order) {
             return response()->json([
                 'ok' => false,
                 'error' => 'smsCode is wrong, try again'
@@ -111,9 +121,19 @@ class UserApiController extends Controller
 
         try {
             $newUser = User::create([
+                'name' => $name,
+                'email' => $email,
                 'phone_number' => $phone,
-                'password' => password_hash($phone, null)
+                'password' => password_hash($phone, null),
+                'type' => $type,
+
             ]);
+
+            if ($inn)
+                $newUser->properties()->create(['name' => 'ИНН', 'value' => $inn]);
+
+            if ($order)
+                return $newUser;
 
             $jwt = UpdateJwt::primary($newUser->id);
 
@@ -419,26 +439,33 @@ class UserApiController extends Controller
     }
 
 
-    public function importFavoriteFromCookies(Request $request): JsonResponse
+    public function importFavoriteFromCookies(Request $request, $order = false, $userId = false): JsonResponse
     {
         $query = $request->input('query');
+        if ($order)
+            $query = $query['favorite'] ?? false;
+
         if (!$query)
             return Error::empty('query');
 
-        if (!$request->cookie('favorites')) {
+        $cookieFavorite = $query['cookieFavorite'] ?? false;
+
+        if (!$cookieFavorite) {
             return response()->json([
                 'ok' => false,
                 'error' => 'cookies "favorites" was not found'
             ]);
         }
 
-        $userId = $query['userId'] ?? false;
+        if (!$userId)
+            $userId = $query['userId'] ?? false;
+
         if (!$userId)
             return Error::empty('query.userId');
 
 
         $upsertData = [];
-        foreach ($request->cookie('favorites') as $productId) {
+        foreach ($cookieFavorite as $productId) {
             $upsertData[] = ['user_id' => $userId, 'product_id' => $productId];
         }
 
