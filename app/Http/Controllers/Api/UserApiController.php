@@ -54,10 +54,7 @@ class UserApiController extends Controller
         }
 
         if (!password_verify($pass, $user->password)) {
-            return response()->json([
-                'ок' => false,
-                'error' => 'password is wrong'
-            ]);
+            return Error::wrong('password');
         }
 
         $jwt = UpdateJwt::primary($user->id);

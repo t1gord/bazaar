@@ -41,4 +41,13 @@ class Error
             'error' => $error
         ]);
     }
+
+
+    public static function wrong($value): JsonResponse
+    {
+        return response()->json([
+            'ok' => false,
+            'error' => "$value is wrong"
+        ]);
+    }
 }
