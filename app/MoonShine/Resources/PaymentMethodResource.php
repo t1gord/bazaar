@@ -33,7 +33,7 @@ class PaymentMethodResource extends Resource
             Image::make('Логотип', 'logo')
                 ->dir('/images/logos')
                 ->disk('public')
-                ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
+                ->allowedExtensions(['jpg', 'gif', 'png', 'webp', 'svg'])
                 ->removable(),
         ];
     }

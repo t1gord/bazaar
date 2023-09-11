@@ -42,7 +42,7 @@ class UserApiController extends Controller
 
         $user = User::where(function ($query) use ($login) {
             $query->where(['email' => $login])
-                ->orWhere(['name' => $login]);
+                ->orWhere(['phone_number' => $login]);
         })->first();
 
         if (!$user) {
@@ -75,11 +75,70 @@ class UserApiController extends Controller
     }
 
 
+    public function registration (Request $request): JsonResponse|\stdClass
+    {
+
+        $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
+
+        $phone = $query['phone'] ?? false;
+        if (!$phone)
+            return Error::empty('query.phone');
+
+        $smsCode = $query['smsCode'] ?? false;
+
+        if (!$smsCode) {
+            if (User::where('phone_number', $phone)->first()) {
+                return response()->json([
+                    'ok' => false,
+                    'error' => 'user with this phone number already exists'
+                ]);
+            }
+
+            return response()->json([
+                'smsCode' => 1234,
+            ]);
+        }
+
+        // TODO: сделать отправку и проверку SMS кода
+        if ($smsCode !== 1234) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'smsCode is wrong, try again'
+            ]);
+        }
+
+        try {
+            $newUser = User::create([
+                'phone_number' => $phone,
+                'password' => password_hash($phone, null)
+            ]);
+
+            $jwt = UpdateJwt::primary($newUser->id);
+
+            $refreshJwt = UpdateJwt::refresh($newUser->id);
+        } catch (\Exception $e) {
+            return Error::notSaved($e->getMessage());
+        }
+
+        $return = new \stdClass();
+        $return->jwtPrimary = $jwt;
+        $return->jwtPrimaryExp = 1;
+        $return->jwtRefresh = $refreshJwt;
+        $return->jwtRefreshExp = 30;
+        $return->user = new AuthUserResource($newUser);
+
+        return $return;
+    }
+
+
     public function checkAuth(Request $request): JsonResponse|UserResource
     {
-        $jwt = $request->cookie('jwtPrimary');
+        $jwt = $request->input('jwt');
+        $token = $jwt['primary'] ?? false;
 
-        $userId = UsersJwtToken::where('token', $jwt)->where('type', 'primary'
+        $userId = UsersJwtToken::where('token', $token)->where('type', 'primary'
         )->pluck('user_id');
 
         $user = User::where('id', $userId)->first();
@@ -321,34 +380,42 @@ class UserApiController extends Controller
         );
     }
 
-    public function setFavoriteProduct(Request $request): JsonResponse
-    {
-        $query = $request->input('query', false);
-        $productId = $query['productId'] ?? false;
-        $userId = $query['userId'] ?? false;
 
-        if ($productId) {
-            $product = Product::where(['id' => $productId])->first();
-            if ($product) {
-                UserFavoriteProduct::firstOrCreate(
-                    [
-                        'user_id' => $userId,
-                        'product_id' => $productId
-                    ]
-                );
-                return response()->json(['ok' => true]);
-            } else {
-                return response()->json([
-                    'ok' => false,
-                    'error' => 'productId was not found'
-                ]);
-            }
-        } else {
-            return response()->json([
-                'ok' => false,
-                'error' => 'query.productId is empty'
-            ]);
+    public function changeFavoriteProduct(Request $request): JsonResponse
+    {
+        $query = $request->input('query');
+        if (!$query)
+            return Error::empty('query');
+
+        $productId = $query['productId'] ?? false;
+        if (!$productId)
+            return Error::empty('query.productId');
+
+        $userId = $query['userId'] ?? false;
+        if (!$userId)
+            return Error::empty('query.userId');
+
+
+        $product = Product::where(['id' => $productId])->first();
+        if (!$product)
+            return Error::notFound($productId, Product::class);
+
+
+        if ($request->getRequestUri() == '/api/setFavoriteProduct') {
+            UserFavoriteProduct::firstOrCreate(
+                [
+                    'user_id' => $userId,
+                    'product_id' => $productId
+                ]
+            );
+        } elseif ($request->getRequestUri() == '/api/unsetFavoriteProduct') {
+            UserFavoriteProduct::where([
+                'user_id' => $userId,
+                'product_id' => $productId
+            ])->delete();
         }
+
+        return response()->json(['ok' => true]);
     }
 
 
@@ -392,28 +459,5 @@ class UserApiController extends Controller
             'ok' => true
         ]);
 
-    }
-
-
-    public function unsetFavoriteProduct(Request $request): JsonResponse
-    {
-        $query = $request->input('query', false);
-        $productId = $query['productId'] ?? false;
-        $userId = session('userId') ?? ($query['userId'] ?? false);
-
-        if ($productId) {
-            $product = Product::where(['id' => $productId])->first();
-            if ($product) {
-                UserFavoriteProduct::where([
-                    'user_id' => $userId,
-                    'product_id' => $productId
-                ])->delete();
-                return response()->json(true);
-            } else {
-                return response()->json(false);
-            }
-        } else {
-            return response()->json(false);
-        }
     }
 }

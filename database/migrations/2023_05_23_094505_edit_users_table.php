@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('surname')->nullable();
         });
         Schema::table('users', function (Blueprint $table) {
-            $table->string('phone_number')->nullable();
+            $table->string('phone_number');
         });
     }
 

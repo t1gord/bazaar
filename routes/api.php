@@ -41,6 +41,7 @@ Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']
 Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']);
 
 Route::post('auth', [UserApiController::class, 'auth']);
+Route::post('reg', [UserApiController::class, 'registration']);
 Route::get('refreshToken', [UserApiController::class, 'refreshToken']);
 
 
@@ -52,21 +53,31 @@ Route::post('cdek/status', [CdekApiController::class, 'orderStatus']);
 
 Route::post('cdek/calculateProductShip', [CdekApiController::class, 'calculateProductShip']);
 
-Route::post('favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
-
 Route::middleware('jwt.user')->group(function () {
-    Route::post('setFavoriteProduct', [UserApiController::class, 'setFavoriteProduct']);
-    Route::post('unsetFavoriteProduct', [UserApiController::class, 'unsetFavoriteProduct']);
+    // проверка аутентификации по jwt
+    Route::post('authenticate', [UserApiController::class, 'checkAuth']);
+
+    // Избранное
+    Route::post('favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
+    // добавить/удалить из избранного
+    Route::post('setFavoriteProduct', [UserApiController::class, 'changeFavoriteProduct']);
+    Route::post('unsetFavoriteProduct', [UserApiController::class, 'changeFavoriteProduct']);
+    // импорт избранных из cookie в бд при регистрации/авторизации
     Route::post('importFavoriteProducts', [UserApiController::class, 'importFavoriteFromCookies']);
 
+    // страница пользователя
     Route::post('user', [UserApiController::class, 'show']);
+    // обновление данных пользователя
     Route::post('userUpdate', [UserApiController::class, 'update']);
 
+    // Сохраненные способы доставки пользователя
     Route::post('userDeliveries', [DeliveryMethodApiController::class, 'index']);
+    // Способ доставки детально
     Route::post('userDelivery', [DeliveryMethodApiController::class, 'show']);
-    Route::post('addUserDelivery', [DeliveryMethodApiController::class, 'store']);
-    Route::post('updateUserDelivery', [DeliveryMethodApiController::class, 'update']);
-    Route::post('deleteUserDelivery', [DeliveryMethodApiController::class, 'destroy']);
+    // добавить/изменить/удалить способ доставки
+    Route::post('addUserDelivery', [DeliveryMethodApiController::class, 'action']);
+    Route::post('updateUserDelivery', [DeliveryMethodApiController::class, 'action']);
+    Route::post('deleteUserDelivery', [DeliveryMethodApiController::class, 'action']);
 
     Route::post('orders', [OrderApiController::class, 'index']); // get Orders by userId
     Route::post('order', [OrderApiController::class, 'show']); // get Order by id
@@ -78,6 +89,9 @@ Route::post('cart', [CartApiController::class, 'show']); // get Cart with items 
 Route::post('addCart', [CartApiController::class, 'store']); // add item to cart
 Route::post('changeCart', [CartApiController::class, 'change']); // update item (quantity) into cart
 Route::post('clearCart', [CartApiController::class, 'clear']); // update item (quantity) into cart
+
+Route::post('payments', [OrderApiController::class, 'payments']);
+Route::post('orderStatuses', [OrderApiController::class, 'statuses']);
 
 Route::post('search', [SearchApiController::class, 'search']);
 
