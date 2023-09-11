@@ -5,11 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Helpers\Error;
 use App\Helpers\RussianPost;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class RussianPostController extends Controller
 {
-    public function postOffices(Request $request)
+    public function postOffices(Request $request): JsonResponse|\stdClass
     {
         $query = $request->input('query');
         if (!$query)

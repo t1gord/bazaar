@@ -2,6 +2,7 @@
 
 namespace App\Helpers;
 
+use Illuminate\Http\JsonResponse;
 use LapayGroup\RussianPost\Exceptions\RussianPostException;
 use LapayGroup\RussianPost\Providers\OtpravkaApi;
 
@@ -32,7 +33,7 @@ class RussianPost
         return $curl;
     }*/
 
-    public static function offices($postalCode = false, $address = false)
+    public static function offices($postalCode = false, $address = false): JsonResponse|\stdClass
     {
         $error = $postalCodes = $officeList = [];
 
