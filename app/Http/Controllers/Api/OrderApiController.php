@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Error;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Product\OrderProductResource;
 use App\Http\Resources\User\OrderListResource;
 use App\Models\Cart;
 use App\Models\DeliveryMethod;
 use App\Models\Order;
+use App\Models\OrderStatus;
 use App\Models\PaymentMethod;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -46,9 +49,6 @@ class OrderApiController extends Controller
     }
 
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request): JsonResponse|\stdClass
     {
         $query = $request->input('query', false);
@@ -58,8 +58,8 @@ class OrderApiController extends Controller
         } else {
             $cartId = (isset($query['cartId'])) ? $query['cartId'] : false;
             $userId = (isset($query['userId'])) ? $query['userId'] : false;
-            $paymentMethodId = (isset($query['paymentMethodId'])) ? $query['paymentMethodId'] : false;
-            $deliveryMethodId = (isset($query['deliveryMethodId'])) ? $query['deliveryMethodId'] : false;
+            $paymentId = (isset($query['paymentId'])) ? $query['paymentId'] : false;
+            $deliveryId = (isset($query['deliveryId'])) ? $query['deliveryId'] : false;
 
             if (!$cartId or !$userId) {
                 return response()->json(false);
@@ -80,13 +80,13 @@ class OrderApiController extends Controller
             $order->cart_id = $cartId;
             $order->user_id = $userId;
 
-            if ($paymentMethodId)
-                $order->payment_method_id = $paymentMethodId;
+            if ($paymentId)
+                $order->payment_method_id = $paymentId;
 
-            if ($deliveryMethodId)
-                $order->delivery_method_id = $deliveryMethodId;
+            if ($deliveryId)
+                $order->delivery_method_id = $deliveryId;
 
-            if (!$paymentMethodId or !$deliveryMethodId) {
+            if (!$paymentId or !$deliveryId) {
                 $order->status_id = 6;
             }
 
@@ -100,48 +100,42 @@ class OrderApiController extends Controller
     }
 
 
-    public function show(Request $request): JsonResponse|\stdClass
+    public function show(Request $request, $order = null): JsonResponse|\stdClass
     {
         $query = $request->input('query', false);
+        if (!$query)
+            return Error::empty('query');
 
-        if ($query) {
-            $id = (isset($query['id'])) ? $query['id'] : null;
+        if (!$order) {
+            $id = $query['id'] ?? false;
+            if (!$id)
+                return Error::empty('query.id');
 
-            if ($id) {
-                $return = new \stdClass();
-
-                $order = Order::where('id', $id)->with('user', 'status')->first();
-
-                $return->user = collect($order->user);
-                $return->status = $order->status->name;
-                $return->payment = PaymentMethod::where('id', $order->payment_method_id)->first();
-
-                if ($order->delivery_method_id)
-                    $return->delivery = DeliveryMethod::where('id', $order->delivery_method_id)->first();
-
-                $carts = Cart::where('cart_id', $order->cart_id)->with('product')->get();
-
-                foreach ($carts as $id => $cart) {
-                    $return->items[$id] = collect($cart->product);
-                    $return->items[$id]['quantity'] = $cart->quantity;
-                }
-
-                return $return;
-
-            } else {
-                return response()->json(false);
-            }
-
-        } else {
-            return response()->json(false);
+            $order = Order::where('id', $id)->with('user', 'status')->first();
         }
+
+        $return = new \stdClass();
+
+        $return->status = $order->status->name;
+        $return->payment = PaymentMethod::where('id', $order->payment_method_id)->first();
+
+        if ($order->delivery_method_id)
+            $return->delivery = DeliveryMethod::where('id', $order->delivery_method_id)->first();
+
+        $carts = Cart::where('cart_id', $order->cart_id)->with('product')->get();
+
+        foreach ($carts as $id => $cart) {
+            $return->products[$id] = new OrderProductResource($cart->product);
+            $return->products[$id]['quantity'] = $cart->quantity;
+        }
+
+        return $return;
+
+
     }
 
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request): JsonResponse|Collection
+    public function update(Request $request): JsonResponse|\stdClass
     {
         $query = $request->input('query', false);
 
@@ -151,8 +145,8 @@ class OrderApiController extends Controller
 
         $orderId = (isset($query['orderId'])) ? $query['orderId'] : null;
         $statusId = (isset($query['statusId'])) ? $query['statusId'] : null;
-        $paymentMethodId = (isset($query['paymentMethodId'])) ? $query['paymentMethodId'] : null;
-        $deliveryMethodId = (isset($query['deliveryMethodId'])) ? $query['deliveryMethodId'] : null;
+        $paymentId = (isset($query['paymentId'])) ? $query['paymentId'] : null;
+        $deliveryId = (isset($query['deliveryId'])) ? $query['deliveryId'] : null;
 
         if (!$orderId or !$statusId) {
             return response()->json(false);
@@ -161,14 +155,29 @@ class OrderApiController extends Controller
         $order = Order::where('id', $orderId)->first();
         $order->status_id = $statusId;
 
-        if ($paymentMethodId)
-            $order->payment_method_id = $paymentMethodId;
+        if ($paymentId)
+            $order->payment_method_id = $paymentId;
 
-        if ($deliveryMethodId)
-            $order->delivery_method_id = $deliveryMethodId;
+        if ($deliveryId)
+            $order->delivery_method_id = $deliveryId;
 
         $order->save();
 
-        return collect($order);
+        return $this->show($request, $order);
+    }
+
+
+    public function payments(): JsonResponse
+    {
+        return response()->json([
+            'data' => PaymentMethod::where('active', true)->orderBy('id')->get()
+        ]);
+    }
+
+    public function statuses(): JsonResponse
+    {
+        return response()->json([
+            'data' => OrderStatus::all()
+        ]);
     }
 }

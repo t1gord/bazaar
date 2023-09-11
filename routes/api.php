@@ -55,9 +55,7 @@ Route::post('cdek/calculateProductShip', [CdekApiController::class, 'calculatePr
 
 Route::middleware('jwt.user')->group(function () {
     // проверка аутентификации по jwt
-    Route::post('authenticate', function () {
-        return true;
-    });
+    Route::post('authenticate', [UserApiController::class, 'checkAuth']);
 
     // Избранное
     Route::post('favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
@@ -91,6 +89,9 @@ Route::post('cart', [CartApiController::class, 'show']); // get Cart with items 
 Route::post('addCart', [CartApiController::class, 'store']); // add item to cart
 Route::post('changeCart', [CartApiController::class, 'change']); // update item (quantity) into cart
 Route::post('clearCart', [CartApiController::class, 'clear']); // update item (quantity) into cart
+
+Route::post('payments', [OrderApiController::class, 'payments']);
+Route::post('orderStatuses', [OrderApiController::class, 'statuses']);
 
 Route::post('search', [SearchApiController::class, 'search']);
 

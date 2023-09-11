@@ -534,7 +534,7 @@ interface Request {
 
 ### Положить товары из корзины в заказ
 
-`PUT:/api/order`
+`POST:/api/addOrder`
 
 **Структура запроса:**
 
@@ -546,16 +546,16 @@ interface Request {
 
 ***query:***
 
-| Property            |   Type   | Description                             |
-|---------------------|:--------:|-----------------------------------------|
-| `cartId`            | `number` | id корзины                              |
-| `userId`            | `number` | id пользователя                         |
-| `paymentMethodId?`  | `number` | id способа оплаты, **необязательный**   |
-| `deliveryMethodId?` | `number` | id способа доставки, **необязательный** |
+| Property      |   Type   | Description                                                         |
+|---------------|:--------:|---------------------------------------------------------------------|
+| `cartId`      | `number` | id корзины                                                          |
+| `userId`      | `number` | id пользователя                                                     |
+| `paymentId?`  | `number` | id способа оплаты, **необязательный**                               |
+| `deliveryId?` | `number` | id способа доставки, сохраненный у пользователя, **необязательный** |
 
 ### Обновить данные заказа
 
-`PATCH:/api/order`
+`POST:/api/updateOrder`
 
 **Структура запроса:**
 
@@ -567,12 +567,20 @@ interface Request {
 
 ***query:***
 
-| Property            |   Type   | Description                             |
-|---------------------|:--------:|-----------------------------------------|
-| `cartId`            | `number` | id корзины                              |
-| `statusId`          | `number` | id статуса заказа                       |
-| `paymentMethodId?`  | `number` | id способа оплаты, **необязательный**   |
-| `deliveryMethodId?` | `number` | id способа доставки, **необязательный** |
+| Property      |   Type   | Description                                                         |
+|---------------|:--------:|---------------------------------------------------------------------|
+| `cartId`      | `number` | id корзины                                                          |
+| `statusId`    | `number` | id статуса заказа                                                   |
+| `paymentId?`  | `number` | id способа оплаты, **необязательный**                               |
+| `deliveryId?` | `number` | id способа доставки, сохраненный у пользователя, **необязательный** |
+
+### Получить список статусов заказов 
+
+`POST:/api/orderStatuses`
+
+### Получить список способов оплат
+
+`POST:/api/payments`
 
 
 ## Города

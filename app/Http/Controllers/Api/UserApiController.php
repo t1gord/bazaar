@@ -102,6 +102,12 @@ class UserApiController extends Controller
         }
 
         // TODO: сделать отправку и проверку SMS кода
+        if ($smsCode !== 1234) {
+            return response()->json([
+                'ok' => false,
+                'error' => 'smsCode is wrong, try again'
+            ]);
+        }
 
         try {
             $newUser = User::create([
@@ -127,7 +133,7 @@ class UserApiController extends Controller
     }
 
 
-/*    public function checkAuth(Request $request): JsonResponse|UserResource
+    public function checkAuth(Request $request): JsonResponse|UserResource
     {
         $jwt = $request->input('jwt');
         $token = $jwt['primary'] ?? false;
@@ -141,7 +147,7 @@ class UserApiController extends Controller
             return Error::notFound($userId, User::class);
 
         return new UserResource($user);
-    }*/
+    }
 
 
     public function show(Request $request): JsonResponse|UserResource

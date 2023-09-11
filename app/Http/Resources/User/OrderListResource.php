@@ -4,6 +4,7 @@ namespace App\Http\Resources\User;
 
 use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\Product\CartProductResource;
+use App\Http\Resources\Product\OrderProductResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -37,7 +38,7 @@ class OrderListResource extends JsonResource
             ],
             'productsCount' => $this->carts_count,
             'sumTotal' => $sumTotal . ' ₽',
-            'products' => CartProductResource::collection($products),
+            'products' => OrderProductResource::collection($products),
         ];
 
         return $data;
