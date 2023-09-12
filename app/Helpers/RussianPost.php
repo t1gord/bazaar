@@ -11,25 +11,27 @@ class RussianPost
 {
     public static function authData($method): array
     {
-        $otpravka = [
-            'auth' => [
-                'otpravka' => [
-                    'token' => config('services.post.token'),
-                    'key' => config('services.post.key'),
+        $authData = [
+            'otpravka' => [
+                'auth' => [
+                    'otpravka' => [
+                        'token' => config('services.post.token'),
+                        'key' => config('services.post.key'),
+                    ]
+                ]
+            ],
+
+            'tracking' => [
+                'auth' => [
+                    'tracking' => [
+                        'login' => config('services.post.login'),
+                        'password' => config('services.post.password'),
+                    ]
                 ]
             ]
         ];
 
-        $tracking = [
-            'auth' => [
-                'tracking' => [
-                    'login' => config('services.post.login'),
-                    'password' => config('services.post.password'),
-                ]
-            ]
-        ];
-
-        return $$method;
+        return ($authData[$method]) ?? [];
     }
 
 
@@ -84,14 +86,9 @@ class RussianPost
     }
 
 
-    /**
-     * @throws \SoapFault
-     */
     public static function status()
     {
         $error = [];
-
-        dd(self::authData('tracking'));
 
         try {
             $tracking = new Tracking('single', self::authData('tracking'));
