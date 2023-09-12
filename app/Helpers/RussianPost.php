@@ -2,10 +2,14 @@
 
 namespace App\Helpers;
 
+use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\JsonResponse;
+use LapayGroup\RussianPost\CategoryList;
 use LapayGroup\RussianPost\Exceptions\RussianPostException;
+use LapayGroup\RussianPost\Exceptions\RussianPostTarrificatorException;
 use LapayGroup\RussianPost\Providers\OtpravkaApi;
 use LapayGroup\RussianPost\Providers\Tracking;
+use LapayGroup\RussianPost\TariffCalculation;
 
 class RussianPost
 {
@@ -86,13 +90,13 @@ class RussianPost
     }
 
 
-    public static function status()
+    public static function status($trackId)
     {
         $error = [];
 
         try {
             $tracking = new Tracking('single', self::authData('tracking'));
-            $result = $tracking->getOperationsByRpo('10944022440321');
+            $result = $tracking->getOperationsByRpo($trackId);
             return $result;
         } catch (\SoapFault $e) {
             $error[] = $e->getMessage();
@@ -101,6 +105,47 @@ class RussianPost
         return response()->json([
             'ok' => false,
             'error' => $error
+        ]);
+    }
+
+
+    public static function calculateShippingCost($from, $to): JsonResponse
+    {
+        $errors = [];
+
+        // Вид отправления (Посылки для организаций: Посылка онлайн обыкновенная)
+        $tariff = 23030;
+
+        // Минимальный набор параметров для расчета стоимости отправления
+        $params = [
+            'weight' => 100, // Вес в граммах
+            'sumoc' => 10000, // Сумма объявленной ценности в копейках
+            'from' => $from, // Почтовый индекс места отправления
+            'to' => $to, // Почтовый индекс места назначения
+        ];
+
+        try {
+            $object = new TariffCalculation();
+            $calcInfo = $object->calculate($tariff, $params);
+
+            return response()->json(["result" => $calcInfo->getPayNds()]);
+        } catch (RussianPostTarrificatorException $e) {
+            // Обработка ошибок тарификатора
+            $errors['Ошибки Тарификатора'] = $e->getErrors(); // Массив вида [['msg' => 'текст ошибки', 'code' => код ошибки]]
+        } catch (RussianPostException $e) {
+            // Обработка ошибочного ответа от API ПРФ
+            $errors['ответа от API ПРФ'] = $e->getMessage();
+        } catch (\Exception $e) {
+            // Обработка нештатной ситуации
+            $errors['other'] = $e->getMessage();
+        } catch (GuzzleException $e) {
+            // Обработка GuzzleException
+            $errors['GuzzleException'] = $e->getMessage();
+        }
+
+        return response()->json([
+            'ok' => false,
+            'error' => $errors
         ]);
     }
 }
