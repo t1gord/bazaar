@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Eloquent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|Delivery whereLogo($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Delivery whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Delivery whereType($value)
- * @mixin \Eloquent
+ * @mixin Eloquent
  */
 
 class Delivery extends Model

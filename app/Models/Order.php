@@ -83,27 +83,36 @@ class Order extends Model
 
     public function getTotalSumAttribute()
     {
+        $sum = 0;
         $carts = $this->carts;
 
         if ($carts) {
-            $prices = [];
             foreach ($carts as $cart) {
                 $quantity = $cart->quantity;
 
                 $product = $cart->product()->with(['salePrice', 'discountPrices'])->first();
 
+                $currentPrice = 0;
                 $basePrice = $product->base_price;
                 $salePrice = optional($product->salePrice)->discount;
-                $discountPrices = $product->discountPrices;
 
-                $prices[] = [
-                    'basePrice' => $basePrice,
-                    'salePrice' => $salePrice,
-                    'discountPrices' => $discountPrices,
-                ];
+                if ($salePrice) {
+                    $basePrice = $salePrice;
+                }
+
+                $discountPrices = $product->discountPrices;
+                if ($discountPrices) {
+                    foreach ($discountPrices as $discount) {
+                        if ($quantity >= $discount->condition) {
+                            $currentPrice = ($discount->percents) ? $basePrice - (($basePrice / 100) * $discount->discount) : $basePrice - $discount->discount;
+                        }
+                    }
+                }
+
+                $sum += $currentPrice * $quantity;
             }
 
-            return $prices;
+            return $sum;
         }
     }
 }

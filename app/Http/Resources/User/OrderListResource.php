@@ -26,10 +26,6 @@ class OrderListResource extends JsonResource
         foreach ($this->carts()->with('product')->get() as $cart) {
             $product = $cart->product()->with('images')->first();
             $products[] = $product;
-
-            $salePrice =
-
-            $sumTotal += optional($product)->base_price;
         }
 
         $data = [
@@ -38,7 +34,7 @@ class OrderListResource extends JsonResource
             'status' => optional($this->status)->name,
             'deliveryData' => new DeliveryMethodResource(DeliveryMethod::where('id', $this->delivery_method_id)->first()),
             'productsCount' => $this->carts_count,
-            'sumTotal' => $sumTotal . ' ₽',
+            'sumTotal' => $this->total_sum . ' ₽',
             'products' => OrderProductResource::collection($products),
         ];
 
