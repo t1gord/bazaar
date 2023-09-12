@@ -102,9 +102,9 @@ class Order extends Model
 
                 $discountPrices = $product->discountPrices;
                 if ($discountPrices) {
-                    foreach ($discountPrices as $discount) {
-                        if ($quantity >= $discount->condition) {
-                            $currentPrice = ($discount->percents) ? $basePrice - (($basePrice / 100) * $discount->discount) : $basePrice - $discount->discount;
+                    foreach ($discountPrices as $discountPrice) {
+                        if ($quantity >= $discountPrice->condition) {
+                            $currentPrice = ($discountPrice->percents) ? $basePrice - (($basePrice / 100) * $discountPrice->discount) : $basePrice - $discountPrice->discount;
                         }
                     }
                 }
