@@ -43,7 +43,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @method static \Illuminate\Database\Eloquent\Builder|Order whereInnerId($value)
  * @mixin \Eloquent
  */
-
 class Order extends Model
 {
     use HasFactory;
@@ -80,5 +79,40 @@ class Order extends Model
     public function deliveryMethod(): BelongsTo
     {
         return $this->BelongsTo(DeliveryMethod::class, 'delivery_method_id', 'id');
+    }
+
+    public function getTotalSumAttribute()
+    {
+        $sum = 0;
+        $carts = $this->carts;
+
+        if ($carts) {
+            foreach ($carts as $cart) {
+                $quantity = $cart->quantity;
+
+                $product = $cart->product()->with(['salePrice', 'discountPrices'])->first();
+
+                $currentPrice = 0;
+                $basePrice = $product->base_price;
+                $salePrice = optional($product->salePrice)->discount;
+
+                if ($salePrice) {
+                    $basePrice = $salePrice;
+                }
+
+                $discountPrices = $product->discountPrices;
+                if ($discountPrices) {
+                    foreach ($discountPrices as $discountPrice) {
+                        if ($quantity >= $discountPrice->condition) {
+                            $currentPrice = ($discountPrice->percents) ? $basePrice - (($basePrice / 100) * $discountPrice->discount) : $basePrice - $discountPrice->discount;
+                        }
+                    }
+                }
+
+                $sum += $currentPrice * $quantity;
+            }
+
+            return $sum;
+        }
     }
 }

@@ -6,12 +6,14 @@ use App\Helpers\Error;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Product\OrderProductResource;
 use App\Http\Resources\User\OrderListResource;
+use App\Http\Resources\User\OrderResource;
 use App\Models\Cart;
 use App\Models\DeliveryMethod;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\PaymentMethod;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -127,42 +129,55 @@ class OrderApiController extends Controller
 
         $user = new UserApiController();
         $user = $user->registration($request, true);
-        if (isset($user['error']))
+
+        if (!$user instanceof Model)
             return $user;
 
 
         // переносим корзину из cookies в БД
         $cartData = $query['cart'] ?? false;
-        if (!$cartData)
+        if (!$cartData) {
+            $user->delete();
             return Error::empty('query.cart');
+        }
 
         $cart = new CartApiController();
         $cartId = $cart->store($request, true, $user->id);
-        if (isset($cartId['error']))
+
+        if (!is_numeric($cartId)) {
+            $user->delete();
             return $cartId;
+        }
 
 
         // переносим избранное из cookies в БД
         $favoriteData = $query['favorite'] ?? false;
-        if (!$favoriteData)
-            return Error::empty('query.favorite');
 
-        $favorite = new UserApiController();
-        $favorite = $favorite->importFavoriteFromCookies($request, true, $user->id);
-        if (isset($favorite['error']))
-            return $favorite;
+        if ($favoriteData) {
+            $favorite = new UserApiController();
+            $favorite = $favorite->importFavoriteFromCookies($request, true, $user->id);
+            if (isset($favorite->getData()->data->error)) {
+                $user->delete();
+                return $favorite;
+            }
+        }
 
 
         // создаем новый заказ
         $orderData = $query['order'] ?? false;
-        if (!$orderData)
+        if (!$orderData) {
+            $user->delete();
             return Error::empty('query.order');
+        }
 
-        return $this->store($request, true, $user->id);
+        $return = $this->store($request, true, $cartId, $user->id);
+        $return->userId = $user->id;
+
+        return $return;
     }
 
 
-    public function show(Request $request, $order = null): JsonResponse|\stdClass
+    public function show(Request $request, $order = null): JsonResponse|OrderResource
     {
         $query = $request->input('query', false);
         if (!$query)
@@ -173,25 +188,27 @@ class OrderApiController extends Controller
             if (!$id)
                 return Error::empty('query.id');
 
-            $order = Order::where('id', $id)->with('user', 'status')->first();
+            $order = Order::where('id', $id)->with('user', 'status')->withCount('carts')->first();
+            if (!$order)
+                return Error::notFound($id, 'Order');
         }
 
-        $return = new \stdClass();
+//        $return = new \stdClass();
+//
+//        $return->status = $order->status->name;
+//        $return->payment = PaymentMethod::where('id', $order->payment_method_id)->first();
+//
+//        if ($order->delivery_method_id)
+//            $return->delivery = DeliveryMethod::where('id', $order->delivery_method_id)->first();
+//
+//        $carts = Cart::where('cart_id', $order->cart_id)->with('product')->get();
+//
+//        foreach ($carts as $id => $cart) {
+//            $return->products[$id] = new OrderProductResource($cart->product);
+//            $return->products[$id]['quantity'] = $cart->quantity;
+//        }
 
-        $return->status = $order->status->name;
-        $return->payment = PaymentMethod::where('id', $order->payment_method_id)->first();
-
-        if ($order->delivery_method_id)
-            $return->delivery = DeliveryMethod::where('id', $order->delivery_method_id)->first();
-
-        $carts = Cart::where('cart_id', $order->cart_id)->with('product')->get();
-
-        foreach ($carts as $id => $cart) {
-            $return->products[$id] = new OrderProductResource($cart->product);
-            $return->products[$id]['quantity'] = $cart->quantity;
-        }
-
-        return $return;
+        return new OrderResource($order);
 
 
     }

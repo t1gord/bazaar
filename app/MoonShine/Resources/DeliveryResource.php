@@ -33,6 +33,8 @@ class DeliveryResource extends Resource
                     ID::make()->sortable(),
                     Text::make('Название', 'name')
                         ->required(),
+                    Text::make('Информация', 'info')
+                        ->nullable(),
                     Image::make('Логотип', 'logo')
                         ->dir('/images/logos')
                         ->disk('public')

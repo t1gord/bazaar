@@ -514,6 +514,24 @@ interface Request {
 
 ## Заказ
 
+### Получить список заказов
+
+`POST:/api/orders`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description     |
+|----------|:--------:|-----------------|
+| `userId` | `number` | id пользователя |
+
 ### Получить заказ
 
 `POST:/api/order`

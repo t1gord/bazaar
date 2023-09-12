@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Error;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Cart\CartResource;
 use App\Models\Cart;
@@ -44,14 +45,22 @@ class CartApiController extends Controller
                     ]);
                 }
 
+
+                if (!is_array($cookieCart)) {
+                    return response()->json([
+                        'ok' => false,
+                        'data' => ['error' => 'cookieCart must be an array']
+                    ]);
+                }
+
                 $i = 0;
 
-                foreach (json_decode($cookieCart) as $cartItem) {
+                foreach ($cookieCart as $cartItem) {
                     if ($i === 0) {
                         $cart = CartHelper::add(
                             cartId: false,
-                            productId: $cartItem->id,
-                            quantity: $cartItem->qnt,
+                            productId: $cartItem['id'],
+                            quantity: $cartItem['qnt'],
                             userId: $userId
                         );
 
@@ -60,8 +69,8 @@ class CartApiController extends Controller
                     } else {
                         CartHelper::add(
                             cartId: $cartId,
-                            productId: $cartItem->id,
-                            quantity: $cartItem->qnt,
+                            productId: $cartItem['id'],
+                            quantity: $cartItem['qnt'],
                             userId: $userId
                         );
                     }
@@ -72,7 +81,7 @@ class CartApiController extends Controller
                 if ($order)
                     return $cartId;
 
-                return response()->json(['cartId]' => $cartId]);
+                return response()->json(['cartId' => $cartId]);
             }
             /** END: Перенос товаров из корзины сессии в базу при регистрации */
 

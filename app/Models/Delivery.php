@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Eloquent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
  * App\Models\Delivery
  *
  * @property string $name
+ * @property string $info
  * @property int $id
  * @property string|null $logo
  * @property string $type
@@ -21,7 +23,7 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|Delivery whereLogo($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Delivery whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Delivery whereType($value)
- * @mixin \Eloquent
+ * @mixin Eloquent
  */
 
 class Delivery extends Model
@@ -33,21 +35,11 @@ class Delivery extends Model
     protected $guarded = [];
 
     protected $appends = [
-        'value',
         'title'
     ];
 
     protected $hidden = ['name'];
 
-
-    /**
-     * Get full path of image
-     * TODO: calculate value, or remove formation of this property to other place
-     */
-    public function getValueAttribute(): string
-    {
-        return "2-3 дня, от 200 ₽";
-    }
 
     public function getTitleAttribute(): string
     {

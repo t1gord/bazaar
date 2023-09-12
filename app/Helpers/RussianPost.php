@@ -2,75 +2,49 @@
 
 namespace App\Helpers;
 
+use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\JsonResponse;
+use LapayGroup\RussianPost\CategoryList;
 use LapayGroup\RussianPost\Exceptions\RussianPostException;
+use LapayGroup\RussianPost\Exceptions\RussianPostTarrificatorException;
 use LapayGroup\RussianPost\Providers\OtpravkaApi;
+use LapayGroup\RussianPost\Providers\Tracking;
+use LapayGroup\RussianPost\TariffCalculation;
 
 class RussianPost
 {
-    public static function authData(): array
+    public static function authData($method): array
     {
-        return [
-            'auth' => [
-                'otpravka' => [
-                    'token' => config('services.post.token'),
-                    'key' => config('services.post.key'),
+        $authData = [
+            'otpravka' => [
+                'auth' => [
+                    'otpravka' => [
+                        'token' => config('services.post.token'),
+                        'key' => config('services.post.key'),
+                    ]
+                ]
+            ],
+
+            'tracking' => [
+                'auth' => [
+                    'tracking' => [
+                        'login' => config('services.post.login'),
+                        'password' => config('services.post.password'),
+                    ]
                 ]
             ]
         ];
+
+        return ($authData[$method]) ?? [];
     }
 
-
-/*    public static function setCurl($curl)
-    {
-        curl_setopt($curl, CURLOPT_HTTPHEADER, array('Authorization: AccessToken '. config('services.post.token')));
-        curl_setopt($curl, CURLOPT_HTTPHEADER, array('X-User-Authorization: Basic '. config('services.post.key')));
-        curl_setopt($curl, CURLOPT_HTTPHEADER, array('Content-Type: application/json;charset=UTF-8'));
-        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, true);
-        curl_setopt($curl, CURLOPT_HEADER, false);
-
-        return $curl;
-    }*/
 
     public static function offices($postalCode = false, $address = false): JsonResponse|\stdClass
     {
         $error = $postalCodes = $officeList = [];
 
-/*        if ($address) {
-            try {
-
-                $postCurl = curl_init("https://otpravka-api.pochta.ru/postoffice/1.0/by-address?address=" . urlencode($address));
-
-                curl_setopt($postCurl, CURLOPT_HTTPHEADER, array(
-                    'Authorization: AccessToken '. config('services.post.token'),
-                    'X-User-Authorization: Basic '. config('services.post.key'),
-                    'Content-Type: application/json;charset=UTF-8'
-                    ));
-                curl_setopt($postCurl, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($postCurl, CURLOPT_SSL_VERIFYPEER, true);
-                curl_setopt($postCurl, CURLOPT_HEADER, false);
-                $result = curl_exec($postCurl);
-                $curl_errno = curl_errno($postCurl);
-                $curl_error = curl_error($postCurl);
-                curl_close($postCurl);
-
-                if ($curl_errno > 0) {
-                    return response()->json([
-                        "cURL Error ($curl_errno)" => $curl_error
-                    ]);
-                }
-
-                return json_decode($result, true);
-            } catch (\Exception $e) {
-                return response()->json(['error' => $e]);
-            }
-
-        }*/
-
-
         try {
-            $api = new OtpravkaApi(self::authData());
+            $api = new OtpravkaApi(self::authData('otpravka'));
 
             if (!$postalCode) {
                 if ($address) {
@@ -112,6 +86,66 @@ class RussianPost
         return response()->json([
             'ok' => false,
             'error' => $error
+        ]);
+    }
+
+
+    public static function status($trackId)
+    {
+        $error = [];
+
+        try {
+            $tracking = new Tracking('single', self::authData('tracking'));
+            $result = $tracking->getOperationsByRpo($trackId);
+            return $result;
+        } catch (\SoapFault $e) {
+            $error[] = $e->getMessage();
+        }
+
+        return response()->json([
+            'ok' => false,
+            'error' => $error
+        ]);
+    }
+
+
+    public static function calculateShippingCost($from, $to): JsonResponse
+    {
+        $errors = [];
+
+        // Вид отправления (Посылки для организаций: Посылка онлайн обыкновенная)
+        $tariff = 23030;
+
+        // Минимальный набор параметров для расчета стоимости отправления
+        $params = [
+            'weight' => 100, // Вес в граммах
+            'sumoc' => 10000, // Сумма объявленной ценности в копейках
+            'from' => $from, // Почтовый индекс места отправления
+            'to' => $to, // Почтовый индекс места назначения
+        ];
+
+        try {
+            $object = new TariffCalculation();
+            $calcInfo = $object->calculate($tariff, $params);
+
+            return response()->json(["result" => $calcInfo->getPayNds()]);
+        } catch (RussianPostTarrificatorException $e) {
+            // Обработка ошибок тарификатора
+            $errors['Ошибки Тарификатора'] = $e->getErrors(); // Массив вида [['msg' => 'текст ошибки', 'code' => код ошибки]]
+        } catch (RussianPostException $e) {
+            // Обработка ошибочного ответа от API ПРФ
+            $errors['ответа от API ПРФ'] = $e->getMessage();
+        } catch (\Exception $e) {
+            // Обработка нештатной ситуации
+            $errors['other'] = $e->getMessage();
+        } catch (GuzzleException $e) {
+            // Обработка GuzzleException
+            $errors['GuzzleException'] = $e->getMessage();
+        }
+
+        return response()->json([
+            'ok' => false,
+            'error' => $errors
         ]);
     }
 }

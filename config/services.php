@@ -43,6 +43,8 @@ return [
     'post' => [
         'key' => env('POST_AUTH_KEY'),
         'token' => env('POST_AUTH_TOKEN'),
+        'login' => env('POST_TRACKING_LOGIN'),
+        'password' => env('POST_TRACKING_PASSWORD'),
     ],
 
 ];

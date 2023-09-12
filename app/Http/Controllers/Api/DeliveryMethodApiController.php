@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Helpers\Error;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\DeliveryMethodResource;
+use App\Models\Delivery;
 use App\Models\DeliveryMethod;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -28,7 +30,7 @@ class DeliveryMethodApiController extends Controller
     }
 
 
-    public function action(Request $request, $order = false, $userId = false): JsonResponse
+    public function action(Request $request, $order = false, $userId = false)
     {
         $query = $request->input('query');
         if ($order)
@@ -134,6 +136,12 @@ class DeliveryMethodApiController extends Controller
             return Error::notFound($deliveryMethodId, DeliveryMethod::class);
 
         return new DeliveryMethodResource($deliveryMethod);
+    }
+
+
+    public function deliveries(): Collection
+    {
+        return Delivery::all();
     }
 
 }
