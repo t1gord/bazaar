@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 class RussianPostController extends Controller
 {
-    public function postOffices(Request $request): JsonResponse|\stdClass
+    public function getPostOffices(Request $request): JsonResponse|\stdClass
     {
         $query = $request->input('query');
         if (!$query)
@@ -20,5 +20,10 @@ class RussianPostController extends Controller
         $address = $query['address'] ?? false;
 
         return RussianPost::offices($postalCode, $address);
+    }
+
+    public function getStatus(Request $request)
+    {
+        return RussianPost::status();
     }
 }
