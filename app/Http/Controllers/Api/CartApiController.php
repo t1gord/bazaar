@@ -45,7 +45,6 @@ class CartApiController extends Controller
                     ]);
                 }
 
-                $cookieCart = json_decode($cookieCart);
 
                 if (!is_array($cookieCart)) {
                     return response()->json([
@@ -60,8 +59,8 @@ class CartApiController extends Controller
                     if ($i === 0) {
                         $cart = CartHelper::add(
                             cartId: false,
-                            productId: $cartItem->id,
-                            quantity: $cartItem->qnt,
+                            productId: $cartItem['id'],
+                            quantity: $cartItem['qnt'],
                             userId: $userId
                         );
 
@@ -70,8 +69,8 @@ class CartApiController extends Controller
                     } else {
                         CartHelper::add(
                             cartId: $cartId,
-                            productId: $cartItem->id,
-                            quantity: $cartItem->qnt,
+                            productId: $cartItem['id'],
+                            quantity: $cartItem['qnt'],
                             userId: $userId
                         );
                     }

@@ -92,7 +92,7 @@ class UserApiController extends Controller
 
         $smsCode = $query['smsCode'] ?? false;
 
-        if (!$smsCode and !$order) {
+        if (!$smsCode) {
             if (User::where('phone_number', $phone)->first()) {
                 return response()->json([
                     'ok' => false,
@@ -100,9 +100,11 @@ class UserApiController extends Controller
                 ]);
             }
 
-            return response()->json([
-                'smsCode' => 1234,
-            ]);
+            if (!$order) {
+                return response()->json([
+                    'smsCode' => 1234,
+                ]);
+            }
         }
 
         // TODO: сделать отправку и проверку SMS кода

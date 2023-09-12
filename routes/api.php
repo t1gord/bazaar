@@ -95,6 +95,7 @@ Route::post('addCart', [CartApiController::class, 'store']); // add item to cart
 Route::post('changeCart', [CartApiController::class, 'change']); // update item (quantity) into cart
 Route::post('clearCart', [CartApiController::class, 'clear']); // update item (quantity) into cart
 
+Route::post('deliveries', [DeliveryMethodApiController::class, 'deliveries']);
 Route::post('payments', [OrderApiController::class, 'payments']);
 Route::post('orderStatuses', [OrderApiController::class, 'statuses']);
 

@@ -42,8 +42,7 @@ class UserResource extends Resource
                         ->required(),
                     Text::make('Имя', 'name')
                         ->required(),
-                    Phone::make('Номер телефона', 'phone_number')
-                        ->hideOnIndex(),
+                    Phone::make('Номер телефона', 'phone_number'),
                     BazaarImage::make('Аватар', 'avatar')
                         ->dir('/images/user')
                         ->disk('public')

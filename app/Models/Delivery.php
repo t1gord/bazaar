@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
  * App\Models\Delivery
  *
  * @property string $name
+ * @property string $info
  * @property int $id
  * @property string|null $logo
  * @property string $type
@@ -33,21 +34,11 @@ class Delivery extends Model
     protected $guarded = [];
 
     protected $appends = [
-        'value',
         'title'
     ];
 
     protected $hidden = ['name'];
 
-
-    /**
-     * Get full path of image
-     * TODO: calculate value, or remove formation of this property to other place
-     */
-    public function getValueAttribute(): string
-    {
-        return "2-3 дня, от 200 ₽";
-    }
 
     public function getTitleAttribute(): string
     {
