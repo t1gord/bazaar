@@ -10,7 +10,9 @@ use MoonShine\Decorations\Tabs;
 use MoonShine\Decorations\Tab;
 use MoonShine\Fields\BelongsTo;
 use MoonShine\Fields\BelongsToMany;
+use MoonShine\Fields\HasMany;
 use MoonShine\Fields\Image;
+use MoonShine\Fields\Number;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
@@ -72,6 +74,15 @@ class CategoryResource extends Resource
                     BelongsToMany::make('Title', 'attributes', 'name')
                         ->valuesQuery(fn(Builder $query) => $query->where('active', true))
                         ->hideOnIndex(),
+                ]),
+                Tab::make('Скидка категории', [
+                    HasMany::make('Скидки за объем', 'discounts')->fields([
+
+                        Text::make('Размер скидки', 'discount')->nullable(),
+                        SwitchBoolean::make('Проценты', 'percents')
+                            ->default(true)->nullable(),
+                        Number::make('Условие', 'condition')->nullable()
+                    ])->hideOnIndex()
                 ]),
                 Tab::make('SEO', [
                     Text::make('Title', 'seo_title')

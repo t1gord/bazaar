@@ -213,5 +213,10 @@ class Category extends Model
         return $this->belongsToMany(Attribute::class, 'category_attributes', 'category_id', 'attribute_id')
             ->where('attributes_attributes.active', true);
     }
+
+    public function discounts(): HasMany
+    {
+        return $this->hasMany(CategoryDiscount::class, 'category_id');
+    }
 }
 
