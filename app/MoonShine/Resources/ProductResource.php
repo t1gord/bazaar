@@ -5,9 +5,14 @@ namespace App\MoonShine\Resources;
 use App\Models\Product;
 use App\MoonShine\Fields\Attributes;
 use App\MoonShine\Fields\BazaarImage;
+use App\MoonShine\Fields\Discount;
+use MoonShine\Fields\BelongsTo;
+use MoonShine\Fields\HasMany;
+use MoonShine\Fields\Number;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use MoonShine\Actions\FiltersAction;
+use MoonShine\Decorations\Block;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\BelongsToMany;
@@ -80,11 +85,19 @@ class ProductResource extends Resource
                             Text::make('Значение', 'attribute_value_display')
                         ])
                         ->hideOnIndex(),
+                    HasMany::make('Скидки за объем', 'prices')->fields([
+                        ID::make(),
+                        Text::make('Размер скидки', 'discount')->nullable(),
+                        SwitchBoolean::make('Проценты', 'percents')
+                            ->default(true)->nullable(),
+                        Number::make('Условие', 'condition')->nullable()
+                    ])->hideOnIndex()
                 ]),
                 Tab::make('Категория', [
-                    BelongsToMany::make('Категория', 'categories')
+                    BelongsToMany::make('Категория', 'categories', 'name')
                         ->tree('parent_id')
-                        ->fieldContainer(false),
+                        ->fieldContainer(false)
+                        ->inLine(separator: ' / '),
                 ]),
 
                 Tab::make('SEO', [
