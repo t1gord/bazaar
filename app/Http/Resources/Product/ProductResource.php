@@ -26,7 +26,6 @@ class ProductResource extends JsonResource
         $pick = $request->input('pick');
         $invertPick = $additional['invertPick'] ?? false;
         $userId = $additional['userId'] ?? ($additional['sessionId'] ?? false);
-        $city = $request->cookie('city');
 
         $data = [
             'id' => $this->when(
