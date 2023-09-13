@@ -73,10 +73,10 @@ use Laravel\Scout\Searchable;
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereActive($value)
  * @mixin \Eloquent
  */
-
 class Product extends Model
 {
     use HasFactory;
+
 //    use Searchable;
 
     /**
@@ -119,10 +119,10 @@ class Product extends Model
     public function toSearchableArray(): array
     {
         return [
-            'id' => (int) $this->id,
+            'id' => (int)$this->id,
             'name' => $this->name,
             'description' => $this->description,
-            'base_price' => (float) $this->base_price,
+            'base_price' => (float)$this->base_price,
             'code' => $this->seo_url,
         ];
     }
@@ -163,12 +163,12 @@ class Product extends Model
     }
 
 
-     /**
+    /**
      * Атрибуты товара для показа на странице
      */
     public function activeAttributes(): HasMany
     {
-        return $this->hasMany(ProductAttribute::class )
+        return $this->hasMany(ProductAttribute::class)
             ->whereIn('attribute_id', Attribute::where('active', true)->pluck('id'));
     }
 
@@ -200,7 +200,6 @@ class Product extends Model
     {
         return $this->hasMany(ProductsPrice::class, 'product_id')->whereNotNull(['discount', 'condition']);
     }
-
 
     public function optPrice(): hasOne
     {
@@ -296,7 +295,7 @@ class Product extends Model
             foreach ($this->discountPrices as $price) {
                 if ($price->percents) {
                     $return[] = [
-                        'price' => round($this->base_price - (($this->base_price * $price->discount)/100), 2),
+                        'price' => round($this->base_price - (($this->base_price * $price->discount) / 100), 2),
                         'discount' => $price->discount . '%',
                         'type' => 'percent',
                         'condition' => $price->condition
