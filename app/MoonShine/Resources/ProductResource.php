@@ -85,7 +85,7 @@ class ProductResource extends Resource
                             Text::make('Значение', 'attribute_value_display')
                         ])
                         ->hideOnIndex(),
-                    HasMany::make('Скидки за объем', 'prices')->fields([
+                    HasMany::make('Скидки за объем', 'discountPrices')->fields([
                         ID::make(),
                         Text::make('Размер скидки', 'discount')->nullable(),
                         SwitchBoolean::make('Проценты', 'percents')

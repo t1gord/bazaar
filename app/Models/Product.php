@@ -201,11 +201,6 @@ class Product extends Model
         return $this->hasMany(ProductsPrice::class, 'product_id')->whereNotNull(['discount', 'condition']);
     }
 
-    public function prices(): HasMany
-    {
-        return $this->hasMany(ProductsPrice::class, 'product_id');
-    }
-
     public function optPrice(): hasOne
     {
         return $this->hasOne(ProductsPrice::class, 'product_id')->whereNull('discount');
