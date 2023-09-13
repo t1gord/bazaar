@@ -58,6 +58,7 @@ Route::post('cdekCalculateShip', [CdekApiController::class, 'calculateProductShi
 Route::post('post/offices', [RussianPostController::class, 'getPostOffices']);
 Route::post('post/status', [RussianPostController::class, 'getStatus']);
 Route::post('post/cost', [RussianPostController::class, 'getCost']);
+Route::post('post/period', [RussianPostController::class, 'getPeriod']);
 
 Route::middleware('jwt.user')->group(function () {
     // проверка аутентификации по jwt

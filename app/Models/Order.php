@@ -83,7 +83,7 @@ class Order extends Model
 
     public function getTotalSumAttribute()
     {
-        $sum = 0;
+        $discountSum = $baseSum = $discountPriceSum = 0;
         $carts = $this->carts;
 
         if ($carts) {
@@ -92,27 +92,43 @@ class Order extends Model
 
                 $product = $cart->product()->with(['salePrice', 'discountPrices'])->first();
 
-                $currentPrice = 0;
-                $basePrice = $product->base_price;
-                $salePrice = optional($product->salePrice)->discount;
+
+                $basePrice = $product->base_price; // базовая
+
+                $baseSum += $basePrice * $quantity; // сумма базовых цен
+
+                $salePrice = optional($product->salePrice)->discount; // распродажная
 
                 if ($salePrice) {
                     $basePrice = $salePrice;
                 }
 
-                $discountPrices = $product->discountPrices;
+                $discountPrices = $product->discountPrices; // скидки за объем
+                $currentPrice = 0;
                 if ($discountPrices) {
                     foreach ($discountPrices as $discountPrice) {
+                        // если количество удовлетворяет условию
                         if ($quantity >= $discountPrice->condition) {
                             $currentPrice = ($discountPrice->percents) ? $basePrice - (($basePrice / 100) * $discountPrice->discount) : $basePrice - $discountPrice->discount;
+                            $discountSum = ($discountPrice->percents) ? (($basePrice / 100) * $discountPrice->discount) : $discountPrice->discount;
                         }
                     }
                 }
 
-                $sum += $currentPrice * $quantity;
+                $discountPriceSum += (($discountSum !== 0) ? $currentPrice : $basePrice) * $quantity; // сумма цен со скидками
+                $discountSum += (($discountSum !== 0) ? $discountSum : $basePrice - $salePrice) * $quantity; // сумма скидок
             }
 
-            return $sum;
+            $return = new \stdClass();
+            $return->basePrice = $baseSum . ' ' . config('constants.currency');
+
+            if ($discountPriceSum)
+                $return->discountPrice = $discountPriceSum . ' ' . config('constants.currency');
+
+            if ($discountSum)
+                $return->discount = $discountSum . ' ' . config('constants.currency');
+
+            return $return;
         }
     }
 }

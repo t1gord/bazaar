@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -14,15 +15,15 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $description
  * @property string|null $logo
  * @property bool $active
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentMethod newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentMethod newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentMethod query()
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentMethod whereActive($value)
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentMethod whereDescription($value)
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentMethod whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentMethod whereLogo($value)
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentMethod whereName($value)
- * @method static \Illuminate\Database\Eloquent\Builder|PaymentMethod whereSubtitle($value)
+ * @method static Builder|PaymentMethod newModelQuery()
+ * @method static Builder|PaymentMethod newQuery()
+ * @method static Builder|PaymentMethod query()
+ * @method static Builder|PaymentMethod whereActive($value)
+ * @method static Builder|PaymentMethod whereDescription($value)
+ * @method static Builder|PaymentMethod whereId($value)
+ * @method static Builder|PaymentMethod whereLogo($value)
+ * @method static Builder|PaymentMethod whereName($value)
+ * @method static Builder|PaymentMethod whereSubtitle($value)
  * @mixin \Eloquent
  */
 class PaymentMethod extends Model
@@ -32,4 +33,9 @@ class PaymentMethod extends Model
     public $timestamps = false;
 
     protected $guarded = [];
+
+    public function getLogoAttribute($value): string
+    {
+        return 'storage/' . $value;
+    }
 }
