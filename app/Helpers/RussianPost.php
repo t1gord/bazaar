@@ -110,7 +110,7 @@ class RussianPost
     }
 
 
-    public static function period($from, $to): JsonResponse|Carbon
+    public static function period($from, $to): null|int|Carbon
     {
         $error = [];
 
@@ -121,7 +121,7 @@ class RussianPost
             $deadline = ($result['delivery']['deadline']) ?? false;
 
             if (!$deadline)
-                return response()->json(($result['delivery']['max']) ?? false);
+                return ((int)$result['delivery']['max']) ?? null;
 
             return new Carbon($deadline);
         } catch (RussianPostException $e) {
@@ -130,10 +130,7 @@ class RussianPost
             $error['other'] = $e->getMessage();
         }
 
-        return response()->json([
-            'ok' => false,
-            'error' => $error
-        ]);
+        return null;
     }
 
 

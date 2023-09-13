@@ -41,6 +41,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @method static \Illuminate\Database\Eloquent\Builder|Order whereUserId($value)
  * @property string|null $inner_id
  * @method static \Illuminate\Database\Eloquent\Builder|Order whereInnerId($value)
+ * @property string|null $delivery_date
+ * @property-read mixed $total_sum
+ * @method static \Illuminate\Database\Eloquent\Builder|Order whereDeliveryDate($value)
  * @mixin \Eloquent
  */
 class Order extends Model
