@@ -4,20 +4,16 @@ namespace App\Http\Controllers\Api;
 
 use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
-use App\Helpers\Auth\UpdateJwt;
+use App\Helpers\Auth\GenerateJwt;
 use App\Helpers\Error;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Product\ProductResource;
 use App\Http\Resources\User\AuthUserResource;
 use App\Http\Resources\User\UserResource;
-use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\UserFavoriteProduct;
 use App\Models\UsersJwtToken;
-use Carbon\Carbon;
-use Firebase\JWT\JWT;
-use Firebase\JWT\Key;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -54,9 +50,9 @@ class UserApiController extends Controller
             return Error::wrong('password');
         }
 
-        $jwt = UpdateJwt::primary($user->id);
+        $jwt = GenerateJwt::primary($user->id);
 
-        $refreshJwt = UpdateJwt::refresh($user->id);
+        $refreshJwt = GenerateJwt::refresh($user->id);
 
 
         $return = new \stdClass();
@@ -131,9 +127,9 @@ class UserApiController extends Controller
             if ($order)
                 return $newUser;
 
-            $jwt = UpdateJwt::primary($newUser->id);
+            $jwt = GenerateJwt::primary($newUser->id);
 
-            $refreshJwt = UpdateJwt::refresh($newUser->id);
+            $refreshJwt = GenerateJwt::refresh($newUser->id);
         } catch (\Exception $e) {
             return Error::notSaved($e->getMessage());
         }
@@ -181,18 +177,10 @@ class UserApiController extends Controller
         if (!$user)
             return Error::notFound($userId, 'user');
 
-//            if (isset($query['delivery_methods']) && $query['delivery_methods'] == true) {
-//                $return->deliveryMethods = DeliveryMethodResource::collection($user->deliveryMethods);
-//            }
-//
-//            if (isset($query['subscriptions']) && $query['subscriptions'] == true) {
-//                $return->subscriptions = $user->subscriptions;
-//            }
 
-
-        if (isset($query['notifications']) && $query['notifications'] == true) {
-            // TODO: add notifications
-        }
+//        if (isset($query['notifications']) && $query['notifications'] == true) {
+//            // TODO: add notifications
+//        }
 
         return new UserResource($user);
     }
@@ -272,7 +260,7 @@ class UserApiController extends Controller
     }
 
 
-    public function refreshToken(): JsonResponse|\stdClass
+    /*public function refreshToken(): JsonResponse|\stdClass
     {
         $token = $_SERVER['HTTP_JWT'] ?? "";
         try {
@@ -343,7 +331,7 @@ class UserApiController extends Controller
         } catch (\Exception $e) {
             return response()->json(false);
         }
-    }
+    }*/
 
 
     public function getFavoriteProducts(Request $request): JsonResponse|AnonymousResourceCollection
