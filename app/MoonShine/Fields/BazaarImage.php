@@ -92,4 +92,22 @@ final class BazaarImage extends File
 
         return $item;
     }
+
+
+    public function afterDelete(Model $item): void
+    {
+        if (! $this->isDeleteFiles()) {
+            return;
+        }
+
+        if ($this->isMultiple()) {
+            foreach ($item->{$this->field()} as $value) {
+                $this->deleteFile($value);
+            }
+        } elseif (! empty($item->{$this->field()})) {
+            $this->deleteFile($item->{$this->field()});
+        }
+
+        $this->deleteDir();
+    }
 }

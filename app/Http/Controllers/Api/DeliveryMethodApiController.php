@@ -72,6 +72,9 @@ class DeliveryMethodApiController extends Controller
                     case 'issuingPointId':
                         $newData['issuing_point_id'] = $value;
                         break;
+                    case 'type':
+                        $newData['type'] = ($value) ?? 'private';
+                        break;
                     default:
                         $newData[$name] = $value;
                 }

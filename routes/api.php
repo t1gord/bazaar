@@ -58,6 +58,7 @@ Route::post('cdekCalculateShip', [CdekApiController::class, 'calculateProductShi
 Route::post('post/offices', [RussianPostController::class, 'getPostOffices']);
 Route::post('post/status', [RussianPostController::class, 'getStatus']);
 Route::post('post/cost', [RussianPostController::class, 'getCost']);
+Route::post('post/period', [RussianPostController::class, 'getPeriod']);
 
 Route::middleware('jwt.user')->group(function () {
     // проверка аутентификации по jwt
@@ -105,77 +106,3 @@ Route::post('newUserOrder', [OrderApiController::class, 'newUserStore']);
 Route::post('search', [SearchApiController::class, 'search']);
 
 Route::post('getCities', [CityApiController::class, 'getCities']);
-
-/*Route::post('testCdek', function (Request $request) {
-    $res = \App\Helpers\Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
-
-    if (array_key_exists('jwt', $res)) {
-        $jwt = $res['jwt'];
-
-        $myCurl = curl_init('https://api.cdek.ru/v2/orders');
-
-        $data = array(
-            'type' => 1,
-            'tariff_code' => 62,
-            'shipment_point' => '133f6700-4437-4a45-aaf3-58af1f054b63',
-            'delivery_point' => '4733e81f-10ea-49ec-9979-411380d988c3',
-            'sender' => [
-                'company' => 'Тухлые тряпки',
-                'name' => 'Ф.И.О контактного лица',
-                'phones' => [
-                    'phone' => ['number' => '874554545454']
-                ]
-            ],
-            'recipient' => [
-                'name' => 'Ф.И.О контактного лица',
-                'phones' => [
-                    ['number' => '895959595959']
-                ]
-            ],
-            'packages' => [
-                [
-                    'number' => 1,
-                    'weight' => 1000,
-                    'width' => 100,
-                    'height' => 200,
-                    'length' => 200,
-                    'items' => [
-                        [
-                            'name' => 'asdasd',
-                            'ware_key' => 'sadasd',
-                            'weight' => 1000,
-                            'amount' => 1,
-                            'payment' => [
-                                'value' => 0.00
-                            ],
-                            'cost' => 100.00
-                        ]
-                    ]
-                ]
-            ]
-        );
-
-        try {
-            curl_setopt($myCurl, CURLOPT_HTTPHEADER, array('Authorization: Bearer ' . $jwt, 'Content-Type:application/json'));
-            curl_setopt($myCurl, CURLOPT_POST, 1);
-            curl_setopt($myCurl, CURLOPT_POSTFIELDS, json_encode($data, JSON_UNESCAPED_UNICODE));
-            curl_setopt($myCurl, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($myCurl, CURLOPT_SSL_VERIFYPEER, true);
-            curl_setopt($myCurl, CURLOPT_HEADER, false);
-            $result = curl_exec($myCurl);
-            curl_close($myCurl);
-            $result = json_decode($result, true);
-
-            curl_close($myCurl);
-            return $result;
-        } catch (\Exception $e) {
-            return ['result' => false];
-        }
-
-    } else {
-        return response()->json([
-            'ok' => false,
-            'error' => 'no authorized by CDEK'
-        ]);
-    }
-});*/

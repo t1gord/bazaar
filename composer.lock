@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "23b0ba2bf48d6f117b7e54af4faf9421",
+    "content-hash": "775e781aa85f249925d5928ef465abd7",
     "packages": [
         {
             "name": "brick/math",
@@ -2449,16 +2449,16 @@
         },
         {
             "name": "moonshine/moonshine",
-            "version": "1.59.4",
+            "version": "1.62.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/moonshine-software/moonshine.git",
-                "reference": "95d29cb9118537bea0c1ad242f67534580036f47"
+                "reference": "a287bb372e941ad1c8cf7db936d3de886f70e216"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/moonshine-software/moonshine/zipball/95d29cb9118537bea0c1ad242f67534580036f47",
-                "reference": "95d29cb9118537bea0c1ad242f67534580036f47",
+                "url": "https://api.github.com/repos/moonshine-software/moonshine/zipball/a287bb372e941ad1c8cf7db936d3de886f70e216",
+                "reference": "a287bb372e941ad1c8cf7db936d3de886f70e216",
                 "shasum": ""
             },
             "require": {
@@ -2493,6 +2493,9 @@
                 }
             },
             "autoload": {
+                "files": [
+                    "src/helpers.php"
+                ],
                 "psr-4": {
                     "MoonShine\\": "src/"
                 }
@@ -2526,7 +2529,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2023-06-14T20:33:08+00:00"
+            "time": "2023-09-11T12:58:44+00:00"
         },
         {
             "name": "nesbot/carbon",
@@ -10222,7 +10225,8 @@
         "php": "^8.2",
         "ext-curl": "*",
         "ext-mbstring": "*",
-        "ext-zip": "*"
+        "ext-zip": "*",
+        "ext-soap": "*"
     },
     "platform-dev": [],
     "plugin-api-version": "2.3.0"

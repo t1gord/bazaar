@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Helpers\Error;
+use App\Helpers\RussianPost;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Product\OrderProductResource;
 use App\Http\Resources\User\OrderListResource;
@@ -67,8 +68,10 @@ class OrderApiController extends Controller
         if (!$userId)
             $userId = (isset($query['userId'])) ? $query['userId'] : false;
 
-        $paymentId = (isset($query['paymentId'])) ? $query['paymentId'] : false;
-        $deliveryId = (isset($query['deliveryId'])) ? $query['deliveryId'] : false;
+        $paymentId = $query['paymentId'] ?? false;
+        $deliveryId = $query['deliveryId'] ?? false;
+        $deliveryFrom = 101000; //TODO убрать в хуки, добавлять дату доставки на этом этапе и получать из Мой Склад, после отправки заказа
+        $deliveryTo = $query['deliveryToIndex'] ?? false;
 
         if ($newUser) {
             $deliveryId = new DeliveryMethodApiController();
@@ -103,6 +106,10 @@ class OrderApiController extends Controller
 
         if (!$paymentId or !$deliveryId) {
             $order->status_id = 6;
+        }
+
+        if ($deliveryFrom and $deliveryTo) {
+            $order->delivery_date = RussianPost::period($deliveryFrom, $deliveryTo);
         }
 
         $order->save();
@@ -193,24 +200,7 @@ class OrderApiController extends Controller
                 return Error::notFound($id, 'Order');
         }
 
-//        $return = new \stdClass();
-//
-//        $return->status = $order->status->name;
-//        $return->payment = PaymentMethod::where('id', $order->payment_method_id)->first();
-//
-//        if ($order->delivery_method_id)
-//            $return->delivery = DeliveryMethod::where('id', $order->delivery_method_id)->first();
-//
-//        $carts = Cart::where('cart_id', $order->cart_id)->with('product')->get();
-//
-//        foreach ($carts as $id => $cart) {
-//            $return->products[$id] = new OrderProductResource($cart->product);
-//            $return->products[$id]['quantity'] = $cart->quantity;
-//        }
-
         return new OrderResource($order);
-
-
     }
 
 
