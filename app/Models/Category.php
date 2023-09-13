@@ -105,6 +105,10 @@ use Laravel\Scout\Searchable;
  * @property-read \App\Models\Url|null $url
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product> $productsWithColor
  * @property-read int|null $products_with_color_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Attribute> $attributes
+ * @property-read int|null $attributes_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\CategoryDiscount> $discounts
+ * @property-read int|null $discounts_count
  * @mixin \Eloquent
  */
 class Category extends Model
