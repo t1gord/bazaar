@@ -78,11 +78,11 @@ class CategoryResource extends Resource
                 Tab::make('Скидка категории', [
                     HasMany::make('Скидки за объем', 'discounts')->fields([
 
-                        Text::make('Размер скидки', 'discount')->nullable(),
+                        Text::make('Размер скидки', 'discount')->required(),
                         SwitchBoolean::make('Проценты', 'percents')
                             ->default(true)->nullable(),
-                        Number::make('Условие', 'condition')->nullable()
-                    ])->hideOnIndex()
+                        Number::make('Условие', 'condition')->required()
+                    ])->hideOnIndex()->removable()
                 ]),
                 Tab::make('SEO', [
                     Text::make('Title', 'seo_title')

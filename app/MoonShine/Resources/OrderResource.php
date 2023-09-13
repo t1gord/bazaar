@@ -26,6 +26,10 @@ class OrderResource extends Resource
             Tabs::make([
                 Tab::make('Основные данные', [
                     ID::make()->sortable(),
+                    NoInput::make('Ссылка')->link(function($item) {
+                        $resourceItem = $item->id;
+                        return $this->route('show', $resourceItem);
+                    }),
                     BelongsTo::make(
                         'Пользователь',
                         'user_id',
