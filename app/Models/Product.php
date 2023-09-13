@@ -291,23 +291,30 @@ class Product extends Model
     {
         $return = [];
 
-        if ($this->discountPrices) {
-            foreach ($this->discountPrices as $price) {
-                if ($price->percents) {
-                    $return[] = [
-                        'price' => round($this->base_price - (($this->base_price * $price->discount) / 100), 2),
-                        'discount' => $price->discount . '%',
-                        'type' => 'percent',
-                        'condition' => $price->condition
-                    ];
-                } else {
-                    $return[] = [
-                        'price' => round($this->base_price - $price->discount, 2),
-                        'discount' => $price->discount . '₽',
-                        'type' => 'number',
-                        'condition' => $price->condition
-                    ];
-                }
+        $discountPrices = [];
+
+        if (!$this->discountPrices->isEmpty()) {
+            $discountPrices = $this->discountPrices;
+        } elseif (!$this->categories()->first()->discounts->isEmpty()) {
+            $discountPrices = $this->categories()->first()->discounts;
+        }
+
+
+        foreach ($discountPrices as $price) {
+            if ($price->percents) {
+                $return[] = [
+                    'price' => round($this->base_price - (($this->base_price * $price->discount) / 100), 2),
+                    'discount' => round($price->discount) . '%',
+                    'type' => 'percent',
+                    'condition' => $price->condition
+                ];
+            } else {
+                $return[] = [
+                    'price' => round($this->base_price - $price->discount, 2),
+                    'discount' => $price->discount . ' ₽',
+                    'type' => 'number',
+                    'condition' => $price->condition
+                ];
             }
         }
 

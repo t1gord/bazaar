@@ -2,9 +2,10 @@
 
 namespace App\Helpers;
 
+use Carbon\Carbon;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\JsonResponse;
-use LapayGroup\RussianPost\CategoryList;
+use LapayGroup\RussianPost\Enum\PostType;
 use LapayGroup\RussianPost\Exceptions\RussianPostException;
 use LapayGroup\RussianPost\Exceptions\RussianPostTarrificatorException;
 use LapayGroup\RussianPost\Providers\OtpravkaApi;
@@ -90,14 +91,14 @@ class RussianPost
     }
 
 
-    public static function status($trackId)
+    public static function status($trackId): array|JsonResponse
     {
         $error = [];
 
         try {
             $tracking = new Tracking('single', self::authData('tracking'));
-            $result = $tracking->getOperationsByRpo($trackId);
-            return $result;
+
+            return $tracking->getOperationsByRpo($trackId);
         } catch (\SoapFault $e) {
             $error[] = $e->getMessage();
         }
@@ -106,6 +107,30 @@ class RussianPost
             'ok' => false,
             'error' => $error
         ]);
+    }
+
+
+    public static function period($from, $to): null|int|Carbon
+    {
+        $error = [];
+
+        try {
+            $api = new OtpravkaApi(self::authData('otpravka'));
+            $result = $api->getDeliveryPeriod(PostType::POSILKA, $from, $to);
+
+            $deadline = ($result['delivery']['deadline']) ?? false;
+
+            if (!$deadline)
+                return ((int)$result['delivery']['max']) ?? null;
+
+            return new Carbon($deadline);
+        } catch (RussianPostException $e) {
+            $error['API ПРФ'] = $e->getMessage();
+        } catch (\Exception $e) {
+            $error['other'] = $e->getMessage();
+        }
+
+        return null;
     }
 
 
