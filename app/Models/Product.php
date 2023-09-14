@@ -291,7 +291,7 @@ class Product extends Model
     {
         $return = [];
 
-        $discountPrices = 0;
+        $discountPrices = [];
 
         if (!$this->discountPrices->isEmpty()) {
             $discountPrices = $this->discountPrices;
@@ -304,14 +304,14 @@ class Product extends Model
             if ($price->percents) {
                 $return[] = [
                     'price' => round($this->base_price - (($this->base_price * $price->discount) / 100), 2),
-                    'discount' => $price->discount . '%',
+                    'discount' => round($price->discount) . '%',
                     'type' => 'percent',
                     'condition' => $price->condition
                 ];
             } else {
                 $return[] = [
                     'price' => round($this->base_price - $price->discount, 2),
-                    'discount' => $price->discount . '₽',
+                    'discount' => $price->discount . ' ₽',
                     'type' => 'number',
                     'condition' => $price->condition
                 ];
