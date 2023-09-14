@@ -51,6 +51,7 @@ class CdekApiController extends Controller
         $query = $request->input('query', false);
         $regionCode = $query['regionCode'] ?? false;
         $cityName = $query['cityName'] ?? false;
+        $countryCode = $query['countryCode'] ?? false;
 
         $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
         if (array_key_exists('jwt', $res)) {
@@ -58,6 +59,7 @@ class CdekApiController extends Controller
 
             return Cdek::getCities(
                 jwt: $jwt,
+                countryCode: $countryCode,
                 regionCode: $regionCode,
                 city: $cityName
             );
