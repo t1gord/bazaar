@@ -67,15 +67,19 @@ class SeoFilterCategory extends Model
     {
         return $this->belongsTo(Category::class, 'category_id', 'id');
     }
+
+
     public function categories():BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'category_attributes', 'attribute_id', 'category_id');
     }
 
+
     public function menuAttribute(): BelongsTo
     {
         return $this->belongsTo(Attribute::class, 'filter_type', 'id');
     }
+
 
     /**
      * Получить url SEO фильтра.

@@ -69,25 +69,26 @@ class Cdek {
 
     public static function getOffices($jwt, $cityCodes, $postalCode = null, $isHandout = false, $isReception = false): array|JsonResponse
     {
-        $allOffices = [];
+        $tariffs = $allOffices = [];
 
         if (!is_array($cityCodes)) {
             $cityCodes = [$cityCodes];
         }
 
-
         if (!empty($cityCodes)) {
+
             foreach ($cityCodes as $cityCode) {
-                $myCurl = "https://api.cdek.ru/v2/deliverypoints?city_code=" . $cityCode;
+                // список ПВЗ
+                $pvzCurl = "https://api.cdek.ru/v2/deliverypoints?city_code=" . $cityCode;
 
                 if ($isHandout) {
-                    $myCurl .= "&is_handout=" . $isHandout;
+                    $pvzCurl .= "&is_handout=" . $isHandout;
                 }
                 if ($isReception) {
-                    $myCurl .= "&is_reception=" . $isReception;
+                    $pvzCurl .= "&is_reception=" . $isReception;
                 }
 
-                $result = self::executeCurl($myCurl, $jwt);
+                $result = self::executeCurl($pvzCurl, $jwt);
 
                 $result = $result['result'] ?? false;
 
@@ -95,13 +96,21 @@ class Cdek {
                     $allOffices = array_merge($allOffices, $result);
                 }
 
-                if (count($allOffices) > 0) {
-                    return ['result' => $allOffices];
-                } else {
-                    return ['result' => false];
-                }
+                // стоимость и сроки
+                $tariff = self::calcTariff($jwt, 81, $cityCode);
+                $tariffs[] = array_merge(['cityCode' => $cityCode], $tariff);
+            }
+
+            if (count($allOffices) > 0) {
+                return response()->json([
+                    'result' => $allOffices,
+                    'tariff' => $tariffs
+                ]);
+            } else {
+                return ['result' => false];
             }
         } elseif ($postalCode) {
+            // список ПВЗ
             $myCurl = "https://api.cdek.ru/v2/deliverypoints?postal_code=". $postalCode;
 
             if ($isHandout) {
@@ -111,7 +120,10 @@ class Cdek {
                 $myCurl .= "&is_reception=" . $isReception;
             }
 
-            return self::executeCurl($myCurl, $jwt);
+            $allOffices = self::executeCurl($myCurl, $jwt);
+            $tariffs[] = self::calcTariff($jwt, 101000, $postalCode, true);
+
+            return response()->json(array_merge($allOffices, ['tariff' => $tariffs]));
         }
 
         return Error::empty('cityCodes or postalCode');
@@ -149,13 +161,13 @@ class Cdek {
     }
 
 
-    public static function calcTariff($jwt, $from, $to)
+    public static function calcTariff($jwt, $from, $to, $postalCode = false): array
     {
         $myCurl = curl_init('https://api.cdek.ru/v2/calculator/tarifflist');
 
         $data = array(
-            'from_location'  => ['code' => $from],
-            'to_location' => ['code' => $to],
+            'from_location'  => [(!$postalCode) ? 'code' : 'postal_code' => $from],
+            'to_location' => [(!$postalCode) ? 'code' : 'postal_code' => $to],
             'packages' => [
                 [
                     'weight' => 0
@@ -175,12 +187,16 @@ class Cdek {
             $result = json_decode($result, true);
 
             if (is_array($result) && array_key_exists('tariff_codes', $result)) {
-                $deliverySums = [];
+                $return = [];
+
                 foreach ($result['tariff_codes'] as $tariff) {
-                    $deliverySums[] = $tariff['delivery_sum'];
+                    if ($tariff['tariff_code'] === 136)  {
+                        $return['price'] = $tariff['delivery_sum'];
+                        $return['deliveryTime'] = $tariff['period_max'];
+                    }
                 }
 
-                return ['result' => min($deliverySums)];
+                return $return;
             }
             curl_close($myCurl);
             return ['result' => false];
