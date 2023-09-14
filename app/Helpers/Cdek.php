@@ -28,12 +28,14 @@ class Cdek {
         }
     }
 
+
     public static function getCountries($jwt): array
     {
         $myCurl = curl_init("https://api.cdek.ru/v2/location/regions");
 
         return self::executeCurl($myCurl, $jwt);
     }
+
 
     public static function getRegions($jwt, $country = false): array
     {
@@ -45,6 +47,7 @@ class Cdek {
 
         return self::executeCurl($myCurl, $jwt);
     }
+
 
     public static function getCities($jwt, $countryCode, $regionCode, $city): array
     {
@@ -62,6 +65,7 @@ class Cdek {
 
         return self::executeCurl($myCurl, $jwt);
     }
+
 
     public static function getOffices($jwt, $cityCodes, $postalCode = null, $isHandout = false, $isReception = false): array|JsonResponse
     {
@@ -141,6 +145,7 @@ class Cdek {
         }
     }
 
+
     public static function calcTariff($jwt, $from, $to)
     {
         $myCurl = curl_init('https://api.cdek.ru/v2/calculator/tarifflist');
@@ -180,6 +185,7 @@ class Cdek {
             return ['result' => false];
         }
     }
+
 
     public static function getOrderStatus($jwt, $uuid): array
     {
