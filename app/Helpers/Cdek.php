@@ -51,11 +51,13 @@ class Cdek {
         $myCurl = "https://api.cdek.ru/v2/location/cities?";
 
         if ($regionCode) {
-            $myCurl .= "region_code=" . $regionCode;
-        } elseif ($city) {
-            $myCurl .= "city=" . $city;
-        } elseif ($countryCode) {
-            $myCurl .= "country_codes=" . $countryCode;
+            $myCurl .= "&region_code=" . $regionCode;
+        }
+        if ($city) {
+            $myCurl .= "&city=" . $city;
+        }
+        if ($countryCode) {
+            $myCurl .= "&country_codes=" . $countryCode;
         }
 
         return self::executeCurl($myCurl, $jwt);
