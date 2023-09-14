@@ -52,7 +52,7 @@ class UserApiController extends Controller
 
         $jwt = GenerateJwt::primary($user->id);
 
-        $refreshJwt = GenerateJwt::refresh($user->id);
+        $refreshJwt = GenerateJwt::refresh($user->id, $jwt);
 
 
         $return = new \stdClass();
@@ -129,7 +129,7 @@ class UserApiController extends Controller
 
             $jwt = GenerateJwt::primary($newUser->id);
 
-            $refreshJwt = GenerateJwt::refresh($newUser->id);
+            $refreshJwt = GenerateJwt::refresh($newUser->id, $jwt);
         } catch (\Exception $e) {
             return Error::notSaved($e->getMessage());
         }
