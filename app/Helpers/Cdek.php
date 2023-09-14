@@ -76,9 +76,9 @@ class Cdek {
         }
 
 
-        if ($cityCodes) {
+        if (!empty($cityCodes)) {
             foreach ($cityCodes as $cityCode) {
-                $myCurl = "https://api.cdek.ru/v2/deliverypoints?postal_code=" . $cityCode;
+                $myCurl = "https://api.cdek.ru/v2/deliverypoints?city_code=" . $cityCode;
 
                 if ($isHandout) {
                     $myCurl .= "&is_handout=" . $isHandout;
@@ -89,7 +89,9 @@ class Cdek {
 
                 $result = self::executeCurl($myCurl, $jwt);
 
-                if (array_key_exists('location', $result[0])) {
+                $result = $result['result'] ?? false;
+
+                if ($result and array_key_exists('location', $result[0])) {
                     $allOffices = array_merge($allOffices, $result);
                 }
 
@@ -128,6 +130,7 @@ class Cdek {
 
             $result = curl_exec($myCurl);
             $result = json_decode($result, true);
+
 
             if (is_array($result) && array_key_exists('country_code', $result[0])) {
                 return ['result' => $result];
