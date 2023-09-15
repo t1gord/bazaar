@@ -26,8 +26,15 @@ class DeliveryMethodApiController extends Controller
         if (!$userId)
             return Error::empty('query.userId');
 
+        $DeliveryMethods = DeliveryMethod::where('user_id', $userId)->orderBy('id')->get();
 
-        return DeliveryMethodResource::collection(DeliveryMethod::where('user_id', $userId)->get());
+        if (!$DeliveryMethods->contains('default', true)) {
+            self::setFirstDefault($userId);
+
+            return DeliveryMethodResource::collection(DeliveryMethod::where('user_id', $userId)->orderBy('id')->get());
+        }
+
+        return DeliveryMethodResource::collection($DeliveryMethods);
     }
 
 
@@ -70,7 +77,7 @@ class DeliveryMethodApiController extends Controller
                     case 'userInn':
                         $newData['user_inn'] = $value;
                         break;
-                    case 'issuingPointId':
+                    case 'pickupPointId':
                         $newData['issuing_point_id'] = $value;
                         break;
                     case 'type':
@@ -85,11 +92,7 @@ class DeliveryMethodApiController extends Controller
 
         if ($request->getRequestUri() == '/api/addUserDelivery' or $order) {
             // снимаем дефолтность со всех методов пользователя
-            $user = User::find($userId);
-
-            foreach ($user->deliveryMethods as $dm) {
-                $dm->update(['default' => false]);
-            }
+            self::resetDefault($userId);
 
             // устанавливаем новому методу дефолтное состояние
             $newData['default'] = true;
@@ -111,6 +114,11 @@ class DeliveryMethodApiController extends Controller
             try {
                 $method = DeliveryMethod::find($methodId);
 
+                $default = $newData['default'] ?? false;
+
+                if ($default)
+                    self::resetDefault($userId);
+
                 $method->update($newData);
             } catch (\Exception $e) {
                 return Error::notSaved($e->getMessage());
@@ -123,6 +131,10 @@ class DeliveryMethodApiController extends Controller
 
             try {
                 $method = DeliveryMethod::find($methodId);
+
+                if ($method->default){
+                    self::setFirstDefault($userId);
+                }
 
                 $method->delete();
             } catch (\Exception $e) {
@@ -151,6 +163,29 @@ class DeliveryMethodApiController extends Controller
             return Error::notFound($deliveryMethodId, DeliveryMethod::class);
 
         return new DeliveryMethodResource($deliveryMethod);
+    }
+
+
+    public static function resetDefault($id): void
+    {
+        $user = User::find($id);
+
+        foreach ($user->deliveryMethods as $dm) {
+            $dm->update(['default' => false]);
+        }
+    }
+
+
+    public static function setFirstDefault($id): void
+    {
+        $user = User::find($id);
+
+        $dm = $user->deliveryMethods->sortBy('id')->first();
+
+        if ($dm) {
+            $dm->default = true;
+            $dm->save();
+        }
     }
 
 
