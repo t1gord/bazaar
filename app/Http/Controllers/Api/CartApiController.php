@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use App\Helpers\Api\CartHelper;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class CartApiController extends Controller
+class CartApiController extends ApiController
 {
     public function store(Request $request, $order = false, $userId = false)
     {

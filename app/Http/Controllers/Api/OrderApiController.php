@@ -19,7 +19,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
-class OrderApiController extends Controller
+class OrderApiController extends ApiController
 {
     /**
      * Display a listing of the resource.

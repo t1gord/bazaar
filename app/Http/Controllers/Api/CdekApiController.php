@@ -14,7 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Helpers\Auth\AuthByToken;
 
-class CdekApiController extends Controller
+class CdekApiController extends ApiController
 {
     public function countries(): array|JsonResponse
     {

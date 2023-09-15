@@ -8,7 +8,7 @@ use App\Models\MenuPromoBlock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class MainPageApiController extends Controller
+class MainPageApiController extends ApiController
 {
     /**
      * Display a listing of the resource.

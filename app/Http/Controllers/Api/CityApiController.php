@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class CityApiController extends Controller
+class CityApiController extends ApiController
 {
     /**
      * Display a listing of the resource.

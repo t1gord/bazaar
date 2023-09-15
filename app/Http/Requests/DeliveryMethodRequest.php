@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Contracts\Validation\ValidationRule;
+
+class DeliveryMethodRequest extends ApiRequest
+{
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'query' => 'required',
+            'query.userId' => 'required|exists:users,id'
+        ];
+    }
+
+
+    /**
+     * @return string[]
+     */
+    public function messages(): array
+    {
+        return [
+            'query.userId.required' => 'userId is required',
+            'query.userId.exists' => 'User with this userId was not found'
+        ];
+    }
+}

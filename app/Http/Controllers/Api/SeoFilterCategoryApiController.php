@@ -16,7 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class SeoFilterCategoryApiController extends Controller
+class SeoFilterCategoryApiController extends ApiController
 {
     /**
      * Display a listing of the resource.

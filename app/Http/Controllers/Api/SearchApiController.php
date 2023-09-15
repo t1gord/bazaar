@@ -12,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class SearchApiController extends Controller
+class SearchApiController extends ApiController
 {
     public function search(Request $request): JsonResponse|AnonymousResourceCollection
     {

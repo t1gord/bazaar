@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Exception;
 
-class MyskladController extends Controller
+class MyskladController extends ApiController
 {
 
     public function dispatchSyncProducts(Request $request)

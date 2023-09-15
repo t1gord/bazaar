@@ -19,7 +19,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class UserApiController extends Controller
+class UserApiController extends ApiController
 {
 
     public function auth(Request $request): JsonResponse|\stdClass

@@ -15,7 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class ProductApiController extends Controller
+class ProductApiController extends ApiController
 {
     /**
      * Display a listing of the resource.

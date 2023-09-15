@@ -9,7 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class RussianPostController extends Controller
+class RussianPostController extends ApiController
 {
     public function getPostOffices(Request $request): JsonResponse|\stdClass
     {

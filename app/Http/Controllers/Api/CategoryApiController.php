@@ -20,7 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Collection;
 
-class CategoryApiController extends Controller
+class CategoryApiController extends ApiController
 {
     /**
      * Display a listing of the resource.
