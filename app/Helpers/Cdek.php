@@ -97,7 +97,7 @@ class Cdek {
                 }
 
                 // стоимость и сроки
-                $tariff = self::calcTariff($jwt, 81, $cityCode);
+                $tariff = self::calcTariff($jwt, 44, $cityCode);
                 $tariffs[] = array_merge(['cityCode' => $cityCode], $tariff);
             }
 
@@ -192,7 +192,10 @@ class Cdek {
                 foreach ($result['tariff_codes'] as $tariff) {
                     if ($tariff['tariff_code'] === 136)  {
                         $return['price'] = $tariff['delivery_sum'];
-                        $return['deliveryTime'] = $tariff['period_max'];
+                        $return['deliveryTime'] = [
+                            'min' => $tariff['calendar_min'],
+                            'max' => $tariff['calendar_max']
+                        ];
                     }
                 }
 
