@@ -2,20 +2,15 @@
 
 namespace App\MoonShine\Resources;
 
-use App\MoonShine\Fields\BazaarImage;
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Delivery;
-
+use Illuminate\Database\Eloquent\Model;
+use MoonShine\Actions\FiltersAction;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
-use MoonShine\Fields\BelongsTo;
-use MoonShine\Fields\Image;
-use MoonShine\Fields\Slug;
-use MoonShine\Fields\Text;
-use MoonShine\Fields\Textarea;
-use MoonShine\Resources\Resource;
 use MoonShine\Fields\ID;
-use MoonShine\Actions\FiltersAction;
+use MoonShine\Fields\Image;
+use MoonShine\Fields\Text;
+use MoonShine\Resources\Resource;
 
 class DeliveryResource extends Resource
 {

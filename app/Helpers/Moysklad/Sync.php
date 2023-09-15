@@ -2,20 +2,16 @@
 //app/Helpers/Envato/User.php
 namespace App\Helpers\Moysklad;
 
-use App\Jobs\SyncProducts;
 use App\Models\Attribute;
 use App\Models\AttributeValue;
 use App\Models\Category;
+use App\Models\Media;
+use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\ProductsCategory;
-use App\Models\Product;
 use App\Models\ProductsMedia;
-use App\Models\Media;
 use App\Models\ProductWarehouse;
 use App\Models\Warehouse;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use mysql_xdevapi\Exception;
 use Illuminate\Support\Facades\Storage;
 
 class Sync

@@ -4,15 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Helper\JWToken;
 use App\Helpers\Cdek;
-use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Models\UsersJwtToken;
-use Carbon\Carbon;
-use Firebase\JWT\JWT;
-use Firebase\JWT\Key;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Helpers\Auth\AuthByToken;
 
 class CdekApiController extends ApiController
 {

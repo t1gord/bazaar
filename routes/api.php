@@ -1,6 +1,5 @@
 <?php
 
-use App\Helpers\Cdek;
 use App\Http\Controllers\Api\CartApiController;
 use App\Http\Controllers\Api\CdekApiController;
 use App\Http\Controllers\Api\CityApiController;
@@ -17,7 +16,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\MyskladController;
 use App\Http\Controllers\Api\CategoryApiController;
 use App\Http\Controllers\Api\ProductApiController;
-use Illuminate\Support\Facades\Storage;
 
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {

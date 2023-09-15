@@ -2,21 +2,18 @@
 
 namespace App\MoonShine\Resources;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\SeoFilterCategory;
-
+use Illuminate\Database\Eloquent\Model;
+use MoonShine\Actions\FiltersAction;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\BelongsTo;
-use MoonShine\Fields\HasOne;
-use MoonShine\Fields\Image;
+use MoonShine\Fields\ID;
 use MoonShine\Fields\Json;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Resources\Resource;
-use MoonShine\Fields\ID;
-use MoonShine\Actions\FiltersAction;
 
 class SeoFilterCategoryResource extends Resource
 {

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
 use App\Models\MainPromoBlock;
 use App\Models\MenuPromoBlock;
 use Illuminate\Http\JsonResponse;

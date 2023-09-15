@@ -6,9 +6,7 @@ use App\Helpers\Auth\UpdateJwt;
 use App\Http\Resources\User\UserResource;
 use App\Models\User;
 use App\Models\UsersJwtToken;
-use Carbon\Carbon;
 use Closure;
-use Config;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 

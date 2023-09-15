@@ -6,7 +6,6 @@ use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
 use App\Helpers\Auth\GenerateJwt;
 use App\Helpers\Error;
-use App\Http\Controllers\Controller;
 use App\Http\Resources\Product\ProductResource;
 use App\Http\Resources\User\AuthUserResource;
 use App\Http\Resources\User\UserResource;

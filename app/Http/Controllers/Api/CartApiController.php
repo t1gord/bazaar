@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Helpers\Error;
-use App\Http\Controllers\Controller;
 use App\Http\Resources\Cart\CartResource;
 use App\Models\Cart;
 use App\Models\Product;

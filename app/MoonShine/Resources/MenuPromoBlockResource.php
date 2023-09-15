@@ -2,18 +2,14 @@
 
 namespace App\MoonShine\Resources;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\MenuPromoBlock;
-
-use MoonShine\Fields\BelongsTo;
+use Illuminate\Database\Eloquent\Model;
+use MoonShine\Actions\FiltersAction;
 use MoonShine\Fields\HasMany;
-use MoonShine\Fields\NoInput;
-use MoonShine\Fields\Select;
+use MoonShine\Fields\ID;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Resources\Resource;
-use MoonShine\Fields\ID;
-use MoonShine\Actions\FiltersAction;
 
 class MenuPromoBlockResource extends Resource
 {
