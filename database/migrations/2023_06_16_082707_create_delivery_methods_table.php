@@ -17,7 +17,7 @@ return new class extends Migration {
                 ->constrained('users')
                 ->onUpdate('cascade')
                 ->onDelete('cascade');
-            $table->string('city');
+            $table->string('city')->nullable();
             $table->string('street')->nullable();
             $table->string('house')->nullable();
             $table->string('flat')->nullable();

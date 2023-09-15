@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\DeliveryMethodResource;
 use App\Models\Delivery;
 use App\Models\DeliveryMethod;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -81,7 +82,18 @@ class DeliveryMethodApiController extends Controller
             }
         }
 
-        if ($request->getRequestUri() == 'api/addUserDelivery' or $order) {
+
+        if ($request->getRequestUri() == '/api/addUserDelivery' or $order) {
+            // снимаем дефолтность со всех методов пользователя
+            $user = User::find($userId);
+
+            foreach ($user->deliveryMethods as $dm) {
+                $dm->update(['default' => false]);
+            }
+
+            // устанавливаем новому методу дефолтное состояние
+            $newData['default'] = true;
+
             try {
                 $delivery = DeliveryMethod::create($newData);
 
@@ -91,7 +103,7 @@ class DeliveryMethodApiController extends Controller
                 return Error::notSaved($e->getMessage());
             }
 
-        } elseif ($request->getRequestUri() == 'api/updateUserDelivery') {
+        } elseif ($request->getRequestUri() == '/api/updateUserDelivery') {
             $methodId = $query['id'] ?? false;
             if (!$methodId)
                 return Error::empty('query.id');
@@ -104,7 +116,7 @@ class DeliveryMethodApiController extends Controller
                 return Error::notSaved($e->getMessage());
             }
 
-        } elseif ($request->getRequestUri() == 'api/deleteUserDelivery') {
+        } elseif ($request->getRequestUri() == '/api/deleteUserDelivery') {
             $methodId = $query['id'] ?? false;
             if (!$methodId)
                 return Error::empty('query.id');
