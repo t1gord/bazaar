@@ -10,9 +10,11 @@ use Illuminate\Support\Collection;
 use MoonShine\Fields\Json;
 use MoonShine\Fields\Select;
 use MoonShine\Fields\Text;
+use MoonShine\Traits\Fields\Searchable;
 
 class SeoFilter extends Json
 {
+    use Searchable;
 
     protected static string $view = 'admin.fields.seo_filter_field';
 
@@ -33,14 +35,17 @@ class SeoFilter extends Json
     {
         $this->keyValue = true;
         $this->onlyValue = false;
-        $attributes = Attribute::all()->pluck('name', 'id')->toArray();
+        $attributes = Attribute::where('filterable', true)->pluck('name', 'id')->toArray();
+        $values = AttributeValue::whereHas('filterAttributes')->pluck('value', 'id')->toArray();
         $this->fields([
+
             Select::make($key, 'key')
                 ->options($attributes)
-                ->customAttributes($this->attributes()->getAttributes()),
+                ->customAttributes($this->attributes()->getAttributes())->searchable(),
 
-            Text::make($value, 'value')
-                ->customAttributes($this->attributes()->getAttributes()),
+            Select::make($value, 'value')
+                ->options($values)
+                ->customAttributes($this->attributes()->getAttributes())->searchable(),
         ]);
 
         return $this;
@@ -126,11 +131,10 @@ class SeoFilter extends Json
         $filterData = $item->filter ?? [];
 
         if ($this->isKeyOrOnlyValue()) {
-            $attributes = Attribute::findMany(array_keys($filterData))->keyBy('id');
             $attributeValueObjects = AttributeValue::findMany(array_values($filterData))->keyBy('id');
 
             return collect($filterData)
-                ->map(function ($value, $key) use ($attributes, $attributeValueObjects) {
+                ->map(function ($value, $key) use ($attributeValueObjects) {
                     $actualValue = $attributeValueObjects->get($value) ? $attributeValueObjects->get($value)->value : $value;
 
                     return $this->isOnlyValue()
