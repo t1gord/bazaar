@@ -123,7 +123,7 @@ class SeoFilter extends Json
      */
     public function formViewValue(Model $item): mixed
     {
-        $filterData = $item->filter;
+        $filterData = $item->filter ?? [];
 
         if ($this->isKeyOrOnlyValue()) {
             $attributes = Attribute::findMany(array_keys($filterData))->keyBy('id');
