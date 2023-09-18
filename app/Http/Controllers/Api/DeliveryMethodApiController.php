@@ -2,31 +2,38 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Api\DeliveryMethodDefault;
 use App\Helpers\Error;
-use App\Http\Controllers\Controller;
+use App\Http\Requests\DeliveryMethodRequest;
+use App\Http\Requests\DeliveryMethodShowRequest;
 use App\Http\Resources\DeliveryMethodResource;
-use App\Models\Delivery;
 use App\Models\DeliveryMethod;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class DeliveryMethodApiController extends Controller
+class DeliveryMethodApiController extends ApiController
 {
 
-    public function index(Request $request): JsonResponse|AnonymousResourceCollection
+    public function index(DeliveryMethodRequest $request): JsonResponse
     {
-        $query = $request->input('query');
-        if (!$query)
-            return Error::empty('query');
+        $DeliveryMethods = DeliveryMethod::where('user_id', $request->input('query.userId'))
+            ->orderBy('id')
+            ->get();
 
-        $userId = $query['userId'] ?? false;
-        if (!$userId)
-            return Error::empty('query.userId');
+        if (!$DeliveryMethods->contains('default', true)) {
+            DeliveryMethodDefault::set($request->input('query.userId'));
 
+            return $this->sendResponse(
+                DeliveryMethodResource::collection(
+                    DeliveryMethod::where('user_id', $request->input('query.userId'))
+                        ->orderBy('id')
+                        ->get()
+                ),
+                200
+            );
+        }
 
-        return DeliveryMethodResource::collection(DeliveryMethod::where('user_id', $userId)->get());
+        return $this->sendResponse(DeliveryMethodResource::collection($DeliveryMethods), 200);
     }
 
 
@@ -45,7 +52,7 @@ class DeliveryMethodApiController extends Controller
         if (!$userId)
             return Error::empty('query.userId');
 
-        $data = ($order) ? $query['delivery'] ?? false :  $query['data'] ?? false;
+        $data = ($order) ? $query['delivery'] ?? false : $query['data'] ?? false;
         if (!$data)
             return Error::empty('query.data');
 
@@ -69,7 +76,7 @@ class DeliveryMethodApiController extends Controller
                     case 'userInn':
                         $newData['user_inn'] = $value;
                         break;
-                    case 'issuingPointId':
+                    case 'pickupPointId':
                         $newData['issuing_point_id'] = $value;
                         break;
                     case 'type':
@@ -81,7 +88,14 @@ class DeliveryMethodApiController extends Controller
             }
         }
 
-        if ($request->getRequestUri() == 'api/addUserDelivery' or $order) {
+
+        if ($request->getRequestUri() == '/api/addUserDelivery' or $order) {
+            // снимаем дефолтность со всех методов пользователя
+            DeliveryMethodDefault::reset($userId);
+
+            // устанавливаем новому методу дефолтное состояние
+            $newData['default'] = true;
+
             try {
                 $delivery = DeliveryMethod::create($newData);
 
@@ -91,26 +105,35 @@ class DeliveryMethodApiController extends Controller
                 return Error::notSaved($e->getMessage());
             }
 
-        } elseif ($request->getRequestUri() == 'api/updateUserDelivery') {
+        } elseif ($request->getRequestUri() == '/api/updateUserDelivery') {
             $methodId = $query['id'] ?? false;
             if (!$methodId)
                 return Error::empty('query.id');
 
             try {
                 $method = DeliveryMethod::find($methodId);
+
+                $default = $newData['default'] ?? false;
+
+                if ($default)
+                    DeliveryMethodDefault::reset($userId);
 
                 $method->update($newData);
             } catch (\Exception $e) {
                 return Error::notSaved($e->getMessage());
             }
 
-        } elseif ($request->getRequestUri() == 'api/deleteUserDelivery') {
+        } elseif ($request->getRequestUri() == '/api/deleteUserDelivery') {
             $methodId = $query['id'] ?? false;
             if (!$methodId)
                 return Error::empty('query.id');
 
             try {
                 $method = DeliveryMethod::find($methodId);
+
+                if ($method->default) {
+                    DeliveryMethodDefault::set($userId);
+                }
 
                 $method->delete();
             } catch (\Exception $e) {
@@ -123,28 +146,12 @@ class DeliveryMethodApiController extends Controller
     }
 
 
-    public function show(Request $request): DeliveryMethodResource|JsonResponse
+    public function show(DeliveryMethodShowRequest $request): JsonResponse
     {
-        $query = $request->input('query');
-        if (!$query)
-            return Error::empty('query');
-
-        $deliveryMethodId = $query['id'] ?? false;
-        if (!$deliveryMethodId)
-            return Error::empty('query.id');
-
-        $deliveryMethod = DeliveryMethod::find($deliveryMethodId);
-
-        if (!$deliveryMethod)
-            return Error::notFound($deliveryMethodId, DeliveryMethod::class);
-
-        return new DeliveryMethodResource($deliveryMethod);
+        return $this->sendResponse(
+            new DeliveryMethodResource(
+                DeliveryMethod::find($request->input('query.id'))),
+            200
+        );
     }
-
-
-    public function deliveries(): Collection
-    {
-        return Delivery::all();
-    }
-
 }

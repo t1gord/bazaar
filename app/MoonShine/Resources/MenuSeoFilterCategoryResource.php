@@ -2,14 +2,13 @@
 
 namespace App\MoonShine\Resources;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\MenuSeoFilterCategory;
-
+use Illuminate\Database\Eloquent\Model;
+use MoonShine\Actions\FiltersAction;
 use MoonShine\Fields\BelongsTo;
+use MoonShine\Fields\ID;
 use MoonShine\Fields\Image;
 use MoonShine\Resources\Resource;
-use MoonShine\Fields\ID;
-use MoonShine\Actions\FiltersAction;
 
 class MenuSeoFilterCategoryResource extends Resource
 {

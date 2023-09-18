@@ -3,14 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Helpers\Moysklad\Sync;
-use App\Http\Controllers\Controller;
 use App\Jobs\SyncCategories;
 use App\Jobs\SyncProducts;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Exception;
 
-class MyskladController extends Controller
+class MyskladController extends ApiController
 {
 
     public function dispatchSyncProducts(Request $request)

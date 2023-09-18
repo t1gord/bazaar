@@ -4,25 +4,28 @@ namespace App\Helpers\Auth;
 
 
 use App\Models\UsersJwtToken;
-use Carbon\Carbon;
-use Firebase\JWT\JWT;
-use Firebase\JWT\Key;
 
 class UpdateJwt
 {
 
-    public static function primary($userId): string
+    public static function primary($userId, $oldToken = false, $expireAt = false): string
     {
-        UsersJwtToken::where('user_id', $userId)->where('type', 'primary')->delete();
+        if ($oldToken) {
+            UsersJwtToken::where('user_id', $userId)->where('token', $oldToken)->where('type', 'primary')->delete();
+        } elseif ($expireAt) {
+            UsersJwtToken::where('user_id', $userId)->where('expire_at', $expireAt)->where('type', 'primary')->delete();
+        } else {
+            return false;
+        }
 
         return GenerateJwt::primary($userId);
     }
 
 
-    public static function refresh($userId, $nbf = false): string
+    public static function refresh($userId, $oldToken, $primary): string
     {
-        UsersJwtToken::where('user_id', $userId)->where('type', 'refresh')->delete();
+        UsersJwtToken::where('user_id', $userId)->where('token', $oldToken)->where('type', 'refresh')->delete();
 
-        return GenerateJwt::refresh($userId, $nbf);
+        return GenerateJwt::refresh($userId, $primary);
     }
 }

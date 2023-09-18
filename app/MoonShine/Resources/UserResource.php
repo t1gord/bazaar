@@ -2,27 +2,19 @@
 
 namespace App\MoonShine\Resources;
 
+use App\Models\User;
 use App\MoonShine\Fields\BazaarImage;
 use App\MoonShine\Fields\BazaarSwitchBoolean;
-use MoonShine\Fields\NoInput;
-use MoonShine\Fields\SwitchBoolean;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\User;
-
+use MoonShine\Actions\FiltersAction;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
-use MoonShine\Fields\BelongsTo;
 use MoonShine\Fields\Date;
 use MoonShine\Fields\Email;
-use MoonShine\Fields\Phone;
-use MoonShine\Fields\Select;
-use MoonShine\Fields\Slug;
-use MoonShine\Fields\Text;
-use MoonShine\Fields\Textarea;
-use MoonShine\Resources\Resource;
 use MoonShine\Fields\ID;
-use MoonShine\Actions\FiltersAction;
-use function Clue\StreamFilter\fun;
+use MoonShine\Fields\Phone;
+use MoonShine\Fields\Text;
+use MoonShine\Resources\Resource;
 
 class UserResource extends Resource
 {
