@@ -14,6 +14,8 @@ use MoonShine\Fields\Slug;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Resources\Resource;
+use Illuminate\Contracts\Database\Eloquent\Builder;
+
 
 class SeoFilterCategoryResource extends Resource
 {
@@ -56,7 +58,8 @@ class SeoFilterCategoryResource extends Resource
                         ->default(false)
                         ->sortable(),
                     BelongsTo::make('Тип свойства', 'menuAttribute', fn($item) => ($item->name) ?? '-')
-                        ->nullable(),
+                        ->nullable()
+                        ->valuesQuery(fn(Builder $query) => $query->where('filterable', true)),
                 ]),
 
                 Tab::make('SEO', [

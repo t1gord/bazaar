@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\Api\MakeUrl;
 use App\Http\Controllers\Controller;
 use App\MoonShine\Fields\SeoFilter;
 use Illuminate\Database\Eloquent\Model;
@@ -35,6 +36,8 @@ class SeoFilterController extends Controller
         $item->{$seoFilter->field()} = $seoFilter->mapKeyValue(collect($requestValues));
 
         $item->save();
+
+        MakeUrl::seoFilter($item);
 
         return $item;
     }

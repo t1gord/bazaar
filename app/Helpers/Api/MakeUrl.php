@@ -6,7 +6,7 @@ use App\Models\Category;
 
 class MakeUrl
 {
-    public function seoFilter($model)
+    public static function seoFilter($model)
     {
         $url = '';
 
