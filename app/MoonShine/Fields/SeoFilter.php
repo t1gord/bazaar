@@ -126,11 +126,10 @@ class SeoFilter extends Json
         $filterData = $item->filter ?? [];
 
         if ($this->isKeyOrOnlyValue()) {
-            $attributes = Attribute::findMany(array_keys($filterData))->keyBy('id');
             $attributeValueObjects = AttributeValue::findMany(array_values($filterData))->keyBy('id');
 
             return collect($filterData)
-                ->map(function ($value, $key) use ($attributes, $attributeValueObjects) {
+                ->map(function ($value, $key) use ($attributeValueObjects) {
                     $actualValue = $attributeValueObjects->get($value) ? $attributeValueObjects->get($value)->value : $value;
 
                     return $this->isOnlyValue()
