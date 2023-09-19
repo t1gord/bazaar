@@ -6,6 +6,7 @@ use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
 use App\Helpers\Auth\GenerateJwt;
 use App\Helpers\Error;
+use App\Http\Requests\UserRequest;
 use App\Http\Requests\UserSubscriptionsRequest;
 use App\Http\Resources\Product\ProductResource;
 use App\Http\Resources\User\AuthUserResource;
@@ -261,6 +262,19 @@ class UserApiController extends ApiController
         return new UserResource($user);
     }
 
+
+    public function delete(UserRequest $request): JsonResponse
+    {
+        $user = User::find($request->input('query.userId'));
+        try {
+            $user->delete();
+            return $this->sendResponse("user ID:{$request->input('query.userId')} successfully deleted", 200);
+        } catch (\Exception $e)
+        {
+            return $this->sendError($e->getMessage());
+        }
+
+    }
 
     public function getFavoriteProducts(Request $request): JsonResponse|AnonymousResourceCollection
     {

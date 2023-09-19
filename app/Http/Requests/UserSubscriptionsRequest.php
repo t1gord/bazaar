@@ -21,7 +21,9 @@ class UserSubscriptionsRequest extends ApiRequest
         );
     }
 
-
+    /**
+     * @return string[]
+     */
     public function messages(): array
     {
         return array_merge(

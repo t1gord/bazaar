@@ -78,12 +78,17 @@ final class BazaarImage extends File
             $newImages = [];
         }
 
+        if(!is_array($newImages))
+            $newImages = [$newImages];
+
         $oldImages = $this->formViewValue($item)->all(); // старый список изображений (до редактирования)
 
-        $toDelete = array_diff(array_keys($oldImages), $newImages); // список на удаление
+        if (!empty($oldImages)) {
+            $toDelete = array_diff(array_keys($oldImages), $newImages); // список на удаление
 
-        if (!empty($toDelete)) {
-            ImagesController::delete($item, $toDelete, $oldImages, $this->nameDot());
+            if (!empty($toDelete)) {
+                ImagesController::delete($item, $toDelete, $oldImages, $this->nameDot());
+            }
         }
 
         if (request()->files->get($this->nameDot())) {
