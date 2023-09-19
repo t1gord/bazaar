@@ -20,6 +20,8 @@ class DeliveryResource extends Resource
 
     public string $titleField = 'name';
 
+    public static array $activeActions = ['show', 'edit'];
+
 	public function fields(): array
 	{
         return [
