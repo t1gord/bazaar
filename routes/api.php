@@ -75,6 +75,8 @@ Route::middleware('jwt.user')->group(function () {
     Route::post('user', [UserApiController::class, 'show']);
     // обновление данных пользователя
     Route::post('userUpdate', [UserApiController::class, 'update']);
+    // удалить пользователя (soft delete)
+    Route::post('userDelete', [UserApiController::class, 'delete']);
 
     // Сохраненные способы доставки пользователя
     Route::post('userDeliveries', [DeliveryMethodApiController::class, 'index']);

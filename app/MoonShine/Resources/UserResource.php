@@ -6,14 +6,18 @@ use App\Models\User;
 use App\MoonShine\Fields\BazaarImage;
 use App\MoonShine\Fields\BazaarSwitchBoolean;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Contracts\Database\Eloquent\Builder;
 use MoonShine\Actions\FiltersAction;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\Date;
 use MoonShine\Fields\Email;
 use MoonShine\Fields\ID;
+use MoonShine\Fields\Password;
+use MoonShine\Fields\PasswordRepeat;
 use MoonShine\Fields\Phone;
 use MoonShine\Fields\Text;
+use MoonShine\QueryTags\QueryTag;
 use MoonShine\Resources\Resource;
 
 class UserResource extends Resource
@@ -35,6 +39,10 @@ class UserResource extends Resource
                     Text::make('Имя', 'name')
                         ->required(),
                     Phone::make('Номер телефона', 'phone_number'),
+                    Password::make('Пароль', 'password')
+                        ->hideOnIndex(),
+                    PasswordRepeat::make('Повторите пароль', 'password_repeat')
+                        ->hideOnIndex(),
                     BazaarImage::make('Аватар', 'avatar')
                         ->dir('/images/user')
                         ->disk('public')
@@ -45,6 +53,10 @@ class UserResource extends Resource
                         ->hideOnIndex(),
                     Date::make('Обновлен', 'updated_at')
                         ->withTime()
+                        ->hideOnIndex(),
+                    Date::make('Удален', 'deleted_at')
+                        ->withTime()
+                        ->nullable()
                         ->hideOnIndex(),
                     BazaarSwitchBoolean::make('Юр. лицо', 'type')
                         ->autoUpdate(false)
@@ -74,6 +86,16 @@ class UserResource extends Resource
     {
         return [
             FiltersAction::make(trans('moonshine::ui.filters')),
+        ];
+    }
+
+    public function queryTags(): array
+    {
+        return [
+            QueryTag::make(
+                'Удаленные',
+                fn(Builder $query) => $query->onlyTrashed()
+            ),
         ];
     }
 }
