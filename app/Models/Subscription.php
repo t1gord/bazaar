@@ -35,4 +35,10 @@ class Subscription extends Model
     {
         return $this->belongsToMany(User::class);
     }
+
+
+    public function isSigned($userId): bool
+    {
+        return $this->users()->where('id', $userId)->get()->isEmpty();
+    }
 }

@@ -21,3 +21,5 @@ yarn-error.log
 /_ide_helper.php
 /public/mmyskladsynchlog.txt
 /_ide_helper_models.php
+/resources/views/api.blade.php
+/routes/web.php

@@ -84,6 +84,8 @@ Route::middleware('jwt.user')->group(function () {
     Route::post('addUserDelivery', [DeliveryMethodApiController::class, 'action']);
     Route::post('updateUserDelivery', [DeliveryMethodApiController::class, 'action']);
     Route::post('deleteUserDelivery', [DeliveryMethodApiController::class, 'action']);
+    // Подписки пользователя
+    Route::post('userSubscriptions', [UserApiController::class, 'subscriptions']);
 
     Route::post('orders', [OrderApiController::class, 'index']); // get Orders by userId
     Route::post('order', [OrderApiController::class, 'show']); // get Order by id

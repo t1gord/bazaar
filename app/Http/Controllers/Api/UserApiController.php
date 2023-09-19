@@ -6,10 +6,13 @@ use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
 use App\Helpers\Auth\GenerateJwt;
 use App\Helpers\Error;
+use App\Http\Requests\UserSubscriptionsRequest;
 use App\Http\Resources\Product\ProductResource;
 use App\Http\Resources\User\AuthUserResource;
 use App\Http\Resources\User\UserResource;
+use App\Http\Resources\User\UserSubscriptionsResource;
 use App\Models\Product;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\UserFavoriteProduct;
 use App\Models\UsersJwtToken;
@@ -65,7 +68,7 @@ class UserApiController extends ApiController
     }
 
 
-    public function registration (Request $request, $order = false): Model|User|JsonResponse|\stdClass
+    public function registration(Request $request, $order = false): Model|User|JsonResponse|\stdClass
     {
 
         $query = $request->input('query');
@@ -259,80 +262,6 @@ class UserApiController extends ApiController
     }
 
 
-    /*public function refreshToken(): JsonResponse|\stdClass
-    {
-        $token = $_SERVER['HTTP_JWT'] ?? "";
-        try {
-            $decoded = JWT::decode($token, new Key(env('JWT_KEY'), 'HS256'));
-            $decodedArray = (array)$decoded;
-            if ($decodedArray["type"] == UsersJwtToken::TYPE_REFRESH) {
-                $existRefreshToken = UsersJwtToken::where([
-                    'user_id' => $decodedArray['userId'],
-                    'token' => $token,
-                    'type' => UsersJwtToken::TYPE_REFRESH
-                ])->where('expire_at', '>', Carbon::now()->timestamp)
-                    ->first();
-                if ($existRefreshToken) {
-                    UsersJwtToken::where(['user_id' => $decodedArray['userId']])->delete();
-
-                    $nowTimestamp = Carbon::now()->timestamp;
-
-                    $token = new UsersJwtToken();
-                    $token->user_id = $decodedArray['userId'];
-                    $token->type = UsersJwtToken::TYPE_PRIMARY;
-                    $token->save();
-
-                    $refreshToken = new UsersJwtToken();
-                    $refreshToken->user_id = $decodedArray['userId'];
-                    $refreshToken->type = UsersJwtToken::TYPE_REFRESH;
-                    $refreshToken->save();
-
-                    $payloadPrimary = [
-                        'sub' => 'user',
-                        'exp' => Carbon::now()->addDay()->timestamp,
-                        'nbf' => Carbon::now()->subSecond()->timestamp,
-                        'jti' => $token->id,
-                        'userId' => $decodedArray['userId'],
-                        'type' => UsersJwtToken::TYPE_PRIMARY
-                    ];
-
-                    $jwt = JWT::encode($payloadPrimary, env('JWT_KEY'), 'HS256');
-                    $token->token = $jwt;
-                    $token->expire_at = $payloadPrimary['exp'];
-                    $token->created_at = $nowTimestamp;
-                    $token->save();
-
-                    $payloadRefresh = [
-                        'sub' => 'user',
-                        'exp' => Carbon::now()->addDays(2)->timestamp,
-                        'nbf' => $payloadPrimary['exp'],
-                        'jti' => $refreshToken->id,
-                        'userId' => $decodedArray['userId'],
-                        'type' => UsersJwtToken::TYPE_REFRESH
-                    ];
-
-                    $refreshJwt = JWT::encode($payloadRefresh, env('JWT_KEY'), 'HS256');
-                    $refreshToken->token = $refreshJwt;
-                    $refreshToken->expire_at = $payloadRefresh['exp'];
-                    $refreshToken->created_at = $nowTimestamp;
-                    $refreshToken->save();
-
-                    $return = new \stdClass();
-                    $return->jwt = $jwt;
-                    $return->refreshJwt = $refreshJwt;
-
-                    return $return;
-                } else {
-                    return response()->json(false);
-                }
-            }
-            return response()->json(false);
-        } catch (\Exception $e) {
-            return response()->json(false);
-        }
-    }*/
-
-
     public function getFavoriteProducts(Request $request): JsonResponse|AnonymousResourceCollection
     {
         $query = $request->input('query');
@@ -439,5 +368,18 @@ class UserApiController extends ApiController
             'ok' => true
         ]);
 
+    }
+
+
+    public function subscriptions(UserSubscriptionsRequest $request): JsonResponse
+    {
+        return $this->sendResponse(
+            UserSubscriptionsResource::collection(
+                Subscription::where('active', true)
+                    ->orderBy('id')
+                    ->get()
+            ),
+            200
+        );
     }
 }

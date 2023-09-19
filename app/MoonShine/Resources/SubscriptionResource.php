@@ -8,6 +8,7 @@ use MoonShine\Actions\FiltersAction;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\ID;
+use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Resources\Resource;
 
@@ -26,7 +27,8 @@ class SubscriptionResource extends Resource
                 Tab::make('Основные настройки', [
                     ID::make()->sortable(),
                     Text::make('Название', 'name')
-                        ->required()
+                        ->required(),
+                    SwitchBoolean::make('Активность', 'active')
                 ])
             ])
         ];
