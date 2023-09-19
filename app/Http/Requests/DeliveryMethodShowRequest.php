@@ -13,10 +13,12 @@ class DeliveryMethodShowRequest extends ApiRequest
      */
     public function rules(): array
     {
-        return [
-            'query' => 'required',
-            'query.id' => 'required|exists:delivery_methods,id'
-        ];
+        return array_merge(
+            parent::rules(),
+            [
+                'query.id' => 'required|exists:delivery_methods,id'
+            ]
+        );
     }
 
 
@@ -25,9 +27,12 @@ class DeliveryMethodShowRequest extends ApiRequest
      */
     public function messages(): array
     {
-        return [
-            'query.id.required' => 'id is required',
-            'query.id.exists' => 'Delivery method with this id was not found'
-        ];
+        return array_merge(
+            parent::messages(),
+            [
+                'query.id.required' => 'id is required',
+                'query.id.exists' => 'Delivery method with this id was not found'
+            ]
+        );
     }
 }

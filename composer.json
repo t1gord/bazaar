@@ -25,8 +25,7 @@
         "laravel/ui": "^4.2",
         "meilisearch/meilisearch-php": "^1.2",
         "moonshine/moonshine": "^1.56",
-        "ext-soap": "*",
-        "ext-http": "*"
+        "ext-soap": "*"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.8",

@@ -13,10 +13,12 @@ class DeliveryMethodRequest extends ApiRequest
      */
     public function rules(): array
     {
-        return [
-            'query' => 'required',
-            'query.userId' => 'required|exists:users,id'
-        ];
+        return array_merge(
+            parent::rules(),
+            [
+                'query.userId' => 'required|exists:users,id'
+            ]
+        );
     }
 
 
@@ -25,9 +27,12 @@ class DeliveryMethodRequest extends ApiRequest
      */
     public function messages(): array
     {
-        return [
-            'query.userId.required' => 'userId is required',
-            'query.userId.exists' => 'User with this userId was not found'
-        ];
+        return array_merge(
+            parent::messages(),
+            [
+                'query.userId.required' => 'userId is required',
+                'query.userId.exists' => 'User with this userId was not found'
+            ]
+        );
     }
 }

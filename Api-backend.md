@@ -428,6 +428,25 @@ interface Request {
 | `userId`    | `number` | id пользователя |
 | `productId` | `number` | id товара       |
 
+### Получить подписки
+
+`POST:/api/user/userSubscriptions`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description     |
+|----------|:--------:|-----------------|
+| `userId` | `number` | id пользователя |
+
+
 ## Корзина
 
 ### Получить товары в корзине
