@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Helpers\Api\MakeUrl;
+use App\Http\Controllers\Controller;
+use App\MoonShine\Fields\SeoFilter;
+use Illuminate\Database\Eloquent\Model;
+
+class SeoFilterController extends Controller
+{
+
+    public function save(Model $item, SeoFilter $seoFilter): Model
+    {
+
+
+        if ($seoFilter->requestValue() === false) {
+            $item->{$seoFilter->field()} = [];
+            return $item;
+        }
+
+        $requestValues = $seoFilter->requestValue();
+
+        foreach ($requestValues as $index => $values) {
+            foreach ($seoFilter->getFields()->onlyFileFields() as $field) {
+                $field->setParentRequestValueKey(
+                    $seoFilter->field() . "." . $index
+                );
+
+                $requestValues[$index][$field->field()] = $field->hasManyOrOneSave(
+                    $values[$field->field()] ?? null
+                );
+            }
+        }
+
+        $item->{$seoFilter->field()} = $seoFilter->mapKeyValue(collect($requestValues));
+
+        $item->save();
+
+        MakeUrl::seoFilter($item);
+
+        return $item;
+    }
+}

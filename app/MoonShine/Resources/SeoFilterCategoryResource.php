@@ -2,21 +2,20 @@
 
 namespace App\MoonShine\Resources;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\SeoFilterCategory;
-
+use App\MoonShine\Fields\SeoFilter;
+use Illuminate\Database\Eloquent\Model;
+use MoonShine\Actions\FiltersAction;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\BelongsTo;
-use MoonShine\Fields\HasOne;
-use MoonShine\Fields\Image;
-use MoonShine\Fields\Json;
+use MoonShine\Fields\ID;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Resources\Resource;
-use MoonShine\Fields\ID;
-use MoonShine\Actions\FiltersAction;
+use Illuminate\Contracts\Database\Eloquent\Builder;
+
 
 class SeoFilterCategoryResource extends Resource
 {
@@ -39,25 +38,28 @@ class SeoFilterCategoryResource extends Resource
                         ->from('name')
                         ->unique()
                         ->sortable(),
-                    BelongsTo::make('Категория', 'category', fn($item) => (($item->id) ?? '') . ". " . (($item->name) ?? ''))
-                        ->nullable()
-                        ->searchable(),
-                    Json::make('Настройки фильтра', 'filter')
-                        ->keyValue('Свойство', 'Значение')
-                        ->hideOnIndex(),
                     SwitchBoolean::make('Активность', 'active')
                         ->default(true)
                         ->sortable(),
                     Text::make('Описание для страницы фильтра', 'description')
                         ->hideOnIndex(),
                 ]),
-
+                Tab::make('Настройки фильтра', [
+                    BelongsTo::make('Категория', 'category', fn($item) => (($item->id) ?? '') . ". " . (($item->name) ?? ''))
+                        ->nullable()
+                        ->searchable(),
+                    SeoFilter::make('Настройки фильтра', 'filter')
+                        ->keyValue('Свойство', 'Значение')
+                        ->hideOnIndex()
+                        ->removable(),
+                ]),
                 Tab::make('Настройки меню', [
                     SwitchBoolean::make('Показывать в меню', 'show_in_menu')
                         ->default(false)
                         ->sortable(),
                     BelongsTo::make('Тип свойства', 'menuAttribute', fn($item) => ($item->name) ?? '-')
-                        ->nullable(),
+                        ->nullable()
+                        ->valuesQuery(fn(Builder $query) => $query->where('filterable', true)),
                 ]),
 
                 Tab::make('SEO', [

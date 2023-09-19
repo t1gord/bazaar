@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources\User;
 
-use App\Helpers\Api\CartHelper;
 use App\Http\Resources\MediaResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

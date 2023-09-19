@@ -2,7 +2,10 @@
     "name": "laravel/laravel",
     "type": "project",
     "description": "The Laravel Framework.",
-    "keywords": ["framework", "laravel"],
+    "keywords": [
+        "framework",
+        "laravel"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.2",
@@ -22,7 +25,8 @@
         "laravel/ui": "^4.2",
         "meilisearch/meilisearch-php": "^1.2",
         "moonshine/moonshine": "^1.56",
-        "ext-soap": "*"
+        "ext-soap": "*",
+        "ext-http": "*"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.8",

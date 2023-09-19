@@ -4,22 +4,17 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\Error;
 use App\Helpers\RussianPost;
-use App\Http\Controllers\Controller;
-use App\Http\Resources\Product\OrderProductResource;
 use App\Http\Resources\User\OrderListResource;
 use App\Http\Resources\User\OrderResource;
 use App\Models\Cart;
-use App\Models\DeliveryMethod;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\PaymentMethod;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 
-class OrderApiController extends Controller
+class OrderApiController extends ApiController
 {
     /**
      * Display a listing of the resource.

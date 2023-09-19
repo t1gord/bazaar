@@ -6,7 +6,6 @@ use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
 use App\Helpers\Auth\GenerateJwt;
 use App\Helpers\Error;
-use App\Http\Controllers\Controller;
 use App\Http\Resources\Product\ProductResource;
 use App\Http\Resources\User\AuthUserResource;
 use App\Http\Resources\User\UserResource;
@@ -19,7 +18,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class UserApiController extends Controller
+class UserApiController extends ApiController
 {
 
     public function auth(Request $request): JsonResponse|\stdClass
@@ -52,7 +51,7 @@ class UserApiController extends Controller
 
         $jwt = GenerateJwt::primary($user->id);
 
-        $refreshJwt = GenerateJwt::refresh($user->id);
+        $refreshJwt = GenerateJwt::refresh($user->id, $jwt);
 
 
         $return = new \stdClass();
@@ -129,7 +128,7 @@ class UserApiController extends Controller
 
             $jwt = GenerateJwt::primary($newUser->id);
 
-            $refreshJwt = GenerateJwt::refresh($newUser->id);
+            $refreshJwt = GenerateJwt::refresh($newUser->id, $jwt);
         } catch (\Exception $e) {
             return Error::notSaved($e->getMessage());
         }

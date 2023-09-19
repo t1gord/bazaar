@@ -2,9 +2,7 @@
 
 namespace App\Http\Resources\User;
 
-use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\DeliveryMethodResource;
-use App\Http\Resources\Product\CartProductResource;
 use App\Http\Resources\Product\OrderProductResource;
 use App\Models\DeliveryMethod;
 use Illuminate\Http\Request;

@@ -3,20 +3,18 @@
 namespace App\Http\Controllers\Api;
 
 use App\Helpers\Api\CatalogHelper;
-use App\Http\Controllers\Controller;
 use App\Http\Resources\Category\FilterLinksCategoryResource;
 use App\Http\Resources\Category\SeoFilterCategoryResource;
 use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\ProductAttribute;
 use App\Models\SeoFilterCategory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class SeoFilterCategoryApiController extends Controller
+class SeoFilterCategoryApiController extends ApiController
 {
     /**
      * Display a listing of the resource.

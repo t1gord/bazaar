@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Helpers\Api\CatalogHelper;
-use App\Http\Controllers\Controller;
 use App\Http\Resources\Category\FilterLinksCategoryResource;
 use App\Http\Resources\Product\SearchProductResource;
 use App\Models\Category;
@@ -12,7 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class SearchApiController extends Controller
+class SearchApiController extends ApiController
 {
     public function search(Request $request): JsonResponse|AnonymousResourceCollection
     {

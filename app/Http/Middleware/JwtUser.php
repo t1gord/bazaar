@@ -6,76 +6,12 @@ use App\Helpers\Auth\UpdateJwt;
 use App\Http\Resources\User\UserResource;
 use App\Models\User;
 use App\Models\UsersJwtToken;
-use Carbon\Carbon;
 use Closure;
-use Config;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 
 class JwtUser
 {
-//    public function handleOld($request, Closure $next)
-//    {
-//        $primary = $request->cookie('jwt_token');
-//        $refresh = $request->cookie('jwt_refresh');
-//
-//        try {
-//            $decodedToken = JWT::decode($primary, new Key(env('JWT_KEY'), 'HS256'));
-//            $decodedTokenArray = (array)$decodedToken;
-//
-//            if ($decodedTokenArray["type"] == UsersJwtToken::TYPE_PRIMARY) {
-//
-//                $jwtToken = UsersJwtToken::where([
-//                    'user_id' => $decodedTokenArray['userId'],
-//                    'token' => $primary,
-//                    'type' => UsersJwtToken::TYPE_PRIMARY
-//                ])
-//                    ->where('expire_at', '>', Carbon::now()->timestamp)
-//                    ->first();
-//
-//                if ($jwtToken->expire_at < Carbon::now()->timestamp) {
-//
-//                    $decodedRefresh = JWT::decode($refresh, new Key(env('JWT_KEY'), 'HS256'));
-//                    $decodedRefreshArray = (array)$decodedRefresh;
-//
-//                    $existRefresh = UsersJwtToken::where([
-//                        'user_id' => $decodedRefreshArray['userId'],
-//                        'token' => $refresh,
-//                        'type' => UsersJwtToken::TYPE_REFRESH
-//                    ])
-//                        ->where('expire_at', '>', Carbon::now()->timestamp)
-//                        ->first();
-//
-//                    if (!$existRefresh) {
-//                        return response()->json([
-//                            'ok' => false,
-//                            'error' => 'Access is denied refresh not found'
-//                        ], 403);
-//                    }
-//                }
-//
-//                if (!$jwtToken) {
-//                    return response()->json([
-//                        'ok' => false,
-//                        'error' => 'Access is denied token not found 1'
-//                    ], 403);
-//                }
-//
-//                session([
-//                    'user_id' => $decodedTokenArray['userId']
-//                ]);
-//            }
-//        } catch (\Exception $e) {
-//            return response()->json([
-//                'ok' => false,
-//                'error' => 'Access is denied token not found',
-//                'exception' => $e->getMessage()
-//            ], 403);
-//        }
-//
-//        return $next($request);
-//    }
-
 
     public function handle($request, Closure $next)
     {
@@ -101,30 +37,55 @@ class JwtUser
         $decodedToken = false;
 
         try {
-            $decodedToken = JWT::decode($primary, new Key(config('services.jwt.key'), 'HS256'));
+            $issetToken = UsersJwtToken::where('token', $primary)->where('type', 'primary')->first();
+
+            if (!$issetToken) {
+                $error['jwtPrimary'] = 'wrong';
+            } else {
+                $decodedToken = JWT::decode($primary, new Key(config('services.jwt.key'), 'HS256'));
+            }
         } catch (\Exception $e) {
             $error['jwtPrimary'] = $e->getMessage();
         }
 
         try {
             if (!$decodedToken) {
-                $decodedRefresh = JWT::decode($refresh, new Key(config('services.jwt.key'), 'HS256'));
+                $issetToken = UsersJwtToken::where('token', $refresh)->where('type', 'refresh')->first();
 
-                $jwt = UpdateJwt::primary($decodedRefresh->userId);
+                if (!$issetToken) {
+                    $error['jwtRefresh'] = 'wrong';
 
-                $refreshJwt = UpdateJwt::refresh($decodedRefresh->userId);
+                    return response()->json([
+                        'ok' => false,
+                        'error' => $error
+                    ]);
+                } else {
+                    $decodedRefresh = JWT::decode($refresh, new Key(config('services.jwt.key'), 'HS256'));
 
-                $userId = UsersJwtToken::where('token', $jwt)->where('type', 'primary'
-                )->pluck('user_id');
+                    $userId = $decodedRefresh->userId;
 
-                $user = User::find($userId);
+                    $jwt = UpdateJwt::primary($userId, expireAt: $issetToken->expire_at);
 
-                return response()->json([
-                    'ok' => false,
-                    'error' => $error,
-                    'newJwt' => ['jwtPrimary' => $jwt, 'jwtRefresh' => $refreshJwt],
-                    'user' => ($user) ? new UserResource($user) : 'user was not found'
-                ]);
+                    if (!$jwt) {
+                        $error['UpdateJwt'] = 'must be provided oldToken or expireAt';
+
+                        return response()->json([
+                            'ok' => false,
+                            'error' => $error,
+                        ]);
+                    }
+
+                    $refreshJwt = UpdateJwt::refresh($userId, oldToken: $refresh, primary: $jwt);
+
+                    $user = User::find($userId);
+
+                    return response()->json([
+                        'ok' => false,
+                        'error' => $error,
+                        'newJwt' => ['jwtPrimary' => $jwt, 'jwtRefresh' => $refreshJwt],
+                        'user' => ($user) ? new UserResource($user) : 'user was not found'
+                    ]);
+                }
             }
         } catch (\Exception $e) {
             $error['jwtRefresh'] = $e->getMessage();

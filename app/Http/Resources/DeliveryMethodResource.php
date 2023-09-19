@@ -31,7 +31,7 @@ class DeliveryMethodResource extends JsonResource
             'userPhone' => $this->user_phone,
             'userEmail' => $this->user_email,
             'userInn' => $this->user_inn,
-            'issuingPointId' => $this->issuing_point_id,
+            'pickupPointId' => $this->issuing_point_id,
             'type' => ($this->type) ?? 'private',
             'default' => $this->default
         ];

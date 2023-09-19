@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
-use App\Http\Controllers\Controller;
 use App\Http\Resources\Category\CategoryCategoryResource;
 use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Category\FilterLinksCategoryResource;
@@ -14,13 +13,11 @@ use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Models\Category;
 use App\Models\MenuSeoFilterCategory;
-use App\Models\Product;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Collection;
 
-class CategoryApiController extends Controller
+class CategoryApiController extends ApiController
 {
     /**
      * Display a listing of the resource.
@@ -50,8 +47,8 @@ class CategoryApiController extends Controller
 
             return CategoryCategoryResource::collection($query->get())
                 ->additional([
-                'menuFilters' => FilterLinksCategoryResource::collection($menuFilters)
-            ]);
+                    'menuFilters' => FilterLinksCategoryResource::collection($menuFilters)
+                ]);
         }
 
 
@@ -168,7 +165,7 @@ class CategoryApiController extends Controller
             $response = CategoryResource::collection($category);
 
 
-            $productsQuery  = false;
+            $productsQuery = false;
 
             if (CheckPick::resource($pick, 'products', $invertPick)) {
                 $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $query, $pick, $additional);

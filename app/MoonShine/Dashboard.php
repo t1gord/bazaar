@@ -5,7 +5,6 @@ namespace App\MoonShine;
 use App\Models\Order;
 use App\Models\User;
 use App\MoonShine\Resources\OrderResource;
-use Config;
 use MoonShine\Dashboard\DashboardBlock;
 use MoonShine\Dashboard\DashboardScreen;
 use MoonShine\Dashboard\ResourcePreview;

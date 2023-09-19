@@ -5,7 +5,6 @@ namespace App\Http\Resources\Category;
 use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
 use App\Http\Resources\MediaResource;
-use App\Http\Resources\Product\CategoryProductResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CategoryResource extends JsonResource

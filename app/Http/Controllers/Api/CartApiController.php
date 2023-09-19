@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Helpers\Error;
-use App\Http\Controllers\Controller;
 use App\Http\Resources\Cart\CartResource;
 use App\Models\Cart;
 use App\Models\Product;
@@ -12,7 +10,7 @@ use Illuminate\Http\Request;
 use App\Helpers\Api\CartHelper;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class CartApiController extends Controller
+class CartApiController extends ApiController
 {
     public function store(Request $request, $order = false, $userId = false)
     {

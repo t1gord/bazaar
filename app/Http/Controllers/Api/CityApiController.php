@@ -2,15 +2,12 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
 use App\Http\Resources\CityCollection;
 use App\Http\Resources\CityResource;
 use App\Models\City;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class CityApiController extends Controller
+class CityApiController extends ApiController
 {
     /**
      * Display a listing of the resource.
@@ -70,6 +67,14 @@ class CityApiController extends Controller
                 return new CityResource($city);
             }
         }
+
+        if (isset($query['name'])) {
+            $city = City::where('name', "like", $query['name'] . '%')->first();
+            if ($city) {
+                return new CityResource($city);
+            }
+        }
+
 
         return CityResource::collection(collect());
     }

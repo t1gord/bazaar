@@ -3,7 +3,6 @@
 namespace App\Http\Resources\Cart;
 
 use App\Http\Resources\Product\CartProductResource;
-use App\Models\Cart;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

@@ -1,9 +1,9 @@
 <?php
 
-use App\Helpers\Cdek;
 use App\Http\Controllers\Api\CartApiController;
 use App\Http\Controllers\Api\CdekApiController;
 use App\Http\Controllers\Api\CityApiController;
+use App\Http\Controllers\Api\DeliveryController;
 use App\Http\Controllers\Api\DeliveryMethodApiController;
 use App\Http\Controllers\Api\MainPageApiController;
 use App\Http\Controllers\Api\OrderApiController;
@@ -16,7 +16,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\MyskladController;
 use App\Http\Controllers\Api\CategoryApiController;
 use App\Http\Controllers\Api\ProductApiController;
-use Illuminate\Support\Facades\Storage;
 
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
@@ -97,7 +96,7 @@ Route::post('addCart', [CartApiController::class, 'store']); // add item to cart
 Route::post('changeCart', [CartApiController::class, 'change']); // update item (quantity) into cart
 Route::post('clearCart', [CartApiController::class, 'clear']); // update item (quantity) into cart
 
-Route::post('deliveries', [DeliveryMethodApiController::class, 'deliveries']);
+Route::post('deliveries', [DeliveryController::class, 'deliveries']);
 Route::post('payments', [OrderApiController::class, 'payments']);
 Route::post('orderStatuses', [OrderApiController::class, 'statuses']);
 
