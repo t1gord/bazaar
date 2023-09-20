@@ -21,28 +21,20 @@ class SeoFilterController extends Controller
         $requestValues = $seoFilter->requestValue();
 
         foreach ($requestValues as $index => $values) {
-            $index = intval($index);
+
+            if (isset($values['min']) || isset($values['max'])) {
+                $minValue = $values['min'] ?? 0;
+                $maxValue = $values['max'] ?? 0;
+                $requestValues[$index]['value'] = [$minValue, $maxValue];
+                unset($values['min'], $values['max']);
+            }
 
             foreach ($values as $key => $value) {
                 $values[$key] = intval($value);
             }
-
-            foreach ($seoFilter->getFields()->onlyFileFields() as $field) {
-                $field->setParentRequestValueKey(
-                    $seoFilter->field() . "." . $index
-                );
-
-                $requestValues[$index][$field->field()] = $field->hasManyOrOneSave(
-                    $values[$field->field()] ?? null
-                );
-            }
         }
 
         $mappedValues = $seoFilter->mapKeyValue(collect($requestValues));
-        foreach ($mappedValues as $key => $value) {
-            unset($mappedValues[$key]);
-            $mappedValues[intval($key)] = intval($value);
-        }
 
         $item->{$seoFilter->field()} = $mappedValues;
 

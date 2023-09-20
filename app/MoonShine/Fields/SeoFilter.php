@@ -38,7 +38,7 @@ class SeoFilter extends Json
         $this->onlyValue = false;
         $attributes = Attribute::where('filterable', true)->pluck('name', 'id')->toArray();
         $values = AttributeValue::whereHas('filterAttributes')->pluck('value', 'value')->toArray();
-        $values = array_merge($values, ['да' => 'да']);
+        $values = array_merge($values, ['Да' => 'Да']);
         $this->fields([
             Select::make($key, 'key')
                 ->options($attributes)
@@ -47,6 +47,8 @@ class SeoFilter extends Json
             Select::make($value, 'value')
                 ->options($values)
                 ->searchable(),
+            Number::make('От', 'min'),
+            Number::make('До', 'max')
         ]);
 
         return $this;
@@ -95,9 +97,12 @@ class SeoFilter extends Json
                 return [$key => $data['value']];
             }
 
-            $attributeValue = AttributeValue::where('value', $data['value'])->first();
-
-            return [$data['key'] => $attributeValue->id];
+            if (is_array($data['value'])) {
+                return [$data['key'] => $data['value']];
+            } else {
+                $attributeValue = AttributeValue::where('value', $data['value'])->first();
+                return [$data['key'] => $attributeValue->id];
+            }
         })->toArray();
     }
 
@@ -132,16 +137,23 @@ class SeoFilter extends Json
         $filterData = $item->filter ?? [];
 
         if ($this->isKeyOrOnlyValue()) {
-            $attributeValueObjects = AttributeValue::findMany(array_values($filterData))->keyBy('id');
+            $attributeValueObjects = AttributeValue::findMany(array_values(array_filter($filterData, function ($value) {
+                return !is_array($value); })))->keyBy('id');
 
-            return collect($filterData)
-                ->map(function ($value, $key) use ($attributeValueObjects) {
-                    $actualValue = $attributeValueObjects->get($value) ? $attributeValueObjects->get($value)->value : $value;
+            return collect($filterData)->map(function ($value, $key) use ($attributeValueObjects) {
 
-                    return $this->isOnlyValue()
-                        ? ['value' => $actualValue]
-                        : ['key' => $key, 'value' => $actualValue];
-                })
+                if (is_array($value)) {
+                    return [
+                        'key' => $key,
+                        'min' => $value[0],
+                        'max' => $value[1]
+                    ];
+                }
+
+                $actualValue = $attributeValueObjects->get($value) ? $attributeValueObjects->get($value)->value : $value;
+
+                return ['key' => $key, 'value' => $actualValue];
+            })
                 ->values()
                 ->toArray();
         }
