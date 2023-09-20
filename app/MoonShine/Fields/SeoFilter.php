@@ -8,6 +8,7 @@ use App\Models\AttributeValue;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use MoonShine\Fields\Json;
+use MoonShine\Fields\Number;
 use MoonShine\Fields\Select;
 use MoonShine\Fields\Text;
 use MoonShine\Traits\Fields\Searchable;
@@ -36,16 +37,18 @@ class SeoFilter extends Json
         $this->keyValue = true;
         $this->onlyValue = false;
         $attributes = Attribute::where('filterable', true)->pluck('name', 'id')->toArray();
-        $values = AttributeValue::whereHas('filterAttributes')->pluck('value', 'id')->toArray();
+        $values = AttributeValue::whereHas('filterAttributes')->pluck('value', 'value')->toArray();
+        $values = array_merge($values, ['241' => 'да']);
         $this->fields([
-
             Select::make($key, 'key')
                 ->options($attributes)
-                ->customAttributes($this->attributes()->getAttributes())->searchable(),
+                ->searchable(),
 
             Select::make($value, 'value')
                 ->options($values)
-                ->customAttributes($this->attributes()->getAttributes())->searchable(),
+                ->searchable(),
+            Number::make('Минимальное значение', 'min')->default(0),
+            Number::make('Максимальное значение', 'max')->default(0)
         ]);
 
         return $this;
@@ -94,7 +97,7 @@ class SeoFilter extends Json
                 return [$key => $data['value']];
             }
 
-            $attributeValue = AttributeValue::firstOrCreate(['value' => $data['value']]);
+            $attributeValue = AttributeValue::where('value', $data['value'])->first();
 
             return [$data['key'] => $attributeValue->id];
         })->toArray();

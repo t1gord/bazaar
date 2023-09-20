@@ -13,6 +13,7 @@ use MoonShine\Fields\ID;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
+use MoonShine\Fields\Textarea;
 use MoonShine\Resources\Resource;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 
@@ -41,7 +42,7 @@ class SeoFilterCategoryResource extends Resource
                     SwitchBoolean::make('Активность', 'active')
                         ->default(true)
                         ->sortable(),
-                    Text::make('Описание для страницы фильтра', 'description')
+                    Textarea::make('Описание для страницы фильтра', 'description')
                         ->hideOnIndex(),
                 ]),
                 Tab::make('Настройки фильтра', [
