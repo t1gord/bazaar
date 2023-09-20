@@ -341,6 +341,8 @@ class Product extends Model
         $this->discountPrices()->delete();
         $this->optPrice()->delete();
         $this->salePrice()->delete();
+        $this->favoriteForUsers()->delete();
+        $this->url()->delete();
 
         return parent::delete();
     }

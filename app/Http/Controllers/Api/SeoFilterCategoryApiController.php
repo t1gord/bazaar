@@ -57,6 +57,7 @@ class SeoFilterCategoryApiController extends ApiController
         // получаем настройки фильтра
         if ($url) {
             $seoFilterCategory = SeoFilterCategory::whereRelation('url', 'url', '=', $url)->first();
+
             if (!$seoFilterCategory) {
                 return response()->json([
                     'ok' => false,
@@ -71,11 +72,16 @@ class SeoFilterCategoryApiController extends ApiController
         $filter = optional($seoFilterCategory)->filter;
 
         if ($filter) {
+            $categoryId = $categoryId ?? $seoFilterCategory->category_id;
             $filterAttributes = array_keys($filter);
             $filterValues = array_values($filter);
+            $productCategoryIds = Category::find($categoryId)->descendants()->pluck('id')->push($categoryId);
 
             $productsQuery = Product::whereHas('attributes', function ($query) use ($filterAttributes, $filterValues) {
                 $query->whereIn('attribute_id', $filterAttributes)->whereIn('value_id', $filterValues);
+            })
+                ->whereHas('categories', function ($query) use ($productCategoryIds) {
+                    $query->whereIn('category_id', $productCategoryIds);
             });
 
         }

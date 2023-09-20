@@ -74,6 +74,8 @@ class Attribute extends Model
     {
         return $this->belongsToMany(AttributeValue::class, 'product_attributes');
     }
+
+
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'category_attributes', 'attribute_id', 'category_id')
