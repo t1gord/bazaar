@@ -47,8 +47,6 @@ class SeoFilter extends Json
             Select::make($value, 'value')
                 ->options($values)
                 ->searchable(),
-            Number::make('Минимальное значение', 'min')->default(0),
-            Number::make('Максимальное значение', 'max')->default(0)
         ]);
 
         return $this;
