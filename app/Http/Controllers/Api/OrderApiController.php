@@ -4,47 +4,41 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\Error;
 use App\Helpers\RussianPost;
+use App\Http\Requests\UserRequest;
 use App\Http\Resources\User\OrderListResource;
 use App\Http\Resources\User\OrderResource;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\PaymentMethod;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class OrderApiController extends ApiController
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(Request $request)
+    public function list(UserRequest $request): JsonResponse
     {
-        $query = $request->input('query', false);
-        $userId = $query['userId'] ?? false;
+        $userId = $request->input('query.userId', false);
 
-        if (!$query) {
-            return response()->json([
-                'ok' => false,
-                'error' => 'query is empty'
-            ]);
+        $additional = $request->input('additional');
+
+        $orders = Order::where('user_id', $userId)
+            ->with('status', 'carts')
+            ->withCount('carts');
+
+        // фильтрация по году создания
+        if (isset($additional['filters']['year'])) {
+            $orders = $orders->whereYear('created_at', '=', $additional['filters']['year']);
         }
 
-        if ($userId) {
-            $orders = Order::where('user_id', $userId)
-                ->with('user', 'status')
-                ->withCount('carts')
-                ->get();
-
-            return OrderListResource::collection($orders);
-
+        // фильтрация по статусу заказа
+        if (isset($additional['filters']['status'])) {
+            $orders = $orders->where('status_id', '=', $additional['filters']['status']);
         }
 
-        return response()->json([
-            'ok' => false,
-            'error' => 'userId is empty'
-        ]);
+        return $this->sendResponse(OrderListResource::collection($orders->get()), 200);
     }
 
 

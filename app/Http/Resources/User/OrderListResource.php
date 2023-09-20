@@ -5,6 +5,7 @@ namespace App\Http\Resources\User;
 use App\Http\Resources\DeliveryMethodResource;
 use App\Http\Resources\Product\OrderProductResource;
 use App\Models\DeliveryMethod;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,25 +18,15 @@ class OrderListResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-
-        $products = [];
-        $sumTotal = 0;
-
-        foreach ($this->carts()->with('product')->get() as $cart) {
-            $product = $cart->product()->with('images')->first();
-            $products[] = $product;
-        }
-
-        $data = [
+        return [
             'id' => $this->id,
             'innerId' => $this->inner_id,
             'status' => optional($this->status)->name,
             'deliveryData' => new DeliveryMethodResource(DeliveryMethod::where('id', $this->delivery_method_id)->first()),
             'productsCount' => $this->carts_count,
-            'sumTotal' => $this->total_sum . ' ₽',
-            'products' => OrderProductResource::collection($products),
+            'sumTotal' => $this->total_sum,
+            'createdAt' => Carbon::make($this->created_at)->year,
+            'products' => OrderProductResource::collection($this->products()),
         ];
-
-        return $data;
     }
 }

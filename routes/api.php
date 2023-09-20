@@ -89,7 +89,7 @@ Route::middleware('jwt.user')->group(function () {
     // Подписки пользователя
     Route::post('userSubscriptions', [UserApiController::class, 'subscriptions']);
 
-    Route::post('orders', [OrderApiController::class, 'index']); // get Orders by userId
+    Route::post('orders', [OrderApiController::class, 'list']); // get Orders by userId
     Route::post('order', [OrderApiController::class, 'show']); // get Order by id
     Route::post('addOrder', [OrderApiController::class, 'store']); // add new Order from Carts
     Route::post('updateOrder', [OrderApiController::class, 'update']); // update Order by id
