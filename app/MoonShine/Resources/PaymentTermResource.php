@@ -28,19 +28,11 @@ class PaymentTermResource extends Resource
 
             Textarea::make('Описание', 'text')
                 ->hideOnIndex(),
-            SwitchBoolean::make('attention')
+            SwitchBoolean::make('Обратите внимание','attention')
                 ->hideOnIndex(),
 
         ];
 	}
-//    public function trClass(Model $item, int $index): string
-//    {
-//        if($item->attention === true) {
-//            return 'red';
-//        }
-//
-//        return parent::trClass($item, $index);
-//    }
 
 	public function rules(Model $item): array
 	{

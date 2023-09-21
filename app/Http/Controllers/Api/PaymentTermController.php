@@ -2,19 +2,13 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
-use App\Http\Resources\PaymentTermResource;
 use App\Models\PaymentTerm;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\JsonResponse;
 
-class PaymentTermController extends Controller
+class PaymentTermController extends ApiController
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function getTerms():AnonymousResourceCollection
+    public function getTerms(): JsonResponse
     {
-            return PaymentTermResource::collection(PaymentTerm::all());
-
+        return $this->sendResponse(PaymentTerm::all(), 200);
     }
 }

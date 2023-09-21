@@ -44,11 +44,13 @@ class SeoFilter extends Json
         $this->fields([
             Select::make($key, 'key')
                 ->options($attributes)
-                ->searchable(),
+                ->searchable()
+                ->nullable(),
 
             Select::make($value, 'value')
                 ->options($values)
-                ->searchable(),
+                ->searchable()
+                ->nullable(),
             Number::make('От', 'min'),
             Number::make('До', 'max')
         ]);

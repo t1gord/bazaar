@@ -16,7 +16,9 @@ class PaymentTermResource extends JsonResource
     {
         return [
             'title' => $this->title,
-            'text' => $this->text
+            'subtitle' => $this->subtitle,
+            'text' => $this->text,
+            'attention' => $this->attention
         ];
     }
 }

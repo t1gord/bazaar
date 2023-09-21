@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\CartApiController;
 use App\Http\Controllers\Api\CdekApiController;
 use App\Http\Controllers\Api\CityApiController;
+use App\Http\Controllers\Api\ConditionReturnController;
 use App\Http\Controllers\Api\DeliveryController;
 use App\Http\Controllers\Api\DeliveryMethodApiController;
 use App\Http\Controllers\Api\MainPageApiController;
@@ -112,3 +113,5 @@ Route::post('search', [SearchApiController::class, 'search']);
 Route::post('getCities', [CityApiController::class, 'getCities']);
 
 Route::post('getTerms', [PaymentTermController::class, 'getTerms']);
+
+Route::post('getReturns', [ConditionReturnController::class, 'getReturns']);

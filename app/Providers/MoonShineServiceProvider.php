@@ -6,6 +6,7 @@ use App\Models\City;
 use App\MoonShine\Resources\BazaarMoonShineUserResource;
 use App\MoonShine\Resources\CategoryResource;
 use App\MoonShine\Resources\CityResource;
+use App\MoonShine\Resources\ConditionReturnResource;
 use App\MoonShine\Resources\DeliveryResource;
 use App\MoonShine\Resources\MainPromoBlockResource;
 use App\MoonShine\Resources\MenuPromoBlockResource;
@@ -81,6 +82,9 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('Условия оплаты', new PaymentTermResource())
                     ->translatable()
                     ->icon('heroicons.currency-dollar'),
+                MenuItem::make('Условия возврата', new ConditionReturnResource())
+                    ->translatable()
+                    ->icon('heroicons.receipt-refund'),
                 MenuItem::make('Типы доставки', new DeliveryResource())
                     ->translatable()
                     ->icon('heroicons.truck'),
