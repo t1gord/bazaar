@@ -112,6 +112,6 @@ Route::post('search', [SearchApiController::class, 'search']);
 
 Route::post('getCities', [CityApiController::class, 'getCities']);
 
-Route::post('getTerms', [PaymentTermController::class, 'getTerms']);
+Route::post('getPaymentTerms', [PaymentTermController::class, 'getTerms']);
 
-Route::post('getReturns', [ConditionReturnController::class, 'getReturns']);
+Route::post('getConditionReturns', [ConditionReturnController::class, 'getReturns']);
