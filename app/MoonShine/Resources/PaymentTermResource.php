@@ -29,6 +29,7 @@ class PaymentTermResource extends Resource
             Textarea::make('Описание', 'text')
                 ->hideOnIndex(),
             SwitchBoolean::make('Обратите внимание','attention')
+                ->default(false)
                 ->hideOnIndex(),
 
         ];
