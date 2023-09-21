@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->text('first')->nullable();
             $table->text('second')->nullable();
-            $table->string('url')->nullable();
+            $table->string('link')->nullable();
             $table->timestamps();
         });
     }
