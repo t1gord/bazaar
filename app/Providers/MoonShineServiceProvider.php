@@ -12,6 +12,7 @@ use App\MoonShine\Resources\MenuPromoBlockResource;
 use App\MoonShine\Resources\MenuSeoFilterCategoryResource;
 use App\MoonShine\Resources\OrderResource;
 use App\MoonShine\Resources\PaymentMethodResource;
+use App\MoonShine\Resources\PaymentTermResource;
 use App\MoonShine\Resources\ProductResource;
 use App\MoonShine\Resources\MainSliderResource;
 use App\MoonShine\Resources\MenuSliderResource;
@@ -77,6 +78,9 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('Заказы', new OrderResource())
                     ->translatable()
                     ->icon('heroicons.shopping-cart'),
+                MenuItem::make('Условия оплаты', new PaymentTermResource())
+                    ->translatable()
+                    ->icon('heroicons.currency-dollar'),
                 MenuItem::make('Типы доставки', new DeliveryResource())
                     ->translatable()
                     ->icon('heroicons.truck'),

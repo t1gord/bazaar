@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\DeliveryController;
 use App\Http\Controllers\Api\DeliveryMethodApiController;
 use App\Http\Controllers\Api\MainPageApiController;
 use App\Http\Controllers\Api\OrderApiController;
+use App\Http\Controllers\Api\PaymentTermController;
 use App\Http\Controllers\Api\RussianPostController;
 use App\Http\Controllers\Api\SearchApiController;
 use App\Http\Controllers\Api\SeoFilterCategoryApiController;
@@ -109,3 +110,5 @@ Route::post('newUserOrder', [OrderApiController::class, 'newUserStore']);
 Route::post('search', [SearchApiController::class, 'search']);
 
 Route::post('getCities', [CityApiController::class, 'getCities']);
+
+Route::post('getTerms', [PaymentTermController::class, 'getTerms']);
