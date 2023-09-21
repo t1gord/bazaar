@@ -23,8 +23,8 @@ class SeoFilterController extends Controller
         foreach ($requestValues as $index => $values) {
 
             if (isset($values['min']) || isset($values['max'])) {
-                $minValue = $values['min'] ?? 0;
-                $maxValue = $values['max'] ?? 0;
+                $minValue = intval($values['min'] ?? 0);
+                $maxValue = intval($values['max'] ?? 0);
                 $requestValues[$index]['value'] = [$minValue, $maxValue];
                 unset($values['min'], $values['max']);
             }
