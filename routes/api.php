@@ -91,6 +91,13 @@ Route::middleware('jwt.user')->group(function () {
     // Подписки пользователя
     Route::post('userSubscriptions', [UserApiController::class, 'subscriptions']);
 
+    // Уведомления пользователя
+    Route::post('userNotifications', [UserApiController::class, 'notifications']);
+    // Отметить уведомление как прочтенное
+    Route::post('userNotification/read', [UserApiController::class, 'markReadNotification']);
+    // Снять с уведомления отметку прочтенное
+    Route::post('userNotification/unread', [UserApiController::class, 'markUnreadNotification']);
+
     Route::post('orders', [OrderApiController::class, 'list']); // get Orders by userId
     Route::post('order', [OrderApiController::class, 'show']); // get Order by id
     Route::post('addOrder', [OrderApiController::class, 'store']); // add new Order from Carts

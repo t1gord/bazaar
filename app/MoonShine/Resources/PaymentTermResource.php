@@ -30,7 +30,7 @@ class PaymentTermResource extends Resource
                 ->hideOnIndex(),
             SwitchBoolean::make('Обратите внимание','attention')
                 ->default(false)
-                ->hideOnIndex(),
+                ->autoUpdate(false),
 
         ];
 	}
