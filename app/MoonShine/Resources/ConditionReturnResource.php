@@ -5,7 +5,7 @@ namespace App\MoonShine\Resources;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\ConditionReturn;
 
-use MoonShine\Fields\Text;
+use MoonShine\Fields\Textarea;
 use MoonShine\Resources\Resource;
 use MoonShine\Fields\ID;
 use MoonShine\Actions\FiltersAction;
@@ -20,9 +20,9 @@ class ConditionReturnResource extends Resource
 	{
 		return [
 		    ID::make()->sortable(),
-            Text::make('Первый блок ', 'first'),
-            Text::make('Второй блок', 'second'),
-            Text::make('Ссылка', 'url')
+            Textarea::make('Первый блок ', 'first'),
+            Text::make('Ссылка', 'link'),
+            Textarea::make('Второй блок', 'second'),
         ];
 	}
 
