@@ -14,7 +14,7 @@ class ConditionReturnResource extends Resource
 {
 	public static string $model = ConditionReturn::class;
 
-	public static string $title = 'ConditionReturns';
+	public static string $title = 'Условия возврата';
 
 	public function fields(): array
 	{
