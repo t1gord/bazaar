@@ -47,7 +47,8 @@ class SeoFilterCategoryResource extends Resource
                         ->hideOnIndex(),
                 ]),
                 Tab::make('Настройки фильтра', [
-                    NoInput::make('От и до нужно указать только если выбраны свойства с числовым диапазоном'),
+                    NoInput::make('')
+                    ->customView('admin.fields.seo_filter_instruction'),
                     BelongsTo::make('Категория', 'category', fn($item) => (($item->id) ?? '') . ". " . (($item->name) ?? ''))
                         ->nullable()
                         ->searchable(),
