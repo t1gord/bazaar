@@ -10,6 +10,7 @@ use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\BelongsTo;
 use MoonShine\Fields\ID;
+use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
@@ -46,6 +47,7 @@ class SeoFilterCategoryResource extends Resource
                         ->hideOnIndex(),
                 ]),
                 Tab::make('Настройки фильтра', [
+                    NoInput::make('От и до нужно указать только если выбраны свойства с числовым диапазоном'),
                     BelongsTo::make('Категория', 'category', fn($item) => (($item->id) ?? '') . ". " . (($item->name) ?? ''))
                         ->nullable()
                         ->searchable(),
