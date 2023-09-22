@@ -77,8 +77,34 @@ class SeoFilterCategoryApiController extends ApiController
             $filterValues = array_values($filter);
             $productCategoryIds = Category::find($categoryId)->descendants()->pluck('id')->push($categoryId);
 
-            $productsQuery = Product::whereHas('attributes', function ($query) use ($filterAttributes, $filterValues) {
-                $query->whereIn('attribute_id', $filterAttributes)->whereIn('value_id', $filterValues);
+            $isRangeFilter = false;
+
+            foreach ($filterValues as $value) {
+                if (is_array($value)) {
+                    $isRangeFilter = true;
+                    break;
+                }
+            }
+
+            $productsQuery = Product::whereHas('attributes', function ($query) use ($filterAttributes, $filterValues, $isRangeFilter) {
+                $query->join('attribute_values', 'product_attributes.value_id', '=', 'attribute_values.id');
+
+                if ($isRangeFilter) {
+                    foreach ($filterAttributes as $index => $attribute) {
+                        if (is_array($filterValues[$index])) {
+                            $query->where('attribute_id', $attribute)
+                                ->whereBetween('attribute_values.value', $filterValues[$index]);
+                        } else {
+                            $query->orWhere(function ($q) use ($attribute, $filterValues, $index) {
+                                $q->where('attribute_id', $attribute)
+                                    ->where('attribute_values.value', $filterValues[$index]);
+                            });
+                        }
+                    }
+                } else {
+                    $query->whereIn('attribute_id', $filterAttributes)
+                        ->whereIn('attribute_values.value', $filterValues);
+                }
             })
                 ->whereHas('categories', function ($query) use ($productCategoryIds) {
                     $query->whereIn('category_id', $productCategoryIds);
