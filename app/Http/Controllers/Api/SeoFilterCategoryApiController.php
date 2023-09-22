@@ -91,19 +91,11 @@ class SeoFilterCategoryApiController extends ApiController
 
                 if ($isRangeFilter) {
                     foreach ($filterAttributes as $index => $attribute) {
-                        if (is_array($filterValues[$index])) {
+                        if ($filterValues[$index]) {
                             $query->where('attribute_id', $attribute)
                                 ->whereBetween('attribute_values.value', $filterValues[$index]);
-                        } else {
-                            $query->orWhere(function ($q) use ($attribute, $filterValues, $index) {
-                                $q->where('attribute_id', $attribute)
-                                    ->where('attribute_values.value', $filterValues[$index]);
-                            });
                         }
                     }
-                } else {
-                    $query->whereIn('attribute_id', $filterAttributes)
-                        ->whereIn('attribute_values.value', $filterValues);
                 }
             })
                 ->whereHas('categories', function ($query) use ($productCategoryIds) {
