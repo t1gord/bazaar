@@ -1,4 +1,4 @@
-<x-moonshine::modal title="Инструкция">
+<!--<x-moonshine::modal title="Инструкция">
     <div>
         От и до нужно указать только если выбраны свойства с числовым диапазоном
     </div>
@@ -7,4 +7,11 @@
             Инструкция
         </x-moonshine::link>
     </x-slot>
-</x-moonshine::modal>
+</x-moonshine::modal>-->
+
+
+<x-moonshine::box title="Инструкция">
+    <div>
+        От и до нужно указывать только если выбраны свойства с числовым диапазоном
+    </div>
+</x-moonshine::box>
