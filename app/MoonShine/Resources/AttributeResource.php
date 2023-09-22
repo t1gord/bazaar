@@ -1,0 +1,88 @@
+<?php
+
+namespace App\MoonShine\Resources;
+
+use Illuminate\Database\Eloquent\Model;
+use App\Models\Attribute;
+use MoonShine\Fields\NoInput;
+use MoonShine\Fields\Select;
+use MoonShine\Fields\SwitchBoolean;
+use MoonShine\QueryTags\QueryTag;
+use MoonShine\Resources\Resource;
+use MoonShine\Fields\ID;
+use MoonShine\Actions\FiltersAction;
+
+class AttributeResource extends Resource
+{
+    public static string $model = Attribute::class;
+
+    public static string $title = 'Свойства товаров';
+
+    public function fields(): array
+    {
+        return [
+            ID::make()->sortable(),
+            NoInput::make('Название', 'name'),
+            SwitchBoolean::make('Показывать в фильтре', 'filterable')
+                ->autoUpdate(false),
+            SwitchBoolean::make('Показать на странице товара', 'active')
+                ->autoUpdate(false)
+                ->hideOnIndex(),
+            Select::make('Тип фильтра', 'filter_type')
+                ->options([
+                    'radio' => 'radio',
+                    'checkbox' => 'checkbox',
+                    'range' => 'range',
+                    'switch' => 'switch',
+                ])
+            ->nullable()
+        ];
+    }
+
+
+    public function queryTags(): array
+    {
+        return [
+            QueryTag::make(
+                'Показываются в фильтре',
+                Attribute::query()->where('filterable', true)->where('active', true)
+            ),
+
+            QueryTag::make(
+                'Не показываются на странице товара',
+                Attribute::query()->where('filterable', true)->where('active', false)
+            ),
+
+
+            QueryTag::make(
+                'Скрытые',
+                Attribute::query()->where('filterable', false)->where('active', false)
+            ),
+
+
+        ];
+    }
+
+
+    public function rules(Model $item): array
+    {
+        return [];
+    }
+
+    public function search(): array
+    {
+        return ['id'];
+    }
+
+    public function filters(): array
+    {
+        return [];
+    }
+
+    public function actions(): array
+    {
+        return [
+            FiltersAction::make(trans('moonshine::ui.filters')),
+        ];
+    }
+}

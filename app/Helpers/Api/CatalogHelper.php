@@ -22,7 +22,11 @@ class CatalogHelper
         $orderBy = $additional['orderBy'] ?? false;
         $invertPick = $additional['invertPick'] ?? false;
 
-        $productCategoryIds = $category->descendants()->pluck('id')->push($category->id);
+        $productCategoryIds = $category
+            ->descendants()
+            ->where('active', true)
+            ->pluck('id')
+            ->push($category->id);
 
         $productsQuery = CheckPick::product(
             Product::whereHas('categories', function ($query) use ($productCategoryIds) {
@@ -32,7 +36,6 @@ class CatalogHelper
             $invertPick
         );
 
-        // TODO: check and setting filter for new request
         if ($productsFilter)
             $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
 
@@ -115,21 +118,44 @@ class CatalogHelper
     }
 
 
-    static public function getCategoryFilters($products): array
+    static public function getCategoryFilters($products, $request): array
     {
         $returnData = [];
+
+        $productsFilter = $request['query.productsFilter'] ?? false;
 
         $attributes = Attribute::whereHas('products', function ($prodQuery) use ($products) {
             $prodQuery->whereIn('mysklad_uuid', $products->toArray());
         })->where('filterable', true)->get();
 
         foreach ($attributes as $attribute) {
+            $values = [];
+
+            $attributeArr = AttributeValue::whereHas('filterAttributes', function ($query) use ($attribute) {
+                $query->where('mysklad_uuid', $attribute->mysklad_uuid);
+            })->pluck('value')->toArray();
+
+            if(isset($productsFilter[$attribute->filter_type])) {
+                if (isset($productsFilter[$attribute->filter_type][$attribute->name])) {
+                    foreach ($attributeArr as $item) {
+                        if (in_array($item, $productsFilter[$attribute->filter_type][$attribute->name])) {
+                            $values[] = ['value' => $item, 'checked' => true];
+                        } else {
+                            $values[] = ['value' => $item, 'checked' => false];
+                        }
+                    }
+                }
+            } else {
+                foreach ($attributeArr as $item) {
+                    $values[] = ['value' => $item, 'checked' => false];
+                }
+            }
+
+
             $returnData[] = [
-                'type' => optional($attribute->filterType)->type,
+                'type' => $attribute->filter_type,
                 'title' => $attribute->name,
-                'values' => AttributeValue::whereHas('filterAttributes', function ($query) use ($attribute) {
-                    $query->where('mysklad_uuid', $attribute->mysklad_uuid);
-                })->pluck('value')->toArray()
+                'values' => $values,
             ];
         }
 
@@ -137,80 +163,11 @@ class CatalogHelper
     }
 
 
-    static public function getColors(Category $category, $thisProductId): array
-    {
-
-        $products = $category->products;
-
-        $colors = [];
-//        foreach ($products as $product) {
-//            if ($product->id !== $thisProductId) {
-//                $colorAttr = $product->attributes()
-//                    ->where('attribute_id', Attribute::where('mysklad_uuid', '21c6dfb4-81f0-11ed-0a80-04de0010c6ac')->pluck('id'))
-//                    ->first();
-//
-//                $color = ($colorAttr) ? $colorAttr->attributeValue->value : null;
-//
-//                if ($color) {
-//                    $colors[] = [
-//                        'title' => $product->name,
-//                        'code' => $product->seo_url,
-//                        'image' => optional($product->images()->first())->image_path,
-//                        'color' => $color
-//                    ];
-//                }
-//            }
-//        }
-
-        return $colors;
-    }
-
-
-//    static public function getCategoryIdByUrl($chainUrl)
-//    {
-//        $category = false;
-//
-//        if (is_array($chainUrl) and !empty($chainUrl)) {
-//            foreach ($chainUrl as $id => $url) {
-//                if ($id == 0) {
-//                    $category = Category::where('seo_url', $url)
-//                        ->select('id', 'parent_id')
-//                        ->first();
-//                } else {
-//                    $category = Category::where('seo_url', $url)
-//                        ->where('parent_id', $category->id)
-//                        ->select('id', 'parent_id')
-//                        ->first();
-//                }
-//            }
-//        }
-//
-//        if ($category) {
-//            return $category->id;
-//        }
-//
-//        return false;
-//    }
-
-
     static public function getIdByUrl($chainUrl)
     {
         $url = Url::where('url', $chainUrl)->first();
         if ($url)
             return optional($url->urlable)->id;
-
-//        if (is_array($chainUrl) and !empty($chainUrl)) {
-//            $productCode = array_pop($chainUrl);
-//            $categoryId = self::getCategoryIdByUrl($chainUrl);
-//
-//            if ($categoryId) {
-//                foreach (Product::where('seo_url', $productCode)->select('id')->get() as $prod) {
-//                    if ((int)$prod->categories()->first()->id === (int)$categoryId) {
-//                        return $prod->id;
-//                    }
-//                }
-//            }
-//        }
 
         return false;
     }

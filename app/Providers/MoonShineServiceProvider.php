@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\City;
+use App\MoonShine\Fields\Attributes;
+use App\MoonShine\Resources\AttributeResource;
 use App\MoonShine\Resources\BazaarMoonShineUserResource;
 use App\MoonShine\Resources\CategoryResource;
 use App\MoonShine\Resources\CityResource;
@@ -102,6 +104,9 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('Seo фильтры как категории в меню', new MenuSeoFilterCategoryResource())
                     ->translatable()
                     ->icon('heroicons.adjustments-horizontal'),
+                MenuItem::make('Свойства товаров', new AttributeResource())
+                    ->translatable()
+                    ->icon('heroicons.list-bullet'),
             ]),
 
         ]);

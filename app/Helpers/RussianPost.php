@@ -49,7 +49,12 @@ class RussianPost
 
             if (!$postalCode) {
                 if ($address) {
-                    $result = $api->searchPostOfficeByAddress($address);
+                    try {
+                        $result = $api->searchPostOfficeByAddress($address);
+                    } catch (\Exception $e) {
+                        return Error::empty($e->getMessage());
+                    }
+
                     $postalCodes = $result['postoffices'] ?? false;
                 } else {
                     return Error::empty('postalCode or address');
