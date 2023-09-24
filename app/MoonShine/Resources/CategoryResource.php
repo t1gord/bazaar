@@ -70,11 +70,13 @@ class CategoryResource extends Resource
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp', 'svg'])
                         ->removable(),
                 ]),
+
                 Tab::make('Свойства категории', [
-                    BelongsToMany::make('Title', 'attributes', 'name')
+                    BelongsToMany::make('Свойства категории', 'attributes', 'name')
                         ->valuesQuery(fn(Builder $query) => $query->where('active', true))
                         ->hideOnIndex(),
                 ]),
+
                 Tab::make('Скидка категории', [
                     HasMany::make('Скидки за объем', 'discounts')->fields([
 
@@ -84,6 +86,7 @@ class CategoryResource extends Resource
                         Number::make('Условие', 'condition')->required()
                     ])->hideOnIndex()->removable()
                 ]),
+
                 Tab::make('SEO', [
                     Text::make('Title', 'seo_title')
                         ->hideOnIndex(),
@@ -93,6 +96,13 @@ class CategoryResource extends Resource
                         ->hideOnIndex(),
                 ]),
             ]),
+
+            BelongsToMany::make('Товары', 'products', 'name')
+                ->addLink('link', '#')
+                ->inLine(separator: "<br>", badge: true)
+                ->hideOnIndex()
+                ->hideOnCreate()
+                ->hideOnUpdate(),
         ];
     }
 

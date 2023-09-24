@@ -83,7 +83,7 @@ class ProductResource extends Resource
                     Attributes::make('Свойства товара', 'activeAttributes')
                         ->fields([
                             ID::make(),
-                            NoInput::make('Атрибут', 'attribute_name_display')->readonly(),
+                            NoInput::make('Свойство', 'attribute_name_display')->readonly(),
                             Text::make('Значение', 'attribute_value_display')
                         ])
                         ->hideOnIndex(),
@@ -92,7 +92,8 @@ class ProductResource extends Resource
                     BelongsToMany::make('Категория', 'categories', 'name')
                         ->tree('parent_id')
                         ->fieldContainer(false)
-                        ->inLine(separator: ' / '),
+                        ->inLine(separator: '/', badge: true)
+                        ->addLink('link', ''),
                 ]),
 
                 Tab::make('SEO', [

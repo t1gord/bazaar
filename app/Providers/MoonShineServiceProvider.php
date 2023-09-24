@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\City;
+use App\MoonShine\Fields\Attributes;
+use App\MoonShine\Resources\AttributeResource;
 use App\MoonShine\Resources\BazaarMoonShineUserResource;
 use App\MoonShine\Resources\CategoryResource;
 use App\MoonShine\Resources\CityResource;
@@ -19,6 +21,8 @@ use App\MoonShine\Resources\MainSliderResource;
 use App\MoonShine\Resources\MenuSliderResource;
 use App\MoonShine\Resources\SeoFilterCategoryResource;
 use App\MoonShine\Resources\SubscriptionResource;
+use App\MoonShine\Resources\UserNotificationResource;
+use App\MoonShine\Resources\UserNotificationTextResource;
 use App\MoonShine\Resources\UserResource;
 use Illuminate\Support\ServiceProvider;
 use MoonShine\MoonShine;
@@ -47,6 +51,12 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('Способы оплаты', new PaymentMethodResource())
                     ->translatable()
                     ->icon('heroicons.currency-dollar'),
+                MenuItem::make('Уведомления', new UserNotificationResource())
+                    ->translatable()
+                    ->icon('heroicons.cog-6-tooth'),
+                MenuItem::make('Тексты и шаблоны уведомлений', new UserNotificationTextResource())
+                    ->translatable()
+                    ->icon('heroicons.cog-6-tooth')
             ])->translatable(),
 
             MenuGroup::make('Информационные блоки', [
@@ -94,6 +104,9 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('Seo фильтры как категории в меню', new MenuSeoFilterCategoryResource())
                     ->translatable()
                     ->icon('heroicons.adjustments-horizontal'),
+                MenuItem::make('Свойства товаров', new AttributeResource())
+                    ->translatable()
+                    ->icon('heroicons.list-bullet'),
             ]),
 
         ]);

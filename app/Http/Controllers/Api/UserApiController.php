@@ -6,17 +6,20 @@ use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
 use App\Helpers\Auth\GenerateJwt;
 use App\Helpers\Error;
+use App\Http\Requests\ReadUserNotificationRequest;
 use App\Http\Requests\UserRequest;
 use App\Http\Requests\UserSubscriptionsRequest;
 use App\Http\Resources\Product\ProductResource;
 use App\Http\Resources\User\AuthUserResource;
 use App\Http\Resources\User\UserResource;
 use App\Http\Resources\User\UserSubscriptionsResource;
+use App\Http\Resources\UserNotificationResource;
 use App\Models\Product;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\UserFavoriteProduct;
 use App\Models\UsersJwtToken;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -269,8 +272,7 @@ class UserApiController extends ApiController
         try {
             $user->delete();
             return $this->sendResponse("user ID:{$request->input('query.userId')} successfully deleted", 200);
-        } catch (\Exception $e)
-        {
+        } catch (\Exception $e) {
             return $this->sendError($e->getMessage());
         }
 
@@ -395,5 +397,45 @@ class UserApiController extends ApiController
             ),
             200
         );
+    }
+
+
+    public function notifications(UserRequest $request): JsonResponse
+    {
+        $user = User::find($request->input('query.userId'));
+
+        return $this->sendResponse(UserNotificationResource::collection($user->notifications()->with('value')->get()), 200);
+    }
+
+
+    public function markReadNotification(ReadUserNotificationRequest $request): JsonResponse
+    {
+        try {
+            \DB::table('user_read_notifications')->insert([
+                'user_id' => $request->input('query.userId'),
+                'user_notification_id' => $request->input('query.id'),
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now(),
+            ]);
+
+            return $this->sendResponse('Notification was marked as read', 200);
+        } catch (\Exception $e) {
+            return $this->sendError($e->getMessage());
+        }
+    }
+
+
+    public function markUnreadNotification(ReadUserNotificationRequest $request): JsonResponse
+    {
+        try {
+            \DB::table('user_read_notifications')
+                ->where('user_id', $request->input('query.userId'))
+                ->where('user_notification_id', $request->input('query.id'))
+                ->delete();
+
+            return $this->sendResponse('Notification marked as unread', 200);
+        } catch (\Exception $e) {
+            return $this->sendError($e->getMessage());
+        }
     }
 }

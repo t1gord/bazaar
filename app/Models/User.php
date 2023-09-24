@@ -121,4 +121,10 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Media::class, 'user_media');
     }
+
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(UserNotification::class);
+    }
 }
