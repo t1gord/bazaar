@@ -72,7 +72,7 @@ class Attribute extends Model
 
     public function values(): BelongsToMany
     {
-        return $this->belongsToMany(AttributeValue::class, 'product_attributes');
+        return $this->belongsToMany(AttributeValue::class, 'product_attributes', 'value_id', 'attribute_id');
     }
 
 

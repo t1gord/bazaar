@@ -137,6 +137,8 @@ class CategoryApiController extends ApiController
         $query = $request->input('query');
         $categoryId = $query['id'] ?? false;
         $chainUrl = $query['chainUrl'] ?? false;
+        $productsFilter = $query['productsFilter'] ?? false;
+        $orderBy = $additional['orderBy'] ?? false;
 
         $pick = $request->input('pick');
 
@@ -179,10 +181,18 @@ class CategoryApiController extends ApiController
             $response = CategoryResource::collection($category);
 
 
-            $productsQuery = false;
-
             if (CheckPick::resource($pick, 'products', $invertPick)) {
-                $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $query, $pick, $additional);
+                $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $additional);
+
+                if ($productsFilter)
+                    $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
+
+
+                // TODO: check and setting sorting for new request
+                if (isset($additional['orderBy'])) {
+                    $productsQuery = CatalogHelper::setOrderBy($productsQuery, $orderBy);
+                }
+
 
                 if (isset($additional['limit'])) {
                     $perPage = $additional['limit'];
@@ -198,12 +208,12 @@ class CategoryApiController extends ApiController
 
 
             if (CheckPick::resource($pick, 'filter', $invertPick)) {
-                if (!$productsQuery)
-                    $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $query, $pick, $additional);
+                $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $additional);
 
                 $productsIds = $productsQuery
                     ->with(['activeAttributes', 'activeAttributes.attributeValue', 'activeAttributes.attribute'])
-                    ->pluck('mysklad_uuid');
+                    ->select(['id', 'mysklad_uuid', 'base_price'])
+                    ->get();
 
                 $additionalToResource['filter'] = CatalogHelper::getCategoryFilters($productsIds, $request);
             }

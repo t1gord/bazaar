@@ -46,9 +46,26 @@ class DatabaseSeeder extends Seeder
     {
 //        \App\Models\Category::factory(30)->create();
 //        \App\Models\Product::factory(500)->create();
-//        \App\Models\Attribute::factory(50)->create();
 //        \App\Models\AttributeValue::factory(100)->create();
 //        \App\Models\User::factory(5)->create();
+
+
+        /**
+         * Basic Attributes
+         */
+//        $basicAttributes = [
+//            'Артикул',
+//            'Цена',
+//            'Единица измерения',
+//        ];
+//
+//        foreach ($basicAttributes as $attribute) {
+//            DB::table('attributes_attributes')->insert([
+//                'name' => $attribute,
+//                'filterable' => true,
+//                'active' => true
+//            ]);
+//        }
 
 
         /**
@@ -66,7 +83,7 @@ class DatabaseSeeder extends Seeder
 //        for ($i = 1; $i <= 700; $i++) {
 //            if ($i <= 500) {
 
-//                $attribute_id = rand(1,5);
+//                $attribute_id = rand(1,3);
 //
 //                DB::table('product_attributes')->insert([
 //                    'product_id' => $i,

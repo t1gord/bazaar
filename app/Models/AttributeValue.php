@@ -39,4 +39,10 @@ class AttributeValue extends Model
         return $this->belongsToMany(Attribute::class, 'product_attributes', 'value_id', 'attribute_id')
             ->where('filterable', true);
     }
+
+
+    public function products(): BelongsToMany
+    {
+        return $this->belongsToMany(Product::class, 'product_attributes', 'value_id', 'product_id');
+    }
 }
