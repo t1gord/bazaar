@@ -70,39 +70,36 @@ class SeoFilterCategoryApiController extends ApiController
         }
 
         $filter = optional($seoFilterCategory)->filter;
-
         if ($filter) {
             $categoryId = $categoryId ?? $seoFilterCategory->category_id;
-            $filterAttributes = array_keys($filter);
-            $filterValues = array_values($filter);
             $productCategoryIds = Category::find($categoryId)->descendants()->pluck('id')->push($categoryId);
 
-            $isRangeFilter = false;
-
-            foreach ($filterValues as $value) {
-                if (is_array($value)) {
-                    $isRangeFilter = true;
-                    break;
-                }
-            }
-
-            $productsQuery = Product::whereHas('attributes', function ($query) use ($filterAttributes, $filterValues, $isRangeFilter) {
-                $query->join('attribute_values', 'product_attributes.value_id', '=', 'attribute_values.id');
-
-                if ($isRangeFilter) {
-                    foreach ($filterAttributes as $index => $attribute) {
-                        if ($filterValues[$index]) {
-                            $query->where('attribute_id', $attribute)
-                                ->whereBetween('attribute_values.value', $filterValues[$index]);
-                        }
-                    }
-                }
-            })
-                ->whereHas('categories', function ($query) use ($productCategoryIds) {
-                    $query->whereIn('category_id', $productCategoryIds);
+            $productsQuery = Product::whereHas('categories', function ($query) use ($productCategoryIds) {
+                $query->whereIn('category_id', $productCategoryIds);
             });
 
+            foreach ($filter as $attribute => $value) {
+                $productsQuery->whereHas('attributes', function ($query) use ($attribute, $value) {
+                    if (is_array($value)) {
+                        // Если значение массив, то это диапазон
+                        $minValue = $value[0];
+                        $maxValue = $value[1];
+
+                        $query->whereHas('attributeValue', function ($q) use ($attribute, $minValue, $maxValue) {
+                            $q->where('attribute_id', $attribute)
+                                ->where(function ($q) use ($minValue, $maxValue) {
+                                    //ищем число в начале строки, преобразовываем в инт
+                                    $q->whereRaw('CAST(SUBSTRING(value FROM \'^[0-9]+\') AS INTEGER) BETWEEN ? AND ?', [$minValue, $maxValue]);
+                                });
+                        });
+                    } else {
+                        // Если значение не массив
+                        $query->where('attribute_id', $attribute)->where('value_id', $value);
+                    }
+                });
+            }
         }
+
 
         if (!$filter) {
             $response = ['data' => new SeoFilterCategoryResource($seoFilterCategory)];
