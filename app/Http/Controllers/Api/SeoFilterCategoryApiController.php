@@ -81,25 +81,20 @@ class SeoFilterCategoryApiController extends ApiController
             foreach ($filter as $attribute => $value) {
                 $productsQuery->whereHas('attributes', function ($query) use ($attribute, $value) {
                     if (is_array($value)) {
-                        // Если значение массив, то это диапазон
                         $minValue = $value[0];
                         $maxValue = $value[1];
-
                         $query->whereHas('attributeValue', function ($q) use ($attribute, $minValue, $maxValue) {
                             $q->where('attribute_id', $attribute)
                                 ->where(function ($q) use ($minValue, $maxValue) {
-                                    //ищем число в начале строки, преобразовываем в инт
-                                    $q->whereRaw('CAST(SUBSTRING(value FROM \'^[0-9]+\') AS INTEGER) BETWEEN ? AND ?', [$minValue, $maxValue]);
+                                    $q->whereRaw('value BETWEEN ? AND ?', [$minValue, $maxValue]);
                                 });
                         });
                     } else {
-                        // Если значение не массив
                         $query->where('attribute_id', $attribute)->where('value_id', $value);
                     }
                 });
             }
         }
-
 
         if (!$filter) {
             $response = ['data' => new SeoFilterCategoryResource($seoFilterCategory)];
