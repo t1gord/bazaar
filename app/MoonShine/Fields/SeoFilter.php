@@ -37,6 +37,10 @@ class SeoFilter extends Json
         $this->keyValue = true;
         $this->onlyValue = false;
         $attributes = Attribute::where('filterable', true)->pluck('name', 'id')->toArray();
+        if (isset($attributes[20])) {
+            $attributes['p'] = $attributes[20];
+            unset($attributes[20]);
+        }
         $values = AttributeValue::whereHas('filterAttributes')->pluck('value', 'value')->toArray();
         if (!isset($values['Да'])){
             $values = array_merge($values, ['Да' => 'Да']);
@@ -100,7 +104,9 @@ class SeoFilter extends Json
             if ($this->isOnlyValue()) {
                 return [$key => $data['value']];
             }
-
+            if ($data['key'] == 20) {
+                $data['key'] = 'p';
+            }
             if (is_array($data['value'])) {
                 return [$data['key'] => $data['value']];
             } else {
