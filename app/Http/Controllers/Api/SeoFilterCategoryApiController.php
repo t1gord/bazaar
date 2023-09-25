@@ -70,20 +70,30 @@ class SeoFilterCategoryApiController extends ApiController
         }
 
         $filter = optional($seoFilterCategory)->filter;
-
         if ($filter) {
             $categoryId = $categoryId ?? $seoFilterCategory->category_id;
-            $filterAttributes = array_keys($filter);
-            $filterValues = array_values($filter);
             $productCategoryIds = Category::find($categoryId)->descendants()->pluck('id')->push($categoryId);
 
-            $productsQuery = Product::whereHas('attributes', function ($query) use ($filterAttributes, $filterValues) {
-                $query->whereIn('attribute_id', $filterAttributes)->whereIn('value_id', $filterValues);
-            })
-                ->whereHas('categories', function ($query) use ($productCategoryIds) {
-                    $query->whereIn('category_id', $productCategoryIds);
+            $productsQuery = Product::whereHas('categories', function ($query) use ($productCategoryIds) {
+                $query->whereIn('category_id', $productCategoryIds);
             });
 
+            foreach ($filter as $attribute => $value) {
+                $productsQuery->whereHas('attributes', function ($query) use ($attribute, $value) {
+                    if (is_array($value)) {
+                        $minValue = $value[0];
+                        $maxValue = $value[1];
+                        $query->whereHas('attributeValue', function ($q) use ($attribute, $minValue, $maxValue) {
+                            $q->where('attribute_id', $attribute)
+                                ->where(function ($q) use ($minValue, $maxValue) {
+                                    $q->whereRaw('value BETWEEN ? AND ?', [$minValue, $maxValue]);
+                                });
+                        });
+                    } else {
+                        $query->where('attribute_id', $attribute)->where('value_id', $value);
+                    }
+                });
+            }
         }
 
         if (!$filter) {
