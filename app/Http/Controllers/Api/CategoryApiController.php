@@ -61,7 +61,7 @@ class CategoryApiController extends ApiController
      */
     public function show($id, $pick = false, $additional = false): AnonymousResourceCollection
     {
-        $query = Category::where('id', $id);
+        $query = Category::where('id', $id)->where('active', true);
 
         $invertPick = $additional['invertPick'] ?? false;
 
@@ -97,7 +97,11 @@ class CategoryApiController extends ApiController
         }
 
 
-        $parent = Category::where('id', $parentId)->with('descendants')->withCount('productsWithColor')->first();
+        $parent = Category::where('id', $parentId)
+            ->where('active', true)
+            ->with('descendants')
+            ->withCount('productsWithColor')
+            ->first();
 
         if (!$parent) {
             return response()->json([
@@ -110,11 +114,21 @@ class CategoryApiController extends ApiController
             $currentPage = $additional['page'] ?? 1;
 
             return new SubCategoryCategoryCollection(
-                $parent->children()->withCount(['products', 'productsWithColor'])->paginate(perPage: $perPage, page: $currentPage)
+                $parent
+                    ->children()
+                    ->where('active', true)
+                    ->withCount(['products', 'productsWithColor'])
+                    ->paginate(perPage: $perPage, page: $currentPage)
             );
         }
 
-        return SubCategoryCategoryResource::collection($parent->children()->withCount(['products', 'productsWithColor'])->get());
+        return SubCategoryCategoryResource::collection(
+            $parent
+                ->children()
+                ->where('active', true)
+                ->withCount(['products', 'productsWithColor'])
+                ->get()
+        );
     }
 
 
@@ -123,6 +137,8 @@ class CategoryApiController extends ApiController
         $query = $request->input('query');
         $categoryId = $query['id'] ?? false;
         $chainUrl = $query['chainUrl'] ?? false;
+        $productsFilter = $query['productsFilter'] ?? false;
+        $orderBy = $additional['orderBy'] ?? false;
 
         $pick = $request->input('pick');
 
@@ -155,7 +171,7 @@ class CategoryApiController extends ApiController
             }
 
             // Начало построения запроса получения этой категории
-            $categoryQuery = Category::where('id', $categoryId);
+            $categoryQuery = Category::where('id', $categoryId)->where('active', true);
 
             // настраиваем "отложенную" загрузку связанных отношений
             $categoryQuery = CheckPick::category($categoryQuery, $pick, $invertPick);
@@ -165,10 +181,18 @@ class CategoryApiController extends ApiController
             $response = CategoryResource::collection($category);
 
 
-            $productsQuery = false;
-
             if (CheckPick::resource($pick, 'products', $invertPick)) {
-                $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $query, $pick, $additional);
+                $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $additional);
+
+                if ($productsFilter)
+                    $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
+
+
+                // TODO: check and setting sorting for new request
+                if (isset($additional['orderBy'])) {
+                    $productsQuery = CatalogHelper::setOrderBy($productsQuery, $orderBy);
+                }
+
 
                 if (isset($additional['limit'])) {
                     $perPage = $additional['limit'];
@@ -184,14 +208,14 @@ class CategoryApiController extends ApiController
 
 
             if (CheckPick::resource($pick, 'filter', $invertPick)) {
-                if (!$productsQuery)
-                    $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $query, $pick, $additional);
+                $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $additional);
 
                 $productsIds = $productsQuery
                     ->with(['activeAttributes', 'activeAttributes.attributeValue', 'activeAttributes.attribute'])
-                    ->pluck('mysklad_uuid');
+                    ->select(['id', 'mysklad_uuid', 'base_price'])
+                    ->get();
 
-                $additionalToResource['filter'] = CatalogHelper::getCategoryFilters($productsIds);
+                $additionalToResource['filter'] = CatalogHelper::getCategoryFilters($productsIds, $request);
             }
         }
 

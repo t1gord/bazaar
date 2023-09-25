@@ -70,6 +70,8 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
  * @property mixed $is_sale
  * @property mixed $sale_price_value
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereActive($value)
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Cart> $orderedCarts
+ * @property-read int|null $ordered_carts_count
  * @mixin \Eloquent
  */
 class Product extends Model
@@ -333,6 +335,12 @@ class Product extends Model
     }
 
 
+    public function orderedCarts(): HasMany
+    {
+        return $this->hasMany(Cart::class)->where('ordered', true);
+    }
+
+
     public function delete(): ?bool
     {
         $this->images()->delete();
@@ -341,6 +349,8 @@ class Product extends Model
         $this->discountPrices()->delete();
         $this->optPrice()->delete();
         $this->salePrice()->delete();
+        $this->favoriteForUsers()->delete();
+        $this->url()->delete();
 
         return parent::delete();
     }

@@ -3,10 +3,12 @@
 use App\Http\Controllers\Api\CartApiController;
 use App\Http\Controllers\Api\CdekApiController;
 use App\Http\Controllers\Api\CityApiController;
+use App\Http\Controllers\Api\ConditionReturnController;
 use App\Http\Controllers\Api\DeliveryController;
 use App\Http\Controllers\Api\DeliveryMethodApiController;
 use App\Http\Controllers\Api\MainPageApiController;
 use App\Http\Controllers\Api\OrderApiController;
+use App\Http\Controllers\Api\PaymentTermController;
 use App\Http\Controllers\Api\RussianPostController;
 use App\Http\Controllers\Api\SearchApiController;
 use App\Http\Controllers\Api\SeoFilterCategoryApiController;
@@ -89,7 +91,14 @@ Route::middleware('jwt.user')->group(function () {
     // Подписки пользователя
     Route::post('userSubscriptions', [UserApiController::class, 'subscriptions']);
 
-    Route::post('orders', [OrderApiController::class, 'index']); // get Orders by userId
+    // Уведомления пользователя
+    Route::post('userNotifications', [UserApiController::class, 'notifications']);
+    // Отметить уведомление как прочтенное
+    Route::post('userNotification/read', [UserApiController::class, 'markReadNotification']);
+    // Снять с уведомления отметку прочтенное
+    Route::post('userNotification/unread', [UserApiController::class, 'markUnreadNotification']);
+
+    Route::post('orders', [OrderApiController::class, 'list']); // get Orders by userId
     Route::post('order', [OrderApiController::class, 'show']); // get Order by id
     Route::post('addOrder', [OrderApiController::class, 'store']); // add new Order from Carts
     Route::post('updateOrder', [OrderApiController::class, 'update']); // update Order by id
@@ -109,3 +118,7 @@ Route::post('newUserOrder', [OrderApiController::class, 'newUserStore']);
 Route::post('search', [SearchApiController::class, 'search']);
 
 Route::post('getCities', [CityApiController::class, 'getCities']);
+
+Route::post('getPaymentTerms', [PaymentTermController::class, 'getTerms']);
+
+Route::post('getConditionReturns', [ConditionReturnController::class, 'getReturns']);

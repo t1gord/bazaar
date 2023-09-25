@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property string|null $deleted_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Cart> $carts
+ * @property-read Collection<int, \App\Models\Cart> $carts
  * @property-read int|null $carts_count
  * @property-read \App\Models\DeliveryMethod|null $deliveryMethod
  * @property-read \App\Models\PaymentMethod|null $paymentMethod
@@ -131,5 +132,13 @@ class Order extends Model
 
             return $return;
         }
+    }
+
+
+    public function products(): Collection|array
+    {
+        return Product::whereHas('orderedCarts', function ($query) {
+           $query->where('cart_id', $this->cart_id);
+        })->get();
     }
 }

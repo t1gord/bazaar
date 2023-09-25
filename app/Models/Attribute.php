@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 
@@ -72,12 +73,27 @@ class Attribute extends Model
 
     public function values(): BelongsToMany
     {
-        return $this->belongsToMany(AttributeValue::class, 'product_attributes');
+        return $this->belongsToMany(AttributeValue::class, 'product_attributes', 'value_id', 'attribute_id');
     }
+
+
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'category_attributes', 'attribute_id', 'category_id')
             ->where('attributes_attributes.active', true);
     }
 
+
+    public function productAttributes(): HasMany
+    {
+        return $this->hasMany(ProductAttribute::class);
+    }
+
+
+    public function delete(): ?bool
+    {
+        $this->productAttributes()->delete();
+
+        return parent::delete();
+    }
 }

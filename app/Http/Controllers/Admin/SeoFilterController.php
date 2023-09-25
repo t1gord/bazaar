@@ -13,7 +13,6 @@ class SeoFilterController extends Controller
     public function save(Model $item, SeoFilter $seoFilter): Model
     {
 
-
         if ($seoFilter->requestValue() === false) {
             $item->{$seoFilter->field()} = [];
             return $item;
@@ -22,18 +21,22 @@ class SeoFilterController extends Controller
         $requestValues = $seoFilter->requestValue();
 
         foreach ($requestValues as $index => $values) {
-            foreach ($seoFilter->getFields()->onlyFileFields() as $field) {
-                $field->setParentRequestValueKey(
-                    $seoFilter->field() . "." . $index
-                );
 
-                $requestValues[$index][$field->field()] = $field->hasManyOrOneSave(
-                    $values[$field->field()] ?? null
-                );
+            if (isset($values['min']) || isset($values['max'])) {
+                $minValue = intval($values['min'] ?? 0);
+                $maxValue = intval($values['max'] ?? 0);
+                $requestValues[$index]['value'] = [$minValue, $maxValue];
+                unset($values['min'], $values['max']);
+            }
+
+            foreach ($values as $key => $value) {
+                $values[$key] = intval($value);
             }
         }
 
-        $item->{$seoFilter->field()} = $seoFilter->mapKeyValue(collect($requestValues));
+        $mappedValues = $seoFilter->mapKeyValue(collect($requestValues));
+
+        $item->{$seoFilter->field()} = $mappedValues;
 
         $item->save();
 

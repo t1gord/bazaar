@@ -57,6 +57,7 @@ class SeoFilterCategoryApiController extends ApiController
         // получаем настройки фильтра
         if ($url) {
             $seoFilterCategory = SeoFilterCategory::whereRelation('url', 'url', '=', $url)->first();
+
             if (!$seoFilterCategory) {
                 return response()->json([
                     'ok' => false,
@@ -69,15 +70,30 @@ class SeoFilterCategoryApiController extends ApiController
         }
 
         $filter = optional($seoFilterCategory)->filter;
-
         if ($filter) {
-            $filterAttributes = array_keys($filter);
-            $filterValues = array_values($filter);
+            $categoryId = $categoryId ?? $seoFilterCategory->category_id;
+            $productCategoryIds = Category::find($categoryId)->descendants()->pluck('id')->push($categoryId);
 
-            $productsQuery = Product::whereHas('attributes', function ($query) use ($filterAttributes, $filterValues) {
-                $query->whereIn('attribute_id', $filterAttributes)->whereIn('value_id', $filterValues);
+            $productsQuery = Product::whereHas('categories', function ($query) use ($productCategoryIds) {
+                $query->whereIn('category_id', $productCategoryIds);
             });
 
+            foreach ($filter as $attribute => $value) {
+                $productsQuery->whereHas('attributes', function ($query) use ($attribute, $value) {
+                    if (is_array($value)) {
+                        $minValue = $value[0];
+                        $maxValue = $value[1];
+                        $query->whereHas('attributeValue', function ($q) use ($attribute, $minValue, $maxValue) {
+                            $q->where('attribute_id', $attribute)
+                                ->where(function ($q) use ($minValue, $maxValue) {
+                                    $q->whereRaw('value BETWEEN ? AND ?', [$minValue, $maxValue]);
+                                });
+                        });
+                    } else {
+                        $query->where('attribute_id', $attribute)->where('value_id', $value);
+                    }
+                });
+            }
         }
 
         if (!$filter) {

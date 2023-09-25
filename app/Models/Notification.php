@@ -36,20 +36,20 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Notification extends Model
 {
-	protected $table = 'notifications';
-	public $incrementing = false;
+    protected $table = 'notifications';
+    public $incrementing = false;
 
-	protected $casts = [
-		'id' => 'uuid',
-		'notifiable_id' => 'int',
-		'read_at' => 'datetime'
-	];
+    protected $casts = [
+        'id' => 'uuid',
+        'notifiable_id' => 'int',
+        'read_at' => 'datetime'
+    ];
 
-	protected $fillable = [
-		'type',
-		'notifiable_type',
-		'notifiable_id',
-		'data',
-		'read_at'
-	];
+    protected $fillable = [
+        'type',
+        'notifiable_type',
+        'notifiable_id',
+        'data',
+        'read_at'
+    ];
 }

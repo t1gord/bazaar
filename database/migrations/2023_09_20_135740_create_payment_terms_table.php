@@ -11,13 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('attribute_filter_types', function (Blueprint $table) {
+        Schema::create('payment_terms', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('attribute_id')
-                ->constrained('attributes_attributes')
-                ->onUpdate('cascade')
-                ->onDelete('cascade');
-            $table->string('type');
+            $table->string('title');
+            $table->string('subtitle')->nullable();
+            $table->text('text');
+            $table->boolean('attention')->default(false);
+            $table->timestamps();
         });
     }
 
@@ -26,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('attribute_filter_types');
+        Schema::dropIfExists('payment_terms');
     }
 };
