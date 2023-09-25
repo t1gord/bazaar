@@ -34,7 +34,7 @@ class SeoFilterCategoryResource extends Resource
                 Tab::make('Основные настройки', [
                     ID::make()->sortable(),
                     Text::make('Заголовок', 'name')
-                        ->nullable()
+                        ->required()
                         ->sortable(),
                     Slug::make('Псевдоним для url', 'seo_url')
                         ->from('name')

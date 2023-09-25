@@ -37,14 +37,20 @@ class SeoFilter extends Json
         $this->keyValue = true;
         $this->onlyValue = false;
         $attributes = Attribute::where('filterable', true)->pluck('name', 'id')->toArray();
-        if (isset($attributes[20])) {
-            $attributes['p'] = $attributes[20];
-            unset($attributes[20]);
+
+        foreach ($attributes as $id => $name) {
+            if ($name == 'Цена') {
+                $attributes['p'] = $name;
+                unset($attributes[$id]);
+            }
         }
+
         $values = AttributeValue::whereHas('filterAttributes')->pluck('value', 'value')->toArray();
+
         if (!isset($values['Да'])){
             $values = array_merge($values, ['Да' => 'Да']);
         }
+
         $this->fields([
             Select::make($key, 'key')
                 ->options($attributes)
