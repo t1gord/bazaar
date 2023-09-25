@@ -18,6 +18,8 @@ class AttributeResource extends Resource
 
     public static string $title = 'Свойства товаров';
 
+    public static array $activeActions = ['show', 'edit'];
+
     public function fields(): array
     {
         return [
