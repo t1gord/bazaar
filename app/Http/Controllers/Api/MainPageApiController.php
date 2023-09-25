@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Error;
 use App\Models\MainPromoBlock;
 use App\Models\MenuPromoBlock;
 use Illuminate\Http\JsonResponse;
@@ -27,10 +28,14 @@ class MainPageApiController extends ApiController
 
     public function getPromoBlock(Request $request): JsonResponse|\stdClass
     {
-        $query = $request['query'];
+        $query = $request->input('query');
+        $type = $query['type'] ?? false;
 
         if (!$query)
             return response()->json(['data' => 'empty']);
+
+        if (!$type)
+            return Error::empty('query.type');
 
 
         $result = new \stdClass();
