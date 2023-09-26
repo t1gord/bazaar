@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Helpers\Error;
 use App\Helpers\RussianPost;
 use App\Http\Requests\UserRequest;
+use App\Http\Resources\PaymentMethodResource;
 use App\Http\Resources\User\OrderListResource;
 use App\Http\Resources\User\OrderResource;
 use App\Models\Cart;
@@ -227,10 +228,14 @@ class OrderApiController extends ApiController
 
     public function payments(): JsonResponse
     {
-        return response()->json([
-            'data' => PaymentMethod::where('active', true)->orderBy('id')->get()
-        ]);
+        return $this->sendResponse(
+            PaymentMethodResource::collection(
+                PaymentMethod::where('active', true)->orderBy('id')->get()
+            ),
+            200
+        );
     }
+
 
     public function statuses(): JsonResponse
     {

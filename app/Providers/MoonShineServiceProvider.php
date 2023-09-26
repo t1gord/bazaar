@@ -20,6 +20,8 @@ use App\MoonShine\Resources\ProductResource;
 use App\MoonShine\Resources\MainSliderResource;
 use App\MoonShine\Resources\MenuSliderResource;
 use App\MoonShine\Resources\SeoFilterCategoryResource;
+use App\MoonShine\Resources\StaticBlockResource;
+use App\MoonShine\Resources\StaticPageResource;
 use App\MoonShine\Resources\SubscriptionResource;
 use App\MoonShine\Resources\UserNotificationResource;
 use App\MoonShine\Resources\UserNotificationTextResource;
@@ -60,6 +62,12 @@ class MoonShineServiceProvider extends ServiceProvider
             ])->translatable(),
 
             MenuGroup::make('Информационные блоки', [
+                MenuItem::make('Статичные страницы', new StaticPageResource())
+                    ->translatable()
+                    ->icon('heroicons.document-check'),
+                MenuItem::make('Статичные блоки', new StaticBlockResource())
+                    ->translatable()
+                    ->icon('heroicons.document'),
                 MenuItem::make('Города', new CityResource())
                     ->translatable()
                     ->icon('heroicons.home')
@@ -76,7 +84,6 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('Слайдеры для меню', new MenuSliderResource())
                     ->translatable()
                     ->icon('heroicons.photo'),
-
             ]),
 
             MenuGroup::make('Интернет-магазин', [
