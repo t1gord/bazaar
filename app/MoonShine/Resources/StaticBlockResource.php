@@ -15,15 +15,20 @@ class StaticBlockResource extends Resource
 {
 	public static string $model = StaticBlock::class;
 
-	public static string $title = 'StaticBlocks';
+	public static string $title = 'Статичные контентные блоки';
 
 	public function fields(): array
 	{
 		return [
-		    ID::make()->sortable(),
-            Text::make('Заголовок', 'title')->required(),
-            TinyMce::make('Блок', 'data')->required()->hideOnIndex(),
-            Text::make('Code', 'code')->required(),
+		    ID::make()
+                ->sortable(),
+            Text::make('Заголовок', 'title')
+                ->required(),
+            Text::make('Код', 'code')
+                ->required(),
+            TinyMce::make('Блок', 'data')
+                ->required()
+                ->hideOnIndex(),
         ];
 	}
 

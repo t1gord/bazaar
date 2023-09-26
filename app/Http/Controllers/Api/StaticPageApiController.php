@@ -12,12 +12,14 @@ class StaticPageApiController extends ApiController
 
     public function show(StaticPageShowRequest $request): JsonResponse
     {
-        if($request->input('query.id')) {
-            $staticPage = StaticPage::find($request->input('query.id'));
-        }else{
-            $staticPage = StaticPage::where('code', $request->input('query.code'))->first();
+        if ($request->input('query.id')) {
+            return $this->sendResponse(
+                new StaticPageResource(StaticPage::find($request->input('query.id'))),
+                200);
         }
-        return $this->sendResponse(new StaticPageResource($staticPage), 200);
 
+        return $this->sendResponse(
+            new StaticPageResource(StaticPage::where('code', $request->input('query.code'))->first()),
+            200);
     }
 }

@@ -22,11 +22,15 @@ class StaticPageResource extends Resource
     {
         return [
             Tabs::make([
-                Tab::make('Статичные страницы', [
+                Tab::make('Основные данные', [
                     ID::make()->sortable(),
-                    Text::make('Заголовок', 'title')->required(),
-                    TinyMce::make('Блок', 'data')->required()->hideOnIndex(),
-                    Text::make('Code', 'code')->required(),
+                    Text::make('Заголовок', 'title')
+                        ->required(),
+                    Text::make('Псевдоним для url', 'code')
+                        ->required(),
+                    TinyMce::make('Блок', 'data')
+                        ->required()
+                        ->hideOnIndex(),
 
                 ]),
                 Tab::make('SEO', [

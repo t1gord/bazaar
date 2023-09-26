@@ -62,6 +62,12 @@ class MoonShineServiceProvider extends ServiceProvider
             ])->translatable(),
 
             MenuGroup::make('Информационные блоки', [
+                MenuItem::make('Статичные страницы', new StaticPageResource())
+                    ->translatable()
+                    ->icon('heroicons.document-check'),
+                MenuItem::make('Статичные блоки', new StaticBlockResource())
+                    ->translatable()
+                    ->icon('heroicons.document'),
                 MenuItem::make('Города', new CityResource())
                     ->translatable()
                     ->icon('heroicons.home')
@@ -78,12 +84,6 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('Слайдеры для меню', new MenuSliderResource())
                     ->translatable()
                     ->icon('heroicons.photo'),
-                MenuItem::make('Статичные страницы', new StaticPageResource())
-                    ->translatable()
-                    ->icon('heroicons.document-check'),
-                MenuItem::make('Статичные блоки', new StaticBlockResource())
-                    ->translatable()
-                    ->icon('heroicons.document'),
             ]),
 
             MenuGroup::make('Интернет-магазин', [

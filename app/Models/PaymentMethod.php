@@ -33,9 +33,5 @@ class PaymentMethod extends Model
     public $timestamps = false;
 
     protected $guarded = [];
-
-    public function getLogoAttribute($value): string
-    {
-        return 'storage/' . $value;
-    }
+    
 }
