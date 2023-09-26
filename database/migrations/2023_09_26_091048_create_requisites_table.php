@@ -13,18 +13,22 @@ return new class extends Migration
     {
         Schema::create('requisites', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('legal_address');
-            $table->string('actual_address_one');
-            $table->string('actual_address_two');
-            $table->string('inn');
-            $table->string('ogrn');
-            $table->string('rs');
-            $table->string('bank');
-            $table->string('bik');
-            $table->string('ks');
+            $table->string('name')->nullable();
+            $table->string('legal_address')->nullable();
+            $table->string('actual_address_one')->nullable();
+            $table->string('actual_address_two')->nullable();
+            $table->string('inn')->nullable();
+            $table->string('ogrn')->nullable();
+            $table->string('rs')->nullable();
+            $table->string('bank')->nullable();
+            $table->string('bik')->nullable();
+            $table->string('ks')->nullable();
             $table->timestamps();
         });
+
+        DB::table('requisites')->insert([
+            'name' => 'Полное название компании'
+        ]);
     }
 
     /**
