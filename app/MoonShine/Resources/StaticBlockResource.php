@@ -26,7 +26,7 @@ class StaticBlockResource extends Resource
                 ->required(),
             Text::make('Код', 'code')
                 ->required(),
-            TinyMce::make('Блок', 'data')
+            TinyMce::make('Контент', 'data')
                 ->required()
                 ->hideOnIndex(),
         ];

@@ -28,7 +28,7 @@ class StaticPageResource extends Resource
                         ->required(),
                     Text::make('Псевдоним для url', 'code')
                         ->required(),
-                    TinyMce::make('Блок', 'data')
+                    TinyMce::make('Контент', 'data')
                         ->required()
                         ->hideOnIndex(),
 
