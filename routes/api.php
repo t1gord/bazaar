@@ -12,6 +12,8 @@ use App\Http\Controllers\Api\PaymentTermController;
 use App\Http\Controllers\Api\RussianPostController;
 use App\Http\Controllers\Api\SearchApiController;
 use App\Http\Controllers\Api\SeoFilterCategoryApiController;
+use App\Http\Controllers\Api\StaticBlockApiController;
+use App\Http\Controllers\Api\StaticPageApiController;
 use App\Http\Controllers\Api\UserApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -122,3 +124,7 @@ Route::post('getCities', [CityApiController::class, 'getCities']);
 Route::post('getPaymentTerms', [PaymentTermController::class, 'getTerms']);
 
 Route::post('getConditionReturns', [ConditionReturnController::class, 'getReturns']);
+
+Route::post('staticPage', [StaticPageApiController::class, 'show']);
+
+Route::post('staticBlock', [StaticBlockApiController::class, 'show']);
