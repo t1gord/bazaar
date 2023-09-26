@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\DeliveryMethodApiController;
 use App\Http\Controllers\Api\MainPageApiController;
 use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\Api\PaymentTermController;
+use App\Http\Controllers\Api\RequisiteApiController;
 use App\Http\Controllers\Api\RussianPostController;
 use App\Http\Controllers\Api\SearchApiController;
 use App\Http\Controllers\Api\SeoFilterCategoryApiController;
@@ -128,3 +129,5 @@ Route::post('getConditionReturns', [ConditionReturnController::class, 'getReturn
 Route::post('staticPage', [StaticPageApiController::class, 'show']);
 
 Route::post('staticBlock', [StaticBlockApiController::class, 'show']);
+
+Route::post('getRequisite', [RequisiteApiController::class, 'getRequisite']);
