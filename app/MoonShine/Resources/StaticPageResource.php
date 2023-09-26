@@ -8,6 +8,7 @@ use MoonShine\Actions\FiltersAction;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\ID;
+use MoonShine\Fields\Slug;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\TinyMce;
 use MoonShine\Resources\Resource;
@@ -26,8 +27,10 @@ class StaticPageResource extends Resource
                     ID::make()->sortable(),
                     Text::make('Заголовок', 'title')
                         ->required(),
-                    Text::make('Псевдоним для url', 'code')
-                        ->required(),
+                    Slug::make('Псевдоним для url', 'code')
+                        ->from('title')
+                        ->separator('_')
+                        ->unique(),
                     TinyMce::make('Контент', 'data')
                         ->required()
                         ->hideOnIndex(),

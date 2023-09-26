@@ -5,6 +5,7 @@ namespace App\MoonShine\Resources;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\StaticBlock;
 
+use MoonShine\Fields\Slug;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\TinyMce;
 use MoonShine\Resources\Resource;
@@ -24,8 +25,10 @@ class StaticBlockResource extends Resource
                 ->sortable(),
             Text::make('Заголовок', 'title')
                 ->required(),
-            Text::make('Код', 'code')
-                ->required(),
+            Slug::make('Код', 'code')
+                ->from('title')
+                ->separator('_')
+                ->unique(),
             TinyMce::make('Контент', 'data')
                 ->required()
                 ->hideOnIndex(),
