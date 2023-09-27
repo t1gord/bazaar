@@ -25,7 +25,7 @@ class CategoryResource extends JsonResource
 
         $url = optional($this->url)->url;
 
-        $data = [
+        return [
             'id' => $this->when(
                 CheckPick::resource($pick, 'id', $invertPick),
                 $this->id
@@ -44,7 +44,7 @@ class CategoryResource extends JsonResource
             ),
             'productsCount' => $this->when(
                 CheckPick::resource($pick, 'productsCount', $invertPick),
-                CatalogHelper::getProductsCount($this->id)
+                CatalogHelper::getProductsCount($this)
             ),
             'colorsCount' => $this->when(
                 CheckPick::resource($pick, 'colorsCount', $invertPick),
@@ -85,8 +85,6 @@ class CategoryResource extends JsonResource
                 $url
             )
         ];
-
-        return $data;
     }
 
 }

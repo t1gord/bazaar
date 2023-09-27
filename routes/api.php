@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Route;
 // Каталог
 // - Категории
 Route::post('getCategories', [CategoryApiController::class, 'getCategories']);
+Route::post('allCategories', [CategoryApiController::class, 'index']);
 Route::post('subCategories', [CategoryApiController::class, 'getSubCategories']);
 
 // - Товары

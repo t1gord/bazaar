@@ -1,5 +1,5 @@
 <?php
-//app/Helpers/Envato/User.php
+
 namespace App\Helpers\Moysklad;
 
 use App\Models\Attribute;
@@ -44,7 +44,7 @@ class Sync
             ->update(['active' => 0]);
 
         $ms = new \Evgeek\Moysklad\MoySklad(
-            credentials: [env('MYSKLAD_LOGIN'), env('MYSKLAD_PASS')],
+            credentials: [config('services.mysklad.login'), config('services.mysklad.password')],
             formatter: new \Evgeek\Moysklad\Formatters\StdClassFormat(),
             requestSenderFactory: new \Evgeek\Moysklad\Http\GuzzleSenderFactory(retries: 3, exceptionTruncateAt: 4000)
         );
@@ -132,7 +132,7 @@ class Sync
 
             if ($url) {
                 $url = array_reverse($url);
-                $url = implode('/',$url);
+                $url = implode('/', $url);
                 $url .= '/' . $categorySeoUrl;
             } else {
                 $url = $categorySeoUrl;
@@ -159,10 +159,14 @@ class Sync
 
     public static function productsImg($url)
     {
-
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, array('Authorization: Basic ' . base64_encode(env('MYSKLAD_LOGIN') . ':' . env('MYSKLAD_PASS'))));
+        curl_setopt(
+            $ch,
+            CURLOPT_HTTPHEADER,
+            array(
+                'Authorization: Basic ' . base64_encode(config('services.mysklad.login') . ':' . config('services.mysklad.password'))
+            ));
         curl_setopt($ch, CURLOPT_HEADER, true);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
