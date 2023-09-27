@@ -49,6 +49,7 @@ class CityResource extends Resource
                 SwitchBoolean::make('Склад', 'sklad')
                     ->default(false)
                     ->sortable(),
+                Text::make('Режим работы', 'work_mode'),
                 Number::make('Приоритетность', 'priority')
                     ->sortable()
                     ->hint('Только число')

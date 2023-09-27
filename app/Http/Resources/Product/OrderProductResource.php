@@ -22,7 +22,11 @@ class OrderProductResource extends JsonResource
             "title" => $this->name,
             'article' => CatalogHelper::getProductArticle($this->id),
             'images' => MediaResource::collection($this->images),
-            'url' => optional($this->url)->url
+            'url' => optional($this->url)->url,
+            'basePrice' => $this->base_price,
+            'prices' => $this->volume_discount_prices,
+            'salePrice' => optional($this->salePrice)->discount,
+            'quantity' => $this->quantity,
         ];
     }
 }

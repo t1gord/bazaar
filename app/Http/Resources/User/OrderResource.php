@@ -6,8 +6,10 @@ use App\Http\Resources\DeliveryMethodResource;
 use App\Http\Resources\Product\OrderProductResource;
 use App\Models\DeliveryMethod;
 use App\Models\PaymentMethod;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Collection;
 
 class OrderResource extends JsonResource
 {
@@ -21,8 +23,11 @@ class OrderResource extends JsonResource
         $products = [];
 
         foreach ($this->carts()->with('product')->get() as $cart) {
-            $products[] = $cart->product()->with('images')->first();
+            $product = $cart->product()->with('images')->first();
+            $product->quantity = $cart->quantity;
+            $products[] = $product;
         }
+
 
         $data = [
             'id' => $this->id,
@@ -32,6 +37,7 @@ class OrderResource extends JsonResource
             'deliveryData' => new DeliveryMethodResource(DeliveryMethod::where('id', $this->delivery_method_id)->first()),
             'productsCount' => $this->carts_count,
             'sumTotal' => $this->total_sum,
+            'createdAt' => $this->created_at->translatedFormat('d M Y H:i'),
             'products' => OrderProductResource::collection($products),
         ];
 

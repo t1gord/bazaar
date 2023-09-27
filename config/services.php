@@ -47,4 +47,9 @@ return [
         'password' => env('POST_TRACKING_PASSWORD'),
     ],
 
+    'mysklad' => [
+        'login' => env('MYSKLAD_LOGIN'),
+        'password' => env('MYSKLAD_PASS'),
+    ],
+
 ];

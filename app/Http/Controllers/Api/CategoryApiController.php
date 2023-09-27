@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
+use App\Http\Requests\CategoryRequest;
 use App\Http\Resources\Category\CategoryCategoryResource;
 use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Category\FilterLinksCategoryResource;
@@ -13,6 +14,7 @@ use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Models\Category;
 use App\Models\MenuSeoFilterCategory;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Collection;
@@ -77,25 +79,13 @@ class CategoryApiController extends ApiController
 
     /**
      * Дочерние категории (первые потомки)
+     *
+     * @param CategoryRequest $request
+     * @return JsonResponse
      */
-    public function getSubCategories(Request $request)
+    public function getSubCategories(CategoryRequest $request): JsonResponse
     {
-        $query = $request->input('query', false);
-        $additional = $request->input('additional', false);
-        $parentId = $query['id'] ?? false;
-        $chainUrl = $query['chainUrl'] ?? false;
-
-        if (!$parentId) {
-            if (!$chainUrl) {
-                return response()->json([
-                    'ok' => false,
-                    'error' => 'id or/and chainUrl is empty'
-                ]);
-            }
-
-            $parentId = CatalogHelper::getIdByUrl($chainUrl);
-        }
-
+        $parentId = $request->input('query.id') ?? CatalogHelper::getIdByUrl($request->input('query.chainUrl'));
 
         $parent = Category::where('id', $parentId)
             ->where('active', true)
@@ -103,31 +93,22 @@ class CategoryApiController extends ApiController
             ->withCount('productsWithColor')
             ->first();
 
-        if (!$parent) {
-            return response()->json([
-                'data' => []
-            ]);
+        $subcategories = $parent->children()
+            ->where('active', true)
+            ->withCount(['products', 'productsWithColor']);
+
+        $perPage = $request->input('additional.limit');
+        $currentPage = $request->input('additional.page', 1);
+
+        if ($perPage) {
+            $return = $subcategories->paginate(perPage: $perPage, page: $currentPage);
+        } else {
+            $return = $subcategories->get();
         }
 
-        if (isset($additional['limit'])) {
-            $perPage = $additional['limit'];
-            $currentPage = $additional['page'] ?? 1;
-
-            return new SubCategoryCategoryCollection(
-                $parent
-                    ->children()
-                    ->where('active', true)
-                    ->withCount(['products', 'productsWithColor'])
-                    ->paginate(perPage: $perPage, page: $currentPage)
-            );
-        }
-
-        return SubCategoryCategoryResource::collection(
-            $parent
-                ->children()
-                ->where('active', true)
-                ->withCount(['products', 'productsWithColor'])
-                ->get()
+        return $this->sendResponse(
+            SubCategoryCategoryResource::collection($return),
+            200
         );
     }
 

@@ -85,50 +85,66 @@ class Order extends Model
 
     public function getTotalSumAttribute()
     {
-        $discountSum = $baseSum = $discountPriceSum = 0;
         $carts = $this->carts;
 
         if ($carts) {
+            $discountSum = $baseSum = $discountPriceSum = 0;
+
             foreach ($carts as $cart) {
+
                 $quantity = $cart->quantity;
 
                 $product = $cart->product()->with(['salePrice', 'discountPrices'])->first();
 
+                $basePrice = $product->base_price; // базовая цена
 
-                $basePrice = $product->base_price; // базовая
+                $currentPrice = $basePrice; // текущая цена
 
-                $baseSum += $basePrice * $quantity; // сумма базовых цен
+                $baseSum += $basePrice * $quantity; // добавляем в сумму базовых цен
 
-                $salePrice = optional($product->salePrice)->discount; // распродажная
+                // распродажная
+                $salePrice = optional($product->salePrice)->discount;
 
                 if ($salePrice) {
-                    $basePrice = $salePrice;
+                    $currentPrice = $salePrice;
                 }
 
-                $discountPrices = $product->discountPrices; // скидки за объем
-                $currentPrice = 0;
-                if ($discountPrices) {
+
+                // скидки за объем
+                $discountPrices = $product->discountPrices;
+
+                if ($discountPrices->isEmpty())
+                    $discountPrices = $product->categories()->first()->discounts;
+
+
+                $discountValue = 0;
+                if (!$discountPrices->isEmpty()) {
+                    $discountPrices = $discountPrices->sortByDesc('condition');
+
                     foreach ($discountPrices as $discountPrice) {
                         // если количество удовлетворяет условию
                         if ($quantity >= $discountPrice->condition) {
-                            $currentPrice = ($discountPrice->percents) ? $basePrice - (($basePrice / 100) * $discountPrice->discount) : $basePrice - $discountPrice->discount;
-                            $discountSum = ($discountPrice->percents) ? (($basePrice / 100) * $discountPrice->discount) : $discountPrice->discount;
+                            $discountValue = ($discountPrice->percents) ? (($currentPrice / 100) * $discountPrice->discount) : $discountPrice->discount;
+                            $currentPrice = ($discountPrice->percents) ? $currentPrice - (($currentPrice / 100) * $discountPrice->discount) : $currentPrice - $discountPrice->discount;
+                            break;
                         }
                     }
                 }
 
-                $discountPriceSum += (($discountSum !== 0) ? $currentPrice : $basePrice) * $quantity; // сумма цен со скидками
-                $discountSum += (($discountSum !== 0) ? $discountSum : $basePrice - $salePrice) * $quantity; // сумма скидок
+                // суммарная цена со скидками
+                $discountPriceSum += $currentPrice * $quantity;
+
+                // сумма скидок
+                $discountSum += $discountValue * $quantity;
             }
 
             $return = new \stdClass();
             $return->basePrice = $baseSum . ' ' . config('constants.currency');
 
-            if ($discountPriceSum)
+            if ($discountPriceSum and $discountPriceSum !== $baseSum) {
                 $return->discountPrice = $discountPriceSum . ' ' . config('constants.currency');
-
-            if ($discountSum)
                 $return->discount = $discountSum . ' ' . config('constants.currency');
+            }
 
             return $return;
         }

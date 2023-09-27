@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Category;
 
+use App\Helpers\Api\CatalogHelper;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,9 +20,8 @@ class SubCategoryCategoryResource extends JsonResource
             'id' => $this->id,
             'title' => $this->name,
             'code' => $this->seo_url,
-            'productsCount' => $this->products_count,
+            'productsCount' => CatalogHelper::getProductsCount($this),
             'colorsCount' => $this->products_with_color_count,
-//            'productsCount' => CatalogHelper::getProductsCount($this->id),
             'parentId' => $this->parent_id,
         ];
 

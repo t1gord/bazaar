@@ -19,6 +19,7 @@ use App\MoonShine\Resources\PaymentTermResource;
 use App\MoonShine\Resources\ProductResource;
 use App\MoonShine\Resources\MainSliderResource;
 use App\MoonShine\Resources\MenuSliderResource;
+use App\MoonShine\Resources\RequisiteResource;
 use App\MoonShine\Resources\SeoFilterCategoryResource;
 use App\MoonShine\Resources\StaticBlockResource;
 use App\MoonShine\Resources\StaticPageResource;
@@ -84,6 +85,9 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('Слайдеры для меню', new MenuSliderResource())
                     ->translatable()
                     ->icon('heroicons.photo'),
+                MenuItem::make('Реквизиты', new RequisiteResource())
+                    ->translatable()
+                    ->icon('heroicons.bars-4'),
             ]),
 
             MenuGroup::make('Интернет-магазин', [
