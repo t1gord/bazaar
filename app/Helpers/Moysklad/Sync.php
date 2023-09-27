@@ -209,7 +209,7 @@ class Sync
     public static function products($offset = 0, $limit = 1000)
     {
         $ms = new \Evgeek\Moysklad\MoySklad(
-            credentials: [env('MYSKLAD_LOGIN'), env('MYSKLAD_PASS')],
+            credentials: [config('services.mysklad.login'), config('services.mysklad.password')],
             formatter: new \Evgeek\Moysklad\Formatters\StdClassFormat(),
             requestSenderFactory: new \Evgeek\Moysklad\Http\GuzzleSenderFactory(retries: 3, exceptionTruncateAt: 4000)
         );
@@ -221,7 +221,7 @@ class Sync
             ->filter([
                 ['pathname', '!=', ''],
                 ['type', '=', 'product'],
-                ['https://online.moysklad.ru/api/remap/1.2/entity/product/metadata/attributes/68ddda36-8115-11ed-0a80-039900242d33', false]
+                ['https://api.moysklad.ru/api/remap/1.2/entity/product/metadata/attributes/68ddda36-8115-11ed-0a80-039900242d33', false]
             ])
             ->limit($limit)
             ->offset($offset)

@@ -1,0 +1,32 @@
+{
+    "name": "evgeek/moysklad",
+    "description": "SDK for MoySklad JSON API 1.2",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Eugene Ivanov",
+            "email": "evgeeek@gmail.com"
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "guzzlehttp/guzzle": "^7.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.13",
+        "phpstan/phpstan": "^1.9",
+        "phpunit/phpunit": "^9.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Evgeek\\Moysklad\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Evgeek\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "dev"
+}
