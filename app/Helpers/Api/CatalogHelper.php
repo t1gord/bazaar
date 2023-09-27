@@ -342,10 +342,8 @@ class CatalogHelper
     }
 
 
-    public static function getProductsCount($categoryId)
+    public static function getProductsCount($category)
     {
-        $category = Category::withCount('products')->find($categoryId);
-
         $productsCount = $category->products_count;
 
         $descendants = $category->descendants()->withCount('products')->get();

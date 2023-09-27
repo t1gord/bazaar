@@ -8,13 +8,20 @@ trait ApiResponse
 {
     /**
      * @param $result
-     * @param string $message
      * @param $code
+     * @param string $message
+     * @param array $meta
      * @return JsonResponse
      */
-    public function sendResponse($result, $code, string $message = ''): JsonResponse
+    public function sendResponse($result, $code, string $message = '', array $meta = []): JsonResponse
     {
-        return response()->json(self::makeResponse($result, $message), $code);
+        if ($result->perPage()) {
+            $meta['currentPage'] = $result->currentPage();
+            $meta['allPages'] = $result->lastPage();
+            $meta['totalItems'] = $result->total();
+        }
+
+        return response()->json(self::makeResponse($result, $message, $meta), $code);
     }
 
 
@@ -33,14 +40,20 @@ trait ApiResponse
     /**
      * @param $data
      * @param string $message
+     * @param array $meta
      * @return array
      */
-    public static function makeResponse($data, string $message = ''): array
+    public static function makeResponse($data, string $message = '', array $meta = []): array
     {
+
         $return = [
             'ok' => true,
             'data' => $data,
         ];
+
+        if ($meta) {
+            $return['meta'] = $meta;
+        }
 
         if ($message) {
             $return['message'] = $message;

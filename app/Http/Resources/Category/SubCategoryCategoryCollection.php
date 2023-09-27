@@ -3,7 +3,9 @@
 namespace App\Http\Resources\Category;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 use Illuminate\Support\Collection;
 
@@ -26,8 +28,16 @@ class SubCategoryCategoryCollection extends ResourceCollection
         );
     }
 
-    public function toResponse($request)
+    public function toResponse($request): JsonResponse|AnonymousResourceCollection
     {
+        return SubCategoryCategoryResource::collection($this->collection)->additional([
+            'meta' => array(
+                'currentPage' => $this->currentPage(),
+                'allPages' => $this->lastPage(),
+                'totalItems' => $this->total()
+            )
+        ]);
+
         $data = SubCategoryCategoryResource::collection($this->collection);
         if ($data instanceof Collection) {
             $data = $data->all();
