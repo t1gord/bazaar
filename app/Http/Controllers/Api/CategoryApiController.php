@@ -5,78 +5,34 @@ namespace App\Http\Controllers\Api;
 use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
 use App\Http\Requests\CategoryRequest;
-use App\Http\Resources\Category\CategoryCategoryResource;
+use App\Http\Resources\Category\CategoryCategoryCollection;
 use App\Http\Resources\Category\CategoryResource;
-use App\Http\Resources\Category\FilterLinksCategoryResource;
-use App\Http\Resources\Category\SubCategoryCategoryCollection;
 use App\Http\Resources\Category\SubCategoryCategoryResource;
 use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Models\Category;
-use App\Models\MenuSeoFilterCategory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Collection;
 
 class CategoryApiController extends ApiController
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(CategoryRequest $request): AnonymousResourceCollection
+    public function index(Request $request): JsonResponse
     {
         $pick = $request->input('pick');
-        $additional = $request->input('additional');
 
-        $query = Category::whereNull('parent_id')->where('active', '=', true);
+        $query = Category::whereNull('parent_id')
+            ->where('active', '=', true)
+            ->with('children');
 
         $invertPick = $additional['invertPick'] ?? false;
 
         $query = CheckPick::category($query, $pick, $invertPick);
 
-
-        // Добавляем к пунктам меню 1 уровня ссылки на Seo фильтры: Новинки, Хиты, Распродажа
-        $menu = $additional['menu'] ?? false;
-
-        if ($menu) {
-            $menuFilters = new Collection;
-
-            foreach (MenuSeoFilterCategory::all() as $item) {
-                $menuFilters = $menuFilters->push(
-                    $item->seoFilter->fill([
-                        'menu_icon' => $item->menu_icon
-                    ])
-                );
-            }
-
-            return CategoryCategoryResource::collection($query->get())
-                ->additional([
-                    'menuFilters' => FilterLinksCategoryResource::collection($menuFilters)
-                ]);
-        }
-
-
-        return CategoryResource::collection($query->get());
-    }
-
-
-    /**
-     * Display the specified resource.
-     */
-    public function show($id, $pick = false, $additional = false): AnonymousResourceCollection
-    {
-        $query = Category::where('id', $id)->where('active', true);
-
-        $invertPick = $additional['invertPick'] ?? false;
-
-        $properties = CheckPick::category($query, $pick, $invertPick);
-
-        if (!empty($properties)) {
-            return CategoryResource::collection($query->get()->makeHidden($properties));
-        }
-
-        return CategoryResource::collection($query->get());
+        return $this->sendResponse(new CategoryCategoryCollection($query->get()));
     }
 
 
@@ -109,14 +65,11 @@ class CategoryApiController extends ApiController
             $return = $subcategories->get();
         }
 
-        return $this->sendResponse(
-            SubCategoryCategoryResource::collection($return),
-            200
-        );
+        return $this->sendResponse(SubCategoryCategoryResource::collection($return));
     }
 
 
-    public function getCategories(CategoryRequest $request)
+    public function getCategories(CategoryRequest $request): AnonymousResourceCollection
     {
         $categoryId = $request->input('query.id') ?? CatalogHelper::getIdByUrl($request->input('query.chainUrl'));
         $productsFilter = $request->input('query.productsFilter');
@@ -179,6 +132,7 @@ class CategoryApiController extends ApiController
 
         if ($additionalToResource)
             $response->additional($additionalToResource);
+
 
         return $response;
     }
