@@ -5,14 +5,19 @@ namespace App\MoonShine\Resources;
 use App\Models\User;
 use App\MoonShine\Fields\BazaarImage;
 use App\MoonShine\Fields\BazaarSwitchBoolean;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Contracts\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use MoonShine\Actions\FiltersAction;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
+use MoonShine\Fields\BelongsTo;
+use MoonShine\Fields\BelongsToMany;
 use MoonShine\Fields\Date;
 use MoonShine\Fields\Email;
+use MoonShine\Fields\HasMany;
 use MoonShine\Fields\ID;
+use MoonShine\Fields\NoInput;
+use MoonShine\Fields\Number;
 use MoonShine\Fields\Password;
 use MoonShine\Fields\PasswordRepeat;
 use MoonShine\Fields\Phone;
@@ -61,7 +66,61 @@ class UserResource extends Resource
                     BazaarSwitchBoolean::make('Юр. лицо', 'type')
                         ->autoUpdate(false)
                         ->onValue(1)
-                        ->offValue(0),
+                        ->offValue(0)
+                ]),
+                Tab::make('Корзина', [
+                    HasMany::make('Корзина', 'carts')->fields([
+                        NoInput::make('id', 'cart_id')
+                            ->readonly()
+                            ->hideOnUpdate()
+                            ->hideOnDetail()
+                            ->hideOnCreate()
+                            ->hideOnIndex(),
+                        BelongsTo::make('Продукты', 'product')
+                            ->readonly(),
+                        Number::make('Кол-во', 'quantity')
+                    ])->hideOnIndex()->removable(),
+                ]),
+                Tab::make('Избранное', [
+                    BelongsToMany::make('Избранное', 'favorite', 'name')->fields([
+                    ])
+                        ->nullable()->hideOnIndex()->select()
+                ]),
+                Tab::make('Заказы', [
+                    HasMany::make('Заказы', 'orders', 'delivery_method_id')->hideOnIndex()
+
+                ]),
+                Tab::make('Данные заказа', [
+                    HasMany::make('Способы доставки', 'orders', 'delivery_method_id')->fields([
+                        Text::make('id', 'cart_id', 'cart_id')->readonly(),
+                        BelongsTo::make('Статус', 'status', 'name'),
+                        BelongsTo::make('Способ доставки', 'deliveryMethod', function ($item) {
+                            return optional($item->delivery)->name;
+                        }),
+                        Text::make('Город', 'city', function ($item) {
+                            return optional($item->deliveryMethod)->city;
+                        }),
+                        Text::make('Улица', 'street', function ($item) {
+                            return optional($item->deliveryMethod)->street;
+                        }),
+                        Text::make('Дом', 'house', function ($item) {
+                            return optional($item->deliveryMethod)->house;
+                        }),
+                        Text::make('Квартира', 'flat', function ($item) {
+                            return optional($item->deliveryMethod)->flat;
+                        }),
+                        Text::make('Коментарий', 'comment', function ($item) {
+                            return optional($item->deliveryMethod)->comment;
+                        }),
+                        Text::make('Имя пользователя', 'user_name', function ($item) {
+                            return optional($item->deliveryMethod)->user_name;
+                        }),
+                        Text::make('Телефон пользователя', 'user_phone', function ($item) {
+                            return optional($item->deliveryMethod)->user_phone;
+                        }),
+
+                    ])->hideOnIndex()
+
                 ])
             ])
         ];
