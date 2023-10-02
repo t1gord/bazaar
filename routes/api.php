@@ -29,7 +29,8 @@ Route::post('allCategories', [CategoryApiController::class, 'index']);
 Route::post('subCategories', [CategoryApiController::class, 'getSubCategories']);
 
 // - Товары
-Route::post('getProducts', [ProductApiController::class, 'getProducts']);
+Route::post('getProduct', [ProductApiController::class, 'getProduct']);
+Route::post('getProductsList', [ProductApiController::class, 'getProductsList']);
 Route::post('getProductsUrl', [ProductApiController::class, 'getProductsUrl']);
 Route::post('getProductsCartCount', [ProductApiController::class, 'cartCount']);
 

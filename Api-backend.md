@@ -134,7 +134,7 @@ interface Request {
 
 **Маршрут запроса**
 
-`POST:/api/getProducts`
+`POST:/api/getProduct`
 
 **Структура запроса:**
 
