@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
+use App\Http\Requests\ProductRequest;
+use App\Http\Requests\ProductsListRequest;
 use App\Http\Resources\Product\ProductCollection;
 use App\Http\Resources\Product\ProductResource;
 use App\Http\Resources\Product\ProductUrlsResource;
@@ -17,95 +19,56 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class ProductApiController extends ApiController
 {
     /**
-     * Display a listing of the resource.
+     * Получить один товар
+     *
+     * @param ProductRequest $request
+     * @return JsonResponse
      */
-    public function index($ids = false, $pick = false, $additional = false): AnonymousResourceCollection|ProductCollection
+    public function getProduct(ProductRequest $request): JsonResponse
     {
-        $q = Product::query()->with('url');
+        $productId = $request->input('query.id');
+        $chainUrl = $request->input('query.chainUrl');
 
-        if ($ids) {
-            $q = $q->whereIn('id', $ids);
+        $pick = $request->input('pick');
+        $additional = $request->input('additional');
+
+        if (!$productId) {
+            $productId = CatalogHelper::getIdByUrl($chainUrl);
+
+            if (!$productId) {
+                return $this->sendError('no Product with such chainUrl');
+            }
         }
 
-        return $this->setResponse($additional, $q, $pick, true);
+        $q = Product::query()
+            ->where('id', $productId);
 
+        return $this->sendResponse($this->setResponse($additional, $q, $pick));
     }
 
 
-    public function getProductsUrl(Request $request): ProductUrlsResourceCollection|AnonymousResourceCollection
+    /**
+     * Несколько товаров по списку id
+     *
+     * @param ProductsListRequest $request
+     * @return JsonResponse
+     */
+    public function getProductsList(ProductsListRequest $request): JsonResponse
     {
-        $additional = $request->input('additional', false);
-        $limit = $additional['limit'] ?? false;
-        $page = $additional['page'] ?? 1;
+        $q = Product::query()->with('url')->whereIn('id', $request->input('query.listId'));
 
-        if ($limit) {
-            return new ProductUrlsResourceCollection(
-                Product::with('categories')
-                    ->select(['id', 'seo_url'])
-                    ->paginate(perPage: $limit, page: $page)
-            );
-        }
-
-        return ProductUrlsResource::collection(
-            Product::with('categories')->select(['id', 'seo_url'])->get()
+        return $this->sendResponse(
+            $this->setResponse($request->input('additional'), $q, $request->input('pick'))
         );
     }
 
 
     /**
-     * Display the specified resource.
+     * Получить количество товара в корзине
+     *
+     * @param Request $request
+     * @return JsonResponse
      */
-    public function show($id, $pick = false, $additional = false): AnonymousResourceCollection|ProductCollection
-    {
-        $q = Product::query()
-            ->where('id', $id);
-
-        return $this->setResponse($additional, $q, $pick);
-    }
-
-
-    /**
-     * Make response for Api-request from Front-end
-     */
-    public function getProducts(Request $request): JsonResponse|AnonymousResourceCollection|ProductCollection
-    {
-        $query = $request->input('query', false);
-        $pick = $request->input('pick', false);
-        $additional = $request->input('additional', false);
-
-        if (!$query) { // все товары
-            return $this->index(pick: $pick, additional: $additional);
-        } else {
-            $productId = $query['id'] ?? false;
-            $chainUrl = $query['chainUrl'] ?? false;
-
-            if (!$productId) {
-                if(!$chainUrl) {
-                    return response()->json([
-                        'ok' => false,
-                        'error' => 'id / chainUrl is empty'
-                    ]);
-                }
-
-                $productId = CatalogHelper::getIdByUrl($chainUrl);
-
-                if (!$productId) {
-                    return response()->json([
-                        'ok' => false,
-                        'error' => 'no Product with such chainUrl'
-                    ]);
-                }
-            }
-
-            if (is_array($productId)) { // несколько товаров по id
-                return $this->index($productId, $pick, $additional);
-            }
-
-            return $this->show($productId, $pick, $additional); // один товар
-        }
-    }
-
-
     public function cartCount(Request $request): JsonResponse
     {
         $query = $request->input('query', false);
@@ -135,12 +98,38 @@ class ProductApiController extends ApiController
 
 
     /**
+     * Список url товаров (метод для билдера Next.js)
+     *
+     * @param Request $request
+     * @return ProductUrlsResourceCollection|AnonymousResourceCollection
+     */
+    public function getProductsUrl(Request $request): ProductUrlsResourceCollection|AnonymousResourceCollection
+    {
+        $additional = $request->input('additional', false);
+        $limit = $additional['limit'] ?? false;
+        $page = $additional['page'] ?? 1;
+
+        if ($limit) {
+            return new ProductUrlsResourceCollection(
+                Product::with('categories')
+                    ->select(['id', 'seo_url'])
+                    ->paginate(perPage: $limit, page: $page)
+            );
+        }
+
+        return ProductUrlsResource::collection(
+            Product::with('categories')->select(['id', 'seo_url'])->get()
+        );
+    }
+
+
+    /**
      * @param mixed $additional
      * @param Builder $q
      * @param mixed $pick
      * @return ProductCollection|AnonymousResourceCollection
      */
-    public function setResponse(mixed $additional, Builder $q, mixed $pick, $list = false): ProductCollection|AnonymousResourceCollection
+    public function setResponse(mixed $additional, Builder $q, mixed $pick): ProductCollection|AnonymousResourceCollection
     {
         $invertPick = $additional['invertPick'] ?? false;
 

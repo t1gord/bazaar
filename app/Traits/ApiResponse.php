@@ -8,14 +8,14 @@ trait ApiResponse
 {
     /**
      * @param $result
-     * @param $code
+     * @param int $code
      * @param string $message
      * @param array $meta
      * @return JsonResponse
      */
-    public function sendResponse($result, $code, string $message = '', array $meta = []): JsonResponse
+    public function sendResponse($result, int $code = 200, string $message = '', array $meta = []): JsonResponse
     {
-        if ($result->perPage()) {
+        if (method_exists($result, 'perPage')) {
             $meta['currentPage'] = $result->currentPage();
             $meta['allPages'] = $result->lastPage();
             $meta['totalItems'] = $result->total();

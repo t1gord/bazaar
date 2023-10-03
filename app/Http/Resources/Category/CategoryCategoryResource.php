@@ -37,7 +37,7 @@ class CategoryCategoryResource extends JsonResource
             ),
             'productsCount' => $this->when(
                 CheckPick::resource($pick, 'productsCount', $invertPick),
-                CatalogHelper::getProductsCount($this->id)
+                CatalogHelper::getProductsCount($this)
             ),
             'parentId' => $this->when(
                 CheckPick::resource($pick, 'parentId', $invertPick),
@@ -53,10 +53,6 @@ class CategoryCategoryResource extends JsonResource
                     ->where('filter_type', '!=', null)
                     ->select('filter_type')->distinct()->get()
             ),
-//            'breadcrumbs' => $this->when(
-//                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
-//                CatalogHelper::breadcrumbs($this->id)
-//            ),
             'url' => $this->when(
                 CheckPick::resource($pick, 'url', $invertPick),
                 optional($this->url)->url
