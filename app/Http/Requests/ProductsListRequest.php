@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ProductsListRequest extends ApiRequest
 {
@@ -17,6 +17,9 @@ class ProductsListRequest extends ApiRequest
             parent::rules(),
             [
                 'query.listId' => 'required',
+                'query.*.listId' => [
+                    Rule::exists('products_products')
+                ],
             ]
         );
     }
@@ -30,6 +33,7 @@ class ProductsListRequest extends ApiRequest
             parent::messages(),
             [
                 'query.listId.required' => 'listId is required',
+                'query.*.listId.exists' => 'Product with this id was not found',
             ]
         );
     }

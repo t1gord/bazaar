@@ -29,7 +29,7 @@ class ProductRequest extends ApiRequest
             parent::messages(),
             [
                 'query.id.required' => 'id is required',
-                'query.id.exists' => 'Product with this id was not found',
+                'query.id.exists' => ['code' => 'exists', 'message' => 'Product with this id was not found'],
                 'query.chainUrl.required' => 'id is required',
                 'query.chainUrl.exists' => 'this url was not found in database',
             ]

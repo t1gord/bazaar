@@ -273,7 +273,7 @@ class UserApiController extends ApiController
             $user->delete();
             return $this->sendResponse("user ID:{$request->input('query.userId')} successfully deleted", 200);
         } catch (\Exception $e) {
-            return $this->sendError($e->getMessage());
+            return $this->sendError($e->getMessage(), $e->getCode());
         }
 
     }
@@ -420,7 +420,7 @@ class UserApiController extends ApiController
 
             return $this->sendResponse('Notification was marked as read', 200);
         } catch (\Exception $e) {
-            return $this->sendError($e->getMessage());
+            return $this->sendError($e->getMessage(), $e->getCode());
         }
     }
 
@@ -435,7 +435,7 @@ class UserApiController extends ApiController
 
             return $this->sendResponse('Notification marked as unread', 200);
         } catch (\Exception $e) {
-            return $this->sendError($e->getMessage());
+            return $this->sendError($e->getMessage(), $e->getCode());
         }
     }
 }

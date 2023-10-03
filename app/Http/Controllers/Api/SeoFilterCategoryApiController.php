@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Helpers\Api\CatalogHelper;
+use App\Http\Requests\SeoFilterCategoryMenuRequest;
+use App\Http\Requests\SeoFilterCategoryRequest;
+use App\Http\Requests\SeoFilterCategoryShowRequest;
 use App\Http\Resources\Category\FilterLinksCategoryResource;
 use App\Http\Resources\Category\SeoFilterCategoryResource;
 use App\Http\Resources\Product\CategoryProductResource;
@@ -17,59 +20,55 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class SeoFilterCategoryApiController extends ApiController
 {
     /**
-     * Display a listing of the resource.
+     * SEO-фильтры для категории
+     *
+     * @param SeoFilterCategoryRequest $request
+     * @return JsonResponse
      */
-    public function index(Request $request, $categoryId = false): JsonResponse|AnonymousResourceCollection
+    public function index(SeoFilterCategoryRequest $request): JsonResponse
     {
-        if (!$categoryId) {
-            $query = $request->input('query', false);
-            $categoryId = $query['categoryId'] ?? false;
-
-            if (!$query or !$categoryId)
-                return response()->json(['data' => 'empty']);
-        }
-
-        return FilterLinksCategoryResource::collection(Category::find($categoryId)->seoFilters);
-
+        return $this->sendResponse(
+            FilterLinksCategoryResource::collection(
+                Category::find($request->input('query.categoryId'))->seoFilters
+            )
+        );
     }
 
 
     /**
-     * Display the specified resource.
+     * Данные SEO-фильтра с товарами
+     *
+     * @param SeoFilterCategoryShowRequest $request
+     * @return array|JsonResponse
      */
-    public function show(Request $request): JsonResponse|array
+    public function show(SeoFilterCategoryShowRequest $request): JsonResponse|array
     {
-        $query = $request->input('query');
-        $categoryId = $query['categoryId'] ?? null;
-        $seoFilter = $query['seoFilter'] ?? false;
-        $productsFilter = $query['productsFilter'] ?? false;
-        $url = $query['url'] ?? false;
+        $categoryId = $request->input('query.categoryId');
+        $seoFilter = $request->input('query.seoFilter');
+        $url = $request->input('query.url');
+        $productsFilter = $request->input('query.productsFilter');
 
         $additional = $request->input('additional');
-
-        if (!$query) {
-            return response()->json([
-                'ok' => false,
-                'error' => 'query is empty'
-            ]);
-        }
 
         // получаем настройки фильтра
         if ($url) {
             $seoFilterCategory = SeoFilterCategory::whereRelation('url', 'url', '=', $url)->first();
 
             if (!$seoFilterCategory) {
-                return response()->json([
-                    'ok' => false,
-                    'error' => 'seo-filter with such url is not found'
-                ]);
+                return $this->sendError('SeoFilter with this url was not found', 'notfound');
             }
 
         } else {
             $seoFilterCategory = SeoFilterCategory::where('seo_url', $seoFilter)->where('category_id', $categoryId)->first();
+
+            if (!$seoFilterCategory) {
+                return $this->sendError('SeoFilter with this seoFilter and categoryId was not found', 'notfound');
+            }
         }
 
-        $filter = optional($seoFilterCategory)->filter;
+
+        $filter = $seoFilterCategory->filter;
+
         if ($filter) {
             $categoryId = $categoryId ?? $seoFilterCategory->category_id;
             $productCategoryIds = Category::find($categoryId)->descendants()->pluck('id')->push($categoryId);
@@ -96,10 +95,12 @@ class SeoFilterCategoryApiController extends ApiController
             }
         }
 
-        if (!$filter) {
-            $response = ['data' => new SeoFilterCategoryResource($seoFilterCategory)];
+        $response = [
+            'ok' => true,
+            'data' => new SeoFilterCategoryResource($seoFilterCategory)
+        ];
 
-        } else {
+        if ($filter) {
             if ($productsFilter)
                 $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
 
@@ -107,17 +108,9 @@ class SeoFilterCategoryApiController extends ApiController
                 $perPage = $additional['limit'];
                 $currentPage = $additional['page'] ?? 1;
 
-                $response = [
-                    'data' => new SeoFilterCategoryResource($seoFilterCategory),
-                    'products' => new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage))
-                ];
-
+                $response['products'] = new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage));
             } else {
-                $response = [
-                    'data' => new SeoFilterCategoryResource($seoFilterCategory),
-                    'products' => CategoryProductResource::collection($productsQuery->get())
-                ];
-
+                $response['products'] = CategoryProductResource::collection($productsQuery->get());
             }
         }
 
@@ -125,14 +118,17 @@ class SeoFilterCategoryApiController extends ApiController
     }
 
 
-    public function getMenuFilters(Request $request): JsonResponse|AnonymousResourceCollection
+    /**
+     * Список SEO фильтров по типу (свойству) для показа в меню
+     *
+     * @param SeoFilterCategoryMenuRequest $request
+     * @return JsonResponse
+     */
+    public function getMenuFilters(SeoFilterCategoryMenuRequest $request): JsonResponse
     {
-        $query = $request->input('query', false);
-        $filterType = $query['filterType'] ?? false;
-
-        if (!$query or !$filterType)
-            return response()->json(['data' => 'empty']);
-
-        return FilterLinksCategoryResource::collection(SeoFilterCategory::where('filter_type', $filterType)->get());
+        return $this->sendResponse(
+            FilterLinksCategoryResource::collection(
+                SeoFilterCategory::where('filter_type', $request->input('query.filterType'))->get()
+            ));
     }
 }

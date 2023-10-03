@@ -47,6 +47,19 @@ class ApiRequest extends FormRequest
      */
     public function failedValidation(Validator $validator)
     {
-        throw new HttpResponseException(response()->json(['ok' => false, 'data' => $validator->errors()], 422));
+        $data = ['ok' => false, 'message' => $validator->errors()];
+
+        foreach ($validator->errors()->all() as $message) {
+            if (isset($message['code'])) {
+                $data['code'] = $message['code'];
+                break;
+            }
+        }
+
+        if (!isset($data['code'])) {
+            $data['code'] = strtolower((array_keys(\Arr::first($validator->failed()))[0]) ?? 'unknown');
+        }
+
+        throw new HttpResponseException(response()->json($data, 422));
     }
 }
