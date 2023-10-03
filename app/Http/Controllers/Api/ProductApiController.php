@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
+use App\Http\Requests\ProductCartCountRequest;
 use App\Http\Requests\ProductRequest;
 use App\Http\Requests\ProductsListRequest;
 use App\Http\Resources\Product\ProductCollection;
@@ -66,34 +67,18 @@ class ProductApiController extends ApiController
     /**
      * Получить количество товара в корзине
      *
-     * @param Request $request
+     * @param ProductCartCountRequest $request
      * @return JsonResponse
      */
-    public function cartCount(Request $request): JsonResponse
+    public function cartCount(ProductCartCountRequest $request): JsonResponse
     {
-        $query = $request->input('query', false);
-
-        if (!$query) {
-            return response()->json([
-                'ok' => false,
-                'error' => 'query is empty'
-            ]);
-        }
-
-        $userId = $query['userId'] ?? false;
-        $productId = $query['id'] ?? false;
-
-        if (!$userId or !$productId) {
-            return response()->json([
-                'ok' => false,
-                'error' => 'userId or/and id is empty'
-            ]);
-        }
 
         return response()->json([
-            'data' => CatalogHelper::countProductInCart($productId, $userId)
+            'data' => CatalogHelper::countProductInCart(
+                $request->input('query.id'),
+                $request->input('query.userId')
+            ),
         ]);
-
     }
 
 
@@ -101,24 +86,27 @@ class ProductApiController extends ApiController
      * Список url товаров (метод для билдера Next.js)
      *
      * @param Request $request
-     * @return ProductUrlsResourceCollection|AnonymousResourceCollection
+     * @return JsonResponse
      */
-    public function getProductsUrl(Request $request): ProductUrlsResourceCollection|AnonymousResourceCollection
+    public function getProductsUrl(Request $request): JsonResponse
     {
-        $additional = $request->input('additional', false);
-        $limit = $additional['limit'] ?? false;
-        $page = $additional['page'] ?? 1;
+        $limit = $request->input('additional.limit');
+        $page = $request->input('additional.page', 1);
 
         if ($limit) {
-            return new ProductUrlsResourceCollection(
-                Product::with('categories')
-                    ->select(['id', 'seo_url'])
-                    ->paginate(perPage: $limit, page: $page)
+            return $this->sendResponse(
+                new ProductUrlsResourceCollection(
+                    Product::with('categories')
+                        ->select(['id', 'seo_url'])
+                        ->paginate(perPage: $limit, page: $page)
+                )
             );
         }
 
-        return ProductUrlsResource::collection(
-            Product::with('categories')->select(['id', 'seo_url'])->get()
+        return $this->sendResponse(
+            ProductUrlsResource::collection(
+                Product::with('categories')->select(['id', 'seo_url'])->get()
+            )
         );
     }
 

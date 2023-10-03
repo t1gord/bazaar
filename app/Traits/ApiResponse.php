@@ -27,13 +27,14 @@ trait ApiResponse
 
     /**
      * @param $error
+     * @param string $errorCode
      * @param int $code
      * @param array $data
      * @return JsonResponse
      */
-    public function sendError($error, int $code = 400, array $data = []): JsonResponse
+    public function sendError($error, string $errorCode = 'unknown', int $code = 400, array $data = []): JsonResponse
     {
-        return response()->json(self::makeError($error, $data), $code);
+        return response()->json(self::makeError($error, $errorCode, $data), $code);
     }
 
 
@@ -66,13 +67,15 @@ trait ApiResponse
     /**
      * @param $message
      * @param array $data
+     * @param string $errorCode
      * @return array
      */
-    public static function makeError($message, array $data = []): array
+    public static function makeError($message, string $errorCode = 'unknown', array $data = []): array
     {
         $return = [
             'ok' => false,
             'message' => $message,
+            'code' => $errorCode
         ];
 
         if ($data) {

@@ -2,8 +2,6 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-
 class ProductRequest extends ApiRequest
 {
     /**
@@ -16,8 +14,8 @@ class ProductRequest extends ApiRequest
         return array_merge(
             parent::rules(),
             [
-                'query.id' => 'required_without:query.chainUrl|exists:categories_categories,id',
-                'query.chainUrl' => 'required_without:query.id',
+                'query.id' => 'required_without:query.chainUrl|exists:products_products,id',
+                'query.chainUrl' => 'required_without:query.id|exists:urls,url',
             ]
         );
     }
@@ -30,9 +28,10 @@ class ProductRequest extends ApiRequest
         return array_merge(
             parent::messages(),
             [
-                'query.userId.required' => 'id is required',
-                'query.userId.exists' => 'Product with this id was not found',
+                'query.id.required' => 'id is required',
+                'query.id.exists' => ['code' => 'exists', 'message' => 'Product with this id was not found'],
                 'query.chainUrl.required' => 'id is required',
+                'query.chainUrl.exists' => 'this url was not found in database',
             ]
         );
     }
