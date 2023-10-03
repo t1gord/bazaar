@@ -2,7 +2,6 @@
 
 namespace App\MoonShine\Resources;
 
-use App\Models\DeliveryMethod;
 use App\Models\User;
 use App\MoonShine\Fields\BazaarImage;
 use App\MoonShine\Fields\BazaarSwitchBoolean;
@@ -88,18 +87,7 @@ class UserResource extends Resource
                         ->nullable()->hideOnIndex()->select()
                 ]),
                 Tab::make('Заказы', [
-                    HasMany::make('Заказы', 'orders')
-                        ->fields([
-                            ID::make(),
-                            NoInput::make('Способы Получения', 'xyz', function ($item) {
-                                if ($item->delivery_method_id) {
-                                    $dm = DeliveryMethod::find($item->delivery_method_id);
-                                    return $dm->delivery->name;
-                                }
-                                return null;
-                            })
-                        ])
-                        ->hideOnIndex()
+                    HasMany::make('Заказы', 'orders', 'delivery_method_id')->hideOnIndex()
 
                 ]),
                 Tab::make('Данные заказа', [
