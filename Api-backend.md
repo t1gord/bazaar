@@ -823,6 +823,7 @@ interface Request {
 ```ts
 interface PromoSlide {
     image: string
+    imageMobile: string
     link?: string
     title: string
     tag?: string
@@ -830,18 +831,19 @@ interface PromoSlide {
 
 interface PromoBlock {
     title: string
-    slider: PromoSlider[]
+    sliders: PromoSlider[]
 }
 ```
 
-| Property         |    Type    | Description                                                                        |
-|------------------|:----------:|------------------------------------------------------------------------------------|
-| `title`          |  `string`  | Заголовок промо блока                                                              |
-| `slider`         | `object[]` | Массив с слайдами промо блока                                                      |
-| `slider[].image` |  `string`  | Ссылка к картинке слайда                                                           |
-| `slider[].title` |  `string`  | Заголовок слайда                                                                   |
-| `slider[].link?` |  `string`  | Ссылка для кнопки слайда. Если не указано, то кнопка отсутствует **необязательно** |
-| `slider[].tag?`  |  `string`  | Текст бейджика слайда. **необязательно**                                           |
+| Property               |    Type    | Description                                   |
+|------------------------|:----------:|-----------------------------------------------|
+| `title`                |  `string`  | Название промо блока                          |
+| `sliders`              | `object[]` | Массив слайдеров промо блока                  |
+| `slider[].image`       |  `string`  | Ссылка на изображение слайда                  |
+| `slider[].imageMobile` |  `string`  | Ссылка на мобильную версию изображения слайда |
+| `slider[].header`      |  `string`  | Заголовок слайда                              |
+| `slider[].link`        |  `string`  | Ссылка для кнопки слайда                      |
+| `slider[].tag`         |  `string`  | Текст бейджика слайда                         |
 
 
 ## MeiliSearch

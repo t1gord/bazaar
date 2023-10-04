@@ -17,10 +17,10 @@ class SliderResource extends JsonResource
         return [
             'id' => $this->id,
             'header' => $this->header,
-            'subheader' => $this->subheader,
             'image' => $this->image,
             'imageMobile' => $this->image_mobile,
             'link' => $this->link,
+            'tag' => $this->subheader,
         ];
     }
 }
