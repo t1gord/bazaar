@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Eloquent;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $title
  * @package App\Models
  * @property bool $active
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MainSlider> $sliders
+ * @property-read Collection<int, MainSlider> $sliders
  * @property-read int|null $sliders_count
  * @method static \Illuminate\Database\Eloquent\Builder|MainPromoBlock newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|MainPromoBlock newQuery()
@@ -21,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @method static \Illuminate\Database\Eloquent\Builder|MainPromoBlock whereActive($value)
  * @method static \Illuminate\Database\Eloquent\Builder|MainPromoBlock whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|MainPromoBlock whereTitle($value)
- * @mixin \Eloquent
+ * @mixin Eloquent
  */
 
 class MainPromoBlock extends Model

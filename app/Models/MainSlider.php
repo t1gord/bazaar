@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Class MainSlider
@@ -16,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $promo_block_id
  * @package App\Models
  * @property string|null $image_mobile
- * @property-read \App\Models\MainPromoBlock|null $promoBlock
+ * @property-read MainPromoBlock|null $promoBlock
  * @method static \Illuminate\Database\Eloquent\Builder|MainSlider newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|MainSlider newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|MainSlider query()
@@ -27,7 +29,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @method static \Illuminate\Database\Eloquent\Builder|MainSlider whereLink($value)
  * @method static \Illuminate\Database\Eloquent\Builder|MainSlider wherePromoBlockId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|MainSlider whereSubheader($value)
- * @mixin \Eloquent
+ * @mixin Eloquent
  */
 class MainSlider extends Model
 {
@@ -46,8 +48,21 @@ class MainSlider extends Model
         'promo_block_id'
     ];
 
+
     public function promoBlock(): BelongsTo
     {
         return $this->BelongsTo(MainPromoBlock::class);
+    }
+
+
+    public function getImageAttribute($value): string
+    {
+        return Storage::url($value);
+    }
+
+
+    public function getImageMobileAttribute($value): string
+    {
+        return Storage::url($value);
     }
 }
