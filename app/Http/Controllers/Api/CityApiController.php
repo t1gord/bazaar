@@ -2,22 +2,43 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Requests\CityRequest;
 use App\Http\Resources\CityCollection;
 use App\Http\Resources\CityResource;
 use App\Models\City;
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Collection;
 
 class CityApiController extends ApiController
 {
     /**
-     * Display a listing of the resource.
+     * Получить список городов или один город по id/code
+     *
+     * @param CityRequest $request
+     * @return JsonResponse
      */
-    public function getCities(Request $request): mixed
+    public function getCities(CityRequest $request): JsonResponse
     {
-        $query = $request->input('query');
-        $additional = $request->input('additional');
 
-        if (!$query) {
+        $limit = $request->input('additional.limit');
+        $page = $request->input('additional.page', 1);
+
+
+        if ($request->input('query.id')) {
+            return $this->sendResponse(
+                new CityResource(City::find($request->input('query.id')))
+            );
+        }
+
+
+        if ($request->input('query.code')) {
+            return $this->sendResponse(
+                new CityResource(City::where('slug', $request->input('query.code'))->first())
+            );
+        }
+
+
+        if ($request->input('query.all')) {
             $prioritizedCities = City::where('priority', '>', 0)
                 ->orderBy('priority')
                 ->get();
@@ -27,55 +48,30 @@ class CityApiController extends ApiController
                 ->select(['id', 'name', 'address'])
                 ->get();
 
-            if (isset($additional['limit'])) {
-                $limit = $additional['limit'];
-                $page = $additional['page'] ?? 1;
-
+            if ($limit) {
                 $otherCities = new CityCollection(
                     City::where('priority', 0)
-                        ->orderBy('name', 'asc')
+                        ->orderBy('name')
                         ->paginate(perPage: $limit, page: $page)
                 );
 
             } else {
                 $otherCities = CityResource::collection(
                     City::where('priority', 0)
-                        ->orderBy('name', 'asc')
+                        ->orderBy('name')
                         ->get()
                 );
             }
 
-            return [
-                'data' => [
-                    'prioritized' => CityResource::collection($prioritizedCities),
-                    'others' => $otherCities,
-                    'citiesWithSklad' => $citiesWithSklad,
-                ]
-            ];
+            $response = new Collection();
+
+            $response->put('prioritized', CityResource::collection($prioritizedCities));
+            $response->put('others', $otherCities);
+            $response->put('citiesWithSklad', $citiesWithSklad);
+
+            return $this->sendResponse($response);
         }
 
-        if (isset($query['id'])) {
-            $city = City::find($query['id']);
-            if ($city) {
-                return new CityResource($city);
-            }
-        }
-
-        if (isset($query['code'])) {
-            $city = City::where('slug', $query['code'])->first();
-            if ($city) {
-                return new CityResource($city);
-            }
-        }
-
-        if (isset($query['name'])) {
-            $city = City::where('name', "like", $query['name'] . '%')->first();
-            if ($city) {
-                return new CityResource($city);
-            }
-        }
-
-
-        return CityResource::collection(collect());
+        return $this->sendResponse(new Collection());
     }
 }
