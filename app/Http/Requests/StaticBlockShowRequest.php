@@ -16,8 +16,8 @@ class StaticBlockShowRequest extends ApiRequest
         return array_merge(
             parent::rules(),
             [
-                'query.id' => 'required_without:query.code|exists:static_blocks,id',
-                'query.code' => 'required_without:query.id|string|exists:static_blocks,code'
+                'query.id' => 'required_without:query.code|exclude_unless:query.code,null|numeric|exists:static_blocks,id',
+                'query.code' => 'required_without:query.id|exclude_unless:query.id,null|string|exists:static_blocks,code'
             ]
         );
     }
@@ -32,10 +32,12 @@ class StaticBlockShowRequest extends ApiRequest
         return array_merge(
             parent::messages(),
             [
-                'query.id.required' => 'id is required',
-                'query.id.exists' => 'StaticBlock this id was not found',
-                'query.code.required' => 'code is required, must be a string',
-                'query.code.exists' => 'StaticBlock with this code was not found'
+                'query.id.required_without' => ['message' => 'id or code is required', 'code' => 'required'],
+                'query.id.exists' => 'Static Block with this id was not found',
+                'query.id.numeric' => ['message' => 'id must be a number', 'code' => 'type'],
+                'query.code.required_without' => ['message' => 'id or code is required', 'code' => 'required'],
+                'query.code.exists' => 'Static Block with this code was not found',
+                'query.code.string' => ['message' => 'code must be a string', 'code' => 'type'],
             ]
         );
     }

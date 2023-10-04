@@ -231,8 +231,7 @@ class OrderApiController extends ApiController
         return $this->sendResponse(
             PaymentMethodResource::collection(
                 PaymentMethod::where('active', true)->orderBy('id')->get()
-            ),
-            200
+            )
         );
     }
 
