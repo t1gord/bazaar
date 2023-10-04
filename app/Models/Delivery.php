@@ -5,6 +5,7 @@ namespace App\Models;
 use Eloquent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * App\Models\Delivery
@@ -25,7 +26,6 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|Delivery whereType($value)
  * @mixin Eloquent
  */
-
 class Delivery extends Model
 {
     use HasFactory;
@@ -44,5 +44,11 @@ class Delivery extends Model
     public function getTitleAttribute(): string
     {
         return $this->name;
+    }
+
+
+    public function getLogoAttribute($value): string
+    {
+        return Storage::url($value);
     }
 }

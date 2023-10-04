@@ -7,8 +7,11 @@ use Illuminate\Http\JsonResponse;
 
 class RequisiteApiController extends ApiController
 {
+    /**
+     * @return JsonResponse
+     */
     public function getRequisite(): JsonResponse
     {
-        return $this->sendResponse(Requisite::first(), 200);
+        return $this->sendResponse(Requisite::first());
     }
 }

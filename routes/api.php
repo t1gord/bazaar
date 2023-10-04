@@ -52,19 +52,20 @@ Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']);
 // - Города
 Route::post('getCities', [CityApiController::class, 'getCities']);
 // - Условия оплаты
-Route::post('getPaymentTerms', [PaymentTermController::class, 'getTerms']);
+Route::get('getPaymentTerms', [PaymentTermController::class, 'getTerms']);
 // - Условия возврата
-Route::post('getConditionReturns', [ConditionReturnController::class, 'getReturns']);
+Route::get('getConditionReturns', [ConditionReturnController::class, 'getReturns']);
 // - Статичные страницы
-Route::post('staticPage', [StaticPageApiController::class, 'show']);
+Route::post('getStaticPage', [StaticPageApiController::class, 'show']);
 // - Статичные блоки
-Route::post('staticBlock', [StaticBlockApiController::class, 'show']);
+Route::post('getStaticBlock', [StaticBlockApiController::class, 'show']);
 // - Реквизиты
-Route::post('getRequisite', [RequisiteApiController::class, 'getRequisite']);
+Route::get('getRequisite', [RequisiteApiController::class, 'getRequisite']);
+
 // - Списки данных
-
-
-Route::post('orderStatuses', [OrderApiController::class, 'statuses']); // статусы заказа
+Route::get('orderStatuses', [OrderApiController::class, 'statuses']); // статусы заказа
+Route::get('deliveries', [DeliveryController::class, 'deliveries']); // доступные типы доставок
+Route::get('payments', [OrderApiController::class, 'payments']); // доступные способы оплаты
 
 // Авторизация / Регистрация
 Route::post('auth', [UserApiController::class, 'auth']);
@@ -113,8 +114,6 @@ Route::middleware('jwt.user')->group(function () {
     Route::post('addUserDelivery', [DeliveryMethodApiController::class, 'action']);
     Route::post('updateUserDelivery', [DeliveryMethodApiController::class, 'action']);
     Route::post('deleteUserDelivery', [DeliveryMethodApiController::class, 'action']);
-    // доступные типы доставок
-    Route::post('deliveries', [DeliveryController::class, 'deliveries']);
 
     // - Подписки пользователя
     Route::post('userSubscriptions', [UserApiController::class, 'subscriptions']);
@@ -134,8 +133,6 @@ Route::middleware('jwt.user')->group(function () {
     Route::post('addOrder', [OrderApiController::class, 'store']);
     // - Обновить данные заказа
     Route::post('updateOrder', [OrderApiController::class, 'update']);
-    // - доступные способы оплаты
-    Route::post('payments', [OrderApiController::class, 'payments']);
 });
 
 // Корзина

@@ -7,8 +7,11 @@ use Illuminate\Http\JsonResponse;
 
 class ConditionReturnController extends ApiController
 {
+    /**
+     * @return JsonResponse
+     */
     public function getReturns(): JsonResponse
     {
-        return $this->sendResponse(ConditionReturn::first(), 200);
+        return $this->sendResponse(ConditionReturn::first());
     }
 }

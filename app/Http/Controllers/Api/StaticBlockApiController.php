@@ -17,6 +17,7 @@ class StaticBlockApiController extends ApiController
         } else {
             $staticBlock = StaticBlock::where('code', $request->input('query.code'))->first();
         }
-        return $this->sendResponse(new StaticBlockResource($staticBlock), 200);
+        
+        return $this->sendResponse(new StaticBlockResource($staticBlock));
     }
 }
