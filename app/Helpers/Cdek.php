@@ -17,27 +17,29 @@ class Cdek {
             ));
 
             $result = curl_exec($myCurl);
+
             curl_close($myCurl);
             $result = json_decode($result, true);
+
             if (array_key_exists('access_token', $result)) {
                 return ['jwt' => $result['access_token']];
             }
             return ['result' => false];
         } catch (\Exception $e) {
-            return ['result' => false];
+            return ['result' => $e->getMessage()];
         }
     }
 
 
     public static function getCountries($jwt): array
     {
-        $myCurl = curl_init("https://api.cdek.ru/v2/location/regions");
+        $myCurl = "https://api.cdek.ru/v2/location/regions";
 
         return self::executeCurl($myCurl, $jwt);
     }
 
 
-    public static function getRegions($jwt, $country = false): array
+    public static function getRegions($jwt, string $country = ''): array
     {
         $myCurl = "https://api.cdek.ru/v2/location/regions";
 
@@ -67,7 +69,7 @@ class Cdek {
     }
 
 
-    public static function getOffices($jwt, $cityCodes, $postalCode = null, $isHandout = false, $isReception = false): array|JsonResponse
+    public static function getOffices($jwt, $cityCodes, $postalCode = null, $pvzCode = null, $isHandout = false, $isReception = false): array|JsonResponse
     {
         $tariffs = $allOffices = [];
 
@@ -124,9 +126,21 @@ class Cdek {
             $tariffs[] = self::calcTariff($jwt, 101000, $postalCode, true);
 
             return response()->json(array_merge($allOffices, ['tariff' => $tariffs]));
+        } elseif ($pvzCode) {
+            $myCurl = "https://api.cdek.ru/v2/deliverypoints?code=". $pvzCode;
+
+            $office = self::executeCurl($myCurl, $jwt);
+
+            $cityCode = $office['result'][0]['location']['city_code'] ?? false;
+
+            // стоимость и сроки
+            $tariff = self::calcTariff($jwt, 44, $cityCode);
+            $tariffs[] = array_merge(['cityCode' => $cityCode], $tariff);
+
+            return response()->json(array_merge($office, ['tariff' => $tariffs]));
         }
 
-        return Error::empty('cityCodes or postalCode');
+        return Error::empty('cityCodes, postalCode or pvzCode');
     }
 
 
@@ -143,8 +157,7 @@ class Cdek {
             $result = curl_exec($myCurl);
             $result = json_decode($result, true);
 
-
-            if (is_array($result) && array_key_exists('country_code', $result[0])) {
+            if (is_array($result) && array_key_exists('country_code', ($result[0]) ?? [])) {
                 return ['result' => $result];
             }
 
