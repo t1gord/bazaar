@@ -88,14 +88,9 @@ class DeliveryMethodApiController extends ApiController
             }
         }
 
+        $ruri = explode('?', $request->getRequestUri());
 
-        if ($request->getRequestUri() == '/api/addUserDelivery' or $order) {
-            // снимаем дефолтность со всех методов пользователя
-            DeliveryMethodDefault::reset($userId);
-
-            // устанавливаем новому методу дефолтное состояние
-            $newData['default'] = true;
-
+        if ($ruri[0] == '/api/addUserDelivery' or $order) {
             try {
                 $delivery = DeliveryMethod::create($newData);
 
@@ -105,7 +100,7 @@ class DeliveryMethodApiController extends ApiController
                 return Error::notSaved($e->getMessage());
             }
 
-        } elseif ($request->getRequestUri() == '/api/updateUserDelivery') {
+        } elseif ($ruri[0] == '/api/updateUserDelivery') {
             $methodId = $query['id'] ?? false;
             if (!$methodId)
                 return Error::empty('query.id');
@@ -123,7 +118,7 @@ class DeliveryMethodApiController extends ApiController
                 return Error::notSaved($e->getMessage());
             }
 
-        } elseif ($request->getRequestUri() == '/api/deleteUserDelivery') {
+        } elseif ($ruri[0] == '/api/deleteUserDelivery') {
             $methodId = $query['id'] ?? false;
             if (!$methodId)
                 return Error::empty('query.id');
