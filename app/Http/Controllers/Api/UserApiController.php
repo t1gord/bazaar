@@ -6,6 +6,7 @@ use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
 use App\Helpers\Auth\GenerateJwt;
 use App\Helpers\Error;
+use App\Http\Requests\AuthRequest;
 use App\Http\Requests\ReadUserNotificationRequest;
 use App\Http\Requests\UserRequest;
 use App\Http\Requests\UserSubscriptionsRequest;
@@ -28,19 +29,16 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class UserApiController extends ApiController
 {
 
-    public function auth(Request $request): JsonResponse|\stdClass
+    /**
+     * Авторизация
+     *
+     * @param AuthRequest $request
+     * @return JsonResponse
+     */
+    public function auth(AuthRequest $request): JsonResponse
     {
-        $query = $request->input('query');
-        if (!$query)
-            return Error::empty('query');
-
-        $login = $query['login'] ?? false;
-        if (!$login)
-            return Error::empty('query.login');
-
-        $pass = $query['password'] ?? false;
-        if (!$pass)
-            return Error::empty('query.password');
+        $login = $request->input('query.login');
+        $pass = $request->input('query.password');
 
 
         $user = User::where(function ($query) use ($login) {
@@ -49,11 +47,11 @@ class UserApiController extends ApiController
         })->first();
 
         if (!$user) {
-            return Error::notFound($login, 'user', 'login');
+            return $this->sendError('User not found', 'exists');
         }
 
         if (!password_verify($pass, $user->password)) {
-            return Error::wrong('password');
+            return $this->sendError('Password is wrong', 'wrong');
         }
 
         $jwt = GenerateJwt::primary($user->id);
@@ -68,7 +66,7 @@ class UserApiController extends ApiController
         $return->jwtRefreshExp = 30;
         $return->user = new AuthUserResource($user);
 
-        return $return;
+        return $this->sendResponse($return);
     }
 
 
