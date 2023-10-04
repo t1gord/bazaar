@@ -406,7 +406,7 @@ interface Request {
 
 ### Получить товары в Избранном
 
-`POST:/api/user/favoriteProducts`
+`POST:/api/user/getFavorite`
 
 **Структура запроса:**
 
@@ -424,7 +424,7 @@ interface Request {
 
 ### Добавить товар в Избранное
 
-`POST:/api/user/setFavoriteProduct`
+`POST:/api/user/addFavorite`
 
 **Структура запроса:**
 
@@ -443,7 +443,7 @@ interface Request {
 
 ### Удалить товар из Избранного
 
-`POST:/api/user/unsetFavoriteProduct`
+`POST:/api/user/deleteFavorite`
 
 **Структура запроса:**
 
@@ -462,7 +462,7 @@ interface Request {
 
 ### Получить подписки
 
-`POST:/api/user/userSubscriptions`
+`POST:/api/user/getSubscriptions`
 
 **Структура запроса:**
 
@@ -483,7 +483,7 @@ interface Request {
 
 ### Получить товары в корзине
 
-`POST:/api/cart`
+`POST:/api/user/getCart`
 
 **Структура запроса:**
 
@@ -502,7 +502,7 @@ interface Request {
 
 ### Добавить товар в корзину
 
-`POST:/api/addCart`
+`POST:/api/user/addCart`
 
 **Структура запроса:**
 
@@ -523,7 +523,7 @@ interface Request {
 
 ### Изменить количество товара в корзине / удалить товар из корзины
 
-`POST:/api/changeCart`
+`POST:/api/user/changeCart`
 
 **Структура запроса:**
 
@@ -545,7 +545,7 @@ interface Request {
 
 ### Очистить корзину
 
-`POST:/api/clearCart`
+`POST:/api/user/clearCart`
 
 **Структура запроса:**
 
@@ -567,7 +567,7 @@ interface Request {
 
 ### Получить список заказов
 
-`POST:/api/orders`
+`POST:/api/user/getOrders`
 
 **Структура запроса:**
 
@@ -585,7 +585,7 @@ interface Request {
 
 ### Получить заказ
 
-`POST:/api/order`
+`POST:/api/user/getOrder`
 
 **Структура запроса:**
 
@@ -603,7 +603,7 @@ interface Request {
 
 ### Положить товары из корзины в заказ
 
-`POST:/api/addOrder`
+`POST:/api/user/addOrder`
 
 **Структура запроса:**
 
@@ -624,7 +624,7 @@ interface Request {
 
 ### Обновить данные заказа
 
-`POST:/api/updateOrder`
+`POST:/api/user/updateOrder`
 
 **Структура запроса:**
 
@@ -649,18 +649,18 @@ interface Request {
 
 ### Получить список способов оплат
 
-`POST:/api/payments`
+`GET:/api/getPayments`
 
 
 ## CDEK
 
 ### Регионы (области, края, республики)
 
-`POST:/api/cdekRegions`
+`POST:/api/cdek/getRegions`
 
 ### Города
 
-`POST:/api/cdekCities`
+`POST:/api/cdek/getCities`
 
 **Структура запроса:**
 
@@ -679,7 +679,7 @@ interface Request {
 
 ### Пункты выдачи
 
-`POST:/api/cdekPvzs`
+`POST:/api/cdek/getPvzs`
 
 **Структура запроса:**
 
@@ -698,7 +698,7 @@ interface Request {
 
 ### Получить минимальную стоимость доставки из одного города в другой
 
-`POST:/api/cdekCalculateShip`
+`POST:/api/cdek/calculate`
 
 **Структура запроса:**
 
@@ -717,7 +717,7 @@ interface Request {
 
 ### Получить данные о заказе (статус)
 
-`POST:/api/cdekStatus`
+`POST:/api/cdek/getStatus`
 
 **Структура запроса:**
 
@@ -910,15 +910,15 @@ interface Request {
 
 ### Статусы заказа
 
-`GET:/api/orderStatuses`
+`GET:/api/getOrderStatuses`
 
 ### Виды доставок
 
-`GET:/api/deliveries`
+`GET:/api/getDeliveries`
 
 ### Виды оплаты
 
-`GET:/api/payments`
+`GET:/api/getPayments`
 
 ## MeiliSearch
 

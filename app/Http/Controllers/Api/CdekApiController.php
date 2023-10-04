@@ -27,10 +27,11 @@ class CdekApiController extends ApiController
     public function regions(Request $request)
     {
         $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
+
         if (array_key_exists('jwt', $res)) {
             $jwt = $res['jwt'];
 
-            return Cdek::getRegions($jwt, $request->country_code);
+            return Cdek::getRegions($jwt, $request->input('query.countryCode'));
         } else {
             return response()->json([
                 'ok' => false,
@@ -69,6 +70,7 @@ class CdekApiController extends ApiController
         $query = $request->input('query', []);
         $cityCodes = $query['cityCodes'] ?? [];
         $postalCode = $query['postalCode'] ?? false;
+        $pvzCode = $query['pvzCode'] ?? false;
 
         $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
         if (array_key_exists('jwt', $res)) {
@@ -78,6 +80,7 @@ class CdekApiController extends ApiController
                 jwt: $jwt,
                 cityCodes: $cityCodes,
                 postalCode: $postalCode,
+                pvzCode: $pvzCode,
                 isHandout: true
             );
         } else {

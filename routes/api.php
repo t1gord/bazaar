@@ -63,27 +63,27 @@ Route::post('getStaticBlock', [StaticBlockApiController::class, 'show']);
 Route::get('getRequisite', [RequisiteApiController::class, 'getRequisite']);
 
 // - Списки данных
-Route::get('orderStatuses', [OrderApiController::class, 'statuses']); // статусы заказа
-Route::get('deliveries', [DeliveryController::class, 'deliveries']); // доступные типы доставок
-Route::get('payments', [OrderApiController::class, 'payments']); // доступные способы оплаты
+Route::get('getOrderStatuses', [OrderApiController::class, 'statuses']); // статусы заказа
+Route::get('getDeliveries', [DeliveryController::class, 'deliveries']); // доступные типы доставок
+Route::get('getPayments', [OrderApiController::class, 'payments']); // доступные способы оплаты
 
 // Авторизация / Регистрация
 Route::post('auth', [UserApiController::class, 'auth']);
 Route::post('reg', [UserApiController::class, 'registration']);
 
 // CDEK
-Route::post('cdekCountries', [CdekApiController::class, 'countries']);
-Route::post('cdekRegions', [CdekApiController::class, 'regions']);
-Route::post('cdekCities', [CdekApiController::class, 'cities']);
-Route::post('cdekPvzs', [CdekApiController::class, 'pvzs']);
-Route::post('cdekStatus', [CdekApiController::class, 'orderStatus']);
-Route::post('cdekCalculateShip', [CdekApiController::class, 'calculateProductShip']);
+Route::get('cdek/getCountries', [CdekApiController::class, 'countries']);
+Route::post('cdek/getRegions', [CdekApiController::class, 'regions']);
+Route::post('cdek/getCities', [CdekApiController::class, 'cities']);
+Route::post('cdek/getPvzs', [CdekApiController::class, 'pvzs']);
+Route::post('cdek/getStatus', [CdekApiController::class, 'orderStatus']);
+Route::post('cdek/calculate', [CdekApiController::class, 'calculateProductShip']);
 
 // Почта России
-Route::post('post/offices', [RussianPostController::class, 'getPostOffices']);
-Route::post('post/status', [RussianPostController::class, 'getStatus']);
-Route::post('post/cost', [RussianPostController::class, 'getCost']);
-Route::post('post/period', [RussianPostController::class, 'getPeriod']);
+Route::post('post/getOffices', [RussianPostController::class, 'getPostOffices']);
+Route::post('post/getStatus', [RussianPostController::class, 'getStatus']);
+Route::post('post/getCost', [RussianPostController::class, 'getCost']);
+Route::post('post/getPeriod', [RussianPostController::class, 'getPeriod']);
 
 Route::middleware('jwt.user')->group(function () {
     // проверка аутентификации по jwt
@@ -91,55 +91,57 @@ Route::middleware('jwt.user')->group(function () {
 
 
     // Избранное
-    Route::post('favoriteProducts', [UserApiController::class, 'getFavoriteProducts']);
+    Route::post('user/getFavorite', [UserApiController::class, 'getFavoriteProducts']);
     // - добавить/удалить из избранного
-    Route::post('setFavoriteProduct', [UserApiController::class, 'changeFavoriteProduct']);
-    Route::post('unsetFavoriteProduct', [UserApiController::class, 'changeFavoriteProduct']);
+    Route::post('user/addFavorite', [UserApiController::class, 'changeFavoriteProduct']);
+    Route::post('user/deleteFavorite', [UserApiController::class, 'changeFavoriteProduct']);
     // - импорт избранного из cookie в бд при регистрации/авторизации
-    Route::post('importFavoriteProducts', [UserApiController::class, 'importFavoriteFromCookies']);
+    Route::post('user/importFavorite', [UserApiController::class, 'importFavoriteFromCookies']);
 
     // Личный кабинет
     // - Основные данные пользователя
     Route::post('user', [UserApiController::class, 'show']);
     // - обновление данных пользователя
-    Route::post('userUpdate', [UserApiController::class, 'update']);
+    Route::post('updateUser', [UserApiController::class, 'update']);
     // - удалить пользователя (soft delete)
-    Route::post('userDelete', [UserApiController::class, 'delete']);
+    Route::post('deleteUser', [UserApiController::class, 'delete']);
 
     // - Сохраненные способы доставки пользователя
-    Route::post('userDeliveries', [DeliveryMethodApiController::class, 'index']);
+    Route::post('user/getDeliveries', [DeliveryMethodApiController::class, 'index']);
     // - Способ доставки пользователя детально
-    Route::post('userDelivery', [DeliveryMethodApiController::class, 'show']);
+    Route::post('user/getDelivery', [DeliveryMethodApiController::class, 'show']);
     // - добавить/изменить/удалить способ доставки
-    Route::post('addUserDelivery', [DeliveryMethodApiController::class, 'action']);
-    Route::post('updateUserDelivery', [DeliveryMethodApiController::class, 'action']);
-    Route::post('deleteUserDelivery', [DeliveryMethodApiController::class, 'action']);
+    Route::post('user/addDelivery', [DeliveryMethodApiController::class, 'action']);
+    Route::post('user/updateDelivery', [DeliveryMethodApiController::class, 'action']);
+    Route::post('user/deleteDelivery', [DeliveryMethodApiController::class, 'action']);
 
     // - Подписки пользователя
-    Route::post('userSubscriptions', [UserApiController::class, 'subscriptions']);
+    Route::post('user/getSubscriptions', [UserApiController::class, 'subscriptions']);
 
     // - Уведомления пользователя
-    Route::post('userNotifications', [UserApiController::class, 'notifications']);
+    Route::post('user/getNotifications', [UserApiController::class, 'notifications']);
     // - Отметить уведомление как прочтенное
-    Route::post('userNotification/read', [UserApiController::class, 'markReadNotification']);
+    Route::post('user/readNotification', [UserApiController::class, 'markReadNotification']);
     // - Снять с уведомления отметку прочтенное
-    Route::post('userNotification/unread', [UserApiController::class, 'markUnreadNotification']);
+    Route::post('user/unreadNotification', [UserApiController::class, 'markUnreadNotification']);
+
+
+    // - Корзина пользователя
+    Route::post('user/getCart', [CartApiController::class, 'show']); // получить корзину
+    Route::post('user/addCart', [CartApiController::class, 'store']); // добавить товар в корзину
+    Route::post('user/changeCart', [CartApiController::class, 'change']); // изменить количество
+    Route::post('user/clearCart', [CartApiController::class, 'clear']); // очистить корзину
+
 
     // - Заказы пользователя
-    Route::post('orders', [OrderApiController::class, 'list']);
+    Route::post('user/getOrders', [OrderApiController::class, 'list']);
     // - Один заказ
-    Route::post('order', [OrderApiController::class, 'show']);
+    Route::post('user/getOrder', [OrderApiController::class, 'show']);
     // - Добавить заказ
-    Route::post('addOrder', [OrderApiController::class, 'store']);
+    Route::post('user/addOrder', [OrderApiController::class, 'store']);
     // - Обновить данные заказа
-    Route::post('updateOrder', [OrderApiController::class, 'update']);
+    Route::post('user/updateOrder', [OrderApiController::class, 'update']);
 });
-
-// Корзина
-Route::post('cart', [CartApiController::class, 'show']); // получить корзину
-Route::post('addCart', [CartApiController::class, 'store']); // добавить товар в корзину
-Route::post('changeCart', [CartApiController::class, 'change']); // изменить количество
-Route::post('clearCart', [CartApiController::class, 'clear']); // удалить товар из корзины
 
 // Оформления заказа с регистрацией
 Route::post('newUserOrder', [OrderApiController::class, 'newUserStore']);

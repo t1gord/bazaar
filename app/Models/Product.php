@@ -180,6 +180,7 @@ class Product extends Model
             ->where('attribute_id', Attribute::where('id', 11)->pluck('id'));
     }
 
+
     public function getColorAttribute()
     {
         $attribute = $this->color()->first();
@@ -190,6 +191,23 @@ class Product extends Model
 
         return optional(AttributeValue::find($attribute->value_id))->value;
     }
+
+
+    public function getArticleAttribute()
+    {
+        $attribute = ProductAttribute::where('product_id', $this->id)
+            ->where('attribute_id', Attribute::where('name', 'Артикул')
+                ->where('active', true)
+                ->pluck('id')
+                ->first()
+            )
+            ->with('attributeValue')
+            ->first();
+
+        return $attribute?->attributeValue->value;
+
+    }
+
 
     public function categories_id(): HasMany
     {
