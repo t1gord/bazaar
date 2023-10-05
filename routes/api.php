@@ -39,13 +39,6 @@ Route::post('getSeoFilters', [SeoFilterCategoryApiController::class, 'index']);
 Route::post('getSeoFilter', [SeoFilterCategoryApiController::class, 'show']);
 Route::post('getMenuFilters', [SeoFilterCategoryApiController::class, 'getMenuFilters']);
 
-// МойСклад
-Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
-Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
-Route::get('mysklad/testProducts', [MyskladController::class, 'getProducts']);
-Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']);
-//Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
-
 // Статичные элементы
 // - Промо-слайдеры на главной
 Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']);
@@ -117,6 +110,7 @@ Route::middleware('jwt.user')->group(function () {
 
     // - Подписки пользователя
     Route::post('user/getSubscriptions', [UserApiController::class, 'subscriptions']);
+    Route::post('user/setSubscriptions', [UserApiController::class, 'setSubscriptions']);
 
     // - Уведомления пользователя
     Route::post('user/getNotifications', [UserApiController::class, 'notifications']);
@@ -148,3 +142,11 @@ Route::post('newUserOrder', [OrderApiController::class, 'newUserStore']);
 
 // Поиск
 Route::post('search', [SearchApiController::class, 'search']);
+
+
+// МойСклад
+Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
+Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
+Route::get('mysklad/testProducts', [MyskladController::class, 'getProducts']);
+Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']);
+//Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);

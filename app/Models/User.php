@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Eloquent;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -26,13 +28,13 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @package App\Models
  * @property string $type
  * @property string|null $deleted_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DeliveryMethod> $deliveryMethods
+ * @property-read Collection<int, DeliveryMethod> $deliveryMethods
  * @property-read int|null $delivery_methods_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Order> $orders
+ * @property-read Collection<int, Order> $orders
  * @property-read int|null $orders_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\UserProperty> $properties
+ * @property-read Collection<int, UserProperty> $properties
  * @property-read int|null $properties_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Subscription> $subscriptions
+ * @property-read Collection<int, Subscription> $subscriptions
  * @property-read int|null $subscriptions_count
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder|User newModelQuery()
@@ -51,9 +53,20 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @method static \Illuminate\Database\Eloquent\Builder|User whereSurname($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereUpdatedAt($value)
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product> $favorite
+ * @property-read Collection<int, Product> $favorite
  * @property-read int|null $favorite_count
- * @mixin \Eloquent
+ * @property-read Collection<int, Media> $avatar
+ * @property-read int|null $avatar_count
+ * @property-read Collection<int, Cart> $carts
+ * @property-read int|null $carts_count
+ * @property-read Collection<int, UserNotification> $notifications
+ * @property-read int|null $notifications_count
+ * @property-read Collection<int, UserNotification> $readNotifications
+ * @property-read int|null $read_notifications_count
+ * @method static \Illuminate\Database\Eloquent\Builder|User onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder|User withTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder|User withoutTrashed()
+ * @mixin Eloquent
  */
 class User extends Authenticatable
 {
@@ -126,5 +139,11 @@ class User extends Authenticatable
     public function notifications(): HasMany
     {
         return $this->hasMany(UserNotification::class);
+    }
+
+
+    public function readNotifications(): BelongsToMany
+    {
+        return $this->belongsToMany(UserNotification::class, 'user_read_notifications');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Enums\ErrorCode;
 use Illuminate\Http\JsonResponse;
 
 trait ApiResponse
@@ -27,12 +28,12 @@ trait ApiResponse
 
     /**
      * @param $error
-     * @param string $errorCode
+     * @param string|ErrorCode $errorCode
      * @param int $code
      * @param array $data
      * @return JsonResponse
      */
-    public function sendError($error, string $errorCode = 'unknown', int $code = 400, array $data = []): JsonResponse
+    public function sendError($error, string|ErrorCode $errorCode = 'unknown', int $code = 400, array $data = []): JsonResponse
     {
         return response()->json(self::makeError($error, $errorCode, $data), $code);
     }
@@ -67,10 +68,10 @@ trait ApiResponse
     /**
      * @param $message
      * @param array $data
-     * @param string $errorCode
+     * @param string|ErrorCode $errorCode
      * @return array
      */
-    public static function makeError($message, string $errorCode = 'unknown', array $data = []): array
+    public static function makeError($message, string|ErrorCode $errorCode = 'unknown', array $data = []): array
     {
         $return = [
             'ok' => false,

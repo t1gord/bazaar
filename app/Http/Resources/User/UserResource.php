@@ -21,7 +21,9 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'phone' => $this->phone_number,
             'avatar' => new MediaResource($this->avatar->first()),
-            'type' => ($this->type) ? 'business' : 'private'
+            'type' => ($this->type) ? 'business' : 'private',
+            'activeOrders' => $this->orders()->where('status_id', 4)->count(),
+            'notifications' => $this->notifications()->doesntHave('readByUsers')->count()
         ];
     }
 }

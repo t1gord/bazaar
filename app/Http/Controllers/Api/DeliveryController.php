@@ -13,6 +13,6 @@ class DeliveryController extends ApiController
      */
     public function deliveries(): JsonResponse
     {
-        return $this->sendResponse(Delivery::all(), 200);
+        return $this->sendResponse(Delivery::all());
     }
 }

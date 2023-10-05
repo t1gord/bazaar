@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ErrorCode;
 use Illuminate\Validation\Rule;
 
 class ProductsListRequest extends ApiRequest
@@ -16,7 +17,7 @@ class ProductsListRequest extends ApiRequest
         return array_merge(
             parent::rules(),
             [
-                'query.listId' => 'required',
+                'query.listId' => 'required|array',
                 'query.*.listId' => [
                     Rule::exists('products_products')
                 ],
@@ -34,6 +35,7 @@ class ProductsListRequest extends ApiRequest
             [
                 'query.listId.required' => 'listId is required',
                 'query.*.listId.exists' => 'Product with this id was not found',
+                'query.listId.array' => ['code' => ErrorCode::Type, 'message' => 'listId field must be a array type'],
             ]
         );
     }

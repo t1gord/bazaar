@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\ErrorCode;
 use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
 use App\Http\Requests\ProductCartCountRequest;
@@ -37,7 +38,7 @@ class ProductApiController extends ApiController
             $productId = CatalogHelper::getIdByUrl($chainUrl);
 
             if (!$productId) {
-                return $this->sendError('no Product with such chainUrl');
+                return $this->sendError('no Product with such chainUrl', ErrorCode::Exists, 404);
             }
         }
 

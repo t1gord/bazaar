@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ErrorCode;
+use Illuminate\Contracts\Validation\ValidationRule;
+
 class CityRequest extends ApiRequest
 {
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array|string>
+     * @return array<string, ValidationRule|array|string>
      */
     public function rules(): array
     {
@@ -30,7 +33,13 @@ class CityRequest extends ApiRequest
             parent::messages(),
             [
                 'query.id.exists' => 'City with this id was not found',
+                'query.id.numeric' => ['code' => ErrorCode::Type, 'message' => 'id field must be a numeric type'],
+                'query.id.required_without_all' => ['code' => ErrorCode::Required, 'id is required without code and all fields'],
                 'query.code.exists' => 'City with this code was not found',
+                'query.code.string' => ['code' => ErrorCode::Type, 'message' => 'code field must be a string type'],
+                'query.code.required_without_all' => ['code' => ErrorCode::Required, 'code is required without id and all fields'],
+                'query.all.required_without_all' => ['code' => ErrorCode::Required, 'all is required without id and code fields'],
+                'query.all.boolean' => ['code' => ErrorCode::Type, 'message' => 'all field must be a boolean type'],
             ]
         );
     }

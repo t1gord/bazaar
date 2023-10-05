@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\ErrorCode;
 use App\Helpers\Api\CatalogHelper;
 use App\Http\Requests\SeoFilterCategoryMenuRequest;
 use App\Http\Requests\SeoFilterCategoryRequest;
@@ -14,8 +15,6 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\SeoFilterCategory;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class SeoFilterCategoryApiController extends ApiController
 {
@@ -55,14 +54,14 @@ class SeoFilterCategoryApiController extends ApiController
             $seoFilterCategory = SeoFilterCategory::whereRelation('url', 'url', '=', $url)->first();
 
             if (!$seoFilterCategory) {
-                return $this->sendError('SeoFilter with this url was not found', 'notfound');
+                return $this->sendError('SeoFilter with this url was not found', ErrorCode::Exists, 404);
             }
 
         } else {
             $seoFilterCategory = SeoFilterCategory::where('seo_url', $seoFilter)->where('category_id', $categoryId)->first();
 
             if (!$seoFilterCategory) {
-                return $this->sendError('SeoFilter with this seoFilter and categoryId was not found', 'notfound');
+                return $this->sendError('SeoFilter with this seoFilter and categoryId was not found', ErrorCode::Exists, 404);
             }
         }
 
@@ -71,11 +70,17 @@ class SeoFilterCategoryApiController extends ApiController
 
         if ($filter) {
             $categoryId = $categoryId ?? $seoFilterCategory->category_id;
-            $productCategoryIds = Category::find($categoryId)->descendants()->pluck('id')->push($categoryId);
 
-            $productsQuery = Product::whereHas('categories', function ($query) use ($productCategoryIds) {
-                $query->whereIn('category_id', $productCategoryIds);
-            });
+            if(!$categoryId) {
+                $productsQuery = Product::query();
+            } else {
+                $productCategoryIds = Category::find($categoryId)->descendants()->pluck('id')->push($categoryId);
+
+                $productsQuery = Product::whereHas('categories', function ($query) use ($productCategoryIds) {
+                    $query->whereIn('category_id', $productCategoryIds);
+                });
+            }
+
 
             foreach ($filter as $attribute => $value) {
                 $productsQuery->whereHas('attributes', function ($query) use ($attribute, $value) {

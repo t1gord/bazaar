@@ -2,12 +2,14 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
+
 class SeoFilterCategoryMenuRequest extends ApiRequest
 {
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array|string>
+     * @return array<string, ValidationRule|array|string>
      */
     public function rules(): array
     {
@@ -27,7 +29,7 @@ class SeoFilterCategoryMenuRequest extends ApiRequest
         return array_merge(
             parent::messages(),
             [
-                'query.seoFilter.required' => 'filterType is required',
+                'query.seoFilter.required' => 'filterType field is required',
             ]
         );
     }

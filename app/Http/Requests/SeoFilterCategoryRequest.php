@@ -2,19 +2,22 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ErrorCode;
+use Illuminate\Contracts\Validation\ValidationRule;
+
 class SeoFilterCategoryRequest extends ApiRequest
 {
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array|string>
+     * @return array<string, ValidationRule|array|string>
      */
     public function rules(): array
     {
         return array_merge(
             parent::rules(),
             [
-                'query.categoryId' => 'required|exists:categories_categories,id',
+                'query.categoryId' => 'required|numeric|exists:categories_categories,id',
             ]
         );
     }
@@ -29,6 +32,7 @@ class SeoFilterCategoryRequest extends ApiRequest
             [
                 'query.categoryId.required' => 'categoryId is required',
                 'query.categoryId.exists' => 'Category with this categoryId was not found',
+                'query.categoryId.numeric' => ['code' => ErrorCode::Type, 'message' => 'categoryId field must be a numeric type'],
             ]
         );
     }
