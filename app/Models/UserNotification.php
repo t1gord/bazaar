@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class UserNotification extends Model
@@ -28,6 +29,13 @@ class UserNotification extends Model
     {
         return $this->hasOne(UserNotificationText::class, 'id', 'text_id');
     }
+
+
+    public function readByUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'user_read_notifications');
+    }
+
 
     public function isRead($userId): bool
     {

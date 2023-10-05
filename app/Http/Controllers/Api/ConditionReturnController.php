@@ -12,6 +12,6 @@ class ConditionReturnController extends ApiController
      */
     public function getReturns(): JsonResponse
     {
-        return $this->sendResponse(ConditionReturn::first());
+        return $this->sendResponse(ConditionReturn::query()->first());
     }
 }

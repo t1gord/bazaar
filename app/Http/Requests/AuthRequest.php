@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ErrorCode;
 use Illuminate\Validation\Rule;
 
 class AuthRequest extends ApiRequest
@@ -42,9 +43,9 @@ class AuthRequest extends ApiRequest
             [
                 'query.login.required' => 'login is required',
                 'query.login.exists' => 'User with this login was not found',
-                'query.login.string' => ['code' => 'unexpected', 'message' => 'unexpected value of type'],
+                'query.login.string' => ['code' => ErrorCode::Type, 'message' => 'login field must be a string type'],
                 'query.password.required' => 'password is required',
-                'query.password.string' => ['code' => 'unexpected', 'message' => 'unexpected value of type'],
+                'query.password.string' => ['code' => ErrorCode::Type, 'message' => 'password field must be a string type'],
             ]
         );
     }

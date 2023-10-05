@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\ErrorCode;
 use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
 use App\Helpers\Auth\GenerateJwt;
 use App\Helpers\Error;
 use App\Http\Requests\AuthRequest;
+use App\Http\Requests\CheckAuthRequest;
 use App\Http\Requests\ReadUserNotificationRequest;
+use App\Http\Requests\RegistrationRequest;
+use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\UserRequest;
 use App\Http\Requests\UserSubscriptionsRequest;
 use App\Http\Resources\Product\ProductResource;
@@ -46,12 +50,9 @@ class UserApiController extends ApiController
                 ->orWhere(['phone_number' => $login]);
         })->first();
 
-        if (!$user) {
-            return $this->sendError('User not found', 'exists');
-        }
 
         if (!password_verify($pass, $user->password)) {
-            return $this->sendError('Password is wrong', 'wrong');
+            return $this->sendError('Password is wrong', ErrorCode::Wrong, 401);
         }
 
         $jwt = GenerateJwt::primary($user->id);
@@ -70,49 +71,40 @@ class UserApiController extends ApiController
     }
 
 
-    public function registration(Request $request, $order = false): Model|User|JsonResponse|\stdClass
+    /**
+     * Регистрация пользователя
+     *
+     * @param RegistrationRequest $request
+     * @param bool $isOrder
+     * @return Model|User|JsonResponse
+     */
+    public function registration(RegistrationRequest $request, bool $isOrder = false): Model|User|JsonResponse
     {
 
         $query = $request->input('query');
-        if ($order)
+        if ($isOrder)
             $query = $query['user'] ?? false;
 
-        if (!$query)
-            return Error::empty('query');
-
-        $phone = $query['phone'] ?? false;
-        if (!$phone)
-            return Error::empty('query.phone');
-
+        $phone = $query['phone'];
         $email = $query['email'] ?? '';
         $name = $query['name'] ?? '';
         $type = ($query['type'] ?? false) == 'business';
         $inn = $query['inn'] ?? '';
 
+        $smsCode = $request->input('query.smsCode');
 
-        $smsCode = $query['smsCode'] ?? false;
-
-        if (!$smsCode) {
-            if (User::where('phone_number', $phone)->first()) {
-                return response()->json([
-                    'ok' => false,
-                    'error' => 'user with this phone number already exists'
-                ]);
-            }
-
-            if (!$order) {
-                return response()->json([
-                    'smsCode' => 1234,
-                ]);
-            }
+        /**
+         * Заглушка SMS сервиса
+         * TODO: сделать отправку и проверку SMS кода
+         */
+        if (!$smsCode and !$isOrder) {
+            return response()->json([
+                'smsCode' => 1234,
+            ]);
         }
 
-        // TODO: сделать отправку и проверку SMS кода
-        if ($smsCode !== 1234 and !$order) {
-            return response()->json([
-                'ok' => false,
-                'error' => 'smsCode is wrong, try again'
-            ]);
+        if ($smsCode !== 1234 and !$isOrder) {
+            return $this->sendError('smsCode is wrong, try again', ErrorCode::Wrong, 401);
         }
 
         try {
@@ -128,14 +120,14 @@ class UserApiController extends ApiController
             if ($inn)
                 $newUser->properties()->create(['name' => 'ИНН', 'value' => $inn]);
 
-            if ($order)
+            if ($isOrder)
                 return $newUser;
 
             $jwt = GenerateJwt::primary($newUser->id);
 
             $refreshJwt = GenerateJwt::refresh($newUser->id, $jwt);
         } catch (\Exception $e) {
-            return Error::notSaved($e->getMessage());
+            return $this->sendError($e->getMessage());
         }
 
         $return = new \stdClass();
@@ -145,11 +137,17 @@ class UserApiController extends ApiController
         $return->jwtRefreshExp = 30;
         $return->user = new AuthUserResource($newUser);
 
-        return $return;
+        return $this->sendResponse($return);
     }
 
 
-    public function checkAuth(Request $request): JsonResponse|UserResource
+    /**
+     * Проверка аутентификации по jwt
+     *
+     * @param CheckAuthRequest $request
+     * @return JsonResponse
+     */
+    public function checkAuth(CheckAuthRequest $request): JsonResponse
     {
         $jwt = $request->input('jwt');
         $token = $request->cookie('jwtPrimary') ?? ($jwt['primary'] ?? false);
@@ -160,57 +158,43 @@ class UserApiController extends ApiController
         $user = User::where('id', $userId)->first();
 
         if (!$user)
-            return Error::notFound($userId, User::class);
+            return $this->sendError('User not found', ErrorCode::Exists, 404);
 
-        return new UserResource($user);
+        return $this->sendResponse(new UserResource($user));
     }
 
 
-    public function show(Request $request): JsonResponse|UserResource
+    /**
+     * Получить пользователя
+     *
+     * @param UserRequest $request
+     * @return JsonResponse
+     */
+    public function show(UserRequest $request): JsonResponse
     {
-        $query = $request->input('query');
-        if (!$query)
-            return Error::empty('query');
-
-        $userId = $query['userId'] ?? false;
-        if (!$userId)
-            return Error::empty('query.userId');
-
-
-        $user = User::find($userId);
-        if (!$user)
-            return Error::notFound($userId, 'user');
-
-
-//        if (isset($query['notifications']) && $query['notifications'] == true) {
-//            // TODO: add notifications
-//        }
-
-        return new UserResource($user);
+        return $this->sendResponse(
+            new UserResource(User::find($request->input('query.userId')))
+        );
     }
 
 
-    public function update(Request $request)
+    /**
+     * Изменить данные пользователя
+     *
+     * @param UpdateUserRequest $request
+     * @return JsonResponse
+     */
+    public function update(UpdateUserRequest $request): JsonResponse
     {
-        $query = $request->input('query');
-        if (!$query)
-            return Error::empty('query');
-
-        $userId = $query['userId'] ?? false;
-        if (!$userId)
-            return Error::empty('query.userId');
-
-        $data = $query['data'] ?? false;
-        if (!$data)
-            return Error::empty('query.data');
-
-        $user = User::find($userId);
-        if (!$user)
-            return Error::notFound($userId, User::class);
-
+        $userId = $request->input('query.userId');
+        $data = $request->input('query.data');
         $avatar = $request->file('avatar');
 
-        $deleteAvatar = $query['deleteAvatar'] ?? false;
+        $user = User::find($userId);
+
+
+        // Работа с аватаркой
+        $deleteAvatar = $request->input('query.deleteAvatar');
 
         if ($deleteAvatar) {
             $oldAvatar = $user->avatar;
@@ -226,18 +210,20 @@ class UserApiController extends ApiController
                 ImageHelper::delete($oldAvatar);
             }
 
-            $newAvatar = ImageHelper::save(
-                $user,
-                $avatar,
-                'user',
-                'avatar_' . $user->id . '.' . $avatar->getFileName()
-            );
-
-            if ($newAvatar !== true)
-                return Error::notSaved($newAvatar);
+            try {
+                ImageHelper::save(
+                    $user,
+                    $avatar,
+                    'user',
+                    'avatar_' . $user->id . '.' . $avatar->getFileName()
+                );
+            } catch (\Exception $e) {
+                \Log::error($e->getMessage());
+            }
         }
 
 
+        // Работа с данными пользователя
         $update = [];
 
         foreach ($data as $name => $value) {
@@ -245,22 +231,19 @@ class UserApiController extends ApiController
                 $name = 'phone_number';
             }
 
-            if ($name == 'subscriptions') {
-                $user->subscriptions()->sync($value);
+            if ($name == 'password') {
+                $update[$name] = password_hash($value, null);
+            } elseif ($name == 'type') {
+                $update[$name] = $value == 'business';
             } else {
-                if ($name == 'password') {
-                    $update[$name] = password_hash($value, null);
-                } elseif ($name == 'type') {
-                    $update[$name] = $value == 'business';
-                } else {
-                    $update[$name] = $value;
-                }
+                $update[$name] = $value;
             }
+
         }
 
         $user->update($update);
 
-        return new UserResource($user);
+        return $this->sendResponse(new UserResource($user));
     }
 
 
@@ -271,7 +254,7 @@ class UserApiController extends ApiController
             $user->delete();
             return $this->sendResponse("user ID:{$request->input('query.userId')} successfully deleted", 200);
         } catch (\Exception $e) {
-            return $this->sendError($e->getMessage(), $e->getCode());
+            return $this->sendError($e->getMessage(), code: $e->getCode());
         }
 
     }
@@ -393,7 +376,26 @@ class UserApiController extends ApiController
                     ->orderBy('id')
                     ->get()
             ),
-            200
+        );
+    }
+
+
+    /**
+     * @param UserSubscriptionsRequest $request
+     * @return JsonResponse
+     */
+    public function setSubscriptions(UserSubscriptionsRequest $request): JsonResponse
+    {
+        $subscriptions = $request->input('query.subscriptions');
+
+        $user = User::find($request->input('query.userId'));
+
+        if ($subscriptions !== null) {
+            $user->subscriptions()->sync($subscriptions);
+        }
+
+        return $this->sendResponse(
+            UserSubscriptionsResource::collection($user->subscriptions)
         );
     }
 
@@ -418,7 +420,7 @@ class UserApiController extends ApiController
 
             return $this->sendResponse('Notification was marked as read', 200);
         } catch (\Exception $e) {
-            return $this->sendError($e->getMessage(), $e->getCode());
+            return $this->sendError($e->getMessage(), code: $e->getCode());
         }
     }
 
@@ -431,9 +433,9 @@ class UserApiController extends ApiController
                 ->where('user_notification_id', $request->input('query.id'))
                 ->delete();
 
-            return $this->sendResponse('Notification marked as unread', 200);
+            return $this->sendResponse('Notification marked as unread');
         } catch (\Exception $e) {
-            return $this->sendError($e->getMessage(), $e->getCode());
+            return $this->sendError($e->getMessage(), code: $e->getCode());
         }
     }
 }

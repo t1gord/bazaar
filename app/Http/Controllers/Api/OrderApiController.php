@@ -39,7 +39,7 @@ class OrderApiController extends ApiController
             $orders = $orders->where('status_id', '=', $additional['filters']['status']);
         }
 
-        return $this->sendResponse(OrderListResource::collection($orders->get()), 200);
+        return $this->sendResponse(OrderListResource::collection($orders->get()));
     }
 
 
@@ -225,7 +225,9 @@ class OrderApiController extends ApiController
         return $this->show($request, $order);
     }
 
-
+    /**
+     * @return JsonResponse
+     */
     public function payments(): JsonResponse
     {
         return $this->sendResponse(
@@ -235,11 +237,11 @@ class OrderApiController extends ApiController
         );
     }
 
-
+    /**
+     * @return JsonResponse
+     */
     public function statuses(): JsonResponse
     {
-        return response()->json([
-            'data' => OrderStatus::all()
-        ]);
+        return $this->sendResponse(OrderStatus::all());
     }
 }

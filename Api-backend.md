@@ -478,6 +478,25 @@ interface Request {
 |----------|:--------:|-----------------|
 | `userId` | `number` | id пользователя |
 
+### Управление подписками
+
+`POST:/api/user/setSubscriptions`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property        |   Type   | Description                                |
+|-----------------|:--------:|--------------------------------------------|
+| `userId`        | `number` | id пользователя                            |
+| `subscriptions` | `array`  | массив с id активных подписок пользователя |
+
 
 ## Корзина
 

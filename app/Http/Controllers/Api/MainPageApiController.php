@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\ErrorCode;
 use App\Http\Requests\MainPagePromoBlockRequest;
 use App\Http\Resources\PromoBlockResource;
 use App\Models\MainPromoBlock;
@@ -26,7 +27,7 @@ class MainPageApiController extends ApiController
         } elseif ($type === 'menu') {
             $promoBlock = MenuPromoBlock::where('active', true)->first();
         } else {
-            return $this->sendError('Promo Block was not found', 'notfound');
+            return $this->sendError('Promo Block was not found', ErrorCode::Exists, 404);
         }
 
         return $this->sendResponse(

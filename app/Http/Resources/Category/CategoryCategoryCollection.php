@@ -17,7 +17,7 @@ class CategoryCategoryCollection extends ResourceCollection
     public function toArray(Request $request): array
     {
         $data = [
-            'categories' => CategoryResource::collection($this->collection)
+            'categories' => CategoryCategoryResource::collection($this->collection)
         ];
 
         // Добавляем к пунктам меню 1 уровня ссылки на Seo фильтры: Новинки, Хиты, Распродажа

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ErrorCode;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 class DeliveryMethodShowRequest extends ApiRequest
@@ -16,7 +17,7 @@ class DeliveryMethodShowRequest extends ApiRequest
         return array_merge(
             parent::rules(),
             [
-                'query.id' => 'required|exists:delivery_methods,id'
+                'query.id' => 'required|numeric|exists:delivery_methods,id'
             ]
         );
     }
@@ -31,7 +32,8 @@ class DeliveryMethodShowRequest extends ApiRequest
             parent::messages(),
             [
                 'query.id.required' => 'id is required',
-                'query.id.exists' => 'Delivery method with this id was not found'
+                'query.id.exists' => 'Delivery method with this id was not found',
+                'query.id.numeric' => ['code' => ErrorCode::Type, 'message' => 'id field must be a numeric type'],
             ]
         );
     }
