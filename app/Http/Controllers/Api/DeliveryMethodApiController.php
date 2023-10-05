@@ -79,6 +79,9 @@ class DeliveryMethodApiController extends ApiController
                     case 'pickupPointId':
                         $newData['issuing_point_id'] = $value;
                         break;
+                    case 'postalCode':
+                        $newData['postal_code'] = $value;
+                        break;
                     case 'type':
                         $newData['type'] = ($value) ?? 'private';
                         break;

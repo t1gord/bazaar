@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Eloquent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $user_email
  * @property string|null $user_inn
  * @property string|null $issuing_point_id
- * @property-read \App\Models\Delivery|null $delivery
+ * @property-read Delivery|null $delivery
  * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod query()
@@ -43,7 +44,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property bool|null $default
  * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereDefault($value)
  * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod whereType($value)
- * @mixin \Eloquent
+ * @property string|null $postal_code
+ * @method static \Illuminate\Database\Eloquent\Builder|DeliveryMethod wherePostalCode($value)
+ * @mixin Eloquent
  */
 
 class DeliveryMethod extends Model
