@@ -13,10 +13,20 @@ class AuthRequest extends ApiRequest
      */
     public function rules(): array
     {
+        $login = $this->request->all('query');
+        $login = $login['login'] ?? null;
+
         return array_merge(
             parent::rules(),
             [
-                'query.login' => 'required|string',
+                'query.login' => [
+                    'required',
+                    'string',
+                    Rule::exists('users', 'email')
+                    ->where(function ($query) use ($login) {
+                        $query->where('email', $login)->orWhere('phone_number', $login);
+                    })
+                    ],
                 'query.password' => 'required|string',
             ]
         );
@@ -31,6 +41,7 @@ class AuthRequest extends ApiRequest
             parent::messages(),
             [
                 'query.login.required' => 'login is required',
+                'query.login.exists' => 'User with this login was not found',
                 'query.login.string' => ['code' => 'unexpected', 'message' => 'unexpected value of type'],
                 'query.password.required' => 'password is required',
                 'query.password.string' => ['code' => 'unexpected', 'message' => 'unexpected value of type'],
