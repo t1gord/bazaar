@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\ErrorCode;
+use App\Helpers\Constants\ErrorCode;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 class StaticPageShowRequest extends ApiRequest

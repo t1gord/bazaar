@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Enums\ErrorCode;
+use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\MainPagePromoBlockRequest;
 use App\Http\Resources\PromoBlockResource;
 use App\Models\MainPromoBlock;
