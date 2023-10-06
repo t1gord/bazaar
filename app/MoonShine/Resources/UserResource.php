@@ -155,7 +155,7 @@ class UserResource extends Resource
 <td>Цена, руб</td>
 <td>Количество, м</td>
 </thead>";
-                        foreach ($item->cartsOrdered as $cart) {
+                        foreach ($item->orderedCarts as $cart) {
 
                             echo "<tr style='border-bottom:1px lightgray dotted'>
 <td>{$cart->product->id}</td>
