@@ -67,20 +67,26 @@ class UserResource extends Resource
                     BazaarSwitchBoolean::make('Юр. лицо', 'type')
                         ->autoUpdate(false)
                         ->onValue(1)
-                        ->offValue(0)
+                        ->offValue(0),
+                    BelongsToMany::make('Избранное', 'favorite', 'name')
+                        ->hideOnForm()
+                        ->hideOnIndex()
+                        ->hideOnUpdate()
+                        ->hideOnCreate()
+                        ->hideOnExport(),
                 ]),
                 Tab::make('Корзина', [
                     HasMany::make('Корзина', 'carts')->fields([
-                        Text::make('id', 'cart_id', function ($item) {
-                            return $item->cart_id;
-                        })
+                        Text::make('id', 'cart_id')
                             ->readonly()
-                            ->hideOnForm()
                             ->hideOnIndex(),
                         BelongsTo::make('Товары', 'product', 'name')->readonly(),
 
                         Number::make('Кол-во', 'quantity')
-                    ])->hideOnIndex()->removable()->customView('admin.fields.has_many_cart'),
+                    ])
+                        ->hideOnIndex()
+                        ->removable()
+                        ->customView('admin.fields.has_many_cart'),
                 ]),
                 Tab::make('Избранное', [
                     BelongsToMany::make('Избранное', 'favorite', function ($item) {
@@ -92,21 +98,19 @@ class UserResource extends Resource
                                 fn(Builder $query) => $query->where('id', $this->getItem()->id)
                             )
                         )
-                        ->nullable()->hideOnIndex()
+                        ->nullable()->hideOnIndex()->hideOnDetail()
                 ]),
                 Tab::make('Заказы', [
                     HasMany::make('Заказы', 'orders')->fields([
 
                         Text::make('id', 'cart_id')
-                            ->hideOnForm()
                             ->hideOnIndex()
                             ->readonly(),
                         Text::make('id', 'delivery_method_id')
-                            ->hideOnForm()
                             ->hideOnIndex()
                             ->readonly(),
 
-                        Noinput::make('Тип доставки', 'xyz', function ($item) {
+                        NoInput::make('Тип доставки', 'xyz', function ($item) {
 
                             if ($item->delivery_method_id) {
                                 $dm = DeliveryMethod::find($item->delivery_method_id);
@@ -115,27 +119,35 @@ class UserResource extends Resource
                             return null;
 
                         })
-                            ->hideOnIndex()->readonly(),
+                            ->hideOnIndex()
+                            ->readonly(),
 
-                        Text::make('Адрес', 'city', function ($item) {
+                        NoInput::make('Адрес', 'city', function ($item) {
                             return
                                 "г. " . optional($item->deliveryMethod)->city . "ул. "
                                 . optional($item->deliveryMethod)->street
                                 . " д. " . optional($item->deliveryMethod)->house;
-                        })->hideOnIndex()->readonly(),
+                        })
+                            ->hideOnIndex()
+                            ->readonly(),
 
 
-                        Text::make('Контактные данные', 'user_phone', function ($item) {
+                        NoInput::make('Контактные данные', 'user_phone', function ($item) {
                             return
                                 "тел. " . optional($item->deliveryMethod)->user_phone . " Email: "
                                 . optional($item->deliveryMethod)->user_email
                                 . " ИНН " . optional($item->deliveryMethod)->user_inn;
-                        })->hideOnIndex()->readonly(),
-
+                        })
+                            ->hideOnIndex()
+                            ->readonly(),
                     ])
-                        ->hideOnIndex()->removable()->customView('admin.fields.has_many_cart'),
+                        ->hideOnIndex()
+                        ->removable()
+                        ->hideOnDetail()
+                        ->customView('admin.fields.has_many_cart'),
 
-                    NoInput::make('Список товаров', 'cart', function ($item) {
+                    NoInput::make('Заказанные товары', 'cartsOrdered', function ($item) {
+
                         echo "<table>
 <thead style='border-bottom: 1px solid'>
 <td>id</td>
@@ -143,7 +155,7 @@ class UserResource extends Resource
 <td>Цена, руб</td>
 <td>Количество, м</td>
 </thead>";
-                        foreach ($item->carts as $cart) {
+                        foreach ($item->cartsOrdered as $cart) {
 
                             echo "<tr style='border-bottom:1px lightgray dotted'>
 <td>{$cart->product->id}</td>
@@ -153,7 +165,8 @@ class UserResource extends Resource
 </tr>";
                         }
                         echo "</table>";
-                    })->hideOnIndex(),
+                    })
+                        ->hideOnIndex(),
                 ]),
 
             ])

@@ -87,6 +87,11 @@ class User extends Authenticatable
         return $this->hasMany(Cart::class)->where('ordered', false);
     }
 
+    public function cartsOrdered(): HasMany
+    {
+        return $this->hasMany(Cart::class)->where('ordered', true);
+    }
+
     public function orders(): HasMany
     {
         return $this->HasMany(Order::class);
