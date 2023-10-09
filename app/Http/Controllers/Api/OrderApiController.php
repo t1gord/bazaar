@@ -6,6 +6,7 @@ use App\Helpers\Constants\ErrorCode;
 use App\Helpers\Error;
 use App\Helpers\RussianPost;
 use App\Http\Requests\OrderNewUserStoreRequest;
+use App\Http\Requests\OrderShowRequest;
 use App\Http\Requests\UserRequest;
 use App\Http\Resources\PaymentMethodResource;
 use App\Http\Resources\User\OrderListResource;
@@ -14,13 +15,18 @@ use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\PaymentMethod;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class OrderApiController extends ApiController
 {
+    /**
+     * Получить список заказов пользователя
+     *
+     * @param UserRequest $request
+     * @return JsonResponse
+     */
     public function list(UserRequest $request): JsonResponse
     {
         $userId = $request->input('query.userId', false);
@@ -42,6 +48,26 @@ class OrderApiController extends ApiController
         }
 
         return $this->sendResponse(OrderListResource::collection($orders->get()));
+    }
+
+
+    /**
+     * Получить заказ пользователя
+     *
+     * @param OrderShowRequest $request
+     * @param $order
+     * @return JsonResponse
+     */
+    public function show(OrderShowRequest $request, $order = null): JsonResponse
+    {
+        if (!$order) {
+            $order = Order::where('id', $request->input('query.id'))
+                ->with('user', 'status')
+                ->withCount('carts')
+                ->first();
+        }
+
+        return $this->sendResponse(new OrderResource($order));
     }
 
 
@@ -173,26 +199,6 @@ class OrderApiController extends ApiController
     }
 
 
-    public function show(Request $request, $order = null): JsonResponse|OrderResource
-    {
-        $query = $request->input('query', false);
-        if (!$query)
-            return Error::empty('query');
-
-        if (!$order) {
-            $id = $query['id'] ?? false;
-            if (!$id)
-                return Error::empty('query.id');
-
-            $order = Order::where('id', $id)->with('user', 'status')->withCount('carts')->first();
-            if (!$order)
-                return Error::notFound($id, 'Order');
-        }
-
-        return new OrderResource($order);
-    }
-
-
     public function update(Request $request): JsonResponse|\stdClass
     {
         $query = $request->input('query', false);
@@ -221,10 +227,13 @@ class OrderApiController extends ApiController
 
         $order->save();
 
-        return $this->show($request, $order);
+        return $this->sendResponse(new OrderResource($order));
     }
 
+
     /**
+     * Получить список способов оплат
+     *
      * @return JsonResponse
      */
     public function payments(): JsonResponse
@@ -236,7 +245,10 @@ class OrderApiController extends ApiController
         );
     }
 
+
     /**
+     * Получить список доступных статусов
+     *
      * @return JsonResponse
      */
     public function statuses(): JsonResponse

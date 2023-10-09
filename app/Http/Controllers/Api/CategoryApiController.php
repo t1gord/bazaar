@@ -69,6 +69,12 @@ class CategoryApiController extends ApiController
     }
 
 
+    /**
+     * Получить категорию с товарами
+     *
+     * @param CategoryRequest $request
+     * @return AnonymousResourceCollection
+     */
     public function getCategories(CategoryRequest $request): AnonymousResourceCollection
     {
         $categoryId = $request->input('query.id') ?? CatalogHelper::getIdByUrl($request->input('query.chainUrl'));
@@ -135,6 +141,30 @@ class CategoryApiController extends ApiController
 
 
         return $response;
+    }
+
+
+    /**
+     * Получить фильтры категории
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function getFilters(Request $request): JsonResponse
+    {
+        $productsQuery = CatalogHelper::getCategoryProductsQuery(
+            Category::where('id', $request->input('query.id'))->where('active', true)->first(),
+            $request->input('additional')
+        );
+
+        $productsIds = $productsQuery
+            ->with(['activeAttributes', 'activeAttributes.attributeValue', 'activeAttributes.attribute'])
+            ->select(['id', 'mysklad_uuid', 'base_price'])
+            ->get();
+
+        return $this->sendResponse(
+            CatalogHelper::getCategoryFilters($productsIds, $request)
+        );
     }
 
 }

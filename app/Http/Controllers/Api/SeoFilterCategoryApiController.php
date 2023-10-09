@@ -38,9 +38,9 @@ class SeoFilterCategoryApiController extends ApiController
      * Данные SEO-фильтра с товарами
      *
      * @param SeoFilterCategoryShowRequest $request
-     * @return array|JsonResponse
+     *
      */
-    public function show(SeoFilterCategoryShowRequest $request): JsonResponse|array
+    public function show(SeoFilterCategoryShowRequest $request)
     {
         $categoryId = $request->input('query.categoryId');
         $seoFilter = $request->input('query.seoFilter');
@@ -71,7 +71,7 @@ class SeoFilterCategoryApiController extends ApiController
         if ($filter) {
             $categoryId = $categoryId ?? $seoFilterCategory->category_id;
 
-            if(!$categoryId) {
+            if (!$categoryId) {
                 $productsQuery = Product::query();
             } else {
                 $productCategoryIds = Category::find($categoryId)->descendants()->pluck('id')->push($categoryId);
@@ -100,24 +100,28 @@ class SeoFilterCategoryApiController extends ApiController
             }
         }
 
-        $response = [
-            'ok' => true,
-            'data' => new SeoFilterCategoryResource($seoFilterCategory)
-        ];
+        $response = new \stdClass();
+
+        $response->ok = true;
+        $response->data = new SeoFilterCategoryResource($seoFilterCategory);
+
 
         if ($filter) {
             if ($productsFilter)
                 $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
 
+            $response->data->productsCount = $productsQuery->count();
+
             if (isset($additional['limit'])) {
                 $perPage = $additional['limit'];
                 $currentPage = $additional['page'] ?? 1;
 
-                $response['products'] = new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage));
+                $response->products = new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage));
             } else {
                 $response['products'] = CategoryProductResource::collection($productsQuery->get());
             }
         }
+
 
         return $response;
     }

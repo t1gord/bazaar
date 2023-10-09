@@ -32,6 +32,7 @@ use Illuminate\Support\Facades\Route;
 Route::post('getCategories', [CategoryApiController::class, 'getCategories']);
 Route::post('allCategories', [CategoryApiController::class, 'index']);
 Route::post('subCategories', [CategoryApiController::class, 'getSubCategories']);
+Route::post('getCategoryFilters', [CategoryApiController::class, 'getFilters']);
 
 // - Товары
 Route::post('getProduct', [ProductApiController::class, 'getProduct']);
