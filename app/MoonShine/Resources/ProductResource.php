@@ -2,6 +2,7 @@
 
 namespace App\MoonShine\Resources;
 
+use App\Helpers\Constants\CoreValue;
 use App\Models\Product;
 use App\MoonShine\Fields\Attributes;
 use App\MoonShine\Fields\BazaarImage;
@@ -66,7 +67,7 @@ class ProductResource extends Resource
                         ->hideOnIndex()
                         ->nullable(),
                     SwitchBoolean::make('Распродажа', 'isSale')
-                        ->onValue('Да')
+                        ->onValue(CoreValue::Yes)
                         ->hideOnIndex()
                         ->nullable(),
                     Text::make('Цена для распродажи', 'salePriceValue')

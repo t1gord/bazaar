@@ -2,6 +2,7 @@
 
 namespace App\MoonShine\Fields;
 
+use App\Helpers\Constants\CoreValue;
 use App\Http\Controllers\Admin\SeoFilterController;
 use App\Models\Attribute;
 use App\Models\AttributeValue;
@@ -47,8 +48,10 @@ class SeoFilter extends Json
 
         $values = AttributeValue::whereHas('filterAttributes')->pluck('value', 'value')->toArray();
 
-        if (!isset($values['Да'])){
-            $values = array_merge($values, ['Да' => 'Да']);
+        if (!isset($values[CoreValue::Yes])){
+            $values = array_merge($values, [CoreValue::Yes => 'Да']);
+        } else {
+            $values[CoreValue::Yes] = 'Да';
         }
 
         $this->fields([
