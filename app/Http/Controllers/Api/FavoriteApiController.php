@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Helpers\Api\Favorite;
+use App\Helpers\Error;
+use App\Http\Requests\FavoriteRequest;
+use App\Http\Requests\ImportFavoriteRequest;
+use App\Http\Requests\UserRequest;
+use App\Http\Resources\Product\CategoryProductResource;
+use App\Models\User;
+use App\Models\UserFavoriteProduct;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class FavoriteApiController extends ApiController
+{
+    /**
+     * Получить избранные товары пользователя
+     *
+     * @param UserRequest $request
+     * @return JsonResponse
+     */
+    public function getFavoriteProducts(UserRequest $request): JsonResponse
+    {
+        return $this->sendResponse(
+            CategoryProductResource::collection(
+                User::find($request->input('query.userId'))
+                    ->favorite()
+                    ->with('images')
+                    ->get()
+            )
+        );
+    }
+
+
+    /**
+     * Добавить товар в избранное
+     *
+     * @param FavoriteRequest $request
+     * @return JsonResponse
+     */
+    public function addFavorite(FavoriteRequest $request): JsonResponse
+    {
+        try {
+            UserFavoriteProduct::firstOrCreate(
+                [
+                    'user_id' => $request->input('query.userId'),
+                    'product_id' => $request->input('query.productId')
+                ]
+            );
+
+            return $this->sendResponse("Product ID:{$request->input('query.productId')} added to favorites");
+        } catch (\Exception $e) {
+            return $this->sendError($e->getMessage(), code: $e->getCode());
+        }
+
+    }
+
+
+    /**
+     * Удалить товар из избранного
+     *
+     * @param FavoriteRequest $request
+     * @return JsonResponse
+     */
+    public function deleteFavorite(FavoriteRequest $request): JsonResponse
+    {
+        try {
+            UserFavoriteProduct::where([
+                'user_id' => $request->input('query.userId'),
+                'product_id' => $request->input('query.productId')
+            ])->delete();
+
+            return $this->sendResponse("Product ID:{$request->input('query.productId')} deleted from favorites");
+        } catch (\Exception $e) {
+            return $this->sendError($e->getMessage(), code: $e->getCode());
+        }
+
+    }
+
+
+    /**
+     * Импортировать избранные товары из cookies в БД
+     *
+     * @param ImportFavoriteRequest $request
+     * @return JsonResponse
+     */
+    public function importFavoriteFromCookies(ImportFavoriteRequest $request): JsonResponse
+    {
+        $return = Favorite::importFromCookie($request->input('query'));
+
+        if ($return !== true) {
+            return $this->sendError($return->getMessage(), $return->getCode());
+        }
+
+        return $this->sendResponse('import was successful');
+    }
+
+
+    /**
+     * Импортировать избранные товары из cookies в БД при оформлении заказа новым пользователем
+     *
+     * @param $request
+     * @param $userId
+     * @return JsonResponse
+     */
+    public function importFavoriteFromCookiesNewUserOrder($request, $userId = null): JsonResponse
+    {
+        if (!$userId)
+            return $this->sendError('The user was not created');
+
+        $return = Favorite::importFromCookie($request->input('query'));
+
+        if ($return !== true) {
+            return $this->sendError($return->getMessage(), $return->getCode());
+        }
+
+        return $this->sendResponse('import was successful');
+    }
+}

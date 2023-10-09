@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\ErrorCode;
+use App\Helpers\Constants\ErrorCode;
 use App\Enums\UserType;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rules\Enum;

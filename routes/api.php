@@ -7,11 +7,14 @@ use App\Http\Controllers\Api\CityApiController;
 use App\Http\Controllers\Api\ConditionReturnController;
 use App\Http\Controllers\Api\DeliveryController;
 use App\Http\Controllers\Api\DeliveryMethodApiController;
+use App\Http\Controllers\Api\FavoriteApiController;
+use App\Http\Controllers\Api\LoginApiController;
 use App\Http\Controllers\Api\MainPageApiController;
 use App\Http\Controllers\Api\MyskladController;
 use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\Api\PaymentTermController;
 use App\Http\Controllers\Api\ProductApiController;
+use App\Http\Controllers\Api\RegistrApiController;
 use App\Http\Controllers\Api\RequisiteApiController;
 use App\Http\Controllers\Api\RussianPostController;
 use App\Http\Controllers\Api\SearchApiController;
@@ -19,6 +22,8 @@ use App\Http\Controllers\Api\SeoFilterCategoryApiController;
 use App\Http\Controllers\Api\StaticBlockApiController;
 use App\Http\Controllers\Api\StaticPageApiController;
 use App\Http\Controllers\Api\UserApiController;
+use App\Http\Controllers\Api\UserNotificationsApiController;
+use App\Http\Controllers\Api\UserSubscriptionsApiController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -61,8 +66,8 @@ Route::get('getDeliveries', [DeliveryController::class, 'deliveries']); // до�
 Route::get('getPayments', [OrderApiController::class, 'payments']); // доступные способы оплаты
 
 // Авторизация / Регистрация
-Route::post('auth', [UserApiController::class, 'auth']);
-Route::post('reg', [UserApiController::class, 'registration']);
+Route::post('auth', [LoginApiController::class, 'auth']);
+Route::post('reg', [RegistrApiController::class, 'registration']);
 
 // CDEK
 Route::get('cdek/getCountries', [CdekApiController::class, 'countries']);
@@ -80,16 +85,16 @@ Route::post('post/getPeriod', [RussianPostController::class, 'getPeriod']);
 
 Route::middleware('jwt.user')->group(function () {
     // проверка аутентификации по jwt
-    Route::post('authenticate', [UserApiController::class, 'checkAuth']);
+    Route::post('authenticate', [LoginApiController::class, 'checkAuth']);
 
 
     // Избранное
-    Route::post('user/getFavorite', [UserApiController::class, 'getFavoriteProducts']);
+    Route::post('user/getFavorite', [FavoriteApiController::class, 'getFavoriteProducts']);
     // - добавить/удалить из избранного
-    Route::post('user/addFavorite', [UserApiController::class, 'changeFavoriteProduct']);
-    Route::post('user/deleteFavorite', [UserApiController::class, 'changeFavoriteProduct']);
+    Route::post('user/addFavorite', [FavoriteApiController::class, 'addFavorite']);
+    Route::post('user/deleteFavorite', [FavoriteApiController::class, 'deleteFavorite']);
     // - импорт избранного из cookie в бд при регистрации/авторизации
-    Route::post('user/importFavorite', [UserApiController::class, 'importFavoriteFromCookies']);
+    Route::post('user/importFavorite', [FavoriteApiController::class, 'importFavoriteFromCookies']);
 
     // Личный кабинет
     // - Основные данные пользователя
@@ -109,15 +114,15 @@ Route::middleware('jwt.user')->group(function () {
     Route::post('user/deleteDelivery', [DeliveryMethodApiController::class, 'action']);
 
     // - Подписки пользователя
-    Route::post('user/getSubscriptions', [UserApiController::class, 'subscriptions']);
-    Route::post('user/setSubscriptions', [UserApiController::class, 'setSubscriptions']);
+    Route::post('user/getSubscriptions', [UserSubscriptionsApiController::class, 'subscriptions']);
+    Route::post('user/setSubscriptions', [UserSubscriptionsApiController::class, 'setSubscriptions']);
 
     // - Уведомления пользователя
-    Route::post('user/getNotifications', [UserApiController::class, 'notifications']);
+    Route::post('user/getNotifications', [UserNotificationsApiController::class, 'notifications']);
     // - Отметить уведомление как прочтенное
-    Route::post('user/readNotification', [UserApiController::class, 'markReadNotification']);
+    Route::post('user/readNotification', [UserNotificationsApiController::class, 'markReadNotification']);
     // - Снять с уведомления отметку прочтенное
-    Route::post('user/unreadNotification', [UserApiController::class, 'markUnreadNotification']);
+    Route::post('user/unreadNotification', [UserNotificationsApiController::class, 'markUnreadNotification']);
 
 
     // - Корзина пользователя

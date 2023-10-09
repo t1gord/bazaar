@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Enums\ErrorCode;
+use App\Helpers\Constants\ErrorCode;
 use App\Helpers\Api\CatalogHelper;
 use App\Http\Requests\SeoFilterCategoryMenuRequest;
 use App\Http\Requests\SeoFilterCategoryRequest;

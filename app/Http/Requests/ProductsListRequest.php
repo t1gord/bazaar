@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\ErrorCode;
+use App\Helpers\Constants\ErrorCode;
 use Illuminate\Validation\Rule;
 
 class ProductsListRequest extends ApiRequest

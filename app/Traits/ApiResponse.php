@@ -2,7 +2,7 @@
 
 namespace App\Traits;
 
-use App\Enums\ErrorCode;
+use App\Helpers\Constants\ErrorCode;
 use Illuminate\Http\JsonResponse;
 
 trait ApiResponse

@@ -460,6 +460,26 @@ interface Request {
 | `userId`    | `number` | id пользователя |
 | `productId` | `number` | id товара       |
 
+### Импортировать товары из cookies в Избранное
+
+`POST:/api/user/importFavorite`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property    |   Type   | Description     |
+|-------------|:--------:|-----------------|
+| `userId`    | `number` | id пользователя |
+| `productId` | `number` | id товара       |
+
+
 ### Получить подписки
 
 `POST:/api/user/getSubscriptions`
@@ -661,14 +681,6 @@ interface Request {
 | `statusId`    | `number` | id статуса заказа                                                   |
 | `paymentId?`  | `number` | id способа оплаты, **необязательный**                               |
 | `deliveryId?` | `number` | id способа доставки, сохраненный у пользователя, **необязательный** |
-
-### Получить список статусов заказов 
-
-`POST:/api/orderStatuses`
-
-### Получить список способов оплат
-
-`GET:/api/getPayments`
 
 
 ## CDEK

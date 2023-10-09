@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Constants\ErrorCode;
 use App\Helpers\Error;
 use App\Helpers\RussianPost;
+use App\Http\Requests\OrderNewUserStoreRequest;
 use App\Http\Requests\UserRequest;
 use App\Http\Resources\PaymentMethodResource;
 use App\Http\Resources\User\OrderListResource;
@@ -112,38 +114,35 @@ class OrderApiController extends ApiController
     }
 
 
-    public function newUserStore(Request $request)
+    /**
+     * Создать заказ для неавторизованного пользователя
+     *
+     * @param OrderNewUserStoreRequest $request
+     * @return JsonResponse
+     */
+    public function newUserStore(OrderNewUserStoreRequest $request): JsonResponse
     {
         $query = $request->input('query', false);
-        if (!$query)
-            return Error::empty('query');
-
 
         // создаем нового пользователя
         $userData = $query['user'] ?? false;
         if (!$userData)
             return Error::empty('query.user');
 
-        $user = new UserApiController();
-        $user = $user->registration($request, true);
+        $user = new RegistrApiController();
+        $user = $user->registrationFromOrder($request);
 
         if (!$user instanceof Model)
-            return $user;
+            return $this->sendError($user, ErrorCode::Wrong);
 
 
         // переносим корзину из cookies в БД
-        $cartData = $query['cart'] ?? false;
-        if (!$cartData) {
-            $user->delete();
-            return Error::empty('query.cart');
-        }
-
         $cart = new CartApiController();
         $cartId = $cart->store($request, true, $user->id);
 
         if (!is_numeric($cartId)) {
             $user->delete();
-            return $cartId;
+            return $this->sendError($cartId, ErrorCode::Wrong);
         }
 
 
@@ -151,11 +150,11 @@ class OrderApiController extends ApiController
         $favoriteData = $query['favorite'] ?? false;
 
         if ($favoriteData) {
-            $favorite = new UserApiController();
-            $favorite = $favorite->importFavoriteFromCookies($request, true, $user->id);
+            $favorite = new FavoriteApiController();
+            $favorite = $favorite->importFavoriteFromCookiesNewUserOrder($request, $user->id);
             if (isset($favorite->getData()->data->error)) {
                 $user->delete();
-                return $favorite;
+                return $this->sendError($favorite, ErrorCode::Wrong);
             }
         }
 
@@ -164,13 +163,13 @@ class OrderApiController extends ApiController
         $orderData = $query['order'] ?? false;
         if (!$orderData) {
             $user->delete();
-            return Error::empty('query.order');
+            return $this->sendError('something wrong', ErrorCode::Wrong);
         }
 
         $return = $this->store($request, true, $cartId, $user->id);
         $return->userId = $user->id;
 
-        return $return;
+        return $this->sendResponse($return);
     }
 
 
