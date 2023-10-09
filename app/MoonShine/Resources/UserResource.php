@@ -3,6 +3,7 @@
 namespace App\MoonShine\Resources;
 
 use App\Models\DeliveryMethod;
+use App\Models\Product;
 use App\Models\User;
 use App\MoonShine\Fields\BazaarImage;
 use App\MoonShine\Fields\BazaarSwitchBoolean;
@@ -109,7 +110,7 @@ class UserResource extends Resource
                         Text::make('id', 'delivery_method_id')
                             ->hideOnIndex()
                             ->readonly(),
-
+                        BelongsTo::make('Статус', 'status', 'name'),
                         NoInput::make('Тип доставки', 'xyz', function ($item) {
 
                             if ($item->delivery_method_id) {
@@ -146,22 +147,21 @@ class UserResource extends Resource
                         ->hideOnDetail()
                         ->customView('admin.fields.has_many_cart'),
 
-                    NoInput::make('Заказанные товары', 'cartsOrdered', function ($item) {
-
+                    NoInput::make('Заказы', 'orders', function ($item) {
                         echo "<table>
 <thead style='border-bottom: 1px solid'>
-<td>id</td>
-<td>Название</td>
-<td>Цена, руб</td>
-<td>Количество, м</td>
+<td>id заказа</td>
+<td>статус</td>
+<td>способ доставки</td>
+<td>тоавары</td>
 </thead>";
-                        foreach ($item->orderedCarts as $cart) {
+                        foreach ($item->orders as $order) {
 
                             echo "<tr style='border-bottom:1px lightgray dotted'>
-<td>{$cart->product->id}</td>
-<td><a href='/admin/resource/product-resource/{$cart->product->id}'>{$cart->product->name}</a></td>
-<td>{$cart->product->base_price}</td>
-<td>{$cart->quantity}</td>
+<td>{$order->id}</td>
+<td>{$order->status->name}</td>
+<td>{$order->deliveryMethod->delivery->name}</td>
+<td>{$order->products()->map(fn(Product $product) => "<a href='/admin/resource/product-resource/{$product->id}'>{$product->name}</a>")->implode( ' | ')}</td>
 </tr>";
                         }
                         echo "</table>";
