@@ -44,6 +44,7 @@ Route::post('getProductsCartCount', [ProductApiController::class, 'cartCount']);
 Route::post('getSeoFilters', [SeoFilterCategoryApiController::class, 'index']);
 Route::post('getSeoFilter', [SeoFilterCategoryApiController::class, 'show']);
 Route::post('getMenuFilters', [SeoFilterCategoryApiController::class, 'getMenuFilters']);
+Route::post('getSeoFiltersFilter', [SeoFilterCategoryApiController::class, 'getFilters']);
 
 // Статичные элементы
 // - Промо-слайдеры на главной

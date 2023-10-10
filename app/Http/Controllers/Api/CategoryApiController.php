@@ -124,16 +124,16 @@ class CategoryApiController extends ApiController
         }
 
 
-        if (CheckPick::resource($pick, 'filter', $invertPick)) {
-            $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $request->input('additional'));
-
-            $productsIds = $productsQuery
-                ->with(['activeAttributes', 'activeAttributes.attributeValue', 'activeAttributes.attribute'])
-                ->select(['id', 'mysklad_uuid', 'base_price'])
-                ->get();
-
-            $additionalToResource['filter'] = CatalogHelper::getCategoryFilters($productsIds, $request);
-        }
+//        if (CheckPick::resource($pick, 'filter', $invertPick)) {
+//            $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $request->input('additional'));
+//
+//            $productsIds = $productsQuery
+//                ->with(['activeAttributes', 'activeAttributes.attributeValue', 'activeAttributes.attribute'])
+//                ->select(['id', 'mysklad_uuid', 'base_price'])
+//                ->get();
+//
+//            $additionalToResource['filter'] = CatalogHelper::getCategoryFilters($productsIds, $request);
+//        }
 
 
         if ($additionalToResource)
@@ -145,15 +145,17 @@ class CategoryApiController extends ApiController
 
 
     /**
-     * Получить фильтры категории
+     * Получить блок фильтра категории
      *
-     * @param Request $request
+     * @param CategoryRequest $request
      * @return JsonResponse
      */
-    public function getFilters(Request $request): JsonResponse
+    public function getFilters(CategoryRequest $request): JsonResponse
     {
+        $categoryId = $request->input('query.id') ?? CatalogHelper::getIdByUrl($request->input('query.chainUrl'));
+
         $productsQuery = CatalogHelper::getCategoryProductsQuery(
-            Category::where('id', $request->input('query.id'))->where('active', true)->first(),
+            Category::where('id', $categoryId)->where('active', true)->first(),
             $request->input('additional')
         );
 

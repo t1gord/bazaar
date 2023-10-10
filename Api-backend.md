@@ -288,7 +288,7 @@ interface Request {
                 "basePrice" : [1000, 4000]
             },
             "switch": {
-                "discountPrice": false
+                "salePrices": false
             }
         }
     }

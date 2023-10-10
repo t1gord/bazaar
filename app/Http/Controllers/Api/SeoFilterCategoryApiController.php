@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Helpers\Constants\ErrorCode;
 use App\Helpers\Api\CatalogHelper;
+use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\SeoFilterCategoryMenuRequest;
 use App\Http\Requests\SeoFilterCategoryRequest;
 use App\Http\Requests\SeoFilterCategoryShowRequest;
@@ -14,7 +14,10 @@ use App\Http\Resources\Product\ProductCollection;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\SeoFilterCategory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
+use stdClass;
 
 class SeoFilterCategoryApiController extends ApiController
 {
@@ -38,9 +41,10 @@ class SeoFilterCategoryApiController extends ApiController
      * Данные SEO-фильтра с товарами
      *
      * @param SeoFilterCategoryShowRequest $request
-     *
+     * @param null $filterBlock
+     * @return Builder|Product|JsonResponse|stdClass|null
      */
-    public function show(SeoFilterCategoryShowRequest $request)
+    public function show(SeoFilterCategoryShowRequest $request, $filterBlock = null): Builder|Product|JsonResponse|stdClass|null
     {
         $categoryId = $request->input('query.categoryId');
         $seoFilter = $request->input('query.seoFilter');
@@ -100,7 +104,10 @@ class SeoFilterCategoryApiController extends ApiController
             }
         }
 
-        $response = new \stdClass();
+        if($filterBlock)
+            return $productsQuery ?? null;
+
+        $response = new stdClass();
 
         $response->ok = true;
         $response->data = new SeoFilterCategoryResource($seoFilterCategory);
@@ -124,6 +131,31 @@ class SeoFilterCategoryApiController extends ApiController
 
 
         return $response;
+    }
+
+
+    /**
+     * Получить блок фильтра для страницы Seo-фильтра
+     *
+     * @param SeoFilterCategoryShowRequest $request
+     * @return JsonResponse
+     */
+    public function getFilters(SeoFilterCategoryShowRequest $request): JsonResponse
+    {
+        $productsQuery = $this->show($request, true);
+
+        if($productsQuery) {
+            $productsIds = $productsQuery
+                ->with(['activeAttributes', 'activeAttributes.attributeValue', 'activeAttributes.attribute'])
+                ->select(['id', 'mysklad_uuid', 'base_price'])
+                ->get();
+
+            return $this->sendResponse(
+                CatalogHelper::getCategoryFilters($productsIds, $request)
+            );
+        }
+
+        return $this->sendResponse([]);
     }
 
 

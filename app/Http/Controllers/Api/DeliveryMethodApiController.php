@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Helpers\Api\DeliveryMethodDefault;
+use App\Helpers\Constants\ErrorCode;
 use App\Helpers\Error;
+use App\Http\Requests\DeliveryMethodStoreRequest;
 use App\Http\Requests\DeliveryMethodRequest;
 use App\Http\Requests\DeliveryMethodShowRequest;
+use App\Http\Requests\DeliveryMethodUpdateRequest;
 use App\Http\Resources\DeliveryMethodResource;
 use App\Models\DeliveryMethod;
 use Illuminate\Http\JsonResponse;
@@ -34,6 +37,97 @@ class DeliveryMethodApiController extends ApiController
         }
 
         return $this->sendResponse(DeliveryMethodResource::collection($DeliveryMethods), 200);
+    }
+
+
+    /**
+     * Создать новый способ получения
+     *
+     * @param DeliveryMethodStoreRequest $request
+     * @return JsonResponse
+     */
+    public function store(DeliveryMethodStoreRequest $request): JsonResponse
+    {
+        $data = $request->input('query.deliveryData');
+        $newData = ['user_id' => $request->input('query.userId')];
+
+        $newData = self::setNewData($data, $newData);
+
+        try {
+            $deliveryMethod = DeliveryMethod::create($newData);
+
+            return $this->sendResponse(new DeliveryMethodResource($deliveryMethod));
+        } catch (\Exception $e) {
+            return $this->sendError($e->getMessage(), code: ErrorCode::Unexpected);
+        }
+    }
+
+
+    /**
+     * Изменить способ получения
+     *
+     * @param DeliveryMethodUpdateRequest $request
+     * @return JsonResponse
+     */
+    public function update(DeliveryMethodUpdateRequest $request): JsonResponse
+    {
+
+        $data = $request->input('query.deliveryData');
+        $newData = self::setNewData($data);
+
+        try {
+            $deliveryMethod = DeliveryMethod::find($request->input('query.deliveryId'));
+
+            $default = $newData['default'] ?? false;
+
+            if ($default)
+                DeliveryMethodDefault::reset($request->input('query.userId'));
+
+            $deliveryMethod->update($newData);
+
+            return $this->sendResponse(new DeliveryMethodResource($deliveryMethod));
+        } catch (\Exception $e) {
+            return $this->sendError($e->getMessage(), code: ErrorCode::Unexpected);
+        }
+    }
+
+
+    static function setNewData($data, $newData = [])
+    {
+        if (is_array($data)) {
+            foreach ($data as $name => $value) {
+                switch ($name) {
+                    case 'deliveryId':
+                        $newData['delivery_id'] = $value;
+                        break;
+                    case 'userName':
+                        $newData['user_name'] = $value;
+                        break;
+                    case 'userPhone':
+                        $newData['user_phone'] = $value;
+                        break;
+                    case 'userEmail':
+                        $newData['user_email'] = $value;
+                        break;
+                    case 'userInn':
+                        $newData['user_inn'] = $value;
+                        break;
+                    case 'pickupPointId':
+                        $newData['issuing_point_id'] = $value;
+                        break;
+                    case 'postalCode':
+                        $newData['postal_code'] = $value;
+                        break;
+                    case 'type':
+                        $newData['type'] = ($value) ?? 'private';
+                        break;
+                    default:
+                        $newData[$name] = $value;
+                }
+            }
+        }
+
+        return $newData;
     }
 
 
@@ -89,6 +183,7 @@ class DeliveryMethodApiController extends ApiController
                         $newData[$name] = $value;
                 }
             }
+
         }
 
         $ruri = explode('?', $request->getRequestUri());

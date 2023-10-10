@@ -34,6 +34,8 @@ class ProductResource extends Resource
 
     public static string $orderType = 'ASC';
 
+    protected string $routeAfterSave = 'edit';
+
     public function fields(): array
     {
         return [
@@ -71,7 +73,8 @@ class ProductResource extends Resource
                         ->hideOnIndex()
                         ->nullable(),
                     Text::make('Цена для распродажи', 'salePriceValue')
-                        ->hideOnIndex(),
+                        ->hideOnIndex()
+                        ->nullable(),
                     HasMany::make('Скидки за объем', 'discountPrices')->fields([
                         ID::make(),
                         Text::make('Размер скидки', 'discount')->nullable(),

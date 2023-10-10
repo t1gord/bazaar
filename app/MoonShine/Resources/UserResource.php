@@ -104,6 +104,7 @@ class UserResource extends Resource
                 Tab::make('Заказы', [
                     HasMany::make('Заказы', 'orders')->fields([
 
+                        NoInput::make('ID Заказа', 'inner_id'),
                         Text::make('cartId', 'cart_id')
                             ->hideOnIndex()
                             ->readonly(),
@@ -144,9 +145,12 @@ class UserResource extends Resource
                         NoInput::make('Тоавары', 'orders', function ($item) {
                             foreach ($item->carts as $cart) {
                                 $quantity = $cart->quantity;
-                                return $item->products()->map(fn(Product $product) =>
-                                "<a href='/admin/resource/product-resource/{$product->id}'>{$product->name} x {$quantity}</a>")->implode(' | ');
+                                return $item->products()->map(
+                                    fn(Product $product) =>
+                                "<a href='/admin/resource/product-resource/{$product->id}'>{$product->name} x {$quantity}</a>"
+                                )->implode(' <br> ');
                             }
+                            return null;
                         })->hideOnDetail(),
                     ])
                         ->hideOnIndex()

@@ -113,10 +113,11 @@ class CatalogHelper
         $productsFilter = $request->input('query.productsFilter');
 
         // переключатель со скидкой
-        $withSale = $productsFilter['switch']['discountPrice'] ?? false;
+        $withSale = $productsFilter['switch']['salePrice'] ?? false;
         $returnData[] = [
             'type' => 'switch',
             'title' => config('constants.sale_filter_title'),
+            'name' => 'salePrice',
             'values' => $withSale,
         ];
 
@@ -146,6 +147,7 @@ class CatalogHelper
             $returnData[] = [
                 'type' => 'range',
                 'title' => config('constants.price_filter_title'),
+                'name' => 'basePrice',
                 'values' => $basePriceValues
             ];
 
@@ -161,6 +163,7 @@ class CatalogHelper
                 $prodQuery->whereIn('mysklad_uuid', $productIds);
             })
                 ->where('filterable', true)
+                ->where('active', true)
                 ->with('values')
                 ->get();
 
@@ -173,7 +176,7 @@ class CatalogHelper
                     $prodQuery->whereIn('mysklad_uuid', $productIds);
                 })->pluck('value')->toArray();
 
-                if ($attribute->filter_type == 'radio' or $attribute->filter_type == 'checkbox') {
+                if ($attribute->filter_type == 'checkbox') {
                     if (isset($productsFilter[$attribute->filter_type])) {
                         if (isset($productsFilter[$attribute->filter_type][$attribute->name])) {
                             foreach ($attributeArr as $item) {
@@ -191,6 +194,23 @@ class CatalogHelper
                     }
                 }
 
+                if ($attribute->filter_type == 'radio') {
+                    if (isset($productsFilter[$attribute->filter_type])) {
+                        if (isset($productsFilter[$attribute->filter_type][$attribute->name])) {
+                            foreach ($attributeArr as $item) {
+                                if ($item == $productsFilter[$attribute->filter_type][$attribute->name]) {
+                                    $values[] = ['value' => $item, 'checked' => true];
+                                } else {
+                                    $values[] = ['value' => $item, 'checked' => false];
+                                }
+                            }
+                        }
+                    } else {
+                        foreach ($attributeArr as $item) {
+                            $values[] = ['value' => $item, 'checked' => false];
+                        }
+                    }
+                }
 
                 if ($attribute->filter_type == 'range') {
                     $values['maxValue'] = max($attributeArr);
@@ -199,6 +219,10 @@ class CatalogHelper
                         $values['fromDefault'] = $productsFilter[$attribute->filter_type][$attribute->name][0] ?? null;
                         $values['uptoDefault'] = $productsFilter[$attribute->filter_type][$attribute->name][1] ?? null;
                     }
+                }
+
+                if ($attribute->filter_type == 'switch') {
+                    $values = $productsFilter['switch'][$attribute->name] ?? false;
                 }
 
                 $returnData[] = [
@@ -279,9 +303,6 @@ class CatalogHelper
                     break;
                 case 'switch':
                     foreach ($filterItem as $propertyName => $propertyValue) {
-                        if ($propertyName == 'discountPrice')
-                            $propertyName = 'personalDiscount';
-
                         if ($propertyValue === true) {
                             $productsQuery = $productsQuery->has($propertyName);
                         } else {
