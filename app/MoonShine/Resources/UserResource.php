@@ -156,11 +156,15 @@ class UserResource extends Resource
 <td>тоавары</td>
 </thead>";
                         foreach ($item->orders as $order) {
+                            $deliveryName = "Не выбран способ доставки";
+                            if ($order->deliveryMethod !== null && $order->deliveryMethod->delivery !== null) {
+                                $deliveryName = $order->deliveryMethod->delivery->name;
+                            }
 
                             echo "<tr style='border-bottom:1px lightgray dotted'>
 <td>{$order->id}</td>
 <td>{$order->status->name}</td>
-<td>{$order->deliveryMethod->delivery->name}</td>
+<td>{$deliveryName}</td>
 <td>{$order->products()->map(fn(Product $product) => "<a href='/admin/resource/product-resource/{$product->id}'>{$product->name}</a>")->implode( ' | ')}</td>
 </tr>";
                         }
