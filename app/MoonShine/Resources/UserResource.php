@@ -104,10 +104,13 @@ class UserResource extends Resource
                 Tab::make('Заказы', [
                     HasMany::make('Заказы', 'orders')->fields([
 
-                        Text::make('cartId', 'cart_id')
+                        Text::make('cart-id', 'cart_id')
                             ->hideOnIndex()
                             ->readonly(),
-                        Text::make('deliveryMethodId', 'delivery_method_id')
+                        NoInput::make('ID Заказа', 'inner_id')
+                            ->hideOnIndex()
+                            ->readonly(),
+                        Text::make('deliveryMethod-id', 'delivery_method_id')
                             ->hideOnIndex()
                             ->readonly(),
                         BelongsTo::make('Статус', 'status', 'name'),
@@ -144,8 +147,9 @@ class UserResource extends Resource
                         NoInput::make('Тоавары', 'orders', function ($item) {
                             foreach ($item->carts as $cart) {
                                 $quantity = $cart->quantity;
+                                $prefix = config('moonshine.route.prefix');
                                 return $item->products()->map(fn(Product $product) =>
-                                "<a href='/admin/resource/product-resource/{$product->id}'>{$product->name} x {$quantity}</a>")->implode(' | ');
+                                "<a href='/{$prefix}/resource/product-resource/{$product->id}'>{$product->name} x {$quantity}</a>")->implode(' <br> ');
                             }
                         })->hideOnDetail(),
                     ])
@@ -163,6 +167,7 @@ class UserResource extends Resource
 <td>тоавары</td>
 </thead>";
                         foreach ($item->orders as $order) {
+                            $prefix = config('moonshine.route.prefix');
                             $deliveryName = "Не выбран способ доставки";
                             if ($order->deliveryMethod !== null && $order->deliveryMethod->delivery !== null) {
                                 $deliveryName = $order->deliveryMethod->delivery->name;
@@ -172,7 +177,7 @@ class UserResource extends Resource
 <td>{$order->id}</td>
 <td>{$order->status->name}</td>
 <td>{$deliveryName}</td>
-<td>{$order->products()->map(fn(Product $product) => "<a href='/admin/resource/product-resource/{$product->id}'>{$product->name}</a>")->implode( ' | ')}</td>
+<td>{$order->products()->map(fn(Product $product) => "<a href='/{$prefix}/resource/product-resource/{$product->id}'>{$product->name}</a>")->implode( ' | ')}</td>
 </tr>";
                         }
                         echo "</table>";
