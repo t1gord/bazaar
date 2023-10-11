@@ -14,7 +14,7 @@
             @endif
 
             @foreach($element->getFields() as $subField)
-                <th>{{ $subField->label() }}</th>
+                <th{{ strpos(($subField->label()), 'id') !== false ? ' hidden' : '' }}>{{ $subField->label() }}</th>
             @endforeach
 
             @if($element->isRemovable())
@@ -35,7 +35,7 @@
                     @endif
 
                     @foreach($element->getFields() as $subField)
-                        <td class="space-y-3">
+                        <td class="space-y-3{{ strpos($subField->label(), 'id') !== false ? ' hidden' : '' }}">
                             {{ $resource->renderComponent($subField, $model, $level+1) }}
                         </td>
                     @endforeach
@@ -67,17 +67,4 @@
             </tr>
         </template>
     </x-slot:tbody>
-
-    {{--    <x-slot:tfoot>--}}
-    {{--        <td colspan="{{ count($element->getFields())+2 }}">--}}
-    {{--            <x-moonshine::link--}}
-    {{--                class="w-full"--}}
-    {{--                icon="heroicons.plus-circle"--}}
-    {{--                :x-show="$toOne ? 'items.length == 0' : 'true'"--}}
-    {{--                @click.prevent="add()"--}}
-    {{--            >--}}
-    {{--                @lang('moonshine::ui.' . ($toOne ? 'create' : 'add'))--}}
-    {{--            </x-moonshine::link>--}}
-    {{--        </td>--}}
-    {{--    </x-slot:tfoot>--}}
 </x-moonshine::table>
