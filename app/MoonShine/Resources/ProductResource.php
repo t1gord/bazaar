@@ -2,6 +2,7 @@
 
 namespace App\MoonShine\Resources;
 
+use App\Helpers\Constants\CoreValue;
 use App\Models\Product;
 use App\MoonShine\Fields\Attributes;
 use App\MoonShine\Fields\BazaarImage;
@@ -32,6 +33,8 @@ class ProductResource extends Resource
     public string $titleField = 'name';
 
     public static string $orderType = 'ASC';
+
+    protected string $routeAfterSave = 'edit';
 
     public function fields(): array
     {
@@ -66,11 +69,12 @@ class ProductResource extends Resource
                         ->hideOnIndex()
                         ->nullable(),
                     SwitchBoolean::make('Распродажа', 'isSale')
-                        ->onValue('Да')
+                        ->onValue(CoreValue::Yes)
                         ->hideOnIndex()
                         ->nullable(),
                     Text::make('Цена для распродажи', 'salePriceValue')
-                        ->hideOnIndex(),
+                        ->hideOnIndex()
+                        ->nullable(),
                     HasMany::make('Скидки за объем', 'discountPrices')->fields([
                         ID::make(),
                         Text::make('Размер скидки', 'discount')->nullable(),

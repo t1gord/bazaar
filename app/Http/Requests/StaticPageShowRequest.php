@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Helpers\Constants\ErrorCode;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 class StaticPageShowRequest extends ApiRequest
@@ -32,12 +33,24 @@ class StaticPageShowRequest extends ApiRequest
         return array_merge(
             parent::messages(),
             [
-                'query.id.required_without' => ['message' => 'id or code is required', 'code' => 'required'],
+                'query.id.required_without' => [
+                    'code' => ErrorCode::Required,
+                    'message' => 'id or code is required'
+                ],
                 'query.id.exists' => 'Static Page with this id was not found',
-                'query.id.numeric' => ['message' => 'id must be a number', 'code' => 'type'],
-                'query.code.required_without' => ['message' => 'id or code is required', 'code' => 'required'],
+                'query.id.numeric' => [
+                    'code' => ErrorCode::Type,
+                    'message' => 'id field must be a numeric type'
+                ],
+                'query.code.required_without' => [
+                    'code' => ErrorCode::Required,
+                    'message' => 'id or code is required'
+                ],
                 'query.code.exists' => 'Static Page with this code was not found',
-                'query.code.string' => ['message' => 'code must be a string', 'code' => 'type'],
+                'query.code.string' => [
+                    'code' => ErrorCode::Type,
+                    'message' => 'code field must be a string type'
+                ],
             ]
         );
     }

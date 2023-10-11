@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\Helpers\Constants\ErrorCode;
+use Illuminate\Contracts\Validation\ValidationRule;
+
+class UpdateUserRequest extends ApiRequest
+{
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array|string>
+     */
+    public function rules(): array
+    {
+        return array_merge(
+            parent::rules(),
+            [
+                'query.userId' => 'required|numeric|exists:users,id',
+                'query.data' => 'required|array',
+                'query.deleteAvatar' => 'boolean',
+            ]
+        );
+    }
+
+    /**
+     * @return string[]
+     */
+    public function messages(): array
+    {
+        return array_merge(
+            parent::messages(),
+            [
+                'query.userId.required' => 'userId field is required',
+                'query.userId.exists' => 'User with this userId was not found',
+                'query.userId.numeric' => [
+                    'code' => ErrorCode::Type,
+                    'message' => 'userId field must be a numeric type'
+                ],
+                'query.data.required' => 'data field is required',
+                'query.data.array' => [
+                    'code' => ErrorCode::Type,
+                    'message' => 'data field must be a array type'
+                ],
+                'query.deleteAvatar.boolean' => [
+                    'code' => ErrorCode::Type,
+                    'message' => 'deleteAvatar field must be a boolean type'
+                ],
+            ]
+        );
+    }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Helpers\Constants\ErrorCode;
 use App\Enums\PromoBlockType;
 use Illuminate\Validation\Rules\Enum;
 
@@ -19,7 +20,8 @@ class MainPagePromoBlockRequest extends ApiRequest
             [
                 'query.type' => [
                     'required',
-                    new Enum(PromoBlockType::class)],
+                    new Enum(PromoBlockType::class)
+                ],
             ]
         );
     }
@@ -35,7 +37,7 @@ class MainPagePromoBlockRequest extends ApiRequest
                 'query.type.required' => 'type is required',
                 Enum::class => [
                     'query.type' => [
-                        'code' => 'unexpected', 'message' => 'unexpected value of type'
+                        'code' => ErrorCode::Unexpected, 'message' => 'unexpected value of type'
                     ],
                 ],
             ]

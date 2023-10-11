@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Requests\ReadUserNotificationRequest;
+use App\Http\Requests\UserRequest;
+use App\Http\Resources\UserNotificationResource;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+
+class UserNotificationsApiController extends ApiController
+{
+    public function notifications(UserRequest $request): JsonResponse
+    {
+        $user = User::find($request->input('query.userId'));
+
+        return $this->sendResponse(UserNotificationResource::collection($user->notifications()->with('value')->get()), 200);
+    }
+
+
+    public function markReadNotification(ReadUserNotificationRequest $request): JsonResponse
+    {
+        try {
+            \DB::table('user_read_notifications')->insert([
+                'user_id' => $request->input('query.userId'),
+                'user_notification_id' => $request->input('query.id'),
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now(),
+            ]);
+
+            return $this->sendResponse('Notification was marked as read', 200);
+        } catch (\Exception $e) {
+            return $this->sendError($e->getMessage(), code: $e->getCode());
+        }
+    }
+
+
+    public function markUnreadNotification(ReadUserNotificationRequest $request): JsonResponse
+    {
+        try {
+            \DB::table('user_read_notifications')
+                ->where('user_id', $request->input('query.userId'))
+                ->where('user_notification_id', $request->input('query.id'))
+                ->delete();
+
+            return $this->sendResponse('Notification marked as unread');
+        } catch (\Exception $e) {
+            return $this->sendError($e->getMessage(), code: $e->getCode());
+        }
+    }
+}

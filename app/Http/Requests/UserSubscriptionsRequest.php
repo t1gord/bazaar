@@ -2,21 +2,23 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Helpers\Constants\ErrorCode;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 class UserSubscriptionsRequest extends ApiRequest
 {
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array|string>
+     * @return array<string, ValidationRule|array|string>
      */
     public function rules(): array
     {
         return array_merge(
             parent::rules(),
             [
-                'query.userId' => 'required|exists:users,id'
+                'query.userId' => 'required|numeric|exists:users,id',
+                'query.subscriptions' => 'array',
             ]
         );
     }
@@ -30,7 +32,9 @@ class UserSubscriptionsRequest extends ApiRequest
             parent::messages(),
             [
                 'query.userId.required' => 'userId is required',
-                'query.userId.exists' => 'User with this userId was not found'
+                'query.userId.exists' => 'User with this userId was not found',
+                'query.userId.numeric' => ['code' => ErrorCode::Type, 'message' => 'userId field must be a numeric type'],
+                'query.subscriptions.array' => ['code' => ErrorCode::Type, 'message' => 'subscriptions field must be a array type'],
             ]
         );
     }

@@ -2,7 +2,11 @@
 
 namespace App\Models;
 
+use App\Helpers\Constants\CoreAttribute;
+use App\Helpers\Constants\CoreValue;
 use Carbon\Carbon;
+use Eloquent;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -38,7 +42,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
  * @property-read int|null $categories_count
  * @property-read int|null $categories_id_count
  * @property-read int|null $discount_prices_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $favoriteForUsers
+ * @property-read Collection<int, User> $favoriteForUsers
  * @property-read int|null $favorite_for_users_count
  * @property-read mixed $volume_discount_prices
  * @property-read int|null $images_count
@@ -58,21 +62,21 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereSeoTitle($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereSeoUrl($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereUpdatedAt($value)
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductAttribute> $activeAttributes
+ * @property-read Collection<int, ProductAttribute> $activeAttributes
  * @property-read int|null $active_attributes_count
- * @property-read \App\Models\ProductAttribute|null $isSale
- * @property-read \App\Models\ProductsPrice|null $salePrice
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductWarehouse> $warehouses
+ * @property-read ProductAttribute|null $isSale
+ * @property-read ProductsPrice|null $salePrice
+ * @property-read Collection<int, ProductWarehouse> $warehouses
  * @property-read int|null $warehouses_count
- * @property-read \App\Models\Url|null $url
+ * @property-read Url|null $url
  * @property bool $active
- * @property-read \App\Models\ProductAttribute|null $color
+ * @property-read ProductAttribute|null $color
  * @property mixed $is_sale
  * @property mixed $sale_price_value
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereActive($value)
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Cart> $orderedCarts
+ * @property-read Collection<int, Cart> $orderedCarts
  * @property-read int|null $ordered_carts_count
- * @mixin \Eloquent
+ * @mixin Eloquent
  */
 class Product extends Model
 {
@@ -232,12 +236,6 @@ class Product extends Model
     }
 
 
-    public function getSalePriceValueAttribute()
-    {
-        return optional($this->salePrice)->discount ?? 0;
-    }
-
-
     public function setSalePriceValueAttribute($value): void
     {
         if (!$this->exists) {
@@ -253,7 +251,7 @@ class Product extends Model
 
     public function getIsSaleAttribute()
     {
-        $attribute = $this->attributes()->where('attribute_id', 4)->first();
+        $attribute = $this->attributes()->where('attribute_id', CoreAttribute::Sale)->first();
 
         if (!$attribute) {
             return null;
@@ -268,14 +266,15 @@ class Product extends Model
         if (!$this->exists) {
             $this->save();
         }
-        $attribute = $this->attributes()->where('attribute_id', 4)->first();
 
-        if ($value === 'Да') {
-            $attributeValue = AttributeValue::firstOrCreate(['value' => 'Да']);
+        $attribute = $this->attributes()->where('attribute_id', CoreAttribute::Sale)->first();
+
+        if ($value === CoreValue::Yes) {
+            $attributeValue = AttributeValue::firstOrCreate(['value' => CoreValue::Yes]);
 
             if (!$attribute) {
                 $this->attributes()->create([
-                    'attribute_id' => 4,
+                    'attribute_id' => CoreAttribute::Sale,
                     'value_id' => $attributeValue->id
                 ]);
             } else {
@@ -290,7 +289,7 @@ class Product extends Model
     public function isSale(): hasOne
     {
         return $this->hasOne(ProductAttribute::class)
-            ->where('attribute_id', Attribute::where('id', 4)->pluck('id'));
+            ->where('attribute_id', Attribute::where('id', CoreAttribute::Sale)->pluck('id'));
     }
 
 
@@ -310,30 +309,29 @@ class Product extends Model
     {
         $return = [];
 
-        $discountPrices = [];
+        $discountPrices = $this->discountPrices()->get();
 
-        if (!$this->discountPrices->isEmpty()) {
-            $discountPrices = $this->discountPrices;
-        } elseif (!$this->categories()->first()->discounts->isEmpty()) {
+        if ($discountPrices->isEmpty()) {
             $discountPrices = $this->categories()->first()->discounts;
         }
 
-
-        foreach ($discountPrices as $price) {
-            if ($price->percents) {
-                $return[] = [
-                    'price' => round($this->base_price - (($this->base_price * $price->discount) / 100), 2),
-                    'discount' => round($price->discount) . '%',
-                    'type' => 'percent',
-                    'condition' => $price->condition
-                ];
-            } else {
-                $return[] = [
-                    'price' => round($this->base_price - $price->discount, 2),
-                    'discount' => $price->discount . ' ₽',
-                    'type' => 'number',
-                    'condition' => $price->condition
-                ];
+        if (!$discountPrices->isEmpty()) {
+            foreach ($discountPrices as $price) {
+                if ($price->percents) {
+                    $return[] = [
+                        'price' => round($this->base_price - (($this->base_price * $price->discount) / 100), 2),
+                        'discount' => round($price->discount) . '%',
+                        'type' => 'percent',
+                        'condition' => $price->condition
+                    ];
+                } else {
+                    $return[] = [
+                        'price' => round($this->base_price - $price->discount, 2),
+                        'discount' => $price->discount . ' ₽',
+                        'type' => 'number',
+                        'condition' => $price->condition
+                    ];
+                }
             }
         }
 

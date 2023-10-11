@@ -2,11 +2,12 @@
 
 namespace App\Http\Resources\Category;
 
+use AllowDynamicProperties;
 use App\Helpers\Api\CatalogHelper;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class SeoFilterCategoryResource extends JsonResource
+#[AllowDynamicProperties] class SeoFilterCategoryResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -27,7 +28,8 @@ class SeoFilterCategoryResource extends JsonResource
             'seoDescription' => $this->seo_description,
             'description' => $this->description,
             'menuIcon' => ($this->menu_icon) ? '/storage/' . $this->menu_icon : null,
-            'breadcrumbs' => CatalogHelper::breadcrumbs($url, $this->id, true)
+            'breadcrumbs' => CatalogHelper::breadcrumbs($url, $this->id, true),
+            'productsCount' => $this->productsCount
         ];
     }
 }

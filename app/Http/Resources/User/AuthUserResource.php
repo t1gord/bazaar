@@ -22,7 +22,9 @@ class AuthUserResource extends JsonResource
             'phone' => $this->phone_number,
             'avatar' => new MediaResource($this->avatar->first()),
             'cartCount' => $this->carts->count(),
-            'favoriteCount' => $this->favorite->count()
+            'favoriteCount' => $this->favorite->count(),
+            'activeOrders' => $this->orders()->where('status_id', 4)->count(),
+            'notifications' => $this->notifications()->doesntHave('readByUsers')->count()
         ];
     }
 }

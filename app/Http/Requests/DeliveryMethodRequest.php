@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Helpers\Constants\ErrorCode;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 class DeliveryMethodRequest extends ApiRequest
@@ -16,7 +17,7 @@ class DeliveryMethodRequest extends ApiRequest
         return array_merge(
             parent::rules(),
             [
-                'query.userId' => 'required|exists:users,id'
+                'query.userId' => 'required|numeric|exists:users,id'
             ]
         );
     }
@@ -31,7 +32,8 @@ class DeliveryMethodRequest extends ApiRequest
             parent::messages(),
             [
                 'query.userId.required' => 'userId is required',
-                'query.userId.exists' => 'User with this userId was not found'
+                'query.userId.exists' => 'User with this userId was not found',
+                'query.userId.numeric' => ['code' => ErrorCode::Type, 'message' => 'userId field must be a numeric type'],
             ]
         );
     }

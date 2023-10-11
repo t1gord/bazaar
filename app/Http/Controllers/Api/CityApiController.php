@@ -19,7 +19,6 @@ class CityApiController extends ApiController
      */
     public function getCities(CityRequest $request): JsonResponse
     {
-
         $limit = $request->input('additional.limit');
         $page = $request->input('additional.page', 1);
 
