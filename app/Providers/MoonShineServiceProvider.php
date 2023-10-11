@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Models\City;
-use App\MoonShine\Fields\Attributes;
 use App\MoonShine\Resources\AttributeResource;
 use App\MoonShine\Resources\BazaarMoonShineUserResource;
 use App\MoonShine\Resources\CategoryResource;
@@ -11,16 +10,17 @@ use App\MoonShine\Resources\CityResource;
 use App\MoonShine\Resources\ConditionReturnResource;
 use App\MoonShine\Resources\DeliveryResource;
 use App\MoonShine\Resources\MainPromoBlockResource;
+use App\MoonShine\Resources\MainSliderResource;
 use App\MoonShine\Resources\MenuPromoBlockResource;
 use App\MoonShine\Resources\MenuSeoFilterCategoryResource;
+use App\MoonShine\Resources\MenuSliderResource;
 use App\MoonShine\Resources\OrderResource;
 use App\MoonShine\Resources\PaymentMethodResource;
 use App\MoonShine\Resources\PaymentTermResource;
 use App\MoonShine\Resources\ProductResource;
-use App\MoonShine\Resources\MainSliderResource;
-use App\MoonShine\Resources\MenuSliderResource;
 use App\MoonShine\Resources\RequisiteResource;
 use App\MoonShine\Resources\SeoFilterCategoryResource;
+use App\MoonShine\Resources\SiteSettingsResource;
 use App\MoonShine\Resources\StaticBlockResource;
 use App\MoonShine\Resources\StaticPageResource;
 use App\MoonShine\Resources\SubscriptionResource;
@@ -28,9 +28,9 @@ use App\MoonShine\Resources\UserNotificationResource;
 use App\MoonShine\Resources\UserNotificationTextResource;
 use App\MoonShine\Resources\UserResource;
 use Illuminate\Support\ServiceProvider;
-use MoonShine\MoonShine;
 use MoonShine\Menu\MenuGroup;
 use MoonShine\Menu\MenuItem;
+use MoonShine\MoonShine;
 use MoonShine\Resources\MoonShineUserRoleResource;
 
 class MoonShineServiceProvider extends ServiceProvider
@@ -48,6 +48,9 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('Пользователи', new UserResource())
                     ->translatable()
                     ->icon('heroicons.users'),
+                MenuItem::make('Настройки сайта', new SiteSettingsResource())
+                    ->translatable()
+                    ->icon('heroicons.cog-6-tooth'),
                 MenuItem::make('Подписки', new SubscriptionResource())
                     ->translatable()
                     ->icon('heroicons.pencil-square'),

@@ -38,7 +38,6 @@ class DatabaseSeeder extends Seeder
     }
 
 
-
     /**
      * Seed the application's database.
      */
@@ -48,6 +47,14 @@ class DatabaseSeeder extends Seeder
 //        \App\Models\Product::factory(500)->create();
 //        \App\Models\AttributeValue::factory(100)->create();
 //        \App\Models\User::factory(5)->create();
+
+
+        /**
+         * Настройки сайта
+         */
+        DB::table('site_settings')->insert([
+            'name' => 'Сайт компании',
+        ]);
 
 
         /**
@@ -111,13 +118,13 @@ class DatabaseSeeder extends Seeder
 //                ]);
 //
 //            }
-            /* else {
-                DB::table('product_attributes')->insert([
-                    'product_id' => rand(1, 300),
-                    'attribute_id' => rand(1, 50),
-                    'value_id' => rand(1, 100)
-                ]);
-            }*/
+        /* else {
+            DB::table('product_attributes')->insert([
+                'product_id' => rand(1, 300),
+                'attribute_id' => rand(1, 50),
+                'value_id' => rand(1, 100)
+            ]);
+        }*/
 //        }
     }
 }
