@@ -25,9 +25,9 @@ class UserNotification extends Model
     }
 
 
-    public function value(): HasOne
+    public function value(): BelongsTo
     {
-        return $this->hasOne(UserNotificationText::class, 'id', 'text_id');
+        return $this->belongsTo(UserNotificationText::class, 'text_id');
     }
 
 
