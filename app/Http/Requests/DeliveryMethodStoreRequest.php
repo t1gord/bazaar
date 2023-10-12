@@ -19,6 +19,17 @@ class DeliveryMethodStoreRequest extends ApiRequest
             [
                 'query.userId' => 'required|numeric|exists:users,id',
                 'query.deliveryData' => 'required',
+                'query.deliveryData.deliveryId' => 'required|numeric|exists:deliveries,id',
+                'query.deliveryData.userName' => 'required|string',
+                'query.deliveryData.userPhone' => 'required|string',
+                'query.deliveryData.userEmail' => 'required|string',
+                'query.deliveryData.city' => 'required|string',
+                'query.deliveryData.street' => 'required|string',
+                'query.deliveryData.house' => 'required|string',
+                'query.deliveryData.flat' => 'required|string',
+                'query.deliveryData.type' => 'required|string',
+                'query.deliveryData.pickupPointId' => 'required_if:query.deliveryData.deliveryId,2|string',
+                'query.deliveryData.postalCode' => 'required_if:query.deliveryData.deliveryId,1|string',
             ]
         );
     }
@@ -33,7 +44,6 @@ class DeliveryMethodStoreRequest extends ApiRequest
             parent::messages(),
             [
                 'query.userId.required' => 'userId is required',
-                'query.deliveryData.required' => 'deliveryData is required',
                 'query.userId.exists' => 'User with this userId was not found',
                 'query.userId.numeric' => [
                     'code' => ErrorCode::Type,

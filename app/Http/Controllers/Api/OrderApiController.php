@@ -83,7 +83,7 @@ class OrderApiController extends ApiController
         // создаем способ получения
         if (!$deliveryMethodId) {
             $controller = new DeliveryMethodApiController();
-            $deliveryMethodId = $controller->action($request, true, $userId); // TODO: убрать аттрибуты $order и $userId, достаточно 'query.delivery'
+            $deliveryMethodId = $controller->newFromOrder($request);
         }
 
 
@@ -122,6 +122,7 @@ class OrderApiController extends ApiController
         }
 
     }
+
 
 
     /**

@@ -474,10 +474,10 @@ interface Request {
 
 ***query:***
 
-| Property    |   Type   | Description     |
-|-------------|:--------:|-----------------|
-| `userId`    | `number` | id пользователя |
-| `productId` | `number` | id товара       |
+| Property         |   Type   | Description                                        |
+|------------------|:--------:|----------------------------------------------------|
+| `userId`         | `number` | id пользователя                                    |
+| `cookieFavorite` | `array`  | массив с id избранных товаров вида: `[1, 100, 50]` |
 
 
 ### Получить подписки
@@ -790,6 +790,24 @@ interface Request {
 
 ## Личный кабинет
 
+### Аутентификация по jwt
+
+`POST:/api/authenticate`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    jwt: Jwt
+}
+```
+
+***query:***
+
+| Property  |   Type   | Description         |
+|-----------|:--------:|---------------------|
+| `primary` | `string` | `primary` токен jwt |
+
 ### Авторизация
 
 `POST:/api/auth`
@@ -827,6 +845,109 @@ interface Request {
 |-----------|:--------:|----------------|
 | `phone`   | `string` | номер телефона |
 | `smsCode` | `string` | код из SMS     |
+
+### Получить данные пользователя
+
+`POST:/api/user`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description     |
+|----------|:--------:|-----------------|
+| `userId` | `number` | id пользователя |
+
+### Изменить данные пользователя
+
+`POST:/api/updateUser`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property        |    Type    | Description                                                                             |
+|-----------------|:----------:|-----------------------------------------------------------------------------------------|
+| `userId`        |  `number`  | id пользователя                                                                         |
+| `data`          | `object[]` | поля с данными пользователя, которые нужно изменить                                     |
+| `data.name?`    |  `string`  | Имя пользователя, **необязательный**                                                    |
+| `data.phone?`   |  `number`  | Номер телефона пользователя - 11 цифр без `+`, **необязательный**                       |
+| `data.email?`   |  `string`  | E-mail пользователя в формате адреса электронной почты `xxx@xxx.xx`, **необязательный** |
+| `data.type?`    |  `string`  | тип пользователя: `private` или `business`, **необязательный**                          |
+| `deleteAvatar?` | `boolean`  | `true` - если нужно удалить аватар без добавления нового, **необязательный**            |
+
+### Удалить пользователя (soft delete)
+
+`POST:/api/deleteUser`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description     |
+|----------|:--------:|-----------------|
+| `userId` | `number` | id пользователя |
+
+### Изменить аватар
+
+`POST:/api/user/changeAvatar`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+
+interface File {
+    avatar: Img
+}
+```
+
+***query:***
+
+| Property |   Type   | Description     |
+|----------|:--------:|-----------------|
+| `userId` | `number` | id пользователя |
+
+
+### Сменить пароль
+
+`POST:/api/user/changePass`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property                |   Type   | Description                                |
+|-------------------------|:--------:|--------------------------------------------|
+| `userId`                | `number` | id пользователя                            |
+| `password`              | `string` | новый пароль                               |
+| `password_confirmation` | `string` | повторение нового пароля для подтверждения |
 
 ## Контент
 

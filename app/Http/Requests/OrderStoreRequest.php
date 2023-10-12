@@ -40,7 +40,17 @@ class OrderStoreRequest extends ApiRequest
                 ],
                 'query.user' => 'required_without:query.userId',
                 'query.cart' => 'required_without:query.userId',
+
                 'query.deliveryData' => 'required_without:query.deliveryMethodId',
+                'query.deliveryData.deliveryId' => 'required|numeric|exists:deliveries,id',
+                'query.deliveryData.userName' => 'required|string',
+                'query.deliveryData.userPhone' => 'required|string',
+                'query.deliveryData.userEmail' => 'required|string',
+                'query.deliveryData.city' => 'required|string',
+                'query.deliveryData.street' => 'required|string',
+                'query.deliveryData.type' => 'required|string',
+                'query.deliveryData.pickupPointId' => 'required_if:query.deliveryData.deliveryId,2|string',
+                'query.deliveryData.postalCode' => 'required_if:query.deliveryData.deliveryId,1|string',
             ]
         );
     }

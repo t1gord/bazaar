@@ -42,9 +42,9 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('moonshine::ui.resource.admins_title', new BazaarMoonShineUserResource())
                     ->translatable()
                     ->icon('users'),
-                MenuItem::make('moonshine::ui.resource.role_title', new MoonShineUserRoleResource())
-                    ->translatable()
-                    ->icon('bookmark'),
+//                MenuItem::make('moonshine::ui.resource.role_title', new MoonShineUserRoleResource())
+//                    ->translatable()
+//                    ->icon('bookmark'),
                 MenuItem::make('Пользователи', new UserResource())
                     ->translatable()
                     ->icon('heroicons.users'),

@@ -65,10 +65,10 @@ class LoginApiController extends ApiController
         $jwt = $request->input('jwt');
         $token = $request->cookie('jwtPrimary') ?? ($jwt['primary'] ?? false);
 
-        $userId = UsersJwtToken::where('token', $token)->where('type', 'primary'
+        $userIds = UsersJwtToken::where('token', $token)->where('type', 'primary'
         )->pluck('user_id');
 
-        $user = User::where('id', $userId)->first();
+        $user = User::whereIn('id', $userIds)->first();
 
         if (!$user)
             return $this->sendError('User not found', ErrorCode::Exists, 404);

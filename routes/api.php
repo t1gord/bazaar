@@ -29,47 +29,47 @@ use Illuminate\Support\Facades\Route;
 
 // Каталог
 // - Категории
-Route::post('getCategories', [CategoryApiController::class, 'getCategories']);
-Route::post('allCategories', [CategoryApiController::class, 'index']);
-Route::post('subCategories', [CategoryApiController::class, 'getSubCategories']);
-Route::post('getCategoryFilters', [CategoryApiController::class, 'getFilters']);
+Route::post('getCategories', [CategoryApiController::class, 'getCategories']); //doc
+Route::post('allCategories', [CategoryApiController::class, 'index']); //doc
+Route::post('subCategories', [CategoryApiController::class, 'getSubCategories']); //doc
+Route::post('getCategoryFilters', [CategoryApiController::class, 'getFilters']); //doc
 
 // - Товары
-Route::post('getProduct', [ProductApiController::class, 'getProduct']);
-Route::post('getProductsList', [ProductApiController::class, 'getProductsList']);
-Route::post('getProductsUrl', [ProductApiController::class, 'getProductsUrl']);
-Route::post('getProductsCartCount', [ProductApiController::class, 'cartCount']);
+Route::post('getProduct', [ProductApiController::class, 'getProduct']); //doc
+Route::post('getProductsList', [ProductApiController::class, 'getProductsList']); //doc
+Route::post('getProductsUrl', [ProductApiController::class, 'getProductsUrl']); //doc
+Route::post('getProductsCartCount', [ProductApiController::class, 'cartCount']); //doc
 
 // - Seo-фильтры
-Route::post('getSeoFilters', [SeoFilterCategoryApiController::class, 'index']);
-Route::post('getSeoFilter', [SeoFilterCategoryApiController::class, 'show']);
-Route::post('getMenuFilters', [SeoFilterCategoryApiController::class, 'getMenuFilters']);
-Route::post('getSeoFiltersFilter', [SeoFilterCategoryApiController::class, 'getFilters']);
+Route::post('getSeoFilters', [SeoFilterCategoryApiController::class, 'index']); //doc
+Route::post('getSeoFilter', [SeoFilterCategoryApiController::class, 'show']); //doc
+Route::post('getMenuFilters', [SeoFilterCategoryApiController::class, 'getMenuFilters']); //doc
+Route::post('getSeoFiltersFilter', [SeoFilterCategoryApiController::class, 'getFilters']); //doc
 
 // Статичные элементы
 // - Промо-слайдеры на главной
-Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']);
+Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']); //doc
 // - Города
-Route::post('getCities', [CityApiController::class, 'getCities']);
+Route::post('getCities', [CityApiController::class, 'getCities']); //doc
 // - Условия оплаты
-Route::get('getPaymentTerms', [PaymentTermController::class, 'getTerms']);
+Route::get('getPaymentTerms', [PaymentTermController::class, 'getTerms']); //doc
 // - Условия возврата
-Route::get('getConditionReturns', [ConditionReturnController::class, 'getReturns']);
+Route::get('getConditionReturns', [ConditionReturnController::class, 'getReturns']); //doc
 // - Статичные страницы
-Route::post('getStaticPage', [StaticPageApiController::class, 'show']);
+Route::post('getStaticPage', [StaticPageApiController::class, 'show']); //doc
 // - Статичные блоки
-Route::post('getStaticBlock', [StaticBlockApiController::class, 'show']);
+Route::post('getStaticBlock', [StaticBlockApiController::class, 'show']); //doc
 // - Реквизиты
-Route::get('getRequisite', [RequisiteApiController::class, 'getRequisite']);
+Route::get('getRequisite', [RequisiteApiController::class, 'getRequisite']); //doc
 
 // - Списки данных
-Route::get('getOrderStatuses', [OrderApiController::class, 'statuses']); // статусы заказа
-Route::get('getDeliveries', [DeliveryController::class, 'deliveries']); // доступные типы доставок
-Route::get('getPayments', [OrderApiController::class, 'payments']); // доступные способы оплаты
+Route::get('getOrderStatuses', [OrderApiController::class, 'statuses']); // статусы заказа //doc
+Route::get('getDeliveries', [DeliveryController::class, 'deliveries']); // доступные типы доставок //doc
+Route::get('getPayments', [OrderApiController::class, 'payments']); // доступные способы оплаты //doc
 
 // Авторизация / Регистрация
-Route::post('auth', [LoginApiController::class, 'auth']);
-Route::post('reg', [RegistrApiController::class, 'registration']);
+Route::post('auth', [LoginApiController::class, 'auth']); //doc
+Route::post('reg', [RegistrApiController::class, 'registration']); //doc
 
 // CDEK
 Route::get('cdek/getCountries', [CdekApiController::class, 'countries']);
@@ -87,33 +87,37 @@ Route::post('post/getPeriod', [RussianPostController::class, 'getPeriod']);
 
 Route::middleware('jwt.user')->group(function () {
     // проверка аутентификации по jwt
-    Route::post('authenticate', [LoginApiController::class, 'checkAuth']);
+    Route::post('authenticate', [LoginApiController::class, 'checkAuth']); //doc
 
 
     // Избранное
-    Route::post('user/getFavorite', [FavoriteApiController::class, 'getFavoriteProducts']);
+    Route::post('user/getFavorite', [FavoriteApiController::class, 'getFavoriteProducts']); //doc
     // - добавить/удалить из избранного
-    Route::post('user/addFavorite', [FavoriteApiController::class, 'addFavorite']);
-    Route::post('user/deleteFavorite', [FavoriteApiController::class, 'deleteFavorite']);
+    Route::post('user/addFavorite', [FavoriteApiController::class, 'addFavorite']); //doc
+    Route::post('user/deleteFavorite', [FavoriteApiController::class, 'deleteFavorite']); //doc
     // - импорт избранного из cookie в бд при регистрации/авторизации
-    Route::post('user/importFavorite', [FavoriteApiController::class, 'importFavoriteFromCookies']);
+    Route::post('user/importFavorite', [FavoriteApiController::class, 'importFavoriteFromCookies']); //doc
 
     // Личный кабинет
     // - Основные данные пользователя
-    Route::post('user', [UserApiController::class, 'show']);
+    Route::post('user', [UserApiController::class, 'show']); //doc
     // - обновление данных пользователя
-    Route::post('updateUser', [UserApiController::class, 'update']);
+    Route::post('updateUser', [UserApiController::class, 'update']); //doc
     // - удалить пользователя (soft delete)
-    Route::post('deleteUser', [UserApiController::class, 'delete']);
+    Route::post('deleteUser', [UserApiController::class, 'delete']); //doc
+    // - сменить пароль
+    Route::post('user/changePass', [UserApiController::class, 'changePass']); //doc
+    // - поменять аватарку
+    Route::post('user/changeAvatar', [UserApiController::class, 'changeAvatar']); //doc
 
     // - Сохраненные способы доставки пользователя
     Route::post('user/getDeliveries', [DeliveryMethodApiController::class, 'index']);
     // - Способ доставки пользователя детально
     Route::post('user/getDelivery', [DeliveryMethodApiController::class, 'show']);
     // - добавить/изменить/удалить способ доставки
-    Route::post('user/addDelivery', [DeliveryMethodApiController::class, 'action']);
-    Route::post('user/updateDelivery', [DeliveryMethodApiController::class, 'action']);
-    Route::post('user/deleteDelivery', [DeliveryMethodApiController::class, 'action']);
+    Route::post('user/addDelivery', [DeliveryMethodApiController::class, 'new']);
+    Route::post('user/updateDelivery', [DeliveryMethodApiController::class, 'update']);
+    Route::post('user/deleteDelivery', [DeliveryMethodApiController::class, 'delete']);
 
     // - Подписки пользователя
     Route::post('user/getSubscriptions', [UserSubscriptionsApiController::class, 'subscriptions']);
