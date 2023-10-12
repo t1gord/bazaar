@@ -104,10 +104,13 @@ class UserResource extends Resource
                 Tab::make('Заказы', [
                     HasMany::make('Заказы', 'orders')->fields([
 
-                        Text::make('id', 'cart_id')
+                        Text::make('cart-id', 'cart_id')
                             ->hideOnIndex()
                             ->readonly(),
-                        Text::make('id', 'delivery_method_id')
+                        NoInput::make('ID Заказа', 'inner_id')
+                            ->hideOnIndex()
+                            ->readonly(),
+                        Text::make('deliveryMethod-id', 'delivery_method_id')
                             ->hideOnIndex()
                             ->readonly(),
                         BelongsTo::make('Статус', 'status', 'name'),
@@ -125,9 +128,8 @@ class UserResource extends Resource
 
                         NoInput::make('Адрес', 'city', function ($item) {
                             return
-                                "г. " . optional($item->deliveryMethod)->city . "ул. "
-                                . optional($item->deliveryMethod)->street
-                                . " д. " . optional($item->deliveryMethod)->house;
+                                optional($item->deliveryMethod)->city . "<br>"
+                                . optional($item->deliveryMethod)->street . "<br>" . optional($item->deliveryMethod)->house;
                         })
                             ->hideOnIndex()
                             ->readonly(),
@@ -135,12 +137,21 @@ class UserResource extends Resource
 
                         NoInput::make('Контактные данные', 'user_phone', function ($item) {
                             return
-                                "тел. " . optional($item->deliveryMethod)->user_phone . " Email: "
-                                . optional($item->deliveryMethod)->user_email
+                                "тел. " . optional($item->deliveryMethod)->user_phone . "<br>" . " Email: "
+                                . optional($item->deliveryMethod)->user_email . "<br>"
                                 . " ИНН " . optional($item->deliveryMethod)->user_inn;
                         })
                             ->hideOnIndex()
                             ->readonly(),
+
+                        NoInput::make('Тоавары', 'orders', function ($item) {
+                            foreach ($item->carts as $cart) {
+                                $quantity = $cart->quantity;
+                                $prefix = config('moonshine.route.prefix');
+                                return $item->products()->map(fn(Product $product) =>
+                                "<a href='/{$prefix}/resource/product-resource/{$product->id}'>{$product->name} x {$quantity}</a>")->implode(' <br> ');
+                            }
+                        })->hideOnDetail(),
                     ])
                         ->hideOnIndex()
                         ->removable()
@@ -156,17 +167,24 @@ class UserResource extends Resource
 <td>тоавары</td>
 </thead>";
                         foreach ($item->orders as $order) {
+                            $prefix = config('moonshine.route.prefix');
+                            $deliveryName = "Не выбран способ доставки";
+                            if ($order->deliveryMethod !== null && $order->deliveryMethod->delivery !== null) {
+                                $deliveryName = $order->deliveryMethod->delivery->name;
+                            }
 
                             echo "<tr style='border-bottom:1px lightgray dotted'>
 <td>{$order->id}</td>
 <td>{$order->status->name}</td>
-<td>{$order->deliveryMethod->delivery->name}</td>
-<td>{$order->products()->map(fn(Product $product) => "<a href='/admin/resource/product-resource/{$product->id}'>{$product->name}</a>")->implode( ' | ')}</td>
+<td>{$deliveryName}</td>
+<td>{$order->products()->map(fn(Product $product) => "<a href='/{$prefix}/resource/product-resource/{$product->id}'>{$product->name}</a>")->implode( ' | ')}</td>
 </tr>";
                         }
                         echo "</table>";
                     })
-                        ->hideOnIndex(),
+                        ->hideOnIndex()
+                        ->hideOnCreate()
+                        ->hideOnUpdate(),
                 ]),
 
             ])

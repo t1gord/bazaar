@@ -31,9 +31,9 @@ class CategoryRequest extends ApiRequest
         return array_merge(
             parent::messages(),
             [
-                'query.userId.required_without' => ['code' => ErrorCode::Required, 'id is required without chainUrl'],
-                'query.userId.exists' => 'Category with this id was not found',
-                'query.userId.numeric' => ['code' => ErrorCode::Type, 'message' => 'userId field must be a numeric type'],
+                'query.id.required_without' => ['code' => ErrorCode::Required, 'id is required without chainUrl'],
+                'query.id.exists' => 'Category with this id was not found',
+                'query.id.numeric' => ['code' => ErrorCode::Type, 'message' => 'userId field must be a numeric type'],
                 'query.chainUrl.required_without' => ['code' => ErrorCode::Required, 'chainUrl is required without id'],
                 'query.chainUrl.string' => ['code' => ErrorCode::Type, 'message' => 'chainUrl field must be a string type'],
             ]

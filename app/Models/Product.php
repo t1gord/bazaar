@@ -236,12 +236,6 @@ class Product extends Model
     }
 
 
-    public function getSalePriceValueAttribute()
-    {
-        return optional($this->salePrice)->discount ?? 0;
-    }
-
-
     public function setSalePriceValueAttribute($value): void
     {
         if (!$this->exists) {

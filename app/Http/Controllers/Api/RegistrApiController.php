@@ -15,30 +15,20 @@ class RegistrApiController extends ApiController
 {
     /**
      * Регистрация пользователя
-     *
+     * 
      * @param RegistrationRequest $request
-     * @param null $isOrder
-     * @return Model|User|JsonResponse
+     * @return JsonResponse
      */
-    public function registration(RegistrationRequest $request, $isOrder = null): Model|User|JsonResponse
+    public function registration(RegistrationRequest $request): JsonResponse
     {
-        $query = $request->input('query');
-        if ($isOrder)
-            $query = $query['user'] ?? false;
-
-        $phone = $query['phone'];
-        $email = $query['email'] ?? '';
-        $name = $query['name'] ?? '';
-        $type = ($query['type'] ?? false) == 'business';
-        $inn = $query['inn'] ?? '';
-
+        $phone = $request->input('query.phone');
         $smsCode = $request->input('query.smsCode');
 
         /**
          * Заглушка SMS сервиса
          * TODO: сделать отправку и проверку SMS кода
          */
-        if (!$smsCode and !$isOrder) {
+        if (!$smsCode) {
             $smsCode = (rand(0,20) === 0) ? \Arr::random([true, false]) : true;
 
             if (!$smsCode) {
@@ -48,41 +38,31 @@ class RegistrApiController extends ApiController
             return $this->sendResponse('SMS code sent');
         }
 
-        if ($smsCode !== 1234 and !$isOrder) {
+        if ($smsCode !== 1234) {
             return $this->sendError('smsCode is wrong, try again', ErrorCode::Wrong, 401);
         }
 
         try {
             $newUser = User::create([
-                'name' => $name,
-                'email' => $email,
                 'phone_number' => $phone,
                 'password' => password_hash($phone, null),
-                'type' => $type,
-
             ]);
-
-            if ($inn)
-                $newUser->properties()->create(['name' => 'ИНН', 'value' => $inn]);
-
-            if ($isOrder)
-                return $newUser;
 
             $jwt = GenerateJwt::primary($newUser->id);
 
             $refreshJwt = GenerateJwt::refresh($newUser->id, $jwt);
+
+            $return = new \stdClass();
+            $return->jwtPrimary = $jwt;
+            $return->jwtPrimaryExp = 1;
+            $return->jwtRefresh = $refreshJwt;
+            $return->jwtRefreshExp = 30;
+            $return->user = new AuthUserResource($newUser);
+
+            return $this->sendResponse($return);
         } catch (\Exception $e) {
             return $this->sendError($e->getMessage());
         }
-
-        $return = new \stdClass();
-        $return->jwtPrimary = $jwt;
-        $return->jwtPrimaryExp = 1;
-        $return->jwtRefresh = $refreshJwt;
-        $return->jwtRefreshExp = 30;
-        $return->user = new AuthUserResource($newUser);
-
-        return $this->sendResponse($return);
     }
 
 

@@ -2,25 +2,32 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\OrderStatus;
 use App\Helpers\Constants\ErrorCode;
 use App\Helpers\Error;
 use App\Helpers\RussianPost;
 use App\Http\Requests\OrderNewUserStoreRequest;
+use App\Http\Requests\OrderShowRequest;
+use App\Http\Requests\OrderStoreRequest;
 use App\Http\Requests\UserRequest;
 use App\Http\Resources\PaymentMethodResource;
 use App\Http\Resources\User\OrderListResource;
 use App\Http\Resources\User\OrderResource;
 use App\Models\Cart;
 use App\Models\Order;
-use App\Models\OrderStatus;
 use App\Models\PaymentMethod;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class OrderApiController extends ApiController
 {
+    /**
+     * Получить список заказов пользователя
+     *
+     * @param UserRequest $request
+     * @return JsonResponse
+     */
     public function list(UserRequest $request): JsonResponse
     {
         $userId = $request->input('query.userId', false);
@@ -45,95 +52,98 @@ class OrderApiController extends ApiController
     }
 
 
-    public function store(Request $request, $newUser = false, $cartId = false, $userId = false): JsonResponse|\stdClass
+    /**
+     * Получить заказ пользователя
+     *
+     * @param OrderShowRequest $request
+     * @param $order
+     * @return JsonResponse
+     */
+    public function show(OrderShowRequest $request, $order = null): JsonResponse
     {
-        $query = $request->input('query');
-        if ($newUser)
-            $query = $query['order'] ?? false;
+        if (!$order) {
+            $order = Order::where('id', $request->input('query.id'))
+                ->with('user', 'status')
+                ->withCount('carts')
+                ->first();
+        }
 
-        if (!$query)
-            return Error::empty('query');
+        return $this->sendResponse(new OrderResource($order));
+    }
 
-        if (!$cartId)
-            $cartId = (isset($query['cartId'])) ? $query['cartId'] : false;
 
-        if (!$userId)
-            $userId = (isset($query['userId'])) ? $query['userId'] : false;
+    public function store(OrderStoreRequest $request, $cartId = null, $userId = null)
+    {
+        $userId = $userId ?? $request->input('query.userId');
+        $cartId = $cartId ?? $request->input('query.cartId');
+        $paymentId = $request->input('query.paymentId');
+        $deliveryMethodId = $request->input('query.deliveryMethodId');
 
-        $paymentId = $query['paymentId'] ?? false;
-        $deliveryId = $query['deliveryId'] ?? false;
-        $deliveryFrom = 101000; //TODO убрать в хуки, добавлять дату доставки на этом этапе и получать из Мой Склад, после отправки заказа
-        $deliveryTo = $query['deliveryToIndex'] ?? false;
 
-        if ($newUser) {
-            $deliveryId = new DeliveryMethodApiController();
-            $deliveryId = $deliveryId->action($request, true, $userId);
+        // создаем способ получения
+        if (!$deliveryMethodId) {
+            $controller = new DeliveryMethodApiController();
+            $deliveryMethodId = $controller->newFromOrder($request);
         }
 
 
-        if (!$cartId or !$userId)
-            return Error::empty('query.cartId or query.userId');
-
-
-        $cartItems = Cart::where('cart_id', $cartId)->where('ordered', false)->get();
-
-        if ($cartItems->isEmpty()) {
-            return response()->json('товары из этой корзины уже в заказе');
-        }
+        // переносим товары из корзины в заказ
+        $cartItems = Cart::where('cart_id', $cartId)
+            ->where('ordered', false)
+            ->get();
 
         foreach ($cartItems as $item) {
             $item->ordered = true;
             $item->save();
         }
 
+
+        // создаем новый заказ
         $order = new Order;
         $order->cart_id = $cartId;
         $order->user_id = $userId;
+        $order->payment_method_id = $paymentId;
+        $order->delivery_method_id = $deliveryMethodId;
+        $order->status_id = OrderStatus::NEW->id();
 
-        if ($paymentId)
-            $order->payment_method_id = $paymentId;
+        $deliveryFrom = 101000; //TODO: убрать в хуки, добавлять дату доставки на этом этапе и получать из Мой Склад, после отправки заказа
+        $deliveryTo = $query['deliveryToIndex'] ?? false; // TODO: получать методом из api Почты или СДЕК по адресу
 
-        if ($deliveryId)
-            $order->delivery_method_id = $deliveryId;
-
-        if (!$paymentId or !$deliveryId) {
-            $order->status_id = 6;
-        }
-
-        if ($deliveryFrom and $deliveryTo) {
+        if ($deliveryTo) {
             $order->delivery_date = RussianPost::period($deliveryFrom, $deliveryTo);
         }
 
         $order->save();
 
-        $return = new \stdClass();
-        $return->orderId = $order->id;
-
-        return $return;
+        if ($request->input('query.user')) {
+            return $order;
+        } else {
+            return $this->sendResponse(new OrderResource($order));
+        }
 
     }
+
 
 
     /**
      * Создать заказ для неавторизованного пользователя
      *
-     * @param OrderNewUserStoreRequest $request
+     * @param OrderStoreRequest $request
      * @return JsonResponse
      */
-    public function newUserStore(OrderNewUserStoreRequest $request): JsonResponse
+    public function newUserStore(OrderStoreRequest $request): JsonResponse
     {
-        $query = $request->input('query', false);
+        $response = new \stdClass();
+
 
         // создаем нового пользователя
-        $userData = $query['user'] ?? false;
-        if (!$userData)
-            return Error::empty('query.user');
-
         $user = new RegistrApiController();
         $user = $user->registrationFromOrder($request);
 
         if (!$user instanceof Model)
             return $this->sendError($user, ErrorCode::Wrong);
+
+        $response->user = $user;
 
 
         // переносим корзину из cookies в БД
@@ -147,9 +157,7 @@ class OrderApiController extends ApiController
 
 
         // переносим избранное из cookies в БД
-        $favoriteData = $query['favorite'] ?? false;
-
-        if ($favoriteData) {
+        if ($request->input('query.favorite')) {
             $favorite = new FavoriteApiController();
             $favorite = $favorite->importFavoriteFromCookiesNewUserOrder($request, $user->id);
             if (isset($favorite->getData()->data->error)) {
@@ -160,36 +168,17 @@ class OrderApiController extends ApiController
 
 
         // создаем новый заказ
-        $orderData = $query['order'] ?? false;
-        if (!$orderData) {
+        if (!$request->input('query.order')) {
             $user->delete();
             return $this->sendError('something wrong', ErrorCode::Wrong);
         }
 
-        $return = $this->store($request, true, $cartId, $user->id);
-        $return->userId = $user->id;
+        $order = $this->store($request, true, $cartId, $user->id);
 
-        return $this->sendResponse($return);
-    }
+        $response->order = $order;
 
 
-    public function show(Request $request, $order = null): JsonResponse|OrderResource
-    {
-        $query = $request->input('query', false);
-        if (!$query)
-            return Error::empty('query');
-
-        if (!$order) {
-            $id = $query['id'] ?? false;
-            if (!$id)
-                return Error::empty('query.id');
-
-            $order = Order::where('id', $id)->with('user', 'status')->withCount('carts')->first();
-            if (!$order)
-                return Error::notFound($id, 'Order');
-        }
-
-        return new OrderResource($order);
+        return $this->sendResponse($response);
     }
 
 
@@ -221,10 +210,13 @@ class OrderApiController extends ApiController
 
         $order->save();
 
-        return $this->show($request, $order);
+        return $this->sendResponse(new OrderResource($order));
     }
 
+
     /**
+     * Получить список способов оплат
+     *
      * @return JsonResponse
      */
     public function payments(): JsonResponse
@@ -236,7 +228,10 @@ class OrderApiController extends ApiController
         );
     }
 
+
     /**
+     * Получить список доступных статусов
+     *
      * @return JsonResponse
      */
     public function statuses(): JsonResponse
