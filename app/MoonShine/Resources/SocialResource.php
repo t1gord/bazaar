@@ -5,6 +5,7 @@ namespace App\MoonShine\Resources;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Social;
 
+use MoonShine\Fields\BelongsTo;
 use MoonShine\Fields\Image;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
@@ -23,11 +24,6 @@ class SocialResource extends Resource
 		return [
 		    ID::make()->sortable(),
             Text::make('Название соц. сети', 'name'),
-            Image::make('Иконка', 'logo')
-                ->removable()
-                ->dir('/images/icons')
-                ->disk('public')
-                ->allowedExtensions(['jpg', 'gif', 'png', 'webp', 'svg']),
             Text::make('Ссылка', 'link'),
             SwitchBoolean::make('Показать', 'active'),
         ];

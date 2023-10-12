@@ -4,6 +4,7 @@ namespace App\MoonShine\Resources;
 
 use App\Models\SiteSettings;
 use Illuminate\Database\Eloquent\Model;
+use MoonShine\Fields\BelongsTo;
 use MoonShine\Fields\HasMany;
 use MoonShine\Fields\ID;
 use MoonShine\Fields\Image;
@@ -62,6 +63,7 @@ class SiteSettingsResource extends SingletonResource
                 ])
                 ->removable()
                 ->fullPage()
+                ->hideOnIndex()
         ];
     }
 

@@ -11,6 +11,7 @@
         "php": "^8.2",
         "ext-curl": "*",
         "ext-mbstring": "*",
+        "ext-soap": "*",
         "ext-zip": "*",
         "evgeek/moysklad": "0.7.0",
         "firebase/php-jwt": "*",
@@ -24,8 +25,7 @@
         "laravel/tinker": "^2.8",
         "laravel/ui": "^4.2",
         "meilisearch/meilisearch-php": "^1.2",
-        "moonshine/moonshine": "^1.56",
-        "ext-soap": "*"
+        "moonshine/moonshine": "^1.62"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.8",
