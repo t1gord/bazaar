@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
+use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\UserChangePassRequest;
 use App\Http\Requests\UserRequest;
+use App\Http\Requests\UserRestorePassRequest;
 use App\Http\Resources\User\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -133,9 +135,38 @@ class UserApiController extends ApiController
     }
 
 
-    public function restorePass()
+    /**
+     * Восстановление пароля
+     *
+     * @param UserRestorePassRequest $request
+     * @return JsonResponse
+     */
+    public function restorePass(UserRestorePassRequest $request): JsonResponse
     {
-        // TODO: отдельный метод на восстановление пароля
+        $login = $request->input('query.login');
+
+        $user = User::where(function ($query) use ($login) {
+            $query->where(['email' => $login])
+                ->orWhere(['phone_number' => $login]);
+        })->first();
+
+        if (!$user)
+            return $this->sendError('User with this login was not found', ErrorCode::Exists);
+
+        try {
+            $newPass = \Str::password(8, true, true, false);
+            $user->password = password_hash($newPass, null);
+            $user->save();
+
+            return $this->sendResponse(
+               'Пароль изменен и отправлен на ваш телефон и e-mail',
+               200,
+                'Эмуляция сообщения с новым паролем. Новый пароль: ' . $newPass
+            );
+        } catch (\Exception $e) {
+            return $this->sendError($e->getMessage(), code: $e->getCode());
+        }
+
     }
 
 

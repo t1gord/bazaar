@@ -54,7 +54,10 @@ return [
     'enum'                 => 'Выбранное значение для :attribute некорректно.',
     'exists'               => 'Элемент с id = :attribute не найден.',
     'file'                 => 'В поле :attribute должен быть указан файл.',
-    'filled'               => 'Поле :attribute обязательно для заполнения.',
+    'filled'               => [
+        ErrorCode::Empty,
+        'message' => 'Поле :attribute обязательно для заполнения.'
+    ],
     'gt'                   => [
         'array'   => 'Количество элементов в поле :attribute должно быть больше :value.',
         'file'    => 'Размер файла в поле :attribute должен быть больше :value Килобайт(а).',

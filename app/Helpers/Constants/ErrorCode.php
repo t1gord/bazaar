@@ -12,4 +12,5 @@ class ErrorCode
     const Valid = 'valid';
     const Unexpected = 'unexpected';
     const Wrong = 'wrong';
+    const Empty = 'empty';
 }

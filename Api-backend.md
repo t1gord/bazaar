@@ -846,6 +846,26 @@ interface Request {
 | `phone`   | `string` | номер телефона |
 | `smsCode` | `string` | код из SMS     |
 
+
+### Запрос на восстановление пароля
+
+`POST:/api/restorePass`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description                        |
+|----------|:--------:|------------------------------------|
+| `login`  | `string` | логин пользователя - телефон/email |
+
+
 ### Получить данные пользователя
 
 `POST:/api/user`
@@ -948,6 +968,123 @@ interface Request {
 | `userId`                | `number` | id пользователя                            |
 | `password`              | `string` | новый пароль                               |
 | `password_confirmation` | `string` | повторение нового пароля для подтверждения |
+
+### Способы получения
+
+`POST:/api/user/getDeliveries`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property                |   Type   | Description                                |
+|-------------------------|:--------:|--------------------------------------------|
+| `userId`                | `number` | id пользователя                            |
+
+### Способ получения детально
+
+`POST:/api/user/getDelivery`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description          |
+|----------|:--------:|----------------------|
+| `userId` | `number` | id пользователя      |
+| `id`     | `number` | id способа получения |
+
+### Добавить способ получения
+
+`POST:/api/user/addDelivery`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property                     |    Type    | Description                                                         |
+|------------------------------|:----------:|---------------------------------------------------------------------|
+| `userId`                     |  `number`  | id пользователя                                                     |
+| `deliveryData`               | `object[]` | поля с данными нового способа получения                             |
+| `deliveryData.deliveryId`    |  `number`  | id способа доставки                                                 |
+| `deliveryData.userName`      |  `string`  | ФИО получателя                                                      |
+| `deliveryData.userPhone`     |  `string`  | телефон получателя                                                  |
+| `deliveryData.userEmail`     |  `string`  | email получателя                                                    |
+| `deliveryData.city`          |  `string`  | город адреса получения                                              |
+| `deliveryData.street`        |  `string`  | улица адреса получения                                              |
+| `deliveryData.house`         |  `string`  | номер дома адреса получения                                         |
+| `deliveryData.flat`          |  `string`  | номер квартиры адреса получения                                     |
+| `deliveryData.type`          |  `string`  | тип получателя - `private` или `business`                           |
+| `deliveryData.pickupPointId` |  `string`  | id пункта выдачи, обязательно при выборе CDEK, как способа доставки |
+| `deliveryData.postalCode`    |  `string`  | почтовый индекс, обязательно при выборе Почты, как способа доставки |
+
+### Изменить способ получения
+
+`POST:/api/user/updateDelivery`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property                      |    Type    | Description                                                                             |
+|-------------------------------|:----------:|-----------------------------------------------------------------------------------------|
+| `userId`                      |  `number`  | id пользователя                                                                         |
+| `deliveryData`                | `object[]` | поля с данными нового способа получения                                                 |
+| `deliveryData.deliveryId?`    |  `number`  | id способа доставки, **необязательный**                                                 |
+| `deliveryData.userName?`      |  `string`  | ФИО получателя, **необязательный**                                                      |
+| `deliveryData.userPhone?`     |  `string`  | телефон получателя, **необязательный**                                                  |
+| `deliveryData.userEmail?`     |  `string`  | email получателя, **необязательный**                                                    |
+| `deliveryData.city?`          |  `string`  | город адреса получения, **необязательный**                                              |
+| `deliveryData.street?`        |  `string`  | улица адреса получения, **необязательный**                                              |
+| `deliveryData.house?`         |  `string`  | номер дома адреса получения, **необязательный**                                         |
+| `deliveryData.flat?`          |  `string`  | номер квартиры адреса получения, **необязательный**                                     |
+| `deliveryData.type?`          |  `string`  | тип получателя - `private` или `business`, **необязательный**                           |
+| `deliveryData.pickupPointId?` |  `string`  | id пункта выдачи, обязательно при выборе CDEK, как способа доставки, **необязательный** |
+| `deliveryData.postalCode?`    |  `string`  | почтовый индекс, обязательно при выборе Почты, как способа доставки, **необязательный** |
+
+### Удалить способ получения
+
+`POST:/api/user/deleteDelivery`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description          |
+|----------|:--------:|----------------------|
+| `userId` | `number` | id пользователя      |
+| `id`     | `number` | id способа получения |
+
 
 ## Контент
 
