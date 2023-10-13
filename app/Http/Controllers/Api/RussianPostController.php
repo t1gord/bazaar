@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 class RussianPostController extends ApiController
 {
-    public function getPostOffices(Request $request): JsonResponse|\stdClass
+    public function getPostOffices(Request $request): JsonResponse|\stdClass //TODO: встроить валидацию
     {
         $query = $request->input('query');
         if (!$query)
@@ -22,7 +22,7 @@ class RussianPostController extends ApiController
         return RussianPost::offices($postalCode, $address);
     }
 
-    public function getStatus(Request $request): JsonResponse|array
+    public function getStatus(Request $request): JsonResponse|array //TODO: встроить валидацию
     {
         $query = $request->input('query');
         if (!$query)
@@ -36,7 +36,7 @@ class RussianPostController extends ApiController
     }
 
 
-    public function getCost(Request $request): JsonResponse
+    public function getCost(Request $request): JsonResponse //TODO: встроить валидацию
     {
         $query = $request->input('query');
         if (!$query)
@@ -54,7 +54,7 @@ class RussianPostController extends ApiController
     }
 
 
-    public function getPeriod(Request $request): JsonResponse|Carbon
+    public function getPeriod(Request $request): JsonResponse|Carbon //TODO: встроить валидацию
     {
         $query = $request->input('query');
         if (!$query)

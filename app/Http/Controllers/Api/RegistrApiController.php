@@ -15,7 +15,7 @@ class RegistrApiController extends ApiController
 {
     /**
      * Регистрация пользователя
-     * 
+     *
      * @param RegistrationRequest $request
      * @return JsonResponse
      */
@@ -70,9 +70,9 @@ class RegistrApiController extends ApiController
      * Регистрация при оформлении заказа
      *
      * @param $request
-     * @return Model|User|JsonResponse
+     * @return User|JsonResponse
      */
-    public function registrationFromOrder($request): Model|User|JsonResponse
+    public function registrationFromOrder($request): User|JsonResponse
     {
         $query = $request->input('query.user');
 
@@ -87,7 +87,7 @@ class RegistrApiController extends ApiController
                 'name' => $name,
                 'email' => $email,
                 'phone_number' => $phone,
-                'password' => password_hash($phone, null),
+                'password' => password_hash($phone, null), // TODO: генерировать пароль и отправлять его на почту
                 'type' => $type,
 
             ]);

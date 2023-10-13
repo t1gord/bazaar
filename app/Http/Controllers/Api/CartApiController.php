@@ -2,262 +2,120 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Api\CartHelper;
+use App\Helpers\Constants\ErrorCode;
+use App\Http\Requests\CartShowRequest;
+use App\Http\Requests\CartStoreRequest;
 use App\Http\Resources\Cart\CartResource;
 use App\Models\Cart;
-use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Helpers\Api\CartHelper;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CartApiController extends ApiController
 {
-    public function store(Request $request, $order = false, $userId = false)
+    /**
+     * Добавить товар в корзину
+     *
+     * @param CartStoreRequest $request
+     * @return JsonResponse
+     */
+    public function store(CartStoreRequest $request): JsonResponse
     {
-        $query = $request->input('query');
-        if ($order)
-            $query = $query['cart'] ?? false;
+        CartHelper::add(
+            cartId: $request->input('query.cartId'),
+            productId: $request->input('query.productId'),
+            quantity: $request->input('query.quantity'),
+            userId: $request->input('query.userId')
+        );
 
-        $cookieCart = $query['cookieCart'] ?? false;
+        return $this->sendResponse(
+            CartHelper::getCard($request->input('query.userId'), $request->input('query.cartId'))
+        );
+    }
 
-        if (!$query) {
-            return response()->json([
-                'ok' => false,
-                'data' => ['error' => 'query is empty']
+
+    /**
+     * Получить корзину
+     *
+     * @param CartShowRequest $request
+     * @return JsonResponse
+     */
+    public function show(CartShowRequest $request): JsonResponse
+    {
+        $userId = $request->input('query.userId');
+        $cartId = $request->input('query.cartId');
+
+        $cookieCart = $request->cookie('cart') ?? $request->input('cookieCart');
+
+        if ($cookieCart) {
+            return $this->sendResponse([
+                'items' => CartResource::collection(json_decode($cookieCart))
             ]);
-        } else {
-            $productId = $query['productId'] ?? false;
-            $cartId = $query['cartId'] ?? false;
-            $quantity = $query['quantity'] ?? false;
+        }
 
-            if (!$userId)
-                $userId = $query['userId'] ?? false;
+        return $this->sendResponse(CartHelper::getCard($userId, $cartId));
+    }
 
 
-            /** START: Перенос товаров из корзины сессии в базу при авторизации */
-            if ($cookieCart) {
-                if (!$userId) {
-                    return response()->json([
-                        'ok' => false,
-                        'data' => ['error' => 'userId is null']
-                    ]);
-                }
+    /**
+     * Изменить количество товара в корзине / при 0 - удаляется
+     *
+     * @param CartStoreRequest $request
+     * @return JsonResponse
+     */
+    public function change(CartStoreRequest $request): JsonResponse
+    {
+        $productId = $request->input('query.productId');
+        $cartId = $request->input('query.cartId');
+        $quantity = $request->input('query.quantity');
+        $userId = $request->input('query.userId');
 
 
-                if (!is_array($cookieCart)) {
-                    return response()->json([
-                        'ok' => false,
-                        'data' => ['error' => 'cookieCart must be an array']
-                    ]);
-                }
+        $cartItem = CartHelper::recordExists(
+            $productId,
+            $userId,
+            $cartId
+        );
 
-                $i = 0;
-
-                foreach ($cookieCart as $cartItem) {
-                    if ($i === 0) {
-                        $cart = CartHelper::add(
-                            cartId: false,
-                            productId: $cartItem['id'],
-                            quantity: $cartItem['qnt'],
-                            userId: $userId
-                        );
-
-                        $cartId = $cart->cart_id;
-
-                    } else {
-                        CartHelper::add(
-                            cartId: $cartId,
-                            productId: $cartItem['id'],
-                            quantity: $cartItem['qnt'],
-                            userId: $userId
-                        );
-                    }
-
-                    $i++;
-                }
-
-                if ($order)
-                    return $cartId;
-
-                return response()->json(['cartId' => $cartId]);
-            }
-            /** END: Перенос товаров из корзины сессии в базу при регистрации */
-
-
-            if (!$productId or !$userId) {
-                return response()->json([
-                    'ok' => false,
-                    'data' => ['error' => 'userId / productId is null']
-                ]);
+        if ($cartItem) {
+            if ($quantity == 0) {
+                $cartItem->delete();
             } else {
-                if ($quantity === false) {
-                    return response()->json([
-                        'ok' => false,
-                        'data' => ['error' => 'quantity not set']
-                    ]);
-                }
-
-                if ($quantity != abs($quantity)) {
-                    return response()->json([
-                        'ok' => false,
-                        'data' => ['error' => 'quantity must be a positive number']
-                    ]);
-                }
-
-                if (!Product::find($productId)) {
-                    return response()->json([
-                        'ok' => false,
-                        'data' => ['error' => 'this product does not exist']
-                    ]);
-                }
-
-
-                $cart = CartHelper::add(
-                    cartId: $cartId,
-                    productId: $productId,
-                    quantity: $quantity,
-                    userId: $userId
-                );
-
-
-                return CartHelper::getCard($userId, $cart->cart_id);
-            }
-        }
-    }
-
-
-    public function show(Request $request): JsonResponse|AnonymousResourceCollection
-    {
-        $query = $request->input('query', false);
-        $userId = $query['userId'] ?? false;
-        $cartId = $query['cartId'] ?? false;
-        $cookieCart = $request->cookie('cart', false);
-
-        if (!$query) {
-            if ($cookieCart) {
-                return CartResource::collection(json_decode($cookieCart));
+                $cartItem->quantity = $quantity;
+                $cartItem->save();
             }
 
-            return response()->json([
-                'ok' => false,
-                'data' => ['error' => 'query is empty']
-            ]);
-        }
-
-        return CartHelper::getCard($userId, $cartId);
-    }
-
-
-    public function change(Request $request): JsonResponse
-    {
-        $query = $request->input('query');
-
-        if (!$query) {
-            return response()->json([
-                'ok' => false,
-                'data' => ['error' => 'query is empty']
-            ]);
+            return $this->sendResponse(CartHelper::getCard($userId, $cartItem->cart_id));
         } else {
-            $productId = $query['productId'] ?? false;
-            $cartId = $query['cartId'] ?? false;
-            $quantity = $query['quantity'] ?? false;
-            $userId = $query['userId'] ?? false;
-
-            if (!$productId or !$userId) {
-                return response()->json([
-                    'ok' => false,
-                    'data' => ['error' => 'productId / userId is null']
-                ]);
-            } else {
-                if ($quantity === false) {
-                    return response()->json([
-                        'ok' => false,
-                        'data' => ['error' => 'quantity not set']
-                    ]);
-                }
-
-                if ($quantity != abs($quantity)) {
-                    return response()->json([
-                        'ok' => false,
-                        'data' => ['error' => 'quantity must be a positive number or zero']
-                    ]);
-                }
-
-//                if ($quantity > CatalogHelper::countProductInStock(Product::find($productId))) {
-//                    return response()->json([
-//                        'ok' => false,
-//                        'data' => ['error' => 'quantity more than available in stock']
-//                    ]);
-//                }
-
-                $cart = CartHelper::recordExists(
-                    $productId,
-                    $userId
-                );
-
-                if ($cart) {
-                    if ($quantity == 0) {
-                        $cart->delete();
-
-                        return CartHelper::getCard($userId, $cart->cart_id);
-                    }
-
-                    $cart->quantity = $quantity;
-                    $cart->save();
-
-                    return CartHelper::getCard($userId, $cartId);
-                } else {
-                    return response()->json([
-                        'ok' => false,
-                        'data' => ['error' => 'there is no such entry in the cart']
-                    ]);
-                }
-            }
+            return $this->sendError('There is no such item in cart', code: ErrorCode::Exists);
         }
+
+
     }
 
 
-    public function clear(Request $request): JsonResponse
+    /**
+     * Очистить корзину
+     *
+     * @param CartShowRequest $request
+     * @return JsonResponse
+     */
+    public function clear(CartShowRequest $request): JsonResponse
     {
-        $query = $request->input('query');
 
-        if (!$query) {
-            return response()->json([
-                'ok' => false,
-                'data' => ['error' => 'query is empty']
-            ]);
-        }
-
-
-        $userId = $query['userId'] ?? false;
-
-        if (!$userId) {
-            return response()->json([
-                'ok' => false,
-                'data' => ['error' => 'userId is null']
-            ]);
-        }
-
-        $cartId = $query['cartId'] ?? (CartHelper::getCartId($userId) ?? false);
-
-        if (!$cartId) {
-            return response()->json([
-                'ok' => false,
-                'data' => ['error' => 'no opened cart for this user']
-            ]);
-        }
+        $userId = $request->input('query.userId');
+        $cartId = $request->input('query.cartId') ?? CartHelper::getCartId($userId);
 
         $cartRecords = CartHelper::getCard($userId, $cartId, true);
 
         if (!empty($cartRecords)) {
-            Cart::destroy($cartRecords);
-
-            return response()->json(['ok' => true]);
-        } else {
-            return response()->json([
-                'ok' => false,
-                'data' => ['error' => 'Cart records not found']
-            ]);
+            try {
+                Cart::destroy($cartRecords);
+            } catch (\Exception $e) {
+                return $this->sendError($e->getMessage(), code: $e->getCode());
+            }
         }
+
+        return $this->sendResponse('successful cleared');
     }
 }
