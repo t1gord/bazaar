@@ -10,6 +10,7 @@ use App\Http\Requests\DeliveryMethodStoreRequest;
 use App\Http\Requests\DeliveryMethodUpdateRequest;
 use App\Http\Resources\DeliveryMethodResource;
 use App\Models\DeliveryMethod;
+use Exception;
 use Illuminate\Http\JsonResponse;
 
 class DeliveryMethodApiController extends ApiController
@@ -70,11 +71,11 @@ class DeliveryMethodApiController extends ApiController
      * Новый способ получения из заказа
      *
      * @param $request
-     * @return JsonResponse
+     * @return JsonResponse|Exception
      */
-    public function newFromOrder($request): JsonResponse
+    public function newFromOrder($request): JsonResponse|Exception
     {
-        return $this->create($request);
+        return $this->create($request, true);
     }
 
 
@@ -82,9 +83,10 @@ class DeliveryMethodApiController extends ApiController
      * Создать способ получения
      *
      * @param $request
-     * @return JsonResponse
+     * @param bool $returnId
+     * @return JsonResponse|Exception
      */
-    private function create($request): JsonResponse
+    private function create($request, bool $returnId = false): JsonResponse|Exception
     {
         $data = $request->input('query.deliveryData');
         $newData = ['user_id' => $request->input('query.userId')];
@@ -94,8 +96,14 @@ class DeliveryMethodApiController extends ApiController
         try {
             $deliveryMethod = DeliveryMethod::create($newData);
 
+            if ($returnId)
+                return $deliveryMethod->id;
+
             return $this->sendResponse(new DeliveryMethodResource($deliveryMethod));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
+            if ($returnId)
+                return $e;
+
             return $this->sendError($e->getMessage(), code: ErrorCode::Unexpected);
         }
     }
@@ -125,7 +133,7 @@ class DeliveryMethodApiController extends ApiController
             $deliveryMethod->update($newData);
 
             return $this->sendResponse(new DeliveryMethodResource($deliveryMethod));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return $this->sendError($e->getMessage(), code: ErrorCode::Unexpected);
         }
     }
@@ -198,7 +206,7 @@ class DeliveryMethodApiController extends ApiController
 
             return $this->sendResponse('Delivery Method successfully deleted');
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return $this->sendError($e->getMessage(), code: $e->getCode());
         }
     }

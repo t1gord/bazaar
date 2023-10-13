@@ -52,7 +52,7 @@ return [
         'message' => 'Значение поля :attribute должно быть действительным электронным адресом.'],
     'ends_with'            => 'Поле :attribute должно заканчиваться одним из следующих значений: :values',
     'enum'                 => 'Выбранное значение для :attribute некорректно.',
-    'exists'               => 'Элемент с id = :attribute не найден.',
+    'exists'               => 'Элемент :attribute не найден.',
     'file'                 => 'В поле :attribute должен быть указан файл.',
     'filled'               => [
         ErrorCode::Empty,
@@ -112,10 +112,19 @@ return [
     'mimes'                => 'Файл в поле :attribute должен быть одного из следующих типов: :values.',
     'mimetypes'            => 'Файл в поле :attribute должен быть одного из следующих типов: :values.',
     'min'                  => [
-        'array'   => 'Количество элементов в поле :attribute должно быть не меньше :min.',
-        'file'    => 'Размер файла в поле :attribute должен быть не меньше :min Килобайт(а).',
-        'numeric' => 'Значение поля :attribute должно быть не меньше :min.',
-        'string'  => 'Количество символов в поле :attribute должно быть не меньше :min.',
+        'array'   => [
+            'code' => ErrorCode::Size,
+            'message' => 'Количество элементов в поле :attribute должно быть не меньше :min.'
+        ],
+        'file'    => [
+            'code' => ErrorCode::Size,
+            'message' => 'Размер файла в поле :attribute должен быть не меньше :min Килобайт(а).'],
+        'numeric' => [
+            'code' => ErrorCode::Size,
+            'message' => 'Значение поля :attribute должно быть не меньше :min.'],
+        'string'  => [
+            'code' => ErrorCode::Size,
+            'message' => 'Количество символов в поле :attribute должно быть не меньше :min.'],
     ],
     'multiple_of'          => 'Значение поля :attribute должно быть кратным :value',
     'not_in'               => 'Выбранное значение для :attribute некорректно.',

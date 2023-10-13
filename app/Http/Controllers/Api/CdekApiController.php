@@ -9,6 +9,11 @@ use Illuminate\Http\Request;
 
 class CdekApiController extends ApiController
 {
+    /**
+     * Получить список стран
+     *
+     * @return array|JsonResponse
+     */
     public function countries(): array|JsonResponse
     {
         $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
@@ -24,7 +29,14 @@ class CdekApiController extends ApiController
         }
     }
 
-    public function regions(Request $request)
+
+    /**
+     * Получить регионы
+     *
+     * @param Request $request
+     * @return array|false[]|JsonResponse
+     */
+    public function regions(Request $request): array|JsonResponse //TODO: встроить валидацию
     {
         $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
 
@@ -40,7 +52,7 @@ class CdekApiController extends ApiController
         }
     }
 
-    public function cities(Request $request): array|JsonResponse
+    public function cities(Request $request): array|JsonResponse  //TODO: встроить валидацию
     {
         $query = $request->input('query', false);
         $regionCode = $query['regionCode'] ?? false;
@@ -65,7 +77,7 @@ class CdekApiController extends ApiController
         }
     }
 
-    public function pvzs(Request $request): array|JsonResponse
+    public function pvzs(Request $request): array|JsonResponse  //TODO: встроить валидацию
     {
         $query = $request->input('query', []);
         $cityCodes = $query['cityCodes'] ?? [];
@@ -91,7 +103,7 @@ class CdekApiController extends ApiController
         }
     }
 
-    public function calculateProductShip(Request $request): array|JsonResponse
+    public function calculateProductShip(Request $request): array|JsonResponse  //TODO: встроить валидацию
     {
         $query = $request->input('query', false);
         $fromLocation = $query['fromCityCode'] ?? 44; // 44 - Москва
@@ -110,7 +122,7 @@ class CdekApiController extends ApiController
         }
     }
 
-    public function orderStatus(Request $request): array|JsonResponse
+    public function orderStatus(Request $request): array|JsonResponse  //TODO: встроить валидацию
     {
         $query = $request->input('query', false);
         $uuid = $query['uuid'] ?? false;
