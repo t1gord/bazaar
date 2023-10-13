@@ -20,6 +20,17 @@ class DeliveryMethodUpdateRequest extends ApiRequest
                 'query.deliveryId' => 'required|numeric|exists:delivery_methods,id',
                 'query.userId' => 'required|numeric|exists:users,id',
                 'query.deliveryData' => 'required',
+                'query.deliveryData.deliveryId' => 'numeric|exists:deliveries,id',
+                'query.deliveryData.userName' => 'string|filled',
+                'query.deliveryData.userPhone' => 'string|filled',
+                'query.deliveryData.userEmail' => 'string|filled',
+                'query.deliveryData.city' => 'string|filled',
+                'query.deliveryData.street' => 'string|filled',
+                'query.deliveryData.house' => 'string',
+                'query.deliveryData.flat' => 'string',
+                'query.deliveryData.type' => 'string|filled',
+                'query.deliveryData.pickupPointId' => 'required_if:query.deliveryData.deliveryId,2|string|filled',
+                'query.deliveryData.postalCode' => 'required_if:query.deliveryData.deliveryId,1|string|filled',
             ]
         );
     }

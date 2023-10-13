@@ -70,6 +70,8 @@ Route::get('getPayments', [OrderApiController::class, 'payments']); // дост�
 // Авторизация / Регистрация
 Route::post('auth', [LoginApiController::class, 'auth']); //doc
 Route::post('reg', [RegistrApiController::class, 'registration']); //doc
+// - восстановить пароль
+Route::post('restorePass', [UserApiController::class, 'restorePass']); //doc
 
 // CDEK
 Route::get('cdek/getCountries', [CdekApiController::class, 'countries']);
@@ -110,14 +112,14 @@ Route::middleware('jwt.user')->group(function () {
     // - поменять аватарку
     Route::post('user/changeAvatar', [UserApiController::class, 'changeAvatar']); //doc
 
-    // - Сохраненные способы доставки пользователя
-    Route::post('user/getDeliveries', [DeliveryMethodApiController::class, 'index']);
-    // - Способ доставки пользователя детально
-    Route::post('user/getDelivery', [DeliveryMethodApiController::class, 'show']);
-    // - добавить/изменить/удалить способ доставки
-    Route::post('user/addDelivery', [DeliveryMethodApiController::class, 'new']);
-    Route::post('user/updateDelivery', [DeliveryMethodApiController::class, 'update']);
-    Route::post('user/deleteDelivery', [DeliveryMethodApiController::class, 'delete']);
+    // - Сохраненные способы получения пользователя
+    Route::post('user/getDeliveries', [DeliveryMethodApiController::class, 'index']); //doc
+    // - Способ получения пользователя детально
+    Route::post('user/getDelivery', [DeliveryMethodApiController::class, 'show']); //doc
+    // - добавить/изменить/удалить способ получения
+    Route::post('user/addDelivery', [DeliveryMethodApiController::class, 'new']); //doc
+    Route::post('user/updateDelivery', [DeliveryMethodApiController::class, 'update']); //doc
+    Route::post('user/deleteDelivery', [DeliveryMethodApiController::class, 'delete']); //doc
 
     // - Подписки пользователя
     Route::post('user/getSubscriptions', [UserSubscriptionsApiController::class, 'subscriptions']);
