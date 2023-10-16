@@ -3,6 +3,7 @@
 use App\Http\Resources\Category\CategoryResource;
 use \App\Models\Category;
 use App\Models\Order;
+use App\Models\Product;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 
@@ -183,22 +184,24 @@ Route::get('/catalog/{category}/', [App\Http\Controllers\HomeController::class, 
 
 
 Route::get('/testOrder', function () {
-    $order = Order::find(451);
-    $sumCollection = collect($order->totalSum);
 
-    dd($sumCollection);
-
-    $quantities = Order::get()->where('cart_id', 451)
-        ->each(function ($item) {
-            $item->productName = $item->products()->first()->name;
-        })
-        ->each(function ($item) {
-            $item->quantity = $item->carts->where('ordered', true)->first()->quantity;
-        });
-    foreach ($quantities as $quantity){
-        dd($quantity);
+    $user = \App\Models\User::find(2);
+    $user_id = $user->id;
+    $orders = Order::where('user_id', $user_id)->get();
+    $products = collect();
+    foreach ($orders as $order) {
+//        dd($order->products());
+        $products = $products->merge($order->products()->map(fn(Product $product) => [
+            'id' => $product->id,
+            'name' => $product->name,
+            'order_id' => $product->base_price,
+            'quantity' => $order->carts->where('product_id', $product->id)->first()->quantity,
+        ]
+        )
+        );
     }
 
-
-
+    foreach ($products as $product) {
+        dd($product);
+    };
 });

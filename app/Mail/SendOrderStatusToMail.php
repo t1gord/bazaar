@@ -2,9 +2,9 @@
 
 namespace App\Mail;
 
-use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderStatus;
+use App\Models\Product;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Models\UserNotificationText;
@@ -23,10 +23,11 @@ class SendOrderStatusToMail extends Mailable implements ShouldQueue
     /**
      * Create a new message instance.
      */
+    protected $order;
 
-    public function __construct(public Order $order,)
+    public function __construct($order)
     {
-
+        $this->order = $order;
     }
 
     /**
@@ -46,20 +47,29 @@ class SendOrderStatusToMail extends Mailable implements ShouldQueue
     {
         $userName = User::where('id', $this->order->user_id)->first();
 
-        $orderStatusName = OrderStatus::query()->where('id', $this->order->status_id)->first();
+        $orderStatusName = OrderStatus::query()
+            ->where('id', $this->order->status_id)
+            ->first();
 
         $userNotification = UserNotification::query()
             ->where('user_id', $this->order->user_id)
             ->first();
 
-        $orderItems = $this->order->where('user_id', $this->order->user_id)->get()
-            ->each(function ($item) {
-                $item->productName = $item->products()->first()->name;
-            })
-            ->each(function ($item) {
-                $item->quantity = $item->carts->where('ordered', true)->first()->quantity;
-            });
+        $orderItems = Order::query()
+            ->where('id', $this->order->id)
+            ->first();
 
+        $products = collect();
+        $products = $products->merge($orderItems->products()
+            ->map(fn(Product $product) => [
+                'id' => $product->id,
+                'name' => $product->name,
+                'product_price' => $product->base_price,
+                'quantity' => $orderItems->carts
+                    ->where('product_id', $product->id)->first()->quantity,
+            ]
+            )
+        );
 
         if ($userNotification) {
             $textId = $userNotification->text_id;
@@ -68,12 +78,10 @@ class SendOrderStatusToMail extends Mailable implements ShouldQueue
 
         return new Content(
             view: 'admin.mail.order_status_mail', with: [
-
             'userName' => $userName->name,
             'text' => $text->text,
             'status' => $orderStatusName->name,
-            'orderItems' => $orderItems,
-
+            'products' => $products,
         ]
         );
     }

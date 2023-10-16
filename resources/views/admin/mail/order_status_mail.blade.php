@@ -1,20 +1,20 @@
 <div>
-    <div class="text">Здравствуйте {{$userName}}! {{ $text }} - {{ $status }}</div>
+    <div class="text">Здравствуйте {{$userName}}! {{ $text }} -  {{ $status }}</div>
     <table>
         <thead>
         <tr>
             <th>Наименование товара</th>
             <th>Количество</th>
-            <th>Цена</th>
+            <th>Цена(за единицу)</th>
         </tr>
         </thead>
         <tbody>
-        @foreach ($orderItems as $item)
+        @foreach ($products as $product)
 
             <tr>
-                <td class="border-1">{{ $item->productName}}</td>
-                <td>{{ $item->quantity}}</td>
-                <td>{{ $item->id }}</td>
+                <td>{{ $product['name'] }}</td>
+                <td>{{ $product['quantity'] }}</td>
+                <td>{{ $product['product_price'] }}</td>
             </tr>
         @endforeach
         </tbody>
