@@ -5,22 +5,23 @@ namespace App\Helpers\Api;
 use App\Http\Resources\Cart\CartResource;
 use App\Models\Cart;
 use App\Models\Product;
-use Illuminate\Http\JsonResponse;
 
 class CartHelper
 {
-    public static function getCard($userId, $cartId, $clear = false): array|JsonResponse
+    /**
+     * @param $userId
+     * @param $cartId
+     * @param bool $clear
+     * @return array
+     */
+    public static function getCard($userId, $cartId, bool $clear = false): array
     {
         $cartQuery = Cart::query();
 
-        if ($userId or $cartId) {
-            if ($userId) {
-                $cartQuery = $cartQuery->where('user_id', $userId);
-            } else {
-                $cartQuery = $cartQuery->where('cart_id', $cartId);
-            }
+        if ($userId) {
+            $cartQuery = $cartQuery->where('user_id', $userId);
         } else {
-            return response()->json('userId and cartId is null');
+            $cartQuery = $cartQuery->where('cart_id', $cartId);
         }
 
         if ($clear) {
@@ -30,33 +31,45 @@ class CartHelper
         $carts = $cartQuery->where('ordered', false)->orderBy('id')->with('product')->get();
 
         if (optional($carts->first())->cart_id) {
-            return response()->json([
+            return [
                 'cartId' => $carts->first()->cart_id,
                 'userId' => $carts->first()->user_id,
-                'data' => CartResource::collection($carts)
-            ]);
+                'items' => CartResource::collection($carts)
+            ];
         }
 
-        return response()->json(['data' => null]);
+        return [];
     }
 
 
-    public static function recordExists($productId, $userId)
+    /**
+     * @param $productId
+     * @param $userId
+     * @param $cartId
+     * @return Cart|null
+     */
+    public static function recordExists($productId, $userId, $cartId = null): Cart|null
     {
-        return Cart::where('product_id', $productId)
+        $cartItem = Cart::where('product_id', $productId)
             ->where('user_id', $userId)
-            ->where('ordered', false)
-            ->first();
+            ->where('ordered', false);
+
+        if ($cartId)
+            $cartItem = $cartItem->where('cart_id', $cartId);
+
+        return $cartItem->first();
     }
 
 
-    public static function getCartId($userId)
+    /**
+     * @param $userId
+     * @return int|null
+     */
+    public static function getCartId($userId): int|null
     {
         $cart = Cart::where('user_id', $userId)->where('ordered', false)->first();
-        if ($cart !== null)
-            return $cart->cart_id;
 
-        return false;
+        return optional($cart)->cart_id;
     }
 
 
@@ -68,7 +81,7 @@ class CartHelper
         if (!$cartId) {
 //            $quantity = self::checkAvailableQuantity(0, $quantity, $productId);
 
-            $cart =  Cart::updateOrCreate(
+            $cart = Cart::updateOrCreate(
                 ['user_id' => $userId, 'ordered' => false, 'product_id' => $productId],
                 ['quantity' => $quantity]
             );
@@ -97,5 +110,35 @@ class CartHelper
         } else {
             return $cartQuantity + $quantity;
         }
+    }
+
+
+    public static function importFromCookie($cookieCart, $userId)
+    {
+        $cartId = false;
+
+        if ($cookieCart) {
+            if (!is_array($cookieCart)) {
+                return false;
+            }
+
+            $i = 0;
+            foreach ($cookieCart as $cartItem) {
+                $cart = CartHelper::add(
+                    cartId: $cartId,
+                    productId: $cartItem['id'],
+                    quantity: $cartItem['qnt'],
+                    userId: $userId
+                );
+
+                if ($i === 0) {
+                    $cartId = $cart->cart_id;
+                }
+
+                $i++;
+            }
+        }
+
+        return $cartId;
     }
 }

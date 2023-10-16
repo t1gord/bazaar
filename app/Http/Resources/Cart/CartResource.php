@@ -16,14 +16,11 @@ class CartResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $query = $request->input('query', false);
-        $cookieCart = $request->cookie('cart', false);
+        $cookieCart = $request->cookie('cart');
 
-        if(!$query) {
-            if ($cookieCart) {
-                $product = new CartProductResource(Product::find($this->id));
-                $quantity = $this->qnt;
-            }
+        if ($cookieCart) {
+            $product = new CartProductResource(Product::find($this->id));
+            $quantity = $this->qnt;
         } else {
             $product = new CartProductResource($this->product);
             $quantity = $this->quantity;

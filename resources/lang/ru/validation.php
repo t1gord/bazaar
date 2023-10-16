@@ -11,6 +11,8 @@
 |
 */
 
+use App\Helpers\Constants\ErrorCode;
+
 return [
     'accepted'             => 'Вы должны принять :attribute.',
     'accepted_if'          => 'Вы должны принять :attribute, когда :other соответствует :value.',
@@ -38,16 +40,24 @@ return [
     'declined'             => 'Поле :attribute должно быть отклонено.',
     'declined_if'          => 'Поле :attribute должно быть отклонено, когда :other равно :value.',
     'different'            => 'Значения полей :attribute и :other должны различаться.',
-    'digits'               => 'Длина значения цифрового поля :attribute должна быть :digits.',
+    'digits'               => [
+        'code' => ErrorCode::Size,
+        'message' => 'Длина значения цифрового поля :attribute должна быть :digits.'
+    ],
     'digits_between'       => 'Длина значения цифрового поля :attribute должна быть между :min и :max.',
     'dimensions'           => 'Изображение в поле :attribute имеет недопустимые размеры.',
     'distinct'             => 'Значения поля :attribute не должны повторяться.',
-    'email'                => 'Значение поля :attribute должно быть действительным электронным адресом.',
+    'email'                => [
+        'code' => ErrorCode::Valid,
+        'message' => 'Значение поля :attribute должно быть действительным электронным адресом.'],
     'ends_with'            => 'Поле :attribute должно заканчиваться одним из следующих значений: :values',
     'enum'                 => 'Выбранное значение для :attribute некорректно.',
-    'exists'               => 'Выбранное значение для :attribute некорректно.',
+    'exists'               => 'Элемент :attribute не найден.',
     'file'                 => 'В поле :attribute должен быть указан файл.',
-    'filled'               => 'Поле :attribute обязательно для заполнения.',
+    'filled'               => [
+        ErrorCode::Empty,
+        'message' => 'Поле :attribute обязательно для заполнения.'
+    ],
     'gt'                   => [
         'array'   => 'Количество элементов в поле :attribute должно быть больше :value.',
         'file'    => 'Размер файла в поле :attribute должен быть больше :value Килобайт(а).',
@@ -82,23 +92,47 @@ return [
     ],
     'mac_address'          => 'Значение поля :attribute должно быть корректным MAC-адресом.',
     'max'                  => [
-        'array'   => 'Количество элементов в поле :attribute не может превышать :max.',
-        'file'    => 'Размер файла в поле :attribute не может быть больше :max Килобайт(а).',
-        'numeric' => 'Значение поля :attribute не может быть больше :max.',
-        'string'  => 'Количество символов в поле :attribute не может превышать :max.',
+        'array'   => [
+            'code' => ErrorCode::Size,
+            'message' => 'Количество элементов в поле :attribute не может превышать :max.'
+        ],
+        'file'    => [
+            'code' => ErrorCode::Size,
+            'message' => 'Размер файла в поле :attribute не может быть больше :max Килобайт(а).'
+        ],
+        'numeric' => [
+            'code' => ErrorCode::Size,
+            'message' => 'Значение поля :attribute не может быть больше :max.'
+        ],
+        'string'  => [
+            'code' => ErrorCode::Size,
+            'message' => 'Количество символов в поле :attribute не может превышать :max.'
+        ],
     ],
     'mimes'                => 'Файл в поле :attribute должен быть одного из следующих типов: :values.',
     'mimetypes'            => 'Файл в поле :attribute должен быть одного из следующих типов: :values.',
     'min'                  => [
-        'array'   => 'Количество элементов в поле :attribute должно быть не меньше :min.',
-        'file'    => 'Размер файла в поле :attribute должен быть не меньше :min Килобайт(а).',
-        'numeric' => 'Значение поля :attribute должно быть не меньше :min.',
-        'string'  => 'Количество символов в поле :attribute должно быть не меньше :min.',
+        'array'   => [
+            'code' => ErrorCode::Size,
+            'message' => 'Количество элементов в поле :attribute должно быть не меньше :min.'
+        ],
+        'file'    => [
+            'code' => ErrorCode::Size,
+            'message' => 'Размер файла в поле :attribute должен быть не меньше :min Килобайт(а).'],
+        'numeric' => [
+            'code' => ErrorCode::Size,
+            'message' => 'Значение поля :attribute должно быть не меньше :min.'],
+        'string'  => [
+            'code' => ErrorCode::Size,
+            'message' => 'Количество символов в поле :attribute должно быть не меньше :min.'],
     ],
     'multiple_of'          => 'Значение поля :attribute должно быть кратным :value',
     'not_in'               => 'Выбранное значение для :attribute некорректно.',
     'not_regex'            => 'Значение поля :attribute некорректно.',
-    'numeric'              => 'Значение поля :attribute должно быть числом.',
+    'numeric'              => [
+        'code' => ErrorCode::Type,
+        'message' => 'Значение поля :attribute должно быть числом.'
+    ],
     'password'             => 'Некорректный пароль.',
     'present'              => 'Значение поля :attribute должно присутствовать.',
     'prohibited'           => 'Значение поля :attribute запрещено.',
@@ -108,12 +142,30 @@ return [
     'regex'                => 'Значение поля :attribute некорректно.',
     'required'             => 'Поле :attribute обязательно для заполнения.',
     'required_array_keys'  => 'Массив в поле :attribute обязательно должен иметь ключи: :values',
-    'required_if'          => 'Поле :attribute обязательно для заполнения, когда :other равно :value.',
-    'required_unless'      => 'Поле :attribute обязательно для заполнения, когда :other не равно :values.',
-    'required_with'        => 'Поле :attribute обязательно для заполнения, когда :values указано.',
-    'required_with_all'    => 'Поле :attribute обязательно для заполнения, когда :values указано.',
-    'required_without'     => 'Поле :attribute обязательно для заполнения, когда :values не указано.',
-    'required_without_all' => 'Поле :attribute обязательно для заполнения, когда ни одно из :values не указано.',
+    'required_if'          => [
+        'code' => ErrorCode::Required,
+        'message' => 'Поле :attribute обязательно для заполнения, когда :other равно :value.'
+    ],
+    'required_unless'      => [
+        'code' => ErrorCode::Required,
+        'message' => 'Поле :attribute обязательно для заполнения, когда :other не равно :values.'
+    ],
+    'required_with'        => [
+        'code' => ErrorCode::Required,
+        'message' => 'Поле :attribute обязательно для заполнения, когда :values указано.'
+    ],
+    'required_with_all'    => [
+        'code' => ErrorCode::Required,
+        'message' => 'Поле :attribute обязательно для заполнения, когда :values указано.'
+    ],
+    'required_without'     => [
+        'code' => ErrorCode::Required,
+        'message' => 'Поле :attribute обязательно для заполнения, когда :values не указано.'
+    ],
+    'required_without_all' => [
+        'code' => ErrorCode::Required,
+        'message' => 'Поле :attribute обязательно для заполнения, когда ни одно из :values не указано.'
+    ],
     'same'                 => 'Значения полей :attribute и :other должны совпадать.',
     'size'                 => [
         'array'   => 'Количество элементов в поле :attribute должно быть равным :size.',
@@ -122,7 +174,10 @@ return [
         'string'  => 'Количество символов в поле :attribute должно быть равным :size.',
     ],
     'starts_with'          => 'Поле :attribute должно начинаться с одного из следующих значений: :values',
-    'string'               => 'Значение поля :attribute должно быть строкой.',
+    'string'               => [
+        'code' => ErrorCode::Type,
+        'message' => 'Значение поля :attribute должно быть строкой.'
+    ],
     'timezone'             => 'Значение поля :attribute должно быть действительным часовым поясом.',
     'unique'               => 'Такое значение поля :attribute уже существует.',
     'uploaded'             => 'Загрузка поля :attribute не удалась.',

@@ -17,7 +17,8 @@ class DeliveryMethodShowRequest extends ApiRequest
         return array_merge(
             parent::rules(),
             [
-                'query.id' => 'required|numeric|exists:delivery_methods,id'
+                'query.id' => 'required|numeric|exists:delivery_methods,id',
+                'query.userId' => 'required|numeric|exists:users,id'
             ]
         );
     }
@@ -32,8 +33,16 @@ class DeliveryMethodShowRequest extends ApiRequest
             parent::messages(),
             [
                 'query.id.required' => 'id is required',
-                'query.id.exists' => 'Delivery method with this id was not found',
-                'query.id.numeric' => ['code' => ErrorCode::Type, 'message' => 'id field must be a numeric type'],
+                'query.id.numeric' => [
+                    'code' => ErrorCode::Type,
+                    'message' => 'id field must be a numeric type'
+                ],
+                'query.userId.required' => 'userId is required',
+                'query.userId.exists' => 'User with this userId was not found',
+                'query.userId.numeric' => [
+                    'code' => ErrorCode::Type,
+                    'message' => 'userId field must be a numeric type'
+                ],
             ]
         );
     }

@@ -33,7 +33,10 @@ class DeliveryMethodRequest extends ApiRequest
             [
                 'query.userId.required' => 'userId is required',
                 'query.userId.exists' => 'User with this userId was not found',
-                'query.userId.numeric' => ['code' => ErrorCode::Type, 'message' => 'userId field must be a numeric type'],
+                'query.userId.numeric' => [
+                    'code' => ErrorCode::Type,
+                    'message' => 'userId field must be a numeric type'
+                ],
             ]
         );
     }

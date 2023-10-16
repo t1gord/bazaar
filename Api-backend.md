@@ -1,4 +1,8 @@
-## Категории
+## Каталог ##
+
+### Категории
+
+#### 1. Получить категорию #### 
 
 **Маршрут запроса**
 
@@ -77,7 +81,7 @@ interface Request {
 }
 ```
 
-### Список категорий для показа в меню
+#### 2. Список категорий для показа в меню ####
 
 **Маршрут запроса**
 
@@ -101,7 +105,8 @@ interface Request {
 |----------|:---------:|-----------------------------------------------------------------------------------------------------------------------------|
 | `menu?`  | `boolean` | если `true`, в ответе добавятся seo-фильтры типа "Как категория меню" (напр. Новинки, Хиты, Распродажа), **необязательный** |
 
-### Подкатегории текущей категории
+#### 3. Подкатегории текущей категории ####
+
 **Маршрут запроса**
 
 `POST:/api/subCategories`
@@ -129,10 +134,9 @@ interface Request {
 | `limit?` | `boolean` | Ограничение количества элементов в ответе, **необязательный**                 |
 | `page?`  | `boolean` | Страница пагинации для сдвига первого элемента при лимите, **необязательный** |
 
+### Товары
 
-## Товары
-
-### Один товар
+#### 1. Один товар ####
 
 **Маршрут запроса**
 
@@ -200,8 +204,7 @@ interface Request {
 | `page?`       | `boolean` | Страница пагинации для сдвига первого элемента, когда есть `additional.limit`, **необязательный**                                                                                       |
 | `userId?`     | `boolean` | id пользователя, для определения находится ли товар в Корзине и в Избранном, **необязательный**                                                                                         |
 
-
-### Получить количество товара в корзине
+#### 2. Получить количество товара в корзине ####
 
 **Маршрут запроса**
 
@@ -222,8 +225,7 @@ interface Request {
 | `id`     | `number` | id товара       |
 | `userId` | `array`  | id пользователя |
 
-
-### Несколько товаров по списку id
+#### 3. Несколько товаров по списку id ####
 
 **Маршрут запроса**
 
@@ -241,14 +243,13 @@ interface Request {
 
 ***query:***
 
-| Property  |   Type   | Description                                                                                              |
-|-----------|:--------:|----------------------------------------------------------------------------------------------------------|
-| `listId`  | `array`  | массив с перечислением id товаров                                                                        |
+| Property |  Type   | Description                       |
+|----------|:-------:|-----------------------------------|
+| `listId` | `array` | массив с перечислением id товаров |
 
+### Фильтр товаров
 
-## Фильтр товаров
-
-### Фильтр товаров действует для следующих запросов:
+**Фильтр товаров действует для следующих запросов:**
 
 `POST:/api/getCategories`
 
@@ -270,22 +271,31 @@ interface Request {
 |------------------|:----------:|--------------------------------------------------------------------------------------|
 | `productsFilter` | `object{}` | объект с настройками фильтра: `{"radio?":{},"checkbox?":{},"range?":{},switch?":{}}` |
 
-### Пример запроса:
+***Пример запроса:***
 
 ```JSON
 {
     "query": {
         ...
         "productsFilter": {
-            "radio" : {
+            "radio": {
                 "type": "дюпон"
-            }, 
-            "checkbox" : {
-                "Цвет": ["синий", "красный", "черный"],
-                "Страна" : ["Турция"]
             },
-            "range" : {
-                "basePrice" : [1000, 4000]
+            "checkbox": {
+                "Цвет": [
+                    "синий",
+                    "красный",
+                    "черный"
+                ],
+                "Страна": [
+                    "Турция"
+                ]
+            },
+            "range": {
+                "basePrice": [
+                    1000,
+                    4000
+                ]
             },
             "switch": {
                 "salePrices": false
@@ -295,9 +305,9 @@ interface Request {
 }
 ```
 
-## SEO фильтры
+### SEO фильтры
 
-### Получить seo-фильтры конкретной категории
+#### 1. Получить seo-фильтры конкретной категории ####
 
 `POST:/api/getSeoFilters`
 
@@ -315,7 +325,7 @@ interface Request {
 |--------------|:--------:|--------------|
 | `categoryId` | `number` | id категории |
 
-### Получить данные и товары конкретного seo-фильтра (как категория)
+#### 2. Получить данные и товары конкретного seo-фильтра (как категория) ####
 
 `POST:/api/getSeoFilter`
 
@@ -344,13 +354,15 @@ interface Request {
 | `limit?` | `boolean` | Ограничение количества элементов в ответе, **необязательный**                 |
 | `page?`  | `boolean` | Страница пагинации для сдвига первого элемента при лимите, **необязательный** |
 
-Варианты запросов:
+***Варианты запросов:***
+
 1. SEO-фильтр как категория
+
 ```JSON
 {
     "query": {
         "seoFilter": "sale"
-        },
+    },
     "additional": {
         "limit": 10
     }
@@ -358,12 +370,13 @@ interface Request {
 ```
 
 2. SEO-фильтр как подкатегория
+
 ```JSON
 {
     "query": {
         "seoFilter": "red",
         "categoryId": 1
-        },
+    },
     "additional": {
         "limit": 10
     }
@@ -371,19 +384,19 @@ interface Request {
 ```
 
 3. SEO-фильтр по его url
+
 ```JSON
 {
     "query": {
         "url": "some_url/some_url/some_url"
-        },
+    },
     "additional": {
         "limit": 10
     }
 }
 ```
 
-
-### Получить seo-фильтры по-типу для вывода в меню
+#### 3. Получить seo-фильтры по-типу для вывода в меню ####
 
 `POST:/api/getMenuFilters`
 
@@ -401,10 +414,86 @@ interface Request {
 |--------------|:--------:|------------------------------------------------------------|
 | `filterType` | `number` | id свойства товара, используемого в качестве типа фильтров |
 
+### Регистрация и Авторизация
 
-## Пользователь
+#### 1. Аутентификация по jwt ####
 
-### Получить товары в Избранном
+`POST:/api/authenticate`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    jwt: Jwt
+}
+```
+
+***query:***
+
+| Property  |   Type   | Description         |
+|-----------|:--------:|---------------------|
+| `primary` | `string` | `primary` токен jwt |
+
+#### 2. Авторизация на сайте ####
+
+`POST:/api/auth`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property     |    Type    | Description                                                                         |
+|--------------|:----------:|-------------------------------------------------------------------------------------|
+| `login`      |  `string`  | телефон или email                                                                   |
+| `password`   |  `string`  | пароль                                                                              |
+| `cookieCart` | `object[]` | массив с товарами из cookies типа: `[{"id":1, "qnt": 10}, {"id":2, "qnt": 5}, ...]` |
+
+#### 3. Регистрация ####
+
+`POST:/api/reg`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property  |   Type   | Description                      |
+|-----------|:--------:|----------------------------------|
+| `phone`   | `number` | номер телефона - 11 цифр без `+` |
+| `smsCode` | `string` | код из SMS                       |
+
+#### 4. Запрос на восстановление пароля ####
+
+`POST:/api/restorePass`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description                        |
+|----------|:--------:|------------------------------------|
+| `login`  | `string` | логин пользователя - телефон/email |
+
+### Пользователь
+
+#### 1. Получить товары в Избранном ####
 
 `POST:/api/user/getFavorite`
 
@@ -422,7 +511,7 @@ interface Request {
 |----------|:--------:|-----------------|
 | `userId` | `number` | id пользователя |
 
-### Добавить товар в Избранное
+#### 2. Добавить товар в Избранное ####
 
 `POST:/api/user/addFavorite`
 
@@ -441,7 +530,7 @@ interface Request {
 | `userId`    | `number` | id пользователя |
 | `productId` | `number` | id товара       |
 
-### Удалить товар из Избранного
+#### 3. Удалить товар из Избранного ####
 
 `POST:/api/user/deleteFavorite`
 
@@ -460,7 +549,7 @@ interface Request {
 | `userId`    | `number` | id пользователя |
 | `productId` | `number` | id товара       |
 
-### Импортировать товары из cookies в Избранное
+#### 4. Импортировать товары из cookies в Избранное ####
 
 `POST:/api/user/importFavorite`
 
@@ -474,13 +563,12 @@ interface Request {
 
 ***query:***
 
-| Property    |   Type   | Description     |
-|-------------|:--------:|-----------------|
-| `userId`    | `number` | id пользователя |
-| `productId` | `number` | id товара       |
+| Property         |   Type   | Description                                        |
+|------------------|:--------:|----------------------------------------------------|
+| `userId`         | `number` | id пользователя                                    |
+| `cookieFavorite` | `array`  | массив с id избранных товаров вида: `[1, 100, 50]` |
 
-
-### Получить подписки
+#### 5. Получить подписки ####
 
 `POST:/api/user/getSubscriptions`
 
@@ -498,7 +586,7 @@ interface Request {
 |----------|:--------:|-----------------|
 | `userId` | `number` | id пользователя |
 
-### Управление подписками
+#### 6. Управление подписками ####
 
 `POST:/api/user/setSubscriptions`
 
@@ -517,10 +605,7 @@ interface Request {
 | `userId`        | `number` | id пользователя                            |
 | `subscriptions` | `array`  | массив с id активных подписок пользователя |
 
-
-## Корзина
-
-### Получить товары в корзине
+#### 7. Получить товары в корзине ####
 
 `POST:/api/user/getCart`
 
@@ -539,7 +624,7 @@ interface Request {
 | `userId`  | `number` | id пользователя                |
 | `cartId?` | `number` | id корзины, **необязательный** |
 
-### Добавить товар в корзину
+#### 8. Добавить товар в корзину ####
 
 `POST:/api/user/addCart`
 
@@ -560,7 +645,7 @@ interface Request {
 | `productId` | `number` | id товара                      |
 | `quantity`  | `number` | количество добавляемого товара |
 
-### Изменить количество товара в корзине / удалить товар из корзины
+#### 9. Изменить количество товара в корзине / удалить товар из корзины ####
 
 `POST:/api/user/changeCart`
 
@@ -581,8 +666,7 @@ interface Request {
 | `productId` | `number` | id товара                                                                         |
 | `quantity`  | `number` | количество добавляемого товара. При `quantity` = 0, товар будет удален из корзины |
 
-
-### Очистить корзину
+#### 10. Очистить корзину ####
 
 `POST:/api/user/clearCart`
 
@@ -596,15 +680,12 @@ interface Request {
 
 ***query:***
 
-| Property |   Type   | Description     |
-|----------|:--------:|-----------------|
-| `userId` | `number` | id пользователя |
-| `cartId` | `number` | id корзины      |
+| Property  |   Type   | Description                    |
+|-----------|:--------:|--------------------------------|
+| `userId`  | `number` | id пользователя                |
+| `cartId?` | `number` | id корзины, **необязательный** |
 
-
-## Заказ
-
-### Получить список заказов
+#### 11. Получить список заказов ####
 
 `POST:/api/user/getOrders`
 
@@ -612,7 +693,8 @@ interface Request {
 
 ```ts
 interface Request {
-    query: Query
+    query: Query,
+    additional?: Additional
 }
 ```
 
@@ -622,7 +704,15 @@ interface Request {
 |----------|:--------:|-----------------|
 | `userId` | `number` | id пользователя |
 
-### Получить заказ
+***additional:***
+
+| Property         |    Type    | Description                             |
+|------------------|:----------:|-----------------------------------------|
+| `filter`         | `object[]` | поля для настройки фильтрации заказов   |
+| `filter.year?`   |  `string`  | год создания заказа, **необязательный** |
+| `filter.status?` |  `number`  | id статуса заказа, **необязательный**   |
+
+#### 12. Получить заказ ####
 
 `POST:/api/user/getOrder`
 
@@ -640,7 +730,7 @@ interface Request {
 |----------|:--------:|-------------|
 | `id`     | `number` | id заказа   |
 
-### Положить товары из корзины в заказ
+#### 13. Создать заказ (перенести товары из корзины в заказ) ####
 
 `POST:/api/user/addOrder`
 
@@ -654,14 +744,24 @@ interface Request {
 
 ***query:***
 
-| Property      |   Type   | Description                                                         |
-|---------------|:--------:|---------------------------------------------------------------------|
-| `cartId`      | `number` | id корзины                                                          |
-| `userId`      | `number` | id пользователя                                                     |
-| `paymentId?`  | `number` | id способа оплаты, **необязательный**                               |
-| `deliveryId?` | `number` | id способа доставки, сохраненный у пользователя, **необязательный** |
+| Property                      |    Type    | Description                                                                                   |
+|-------------------------------|:----------:|-----------------------------------------------------------------------------------------------|
+| `cartId`                      |  `number`  | id корзины                                                                                    |
+| `userId`                      |  `number`  | id пользователя                                                                               |
+| `paymentId`                   |  `number`  | id способа оплаты                                                                             |
+| `deliveryMethodId?`           |  `number`  | id способа получения, сохраненный у пользователя, **необязательный при наличии deliveryData** |
+| `deliveryData?`               | `object[]` | поля для создания нового способа получения, **необязательный при наличии deliveryMethodId**   |
+| `deliveryData.deliveryId`     |  `number`  | id способа доставки                                                                           |
+| `deliveryData.userName`       |  `string`  | ФИО получателя                                                                                |
+| `deliveryData.userPhone`      |  `string`  | телефон получателя                                                                            |
+| `deliveryData.userEmail`      |  `string`  | email получателя                                                                              |
+| `deliveryData.city`           |  `string`  | город получения                                                                               |
+| `deliveryData.street`         |  `string`  | улица для адреса получения или полный адрес получения, если это пункт CDEK                    |
+| `deliveryData.type`           |  `string`  | тип пользователя: `private` или `business`                                                    |
+| `deliveryData.pickupPointId?` |  `string`  | id пункта выдачи CDEK, **обязательный когда в deliveryData.deliveryId передан id CDEK**       |
+| `deliveryData.postalCode`     |  `string`  | почтовый индекс адреса получения                                                              |
 
-### Обновить данные заказа
+#### 14. Обновить данные заказа ####
 
 `POST:/api/user/updateOrder`
 
@@ -682,14 +782,337 @@ interface Request {
 | `paymentId?`  | `number` | id способа оплаты, **необязательный**                               |
 | `deliveryId?` | `number` | id способа доставки, сохраненный у пользователя, **необязательный** |
 
+#### 15. Получить данные пользователя ####
 
-## CDEK
+`POST:/api/user`
 
-### Регионы (области, края, республики)
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description     |
+|----------|:--------:|-----------------|
+| `userId` | `number` | id пользователя |
+
+#### 16. Изменить данные пользователя ####
+
+`POST:/api/updateUser`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property        |    Type    | Description                                                                             |
+|-----------------|:----------:|-----------------------------------------------------------------------------------------|
+| `userId`        |  `number`  | id пользователя                                                                         |
+| `data`          | `object[]` | поля с данными пользователя, которые нужно изменить                                     |
+| `data.name?`    |  `string`  | Имя пользователя, **необязательный**                                                    |
+| `data.phone?`   |  `number`  | Номер телефона пользователя - 11 цифр без `+`, **необязательный**                       |
+| `data.email?`   |  `string`  | E-mail пользователя в формате адреса электронной почты `xxx@xxx.xx`, **необязательный** |
+| `data.type?`    |  `string`  | тип пользователя: `private` или `business`, **необязательный**                          |
+| `deleteAvatar?` | `boolean`  | `true` - если нужно удалить аватар без добавления нового, **необязательный**            |
+
+#### 17. Удалить пользователя (soft delete) ####
+
+`POST:/api/deleteUser`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description     |
+|----------|:--------:|-----------------|
+| `userId` | `number` | id пользователя |
+
+#### 18. Изменить аватар ####
+
+`POST:/api/user/changeAvatar`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+
+interface File {
+    avatar: Img
+}
+```
+
+***query:***
+
+| Property |   Type   | Description     |
+|----------|:--------:|-----------------|
+| `userId` | `number` | id пользователя |
+
+#### 19. Сменить пароль ####
+
+`POST:/api/user/changePass`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property                |   Type   | Description                                |
+|-------------------------|:--------:|--------------------------------------------|
+| `userId`                | `number` | id пользователя                            |
+| `password`              | `string` | новый пароль                               |
+| `password_confirmation` | `string` | повторение нового пароля для подтверждения |
+
+#### 20. Способы получения ####
+
+`POST:/api/user/getDeliveries`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description     |
+|----------|:--------:|-----------------|
+| `userId` | `number` | id пользователя |
+
+#### 21. Способ получения детально ####
+
+`POST:/api/user/getDelivery`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description          |
+|----------|:--------:|----------------------|
+| `userId` | `number` | id пользователя      |
+| `id`     | `number` | id способа получения |
+
+#### 22. Добавить способ получения ####
+
+`POST:/api/user/addDelivery`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property                     |    Type    | Description                                                         |
+|------------------------------|:----------:|---------------------------------------------------------------------|
+| `userId`                     |  `number`  | id пользователя                                                     |
+| `deliveryData`               | `object[]` | поля с данными нового способа получения                             |
+| `deliveryData.deliveryId`    |  `number`  | id способа доставки                                                 |
+| `deliveryData.userName`      |  `string`  | ФИО получателя                                                      |
+| `deliveryData.userPhone`     |  `string`  | телефон получателя                                                  |
+| `deliveryData.userEmail`     |  `string`  | email получателя                                                    |
+| `deliveryData.city`          |  `string`  | город адреса получения                                              |
+| `deliveryData.street`        |  `string`  | улица адреса получения                                              |
+| `deliveryData.house`         |  `string`  | номер дома адреса получения                                         |
+| `deliveryData.flat`          |  `string`  | номер квартиры адреса получения                                     |
+| `deliveryData.type`          |  `string`  | тип получателя - `private` или `business`                           |
+| `deliveryData.pickupPointId` |  `string`  | id пункта выдачи, обязательно при выборе CDEK, как способа доставки |
+| `deliveryData.postalCode`    |  `string`  | почтовый индекс, обязательно при выборе Почты, как способа доставки |
+
+#### 23. Изменить способ получения ####
+
+`POST:/api/user/updateDelivery`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property                      |    Type    | Description                                                                             |
+|-------------------------------|:----------:|-----------------------------------------------------------------------------------------|
+| `userId`                      |  `number`  | id пользователя                                                                         |
+| `deliveryData`                | `object[]` | поля с данными нового способа получения                                                 |
+| `deliveryData.deliveryId?`    |  `number`  | id способа доставки, **необязательный**                                                 |
+| `deliveryData.userName?`      |  `string`  | ФИО получателя, **необязательный**                                                      |
+| `deliveryData.userPhone?`     |  `string`  | телефон получателя, **необязательный**                                                  |
+| `deliveryData.userEmail?`     |  `string`  | email получателя, **необязательный**                                                    |
+| `deliveryData.city?`          |  `string`  | город адреса получения, **необязательный**                                              |
+| `deliveryData.street?`        |  `string`  | улица адреса получения, **необязательный**                                              |
+| `deliveryData.house?`         |  `string`  | номер дома адреса получения, **необязательный**                                         |
+| `deliveryData.flat?`          |  `string`  | номер квартиры адреса получения, **необязательный**                                     |
+| `deliveryData.type?`          |  `string`  | тип получателя - `private` или `business`, **необязательный**                           |
+| `deliveryData.pickupPointId?` |  `string`  | id пункта выдачи, обязательно при выборе CDEK, как способа доставки, **необязательный** |
+| `deliveryData.postalCode?`    |  `string`  | почтовый индекс, обязательно при выборе Почты, как способа доставки, **необязательный** |
+
+#### 24. Удалить способ получения ####
+
+`POST:/api/user/deleteDelivery`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description          |
+|----------|:--------:|----------------------|
+| `userId` | `number` | id пользователя      |
+| `id`     | `number` | id способа получения |
+
+#### 25. Уведомления пользователя ####
+
+`POST:/api/user/getNotifications`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description     |
+|----------|:--------:|-----------------|
+| `userId` | `number` | id пользователя |
+
+#### 26. Отметить уведомление прочитанным ####
+
+`POST:/api/user/readNotification`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description     |
+|----------|:--------:|-----------------|
+| `userId` | `number` | id пользователя |
+| `id`     | `number` | id уведомления  |
+
+#### 27. Отметить уведомление как не прочитанное ####
+
+`POST:/api/user/unreadNotification`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property |   Type   | Description     |
+|----------|:--------:|-----------------|
+| `userId` | `number` | id пользователя |
+| `id`     | `number` | id уведомления  |
+
+### Заказ для неавторизованного пользователя
+
+`POST:/api/newUserOrder`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property                      |    Type    | Description                                                                             |
+|-------------------------------|:----------:|-----------------------------------------------------------------------------------------|
+| `user`                        | `object[]` | поля с данными для создания пользователя                                                |
+| `user.name`                   |  `string`  | ФИО пользователя                                                                        |
+| `user.phone`                  |  `number`  | Номер телефона пользователя - 11 цифр без `+`                                           |
+| `user.email`                  |  `string`  | E-mail пользователя в формате адреса электронной почты `xxx@xxx.xx`                     |
+| `user.type`                   |  `string`  | тип пользователя: `private` или `business`                                              |
+| `user.inn?`                   |  `string`  | ИНН организации, **обязателен если `user.type` = `business`**                           |
+| `cookieCart`                  | `object[]` | массив с товарами из cookies типа: `[{"id":1, "qnt": 10}, {"id":2, "qnt": 5}, ...]`     |
+| `cookieFavorite`              |  `array`   | массив с id избранных товаров вида: `[1, 100, 50]`                                      |
+| `paymentId`                   |  `number`  | id способа оплаты                                                                       |
+| `deliveryData`                | `object[]` | поля для создания нового способа получения                                              |
+| `deliveryData.deliveryId`     |  `number`  | id способа доставки                                                                     |
+| `deliveryData.userName`       |  `string`  | ФИО получателя                                                                          |
+| `deliveryData.userPhone`      |  `string`  | телефон получателя                                                                      |
+| `deliveryData.userEmail`      |  `string`  | email получателя                                                                        |
+| `deliveryData.city`           |  `string`  | город получения                                                                         |
+| `deliveryData.street`         |  `string`  | улица для адреса получения или полный адрес получения, если это пункт CDEK              |
+| `deliveryData.type`           |  `string`  | тип пользователя: `private` или `business`                                              |
+| `deliveryData.pickupPointId?` |  `string`  | id пункта выдачи CDEK, **обязательный когда в deliveryData.deliveryId передан id CDEK** |
+| `deliveryData.postalCode`     |  `string`  | почтовый индекс адреса получения                                                        |
+
+### CDEK
+
+#### 1. Регионы (области, края, республики) ####
 
 `POST:/api/cdek/getRegions`
 
-### Города
+**Структура запроса:**
+
+```ts
+interface Request {
+    query: Query
+}
+```
+
+***query:***
+
+| Property       |   Type   | Description                               |
+|----------------|:--------:|-------------------------------------------|
+| `countryCode?` | `string` | буквенный код страны,  **необязательный** |
+
+#### 2. Города ####
 
 `POST:/api/cdek/getCities`
 
@@ -708,7 +1131,7 @@ interface Request {
 | `regionCode?` | `number` | цифровой код региона, имеет приоритет над `cityName`, в ответе список городов региона,  **необязательный** |
 | `cityName?`   | `string` | название города - получить данные конкретного города,  **необязательный**                                  |
 
-### Пункты выдачи
+#### 3. Пункты выдачи ####
 
 `POST:/api/cdek/getPvzs`
 
@@ -727,7 +1150,7 @@ interface Request {
 | `cityCodes?`  | `array`  | массив с цифровыми кодами городов, имеет приоритет над `postalCode`,  **необязательный** |
 | `postalCode?` | `number` | почтовый индекс города,  **необязательный**                                              |
 
-### Получить минимальную стоимость доставки из одного города в другой
+#### 4. Получить минимальную стоимость доставки из одного города в другой ####
 
 `POST:/api/cdek/calculate`
 
@@ -746,7 +1169,7 @@ interface Request {
 | `fromCityCode` | `number` | цифровой код города отправителя |
 | `toCityCode?`  | `number` | цифровой код города получателя  |
 
-### Получить данные о заказе (статус)
+#### 5. Получить данные о заказе (статус) ####
 
 `POST:/api/cdek/getStatus`
 
@@ -764,10 +1187,13 @@ interface Request {
 |----------|:--------:|-------------------|
 | `uuid`   | `number` | номер заказа CDEK |
 
+#### 6. Страны ####
 
-## Города
+`GET:/api/cdek/getCountries`
 
-### маршрут запроса
+### Города
+
+**маршрут запроса**
 
 `POST:/api/getCities`
 
@@ -787,50 +1213,9 @@ interface Request {
 | `all?`   | `boolean` | `true` - получить список всех городов, `id` и `code` имеют больший приоритет, **необязательный** |
 | `code?`  | `string`  | код для url, будет использован, `id` имеет больший приоритет, **необязательный**                 |
 
+### Контент
 
-## Личный кабинет
-
-### Авторизация
-
-`POST:/api/auth`
-
-**Структура запроса:**
-
-```ts
-interface Request {
-    query: Query
-}
-```
-
-***query:***
-
-| Property   |   Type   | Description       |
-|------------|:--------:|-------------------|
-| `login`    | `string` | телефон или email |
-| `password` | `string` | пароль            |
-
-### Регистрация
-
-`POST:/api/reg`
-
-**Структура запроса:**
-
-```ts
-interface Request {
-    query: Query
-}
-```
-
-***query:***
-
-| Property  |   Type   | Description    |
-|-----------|:--------:|----------------|
-| `phone`   | `string` | номер телефона |
-| `smsCode` | `string` | код из SMS     |
-
-## Контент
-
-### Промо блок на главной и в меню
+#### 1. Промо блок на главной и в меню ####
 
 `POST:/api/getPromoblock`
 
@@ -875,26 +1260,25 @@ interface PromoBlock {
 | `slider[].link`        |  `string`  | Ссылка для кнопки слайда                      |
 | `slider[].tag`         |  `string`  | Текст бейджика слайда                         |
 
-
-### Условия оплаты
+#### 2. Условия оплаты ####
 
 Получить контент для страницы Условия оплаты (список условий)
 
 `GET:/api/getPaymentTerms`
 
-### Условия возврата
+#### 3. Условия возврата ####
 
 Получить контент для страницы Условия возврата
 
 `GET:/api/getConditionReturns`
 
-### Реквизиты
+#### 4. Реквизиты ####
 
 Получить реквизиты компании
 
 `GET:/api/getRequisite`
 
-### Статичные страницы
+#### 5. Статичные страницы ####
 
 Получить контент для статичных страниц
 
@@ -915,7 +1299,7 @@ interface Request {
 | `id?`    | `number` | id страницы, **необязательный**                                                  |
 | `code?`  | `string` | код страницы для url типа slug, `id` имеет больший приоритет, **необязательный** |
 
-### Статичные контентные блоки
+#### 6. Статичные контентные блоки ####
 
 Получить контент для статичных блоков
 
@@ -936,22 +1320,23 @@ interface Request {
 | `id?`    | `number` | id блока, **необязательный**                                          |
 | `code?`  | `string` | код блока типа slug, `id` имеет больший приоритет, **необязательный** |
 
+### Списки данных
 
-## Списки данных
-
-### Статусы заказа
+#### 1. Статусы заказа ####
 
 `GET:/api/getOrderStatuses`
 
-### Виды доставок
+#### 2. Виды доставок ####
 
 `GET:/api/getDeliveries`
 
-### Виды оплаты
+#### 3. Виды оплаты ####
 
 `GET:/api/getPayments`
 
-## MeiliSearch
+### Поиск
+
+#### MeiliSearch ####
 
 <p>Установка Scout <a href="https://laravel.su/docs/8.x/scout#installation">https://laravel.su/docs/8.x/scout#installation</a></p>
 <p>Установка MeiliSearch <a href="https://laravel.su/docs/8.x/scout#meilisearch">https://laravel.su/docs/8.x/scout#meilisearch</a></p>
@@ -964,7 +1349,7 @@ interface Request {
 Чтобы заработал драйвер MeiliSearch, необходимо предварительно скачать его последнюю
 версию https://github.com/meilisearch/meilisearch/releases и затем запустить его на локальной машине или на сервере.
 
-### Ожидаемый запрос с фронта:
+#### Ожидаемый запрос с фронта: ####
 
 ```JSON
 {

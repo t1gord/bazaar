@@ -4,15 +4,14 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\Api\DeliveryMethodDefault;
 use App\Helpers\Constants\ErrorCode;
-use App\Helpers\Error;
-use App\Http\Requests\DeliveryMethodStoreRequest;
 use App\Http\Requests\DeliveryMethodRequest;
 use App\Http\Requests\DeliveryMethodShowRequest;
+use App\Http\Requests\DeliveryMethodStoreRequest;
 use App\Http\Requests\DeliveryMethodUpdateRequest;
 use App\Http\Resources\DeliveryMethodResource;
 use App\Models\DeliveryMethod;
+use Exception;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class DeliveryMethodApiController extends ApiController
 {
@@ -41,12 +40,53 @@ class DeliveryMethodApiController extends ApiController
 
 
     /**
-     * Создать новый способ получения
+     * Получить способ получения
+     *
+     * @param DeliveryMethodShowRequest $request
+     * @return JsonResponse
+     */
+    public function show(DeliveryMethodShowRequest $request): JsonResponse
+    {
+        return $this->sendResponse(
+            new DeliveryMethodResource(
+                DeliveryMethod::find($request->input('query.id'))),
+            200
+        );
+    }
+
+
+    /**
+     * Новый способ получения
      *
      * @param DeliveryMethodStoreRequest $request
      * @return JsonResponse
      */
-    public function store(DeliveryMethodStoreRequest $request): JsonResponse
+    public function new(DeliveryMethodStoreRequest $request): JsonResponse
+    {
+        return $this->create($request);
+    }
+
+
+    /**
+     * Новый способ получения из заказа
+     *
+     * @param $request
+     * @return JsonResponse|Exception
+     */
+    public function newFromOrder($request): JsonResponse|Exception
+    {
+        return $this->create($request, true);
+    }
+
+
+    /**
+     * Создать способ получения
+     *
+     * @param $request
+     * @param bool $returnId
+     * @return JsonResponse|Exception
+     */
+    private function create($request, bool $returnId = false): JsonResponse|Exception
     {
         $data = $request->input('query.deliveryData');
         $newData = ['user_id' => $request->input('query.userId')];
@@ -56,11 +96,18 @@ class DeliveryMethodApiController extends ApiController
         try {
             $deliveryMethod = DeliveryMethod::create($newData);
 
+            if ($returnId)
+                return $deliveryMethod->id;
+
             return $this->sendResponse(new DeliveryMethodResource($deliveryMethod));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
+            if ($returnId)
+                return $e;
+
             return $this->sendError($e->getMessage(), code: ErrorCode::Unexpected);
         }
     }
+
 
 
     /**
@@ -86,13 +133,20 @@ class DeliveryMethodApiController extends ApiController
             $deliveryMethod->update($newData);
 
             return $this->sendResponse(new DeliveryMethodResource($deliveryMethod));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return $this->sendError($e->getMessage(), code: ErrorCode::Unexpected);
         }
     }
 
 
-    static function setNewData($data, $newData = [])
+    /**
+     * Настроить массив с данными для добавления/изменения
+     *
+     * @param $data
+     * @param array $newData
+     * @return array
+     */
+    static function setNewData($data, array $newData = []): array
     {
         if (is_array($data)) {
             foreach ($data as $name => $value) {
@@ -131,120 +185,29 @@ class DeliveryMethodApiController extends ApiController
     }
 
 
-    public function action(Request $request, $order = false, $userId = false)
+    /**
+     * Удалить способ получения
+     *
+     * @param DeliveryMethodShowRequest $request
+     * @return JsonResponse
+     */
+    public function delete(DeliveryMethodShowRequest $request): JsonResponse
     {
-        $query = $request->input('query');
-        if ($order)
-            $query = $query['order'] ?? false;
+        try {
+            $deliveryMethod = DeliveryMethod::find($request->input('query.id'));
 
-        if (!$query)
-            return Error::empty('query');
+            if ($deliveryMethod->default) {
+                $deliveryMethod->delete();
 
-        if (!$userId)
-            $userId = $query['userId'] ?? false;
-
-        if (!$userId)
-            return Error::empty('query.userId');
-
-        $data = ($order) ? $query['delivery'] ?? false : $query['data'] ?? false;
-        if (!$data)
-            return Error::empty('query.data');
-
-        $newData = ['user_id' => $userId];
-
-        if (is_array($data)) {
-            foreach ($data as $name => $value) {
-                switch ($name) {
-                    case 'deliveryId':
-                        $newData['delivery_id'] = $value;
-                        break;
-                    case 'userName':
-                        $newData['user_name'] = $value;
-                        break;
-                    case 'userPhone':
-                        $newData['user_phone'] = $value;
-                        break;
-                    case 'userEmail':
-                        $newData['user_email'] = $value;
-                        break;
-                    case 'userInn':
-                        $newData['user_inn'] = $value;
-                        break;
-                    case 'pickupPointId':
-                        $newData['issuing_point_id'] = $value;
-                        break;
-                    case 'postalCode':
-                        $newData['postal_code'] = $value;
-                        break;
-                    case 'type':
-                        $newData['type'] = ($value) ?? 'private';
-                        break;
-                    default:
-                        $newData[$name] = $value;
-                }
+                DeliveryMethodDefault::set($request->input('query.userId'));
+            } else {
+                $deliveryMethod->delete();
             }
 
+            return $this->sendResponse('Delivery Method successfully deleted');
+
+        } catch (Exception $e) {
+            return $this->sendError($e->getMessage(), code: $e->getCode());
         }
-
-        $ruri = explode('?', $request->getRequestUri());
-
-        if ($ruri[0] == '/api/addUserDelivery' or $order) {
-            try {
-                $delivery = DeliveryMethod::create($newData);
-
-                if ($order)
-                    return $delivery->id;
-            } catch (\Exception $e) {
-                return Error::notSaved($e->getMessage());
-            }
-
-        } elseif ($ruri[0] == '/api/updateUserDelivery') {
-            $methodId = $query['id'] ?? false;
-            if (!$methodId)
-                return Error::empty('query.id');
-
-            try {
-                $method = DeliveryMethod::find($methodId);
-
-                $default = $newData['default'] ?? false;
-
-                if ($default)
-                    DeliveryMethodDefault::reset($userId);
-
-                $method->update($newData);
-            } catch (\Exception $e) {
-                return Error::notSaved($e->getMessage());
-            }
-
-        } elseif ($ruri[0] == '/api/deleteUserDelivery') {
-            $methodId = $query['id'] ?? false;
-            if (!$methodId)
-                return Error::empty('query.id');
-
-            try {
-                $method = DeliveryMethod::find($methodId);
-
-                if ($method->default) {
-                    DeliveryMethodDefault::set($userId);
-                }
-
-                $method->delete();
-            } catch (\Exception $e) {
-                return Error::notMake($e->getMessage());
-            }
-        }
-
-
-        return response()->json(['ok' => true]);
-    }
-
-
-    public function show(DeliveryMethodShowRequest $request): JsonResponse
-    {
-        return $this->sendResponse(
-            new DeliveryMethodResource(
-                DeliveryMethod::find($request->input('query.id'))),
-            200
-        );
     }
 }

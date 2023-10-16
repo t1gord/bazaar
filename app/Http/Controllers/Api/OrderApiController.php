@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\OrderStatus;
+use App\Helpers\Api\CartHelper;
+use App\Helpers\Api\NewOrder;
 use App\Helpers\Constants\ErrorCode;
 use App\Helpers\Error;
 use App\Helpers\RussianPost;
@@ -14,11 +16,14 @@ use App\Http\Resources\PaymentMethodResource;
 use App\Http\Resources\User\OrderListResource;
 use App\Http\Resources\User\OrderResource;
 use App\Models\Cart;
+use App\Models\DeliveryMethod;
 use App\Models\Order;
 use App\Models\PaymentMethod;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Exception;
 
 class OrderApiController extends ApiController
 {
@@ -39,13 +44,13 @@ class OrderApiController extends ApiController
             ->withCount('carts');
 
         // фильтрация по году создания
-        if (isset($additional['filters']['year'])) {
-            $orders = $orders->whereYear('created_at', '=', $additional['filters']['year']);
+        if (isset($additional['filter']['year'])) {
+            $orders = $orders->whereYear('created_at', '=', $additional['filter']['year']);
         }
 
         // фильтрация по статусу заказа
-        if (isset($additional['filters']['status'])) {
-            $orders = $orders->where('status_id', '=', $additional['filters']['status']);
+        if (isset($additional['filter']['status'])) {
+            $orders = $orders->where('status_id', '=', $additional['filter']['status']);
         }
 
         return $this->sendResponse(OrderListResource::collection($orders->get()));
@@ -72,18 +77,27 @@ class OrderApiController extends ApiController
     }
 
 
-    public function store(OrderStoreRequest $request, $cartId = null, $userId = null)
+    /**
+     * Создать заказ
+     *
+     * @param OrderStoreRequest $request
+     * @return JsonResponse
+     */
+    public function store(OrderStoreRequest $request): JsonResponse
     {
-        $userId = $userId ?? $request->input('query.userId');
-        $cartId = $cartId ?? $request->input('query.cartId');
+        $userId = $request->input('query.userId');
+        $cartId = $request->input('query.cartId');
         $paymentId = $request->input('query.paymentId');
         $deliveryMethodId = $request->input('query.deliveryMethodId');
 
 
         // создаем способ получения
         if (!$deliveryMethodId) {
+            $deliveryTo = $request->input('query.deliveryData.postalCode');
             $controller = new DeliveryMethodApiController();
-            $deliveryMethodId = $controller->action($request, true, $userId); // TODO: убрать аттрибуты $order и $userId, достаточно 'query.delivery'
+            $deliveryMethodId = $controller->newFromOrder($request);
+        } else {
+            $deliveryTo = optional(DeliveryMethod::where('id', $deliveryMethodId)->first())->postal_code;
         }
 
 
@@ -98,29 +112,11 @@ class OrderApiController extends ApiController
         }
 
 
-        // создаем новый заказ
-        $order = new Order;
-        $order->cart_id = $cartId;
-        $order->user_id = $userId;
-        $order->payment_method_id = $paymentId;
-        $order->delivery_method_id = $deliveryMethodId;
-        $order->status_id = OrderStatus::NEW->id();
-
-        $deliveryFrom = 101000; //TODO: убрать в хуки, добавлять дату доставки на этом этапе и получать из Мой Склад, после отправки заказа
-        $deliveryTo = $query['deliveryToIndex'] ?? false; // TODO: получать методом из api Почты или СДЕК по адресу
-
-        if ($deliveryTo) {
-            $order->delivery_date = RussianPost::period($deliveryFrom, $deliveryTo);
-        }
-
-        $order->save();
-
-        if ($request->input('query.user')) {
-            return $order;
-        } else {
-            return $this->sendResponse(new OrderResource($order));
-        }
-
+        return $this->sendResponse(
+            new OrderResource(
+                NewOrder::create($userId, $cartId, $paymentId, $deliveryMethodId, $deliveryTo)
+            )
+        );
     }
 
 
@@ -134,24 +130,26 @@ class OrderApiController extends ApiController
     {
         $response = new \stdClass();
 
-
         // создаем нового пользователя
         $user = new RegistrApiController();
         $user = $user->registrationFromOrder($request);
 
-        if (!$user instanceof Model)
-            return $this->sendError($user, ErrorCode::Wrong);
+        if (!$user instanceof User)
+            return $user;
 
         $response->user = $user;
 
 
         // переносим корзину из cookies в БД
-        $cart = new CartApiController();
-        $cartId = $cart->store($request, true, $user->id);
+        $cartId = CartHelper::importFromCookie($request->input('query.cookieCart'), $user->id);
 
-        if (!is_numeric($cartId)) {
+        if (!$cartId) {
             $user->delete();
-            return $this->sendError($cartId, ErrorCode::Wrong);
+
+            return $this->sendError(
+                'Не удалось перенести товары из cookies в корзину',
+                ErrorCode::Wrong
+            );
         }
 
 
@@ -161,18 +159,36 @@ class OrderApiController extends ApiController
             $favorite = $favorite->importFavoriteFromCookiesNewUserOrder($request, $user->id);
             if (isset($favorite->getData()->data->error)) {
                 $user->delete();
+
                 return $this->sendError($favorite, ErrorCode::Wrong);
             }
         }
 
 
         // создаем новый заказ
-        if (!$request->input('query.order')) {
+        $deliveryTo = $request->input('query.deliveryData.postalCode');
+        $DeliveryMethodApiController = new DeliveryMethodApiController();
+        $deliveryMethodId = $DeliveryMethodApiController->newFromOrder($request);
+
+        if ($deliveryMethodId instanceof Exception) {
             $user->delete();
-            return $this->sendError('something wrong', ErrorCode::Wrong);
+
+            return $this->sendError($deliveryMethodId->getMessage(), $deliveryMethodId->getCode());
         }
 
-        $order = $this->store($request, true, $cartId, $user->id);
+        $order = NewOrder::create(
+            $user->id,
+            $cartId,
+            $request->input('query.paymentId'),
+            $deliveryMethodId,
+            $deliveryTo
+        );
+
+        if ($order->id === null) {
+            $user->delete();
+
+            return $this->sendError('The order could not be created', ErrorCode::Wrong);
+        }
 
         $response->order = $order;
 
@@ -181,6 +197,7 @@ class OrderApiController extends ApiController
     }
 
 
+    //TODO: удалить метод. Заменить на отмена заказа (уточнить у клиента!)
     public function update(Request $request): JsonResponse|\stdClass
     {
         $query = $request->input('query', false);

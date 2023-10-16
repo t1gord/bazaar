@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Api\CartHelper;
 use App\Helpers\Constants\ErrorCode;
 use App\Helpers\Auth\GenerateJwt;
 use App\Http\Requests\AuthRequest;
@@ -24,6 +25,7 @@ class LoginApiController extends ApiController
     {
         $login = $request->input('query.login');
         $pass = $request->input('query.password');
+        $cookieCart = $request->cookie('cart') ?? $request->input('cookieCart');
 
 
         $user = User::where(function ($query) use ($login) {
@@ -33,6 +35,12 @@ class LoginApiController extends ApiController
 
         if (!$user)
             return $this->sendError('User with this login was not found', ErrorCode::Exists);
+
+
+        if ($cookieCart) {
+            CartHelper::importFromCookie($cookieCart, $user->id);
+        }
+
 
         if (!password_verify($pass, $user->password)) {
             return $this->sendError('Password is wrong', ErrorCode::Wrong, 401);
@@ -64,14 +72,20 @@ class LoginApiController extends ApiController
     {
         $jwt = $request->input('jwt');
         $token = $request->cookie('jwtPrimary') ?? ($jwt['primary'] ?? false);
+        $cookieCart = $request->cookie('cart') ?? $request->input('cookieCart');
 
-        $userId = UsersJwtToken::where('token', $token)->where('type', 'primary'
+        $userIds = UsersJwtToken::where('token', $token)->where('type', 'primary'
         )->pluck('user_id');
 
-        $user = User::where('id', $userId)->first();
+        $user = User::whereIn('id', $userIds)->first();
 
         if (!$user)
             return $this->sendError('User not found', ErrorCode::Exists, 404);
+
+
+        if ($cookieCart) {
+            CartHelper::importFromCookie($cookieCart, $user->id);
+        }
 
         return $this->sendResponse(new UserResource($user));
     }
