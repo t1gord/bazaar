@@ -30,7 +30,7 @@ class SendNewsAllUsersToMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Send News All Users To Mail',
+            subject: 'Новости сайта',
         );
     }
 
@@ -41,7 +41,9 @@ class SendNewsAllUsersToMail extends Mailable
     {
 
         $userNotification = UserNotification::query()
-            ->where('for_all', true)->first();
+            ->where('for_all', true)
+            ->orderBy('created_at', 'desc')
+            ->first();
 
         if ($userNotification) {
             $textId = $userNotification->text_id;
@@ -51,7 +53,8 @@ class SendNewsAllUsersToMail extends Mailable
         return new Content(
             view: 'admin.mail.news_all_users_mail',
             with: [
-                'text'=>
+                'title' => $text->title,
+                'text'=> $text->text,
             ]
         );
     }

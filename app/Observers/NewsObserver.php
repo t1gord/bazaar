@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Jobs\SendMailNewsAllUsers;
 use App\Mail\SendNewsAllUsersToMail;
 use App\Mail\SendOrderStatusToMail;
 use App\Models\User;
@@ -16,10 +17,10 @@ class NewsObserver
     public function created(UserNotification $userNotification): void
     {
         $users = User::all();
+        foreach ($users as $user){
 
-        foreach ($users as $user) {
-            Mail::to($user->mail)->send(new SendNewsAllUsersToMail($userNotification));
-        }
+        dispatch(new SendMailNewsAllUsers($userNotification, $user));
+    }
     }
 
     /**

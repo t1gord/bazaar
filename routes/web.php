@@ -2,6 +2,7 @@
 
 use App\Http\Resources\Category\CategoryResource;
 use \App\Models\Category;
+use App\Models\Order;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 
@@ -179,3 +180,25 @@ Route::get('test4', function () {
 Auth::routes();
 
 Route::get('/catalog/{category}/', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+
+
+Route::get('/testOrder', function () {
+    $order = Order::find(451);
+    $sumCollection = collect($order->totalSum);
+
+    dd($sumCollection);
+
+    $quantities = Order::get()->where('cart_id', 451)
+        ->each(function ($item) {
+            $item->productName = $item->products()->first()->name;
+        })
+        ->each(function ($item) {
+            $item->quantity = $item->carts->where('ordered', true)->first()->quantity;
+        });
+    foreach ($quantities as $quantity){
+        dd($quantity);
+    }
+
+
+
+});
