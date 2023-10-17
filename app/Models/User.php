@@ -66,6 +66,10 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @method static \Illuminate\Database\Eloquent\Builder|User onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder|User withTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder|User withoutTrashed()
+ * @property string|null $moysklad_id
+ * @property-read Collection<int, \App\Models\Cart> $orderedCarts
+ * @property-read int|null $ordered_carts_count
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereMoyskladId($value)
  * @mixin Eloquent
  */
 class User extends Authenticatable
