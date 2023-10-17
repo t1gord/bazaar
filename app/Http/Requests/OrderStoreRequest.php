@@ -43,9 +43,9 @@ class OrderStoreRequest extends ApiRequest
                 ],
 
                 'query.user' => 'required_without:query.userId',
-                'query.user.name' => 'required|string|max:255',
-                'query.user.phone' => 'required|digits:11|unique:users,phone_number',
-                'query.user.email' => 'required|email|string',
+                'query.user.name' => 'required_without:query.userId|string|max:255',
+                'query.user.phone' => 'required_without:query.userId|digits:11|unique:users,phone_number',
+                'query.user.email' => 'required_without:query.userId|email|string',
                 'query.user.inn' => 'required_if:query.user.type,business|string|size:10',
                 'query.user.type' => [
                     'string',
@@ -57,15 +57,15 @@ class OrderStoreRequest extends ApiRequest
                 'query.cookieFavorite' => 'required_without:query.userId|array',
 
                 'query.deliveryData' => 'required_without:query.deliveryMethodId',
-                'query.deliveryData.deliveryId' => 'required|numeric|exists:deliveries,id',
-                'query.deliveryData.userName' => 'required|string',
-                'query.deliveryData.userPhone' => 'required|string',
-                'query.deliveryData.userEmail' => 'required|string',
-                'query.deliveryData.city' => 'required|string',
-                'query.deliveryData.street' => 'required|string',
-                'query.deliveryData.type' => 'required|string',
+                'query.deliveryData.deliveryId' => 'required_without:query.deliveryMethodId|numeric|exists:deliveries,id',
+                'query.deliveryData.userName' => 'required_without:query.deliveryMethodId|string',
+                'query.deliveryData.userPhone' => 'required_without:query.deliveryMethodId|string',
+                'query.deliveryData.userEmail' => 'required_without:query.deliveryMethodId|string',
+                'query.deliveryData.city' => 'required_without:query.deliveryMethodId|string',
+                'query.deliveryData.street' => 'required_without:query.deliveryMethodId|string',
+                'query.deliveryData.type' => 'required_without:query.deliveryMethodId|string',
                 'query.deliveryData.pickupPointId' => 'required_if:query.deliveryData.deliveryId,2|string',
-                'query.deliveryData.postalCode' => 'required|string|max:6',
+                'query.deliveryData.postalCode' => 'required_without:query.deliveryMethodId|string|max:6',
             ]
         );
     }
