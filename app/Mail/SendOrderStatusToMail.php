@@ -3,9 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Order;
-use App\Models\OrderStatus;
 use App\Models\Product;
-use App\Models\User;
 use App\Models\UserNotification;
 use App\Models\UserNotificationText;
 use Faker\Provider\ar_EG\Text;
@@ -45,11 +43,9 @@ class SendOrderStatusToMail extends Mailable implements ShouldQueue
      */
     public function content(): Content
     {
-        $userName = User::where('id', $this->order->user_id)->first();
+        $userName = $this->order->user->name;
 
-        $orderStatusName = OrderStatus::query()
-            ->where('id', $this->order->status_id)
-            ->first();
+        $orderStatusName = $this->order->status->name;
 
         $userNotification = UserNotification::query()
             ->where('user_id', $this->order->user_id)
@@ -78,9 +74,9 @@ class SendOrderStatusToMail extends Mailable implements ShouldQueue
 
         return new Content(
             view: 'admin.mail.order_status_mail', with: [
-            'userName' => $userName->name,
+            'userName' => $userName,
             'text' => $text->text,
-            'status' => $orderStatusName->name,
+            'status' => $orderStatusName,
             'products' => $products,
         ]
         );
