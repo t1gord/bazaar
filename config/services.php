@@ -50,6 +50,8 @@ return [
     'mysklad' => [
         'login' => env('MYSKLAD_LOGIN'),
         'password' => env('MYSKLAD_PASS'),
+        'organization' => env('MYSKLAD_ORGANIZATION_ID'),
+        'createOrder' => env('MYSKLAD_CREATE_ORDER', false),
     ],
 
 ];

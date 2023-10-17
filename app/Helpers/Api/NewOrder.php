@@ -3,8 +3,14 @@
 namespace App\Helpers\Api;
 
 use App\Enums\OrderStatus;
+use App\Enums\UserType;
+use App\Helpers\Moysklad\Counterparty;
+use App\Helpers\Moysklad\CustomerOrder;
+use App\Helpers\Moysklad\Organization;
 use App\Helpers\RussianPost;
 use App\Models\Order;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 
 class NewOrder
 {
@@ -32,6 +38,55 @@ class NewOrder
 
         $order->save();
 
+        if (config('services.mysklad.createOrder') === true)
+            self::createMoyskladOrder($userId, $order);
+
         return $order;
+    }
+
+
+    /**
+     * @param $userId
+     * @param Model $order
+     * @return void
+     */
+    private static function createMoyskladOrder($userId, Model $order): void
+    {
+        $user = User::find($userId);
+        $counterpartyId = $user->moysklad_id;
+        $counterparty = false;
+
+        /**
+         * Получаем мета-данные контрагента
+         */
+        // существующего
+        if ($counterpartyId) {
+            $counterparty = Counterparty::get($counterpartyId);
+        }
+
+        // создание нового
+        if (!$counterparty) {
+            $counterparty = Counterparty::create(
+                $user->name,
+                $user->email,
+                $user->phone_number,
+                [($user->type) ? UserType::Business->value : UserType::Private->value]
+            );
+
+            $user->moysklad_id = $counterparty->id;
+            $user->save();
+        }
+
+
+        /**
+         * Получаем мета-данные юр лица
+         */
+        $organization = Organization::get();
+
+
+        /**
+         * Создаем заказ
+         */
+        CustomerOrder::create($organization, $counterparty, $order);
     }
 }

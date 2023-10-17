@@ -2,13 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Enums\OrderStatus;
+use App\Models\OrderStatus;
 use App\Helpers\Api\CartHelper;
 use App\Helpers\Api\NewOrder;
 use App\Helpers\Constants\ErrorCode;
-use App\Helpers\Error;
-use App\Helpers\RussianPost;
-use App\Http\Requests\OrderNewUserStoreRequest;
 use App\Http\Requests\OrderShowRequest;
 use App\Http\Requests\OrderStoreRequest;
 use App\Http\Requests\UserRequest;
@@ -20,10 +17,9 @@ use App\Models\DeliveryMethod;
 use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
+use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Exception;
 
 class OrderApiController extends ApiController
 {
