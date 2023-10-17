@@ -194,7 +194,7 @@ Route::get('/testOrder', function () {
         $products = $products->merge($order->products()->map(fn(Product $product) => [
             'id' => $product->id,
             'name' => $product->name,
-            'order_id' => $product->base_price,
+            'product_price' => $product->base_price,
             'quantity' => $order->carts->where('product_id', $product->id)->first()->quantity,
         ]
         )
