@@ -4,6 +4,7 @@ namespace App\Helpers\Api;
 
 use App\Enums\OrderStatus;
 use App\Enums\UserType;
+use App\Helpers\Constants\MoyskladCustomerType;
 use App\Helpers\Moysklad\Counterparty;
 use App\Helpers\Moysklad\CustomerOrder;
 use App\Helpers\Moysklad\Organization;
@@ -47,10 +48,10 @@ class NewOrder
 
     /**
      * @param $userId
-     * @param Model $order
+     * @param Order $order
      * @return void
      */
-    private static function createMoyskladOrder($userId, Model $order): void
+    private static function createMoyskladOrder($userId, Order $order): void
     {
         $user = User::find($userId);
         $counterpartyId = $user->moysklad_id;
@@ -70,7 +71,8 @@ class NewOrder
                 $user->name,
                 $user->email,
                 $user->phone_number,
-                [($user->type) ? UserType::Business->value : UserType::Private->value]
+                ($user->type) ? MoyskladCustomerType::LEGAL : MoyskladCustomerType::INDIVIDUAL,
+                ($user->type) ? $order->deliveryMethod->user_inn : ''
             );
 
             $user->moysklad_id = $counterparty->id;
