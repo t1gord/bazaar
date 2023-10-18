@@ -45,11 +45,7 @@ class SendOrderStatusToMail extends Mailable implements ShouldQueue
     {
         $userName = $this->order->user->name;
 
-        $orderStatusName = $this->order->status->name;
-
-        $userNotification = UserNotification::query()
-            ->where('user_id', $this->order->user_id)
-            ->first();
+        $text = UserNotificationText::find($this->order->status->text_id);
 
         $orderItems = Order::query()
             ->where('id', $this->order->id)
@@ -67,16 +63,10 @@ class SendOrderStatusToMail extends Mailable implements ShouldQueue
             )
         );
 
-        if ($userNotification) {
-            $textId = $userNotification->text_id;
-            $text = UserNotificationText::find($textId);
-        }
-
         return new Content(
             view: 'admin.mail.order_status_mail', with: [
             'userName' => $userName,
             'text' => $text->text,
-            'status' => $orderStatusName,
             'products' => $products,
         ]
         );

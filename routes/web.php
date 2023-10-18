@@ -1,13 +1,17 @@
 <?php
 
-use App\Http\Resources\Category\CategoryResource;
-use \App\Models\Category;
+use App\Enums\OrderStatus;
+use App\Enums\UserType;
+use App\Http\Resources\Attribute\ProductAttributeResource;
+use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
-use Illuminate\Support\Collection;
+use App\Models\User;
+use App\Models\UserNotificationText;
 use Illuminate\Support\Facades\Route;
-
 use App\Helper\JWToken;
+use App\Models\Attribute;
+use App\Helpers\Constants\CoreValue;
 
 
 /*
@@ -25,183 +29,188 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('test', function () {
-
-    $product = \App\Models\Product::find(5422);
-
-    $discountPrice = $product->discountPrices()->whereNull('discount')->firstOrCreate();
-
-    $discountPrice->update(
-        ['opt_price' => 5000, 'condition' => 30]
-    );
-
-    return $product->discountPrices;
-
-//    $productsQuery = Product::query();
-//
-//    $filter = [
-//        'radio' => [
-////            'aut' => 'maxime'
-//        ],
-//        'checkbox' => [
-//            'Цвет' => ['синий', 'красный', 'черный'],
-//            'Страна' => ['Турция']
-//        ],
-//        'range' => [
-//            'basePrice' => [100, 4000]
-//        ],
-//        'switch' => [
-//            'discountPrice' => true
-//        ]
-//    ];
-//
-//    foreach ($filter as $filterType => $filterItem) {
-//        switch ($filterType) {
-//            case 'radio':
-//                foreach ($filterItem as $propertyName => $propertyValue) {
-//                    $productsQuery = $productsQuery->where(function ($query) use ($propertyName, $propertyValue) {
-//                        $query
-//                            ->whereRelation('attributes.attribute', 'name', $propertyName)
-//                            ->whereRelation('attributes.attributeValue', 'value', $propertyValue);
-//                    });
-//                }
-//                break;
-//            case 'checkbox':
-//                foreach ($filterItem as $propertyName => $propertyValues) {
-//                    $productsQuery = $productsQuery->where(function ($query) use ($propertyName, $propertyValues) {
-//                        foreach ($propertyValues as $propertyValue) {
-//                            $query
-//                                ->orWhere(function ($query) use ($propertyName, $propertyValue) {
-//                                    $query
-//                                        ->whereRelation('attributes.attribute', 'name', $propertyName)
-//                                        ->whereRelation('attributes.attributeValue', 'value', $propertyValue);
-//                                }
-//                                );
-//                        }
-//                    });
-//                }
-//                break;
-//            case 'range':
-//                foreach ($filterItem as $propertyName => $propertyValues) {
-//                    if ($propertyName == 'basePrice') {
-//                        $productsQuery = $productsQuery
-//                            ->where(function ($query) use ($propertyValues) {
-//                                $query
-//                                    ->where('base_price', '>=', $propertyValues[0])
-//                                    ->where('base_price', '<=', $propertyValues[1]);
-//                            });
-//                    } else {
-//                        $productsQuery = $productsQuery
-//                            ->where(function ($query) use ($propertyName, $propertyValues) {
-//                                $query
-//                                    ->whereRelation('attributes.attribute', 'name', $propertyName)
-//                                    ->whereRelation('attributes.attributeValue', 'value', '>', $propertyValues[0])
-//                                    ->whereRelation('attributes.attributeValue', 'value', '<', $propertyValues[1]);
-//                            });
-//                    }
-//                }
-//                break;
-//            case 'switch':
-//                foreach ($filterItem as $propertyName => $propertyValue) {
-//                    if ($propertyName == 'discountPrice')
-//                        $propertyName = 'personalDiscount';
-//
-//                    if ($propertyValue === true) {
-//                        $productsQuery = $productsQuery->has($propertyName);
-//                    } else {
-//                        $productsQuery = $productsQuery->doesntHave($propertyName);
-//                    }
-//                }
-//                break;
-//        }
-//    }
-//
-//    return \App\Http\Resources\Product\CategoryProductResource::collection($productsQuery->get());
+Route::get('test', function (Request $request) {
+    $order = new \App\Models\Order();
+    dd($order->id);
 });
 
 Route::get('test2', function () {
+    $soc = \App\Models\Social::find(1);
 
-    /**
-     * /et-eos-soluta/minus-dolorem/
-     *
-     * et-eos-soluta
-     * minus-dolorem
-     */
-
-    $category = new CategoryResource(
-        Category::where('seo_url', 'minus-dolorem')
-            ->where('parent_id', Category::where('seo_url', 'et-eos-soluta')
-                ->where('parent_id', null)
-                ->pluck('id')
-                ->first()
-            )->first()
-    );
-
-    return $category;
-
+    return $soc->updateOrCreate([]);
 });
 
 Route::get('test3', function () {
-    $products = Category::find(3)->products;
+//    $seoFilters = \App\Models\SeoFilterCategory::all();
+//
+//    $return = [];
+//
+//    foreach ($seoFilters as $seoFilter) {
+//        $url = '';
+//
+//        if ($seoFilter->category_id) {
+//            $filterCategory = Category::where('id', $seoFilter->category_id)->first();
+//            if ($filterCategory) {
+//                $categoryUrl = optional($filterCategory->url)->url;
+//
+//                if ($categoryUrl) {
+//                    $url .= $categoryUrl . '/';
+//                }
+//            }
+//
+//        }
+//
+//        $url .= $seoFilter->seo_url;
+//
+//        $seoFilter->url()->updateOrCreate(
+//            [],
+//            ['url' => $url]
+//        );
+//
+//        $return[] = $seoFilter->url;
+//    }
+//
+//
+//    return $return;
 
-    $colors = [];
-    foreach ($products as $product) {
-        $colorAttr = $product->attributes()->where('attribute_id', 3)->first();
+});
 
-        $color = ($colorAttr) ? $colorAttr->attributeValue->value : false;
+Route::get('categoryProducts', function () {
+    $category = Category::where('id', 5)->with(['descendants', 'products'])->first();
 
-        if ($color) {
-            $colors[] = [
-                'title' => $product->name,
-                'code' => $product->seo_url,
-                'image' => optional($product->images()->first())->image_path,
-                'color' => $color
-            ];
-        }
+    $products = $category->products();
 
+    foreach ($category->descendants as $category) {
+        $products = $products->union($category->products());
     }
 
-    return $colors;
+    dump($products->get());
 });
 
 Route::get('test4', function () {
-    $menuSeoFilterCategories = \App\Models\MenuSeoFilterCategory::all();
+    $city = 'Старый Оскол';
 
-    $menuFilters = new Collection;
-
-    foreach ($menuSeoFilterCategories as $item) {
-        $menuFilters = $menuFilters->push($item->seoFilter);
-    }
-
-    dd($menuFilters);
-
-    return $item->seoFilter;
+    return \App\Models\City::where('name', 'like', $city . '%')->first();
 });
 
-Auth::routes();
+Route::get('testUser', function () {
+    $user = User::find(1);
 
-Route::get('/catalog/{category}/', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+    $ds = $user->deliveryMethods;
 
+    dump($ds);
 
-Route::get('/testOrder', function () {
+    dd($ds->contains('default', true));
 
-    $user = \App\Models\User::find(2);
-    $user_id = $user->id;
-    $orders = Order::where('user_id', $user_id)->get();
-    $products = collect();
-    foreach ($orders as $order) {
-//        dd($order->products());
-        $products = $products->merge($order->products()->map(fn(Product $product) => [
-            'id' => $product->id,
-            'name' => $product->name,
-            'product_price' => $product->base_price,
-            'quantity' => $order->carts->where('product_id', $product->id)->first()->quantity,
-        ]
-        )
-        );
+    foreach ($ds as $d) {
+        $d->update(['default' => false]);
     }
 
-    foreach ($products as $product) {
-        dd($product);
-    };
+    return $ds;
+});
+
+
+Route::get('className', function () {
+
+
+});
+
+
+Route::get('testMoySklad', function () {
+
+    $user = User::find(1);
+
+    $ms = new \Evgeek\Moysklad\MoySklad(
+        credentials: [config('services.mysklad.login'), config('services.mysklad.password')],
+        formatter: new \Evgeek\Moysklad\Formatters\StdClassFormat(),
+        requestSenderFactory: new \Evgeek\Moysklad\Http\GuzzleSenderFactory(retries: 3, exceptionTruncateAt: 4000)
+    );
+
+//    $counterpartyId = '1f8a0b5f-61bc-11ee-0a80-02f800156597';
+    $counterpartyId = $user->moysklad_id;
+    $organizationId = 'a9b9b350-4127-11e8-9109-f8fc000b6944';
+    $counterparty = false;
+    $organization = false;
+
+    /**
+     * Получение контрагента
+     */
+    if ($counterpartyId) {
+        try {
+            $result = $ms->query()
+                ->entity()
+                ->method('counterparty')
+                ->byId($counterpartyId)
+                ->get();
+
+            $counterparty = $result;
+        } catch (\Exception $e) {
+            //
+        }
+    }
+
+    if (!$counterparty) {
+        try {
+            $result = $ms->query()
+                ->entity()
+                ->method('counterparty')
+                ->send('POST', [
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'phone' => $user->phone_number,
+                    'tags' => [($user->type) ? UserType::Business->value : UserType::Private->value]
+                ]);
+
+            $counterparty = $result;
+        } catch (\Exception $e) {
+            return $e->getMessage();
+        }
+    }
+
+    /**
+     * Получение юр лица
+     */
+    try {
+        $result = $ms->query()
+            ->entity()
+            ->method('organization')
+            ->byId($organizationId)
+            ->get();
+
+        $organization = $result;
+    } catch (\Exception $e) {
+        //
+    }
+
+
+    /**
+     * Создание заказа
+     */
+    try {
+        $body = new stdClass();
+        $body->organization = $organization;
+        $body->agent = $counterparty;
+
+        $result = $ms->query()
+            ->entity()
+            ->customerorder()
+            ->create($body);
+    } catch (\Exception $e) {
+        return $e->getMessage();
+    }
+
+    return $result;
+});
+
+/*
+Auth::routes();
+
+Route::get('/catalog/{category}/', [App\Http\Controllers\HomeController::class, 'index'])->name('home');*/
+
+Route::get('/clear', function () {
+    Artisan::call('cache:clear');
+    Artisan::call('config:cache');
+    Artisan::call('view:clear');
+    Artisan::call('route:clear');
+    return "Сброс кэша выполнен!";
 });

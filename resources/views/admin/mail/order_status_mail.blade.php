@@ -1,5 +1,5 @@
 <div>
-    <div class="text">Здравствуйте {{$userName}}! {{ $text }} -  {{ $status }}</div>
+    <div class="text">Здравствуйте {{$userName}}! {{ $text }}</div>
     <table>
         <thead>
         <tr>
