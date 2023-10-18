@@ -20,7 +20,7 @@ class ProductCategoryResource extends JsonResource
             'title' => $this->name,
             'code' => $this->seo_url,
             'colorsCount' => $this->products_with_color_count,
-            'breadcrumbs' => CatalogHelper::breadcrumbs(optional($this->url)->url, $this->id)
+            'breadcrumbs' => CatalogHelper::breadcrumbs($this->id, optional($this->url)->url)
         ];
     }
 }

@@ -155,8 +155,9 @@ class CategoryApiController extends ApiController
         $categoryId = $request->input('query.id') ?? CatalogHelper::getIdByUrl($request->input('query.chainUrl'));
 
         $productsQuery = CatalogHelper::getCategoryProductsQuery(
-            Category::where('id', $categoryId)->where('active', true)->first(),
-            $request->input('additional')
+            category: Category::where('id', $categoryId)->where('active', true)->first(),
+            pick: $request->input('pick'),
+            additional: $request->input('additional')
         );
 
         $productsIds = $productsQuery

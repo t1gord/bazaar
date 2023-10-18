@@ -2,6 +2,8 @@
 
 namespace App\Helpers\Api;
 
+use Illuminate\Database\Eloquent\Builder;
+
 class CheckPick
 {
     /**
@@ -56,9 +58,15 @@ class CheckPick
     }
 
 
-    public static function product($query, $pick, $condition = false)
+    /**
+     * @param Builder $query
+     * @param array|null $pick
+     * @param bool $condition
+     * @return Builder
+     */
+    public static function product(Builder $query, array $pick = null, bool $condition = false): Builder
     {
-        if (!$condition) {
+        if ($condition === false) {
             if (!isset($pick['images']) or $pick['images'] !== false) {
                 $query = $query->with('images');
             }

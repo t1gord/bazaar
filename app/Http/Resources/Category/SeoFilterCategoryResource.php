@@ -28,7 +28,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
             'seoDescription' => $this->seo_description,
             'description' => $this->description,
             'menuIcon' => ($this->menu_icon) ? '/storage/' . $this->menu_icon : null,
-            'breadcrumbs' => CatalogHelper::breadcrumbs($url, $this->id, true),
+            'breadcrumbs' => CatalogHelper::breadcrumbs($this->id, $url, true),
             'productsCount' => $this->productsCount
         ];
     }

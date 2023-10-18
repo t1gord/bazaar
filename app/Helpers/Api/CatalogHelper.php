@@ -11,14 +11,26 @@ use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\SeoFilterCategory;
 use App\Models\Url;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\HigherOrderBuilderProxy;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-
+/**
+ * Вспомогательные методы для работы с Каталогом
+ */
 class CatalogHelper
 {
-    static public function getCategoryProductsQuery($category, $additional)
+    /**
+     * Формирует окончательный построитель запроса для товаров категории на данных из запроса.
+     * @param Category $category
+     * @param array|null $pick
+     * @param array|null $additional
+     * @return Builder
+     */
+    static public function getCategoryProductsQuery(Category $category, array $pick = null, array $additional = null): Builder
     {
         $invertPick = $additional['invertPick'] ?? false;
+        $productPick = $pick['products']['pick'] ?? false;
 
         $productCategoryIds = $category
             ->descendants()
@@ -30,32 +42,43 @@ class CatalogHelper
             Product::whereHas('categories', function ($query) use ($productCategoryIds) {
                 $query->whereIn('id', $productCategoryIds);
             }),
-            $pick['products']['pick'] ?? false,
+            $productPick,
             $invertPick
         );
     }
 
 
-    static public function breadcrumbs($url, $categoryId, $isFilter = false): AnonymousResourceCollection|array
+    /**
+     * Формирует хлебные крошки для сущностей каталога: категория, товар, страница фильтра
+     * @param int $categoryId
+     * @param string|null $url
+     * @param bool $isFilter
+     * @return AnonymousResourceCollection|array
+     */
+    public static function breadcrumbs(
+        int    $categoryId,
+        string $url = null,
+        bool   $isFilter = false
+    ): AnonymousResourceCollection|array
     {
-        if (!$url) {
-            if ($categoryId) {
-                if ($isFilter) {
-                    $url = optional(SeoFilterCategory::find($categoryId)->url)->url;
-                } else {
-                    $url = optional(Category::find($categoryId)->url)->url;
-                }
+        if ($url === null) {
+            if ($isFilter) {
+                $url = optional(SeoFilterCategory::find($categoryId)->url)->url;
+            } else {
+                $url = optional(Category::find($categoryId)->url)->url;
             }
         }
 
-        if (!$url)
+        if ($url === null)
             return [];
+
 
         $seoUrls = explode('/', $url);
 
         array_pop($seoUrls);
 
         $breadcrumbs = [];
+
         foreach ($seoUrls as $seoUrl) {
             $breadcrumbs[] = Category::where('seo_url', $seoUrl)->select(['id', 'name', 'seo_url'])->first();
         }
@@ -64,49 +87,29 @@ class CatalogHelper
     }
 
 
-    static public function setOrderBy($queryBuilder, $orderBy)
+    /**
+     * Устанавливает направление сортировки товаров в построителе запроса
+     * @param Builder $queryBuilder
+     * @param string $orderBy
+     * @return Builder
+     */
+    static public function setOrderBy(Builder $queryBuilder, string $orderBy): Builder
     {
-        if ($queryBuilder) {
-            switch ($orderBy) {
-                case 'new':
-                    $queryBuilder = $queryBuilder->orderBy('name', 'desc');
-                    break;
-                case 'popular':
-                    $queryBuilder = $queryBuilder->orderBy('popular', 'desc');
-                    break;
-                case 'cheap':
-                    $queryBuilder = $queryBuilder->orderBy('base_price', 'asc');
-                    break;
-                case 'expensive':
-                    $queryBuilder = $queryBuilder->orderBy('base_price', 'desc');
-                    break;
-            }
-        }
-
-        return $queryBuilder;
+        return match ($orderBy) {
+            'new' => $queryBuilder->orderByDesc('new'), //TODO: с лейблом новинка вначале
+            'popular' => $queryBuilder->orderByDesc('popular'), //TODO: с лейблом хит вначале
+            'cheap' => $queryBuilder->orderBy('base_price'),
+            'expensive' => $queryBuilder->orderByDesc('base_price'),
+        };
     }
 
 
-    static public function setSortBy($collection, $orderBy)
-    {
-        if ($collection->collection !== null) {
-            switch ($orderBy) {
-                case 'new':
-                    return $collection->sortByDesc('name');
-                case 'popular':
-                    return $collection->sortByDesc('popular');
-                case 'cheap':
-                    return $collection->sortBy('base_price');
-                case 'expensive':
-                    return $collection->sortByDesc('base_price');
-            }
-        }
-
-        return $collection;
-    }
-
-
-    static public function getCategoryFilters($products, $request): array
+    /**
+     * @param $products
+     * @param $request
+     * @return array
+     */
+    public static function getCategoryFilters($products, $request): array
     {
         $returnData = [];
 
@@ -125,12 +128,12 @@ class CatalogHelper
         // фильтр по цене
         $productPrices = $products->pluck('base_price')->toArray();
 
-        if(!empty($productPrices)) {
+        if (!empty($productPrices)) {
             $basePriceValues = [
-                'maxValue' =>  max($productPrices)
+                'maxValue' => max($productPrices)
             ];
 
-            if(isset($productsFilter['range']['basePrice'])) {
+            if (isset($productsFilter['range']['basePrice'])) {
                 $basePriceValues['fromDefault'] = $productsFilter['range']['basePrice'][0] ?? null;
 
                 if ($basePriceValues['fromDefault'] and $basePriceValues['fromDefault'] > $basePriceValues['maxValue']) {
@@ -158,7 +161,7 @@ class CatalogHelper
         // фильтр по свойствам
         $productIds = $products->pluck('mysklad_uuid')->toArray();
 
-        if(!empty($productIds)) {
+        if (!empty($productIds)) {
             $attributes = Attribute::whereHas('products', function ($prodQuery) use ($productIds) {
                 $prodQuery->whereIn('mysklad_uuid', $productIds);
             })
@@ -215,7 +218,7 @@ class CatalogHelper
                 if ($attribute->filter_type == 'range') {
                     $values['maxValue'] = max($attributeArr);
 
-                    if(isset($productsFilter[$attribute->filter_type][$attribute->name])) {
+                    if (isset($productsFilter[$attribute->filter_type][$attribute->name])) {
                         $values['fromDefault'] = $productsFilter[$attribute->filter_type][$attribute->name][0] ?? null;
                         $values['uptoDefault'] = $productsFilter[$attribute->filter_type][$attribute->name][1] ?? null;
                     }
@@ -238,13 +241,17 @@ class CatalogHelper
     }
 
 
-    static public function getIdByUrl($chainUrl)
+    /**
+     * @param $chainUrl
+     * @return int|null
+     */
+    static public function getIdByUrl($chainUrl): ?int
     {
         $url = Url::where('url', $chainUrl)->first();
         if ($url)
             return optional($url->urlable)->id;
 
-        return false;
+        return null;
     }
 
 

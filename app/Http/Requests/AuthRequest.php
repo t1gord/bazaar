@@ -20,6 +20,7 @@ class AuthRequest extends ApiRequest
             [
                 'query.login' => 'required|string',
                 'query.password' => 'required|string',
+                'query.cookieCart' => 'array',
             ]
         );
     }

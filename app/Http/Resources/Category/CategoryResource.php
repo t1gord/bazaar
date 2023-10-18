@@ -78,7 +78,7 @@ class CategoryResource extends JsonResource
             ),
             'breadcrumbs' => $this->when(
                 CheckPick::resource($pick, 'breadcrumbs', $invertPick),
-                CatalogHelper::breadcrumbs($url, $this->id)
+                CatalogHelper::breadcrumbs(categoryId: $this->id, url: $url)
             ),
             'url' => $this->when(
                 CheckPick::resource($pick, 'url', $invertPick),

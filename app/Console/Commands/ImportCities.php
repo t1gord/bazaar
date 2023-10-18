@@ -6,12 +6,18 @@ use App\Models\City;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
+/**
+ * Импорт городов из JSON файла в БД
+ */
 class ImportCities extends Command
 {
     protected $signature = 'import:cities';
     protected $description = 'Import cities from JSON file to the database';
 
-    public function handle()
+    /**
+     * @return void
+     */
+    public function handle(): void
     {
         $filePath = public_path('cities.json');
 
