@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use stdClass;
 
 /**
  * Class Attribute
@@ -58,31 +59,60 @@ class Order extends Model
     ];
 
 
+    /**
+     * Записи в корзине, привязанные к заказу
+     * @return HasMany
+     */
     public function carts(): HasMany
     {
         return $this->HasMany(Cart::class, 'cart_id', 'cart_id');
     }
 
+
+    /**
+     * Пользователь к которому относится заказ
+     * @return BelongsTo
+     */
     public function user(): BelongsTo
     {
         return $this->BelongsTo(User::class);
     }
 
+
+    /**
+     * Статус заказа
+     * @return BelongsTo
+     */
     public function status(): BelongsTo
     {
         return $this->BelongsTo(OrderStatus::class, 'status_id', 'id');
     }
 
+
+    /**
+     * Способ оплаты заказа
+     * @return BelongsTo
+     */
     public function paymentMethod(): BelongsTo
     {
         return $this->BelongsTo(PaymentMethod::class, 'payment_method_id', 'id');
     }
 
+
+    /**
+     * Способ получения заказа
+     * @return BelongsTo
+     */
     public function deliveryMethod(): BelongsTo
     {
         return $this->BelongsTo(DeliveryMethod::class, 'delivery_method_id', 'id');
     }
 
+
+    /**
+     * Установка атрибута total_sum для вывода суммы заказа
+     * @return stdClass|void
+     */
     public function getTotalSumAttribute()
     {
         $carts = $this->carts;
@@ -138,7 +168,7 @@ class Order extends Model
                 $discountSum += $discountValue * $quantity;
             }
 
-            $return = new \stdClass();
+            $return = new stdClass();
             $return->basePrice = $baseSum . ' ' . config('constants.currency');
 
             if ($discountPriceSum and $discountPriceSum !== $baseSum) {

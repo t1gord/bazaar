@@ -9,4 +9,5 @@ class CoreAttribute
     const New = 3;
     const Sale = 4;
     const Price = 20;
+    const Color = 11;
 }

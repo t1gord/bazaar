@@ -134,15 +134,18 @@ class Product extends Model
 
 
     /**
-     * Получить id медиафайлов для товара
+     * Отношение с моделью ProductsMedia. Получить id медиа-файлов привязанных к товару
+     * @return HasMany
      */
     public function media(): HasMany
     {
         return $this->hasMany(ProductsMedia::class);
     }
 
+
     /**
-     * Получить картинки товара
+     * Изображения товара
+     * @return BelongsToMany
      */
     public function images(): BelongsToMany
     {
@@ -151,7 +154,8 @@ class Product extends Model
 
 
     /**
-     * Получить категории для товара
+     * Категории, к которым принадлежит товар
+     * @return BelongsToMany
      */
     public function categories(): BelongsToMany
     {
@@ -160,7 +164,8 @@ class Product extends Model
 
 
     /**
-     * Все атрибуты для товара
+     * Атрибуты товара
+     * @return HasMany
      */
     public function attributes(): HasMany
     {
@@ -170,6 +175,7 @@ class Product extends Model
 
     /**
      * Атрибуты товара для показа на странице
+     * @return HasMany
      */
     public function activeAttributes(): HasMany
     {
@@ -178,26 +184,36 @@ class Product extends Model
     }
 
 
+    /**
+     * Цвет товара
+     * @return HasOne
+     */
     public function color(): HasOne
     {
         return $this->hasOne(ProductAttribute::class)
-            ->where('attribute_id', Attribute::where('id', 11)->pluck('id'));
+            ->where('attribute_id', Attribute::query()
+                ->where('id', CoreAttribute::Color)
+                ->pluck('id')
+            )
+            ->with('attributeValue');
     }
 
 
-    public function getColorAttribute()
+    /**
+     * Установить значение атрибута color. Получаем значение свойства Цвет
+     * @return string|null
+     */
+    public function getColorAttribute(): ?string
     {
-        $attribute = $this->color()->first();
-
-        if (!$attribute) {
-            return null;
-        }
-
-        return optional(AttributeValue::find($attribute->value_id))->value;
+        return $this->color()->first()?->attributeValue?->value;
     }
 
 
-    public function getArticleAttribute()
+    /**
+     * Установить значение атрибута article. Получаем значение свойства Артикул
+     * @return string|null
+     */
+    public function getArticleAttribute(): ?string
     {
         $attribute = ProductAttribute::where('product_id', $this->id)
             ->where('attribute_id', Attribute::where('name', 'Артикул')
@@ -233,19 +249,6 @@ class Product extends Model
     public function salePrice(): hasOne
     {
         return $this->hasOne(ProductsPrice::class, 'product_id')->whereNotNull('discount')->whereNull('condition');
-    }
-
-
-    public function setSalePriceValueAttribute($value): void
-    {
-        if (!$this->exists) {
-            return;
-        }
-
-        $this->salePrice()->updateOrCreate(
-            ['product_id' => $this->id, 'condition' => null],
-            ['discount' => $value]
-        );
     }
 
 

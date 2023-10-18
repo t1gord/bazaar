@@ -72,9 +72,12 @@ class ProductResource extends Resource
                         ->onValue(CoreValue::Yes)
                         ->hideOnIndex()
                         ->nullable(),
-                    Text::make('Цена для распродажи', 'salePriceValue')
-                        ->hideOnIndex()
-                        ->nullable(),
+                    HasOne::make('Цена для распродажи', 'salePrice')->fields([
+                        ID::make(),
+                        Number::make('Значение', 'discount'),
+                    ])
+                        ->removable()
+                        ->hideOnIndex(),
                     HasMany::make('Скидки за объем', 'discountPrices')->fields([
                         ID::make(),
                         Text::make('Размер скидки', 'discount')->nullable(),

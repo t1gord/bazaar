@@ -2,11 +2,8 @@
 
 namespace App\Mail;
 
-use App\Models\User;
 use App\Models\UserNotification;
-use App\Models\UserNotificationText;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -18,6 +15,7 @@ class SendNewsAllUsersToMail extends Mailable
 
     /**
      * Create a new message instance.
+     * @param UserNotification $userNotification
      */
     public function __construct(public UserNotification $userNotification)
     {
@@ -26,6 +24,7 @@ class SendNewsAllUsersToMail extends Mailable
 
     /**
      * Get the message envelope.
+     * @return Envelope
      */
     public function envelope(): Envelope
     {
@@ -36,29 +35,26 @@ class SendNewsAllUsersToMail extends Mailable
 
     /**
      * Get the message content definition.
+     * @return Content
      */
     public function content(): Content
     {
 
         $userNotification = UserNotification::query()
             ->where('for_all', true)
-            ->orderBy('created_at', 'desc')
+            ->latest()
             ->first();
-
-        if ($userNotification) {
-            $textId = $userNotification->text_id;
-            $text = UserNotificationText::find($textId);
-        }
 
         return new Content(
             view: 'mail.news.news_all_users_mail',
             with: [
-                'title' => $text->title,
-                'text'=> $text->text,
+                'title' => $userNotification->value?->title,
+                'text' => $userNotification->value?->text,
             ]
         );
     }
 
+    
     /**
      * Get the attachments for the message.
      *

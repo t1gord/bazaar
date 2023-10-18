@@ -58,6 +58,9 @@ class ProductAttribute extends Model
     }
 
 
+    /**
+     * @return HasOne
+     */
     public function attributeValue(): HasOne
     {
         return $this->hasOne(AttributeValue::class, 'id', 'value_id');
@@ -75,7 +78,7 @@ class ProductAttribute extends Model
         return optional($this->attribute)->name;
     }
 
-    
+
      public function getAttributeValueDisplayAttribute()
     {
         return optional($this->attributeValue)->value;

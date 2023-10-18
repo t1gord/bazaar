@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Helpers\Constants\Subscription;
 use App\Jobs\SendMailNewsAllUsers;
 use App\Models\User;
 use App\Models\UserNotification;
@@ -14,7 +15,10 @@ class NewsObserver
     public function created(UserNotification $userNotification): void
     {
         if ($userNotification->for_all) {
-            $users = User::all();
+            $users = User::query()->whereHas('subscriptions', function ($query) {
+                $query->where('subscription_id', Subscription::NEWS);
+            })->get();
+
             foreach ($users as $user) {
                 dispatch(new SendMailNewsAllUsers($userNotification, $user));
             }

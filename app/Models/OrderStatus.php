@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * App\Models\OrderStatus
@@ -19,6 +20,10 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|OrderStatus whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|OrderStatus whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|OrderStatus whereUpdatedAt($value)
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property int|null $text_id
+ * @property-read \App\Models\UserNotificationText|null $notificationText
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderStatus whereTextId($value)
  * @mixin \Eloquent
  */
 class OrderStatus extends Model
@@ -26,4 +31,14 @@ class OrderStatus extends Model
     use HasFactory;
 
     protected $hidden = ['created_at', 'updated_at'];
+
+
+    /**
+     * Текст уведомления статуса заказа
+     * @return HasOne
+     */
+    public function notificationText(): HasOne
+    {
+        return $this->hasOne(UserNotificationText::class, 'id','text_id');
+    }
 }

@@ -121,6 +121,10 @@ class User extends Authenticatable
     }
 
 
+    /**
+     * Активные подписки пользователя
+     * @return BelongsToMany
+     */
     public function subscriptions(): BelongsToMany
     {
         return $this->BelongsToMany(Subscription::class);

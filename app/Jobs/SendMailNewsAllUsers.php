@@ -4,8 +4,8 @@ namespace App\Jobs;
 
 use App\Mail\SendNewsAllUsersToMail;
 use App\Models\User;
+use App\Models\UserNotification;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
@@ -19,10 +19,10 @@ class SendMailNewsAllUsers implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    protected $userNotification;
-    protected $user;
+    protected UserNotification $userNotification;
+    protected User $user;
 
-    public function __construct($userNotification, $user)
+    public function __construct(UserNotification $userNotification, User $user)
     {
         $this->userNotification = $userNotification;
         $this->user = $user;

@@ -3,7 +3,6 @@
 namespace App\Helpers\Api;
 
 use App\Enums\OrderStatus;
-use App\Enums\UserType;
 use App\Helpers\Constants\MoyskladCustomerType;
 use App\Helpers\Moysklad\Counterparty;
 use App\Helpers\Moysklad\CustomerOrder;
@@ -11,7 +10,6 @@ use App\Helpers\Moysklad\Organization;
 use App\Helpers\RussianPost;
 use App\Models\Order;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
 
 class NewOrder
 {
@@ -47,6 +45,8 @@ class NewOrder
 
 
     /**
+     * Создать заказ в Мой Склад
+     *
      * @param $userId
      * @param Order $order
      * @return void

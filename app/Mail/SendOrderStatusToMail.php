@@ -4,9 +4,6 @@ namespace App\Mail;
 
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\UserNotification;
-use App\Models\UserNotificationText;
-use Faker\Provider\ar_EG\Text;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -21,15 +18,19 @@ class SendOrderStatusToMail extends Mailable implements ShouldQueue
     /**
      * Create a new message instance.
      */
-    protected $order;
+    protected Order $order;
 
-    public function __construct($order)
+    /**
+     * @param Order $order
+     */
+    public function __construct(Order $order)
     {
         $this->order = $order;
     }
 
     /**
      * Get the message envelope.
+     * @return Envelope
      */
     public function envelope(): Envelope
     {
@@ -40,35 +41,33 @@ class SendOrderStatusToMail extends Mailable implements ShouldQueue
 
     /**
      * Get the message content definition.
+     * @return Content
      */
     public function content(): Content
     {
-        $userName = $this->order->user->name;
-
-        $text = UserNotificationText::find($this->order->status->text_id);
-
-        $orderItems = Order::query()
-            ->where('id', $this->order->id)
-            ->first();
-
         $products = collect();
-        $products = $products->merge($orderItems->products()
+
+        $products = $products->merge($this->order->products()
             ->map(fn(Product $product) => [
                 'id' => $product->id,
                 'name' => $product->name,
                 'product_price' => $product->base_price,
-                'quantity' => $orderItems->carts
-                    ->where('product_id', $product->id)->first()->quantity,
+                'quantity' => $this->order
+                    ->carts
+                    ->where('product_id', $product->id)
+                    ->first()
+                    ->quantity,
             ]
             )
         );
 
         return new Content(
-            view: 'mail.orders.order_status_mail', with: [
-            'userName' => $userName,
-            'text' => $text->text,
-            'products' => $products,
-        ]
+            view: 'mail.orders.order_status_mail',
+            with: [
+                'userName' => $this->order->user->name,
+                'text' => $this->order->status->notificationText->text,
+                'products' => $products,
+            ]
         );
     }
 

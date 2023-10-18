@@ -3,9 +3,9 @@
 namespace App\Jobs;
 
 use App\Mail\SendOrderStatusToMail;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
@@ -19,10 +19,12 @@ class SendMailChangeOrderStatus implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    protected $order;
-    public function __construct($order)
+    protected Order $order;
+
+
+    public function __construct(Order $order)
     {
-        $this->order=$order;
+        $this->order = $order;
     }
 
     /**
@@ -30,6 +32,7 @@ class SendMailChangeOrderStatus implements ShouldQueue
      */
     public function handle(): void
     {
-        Mail::to(User::find($this->order->user_id)->email)->send(new SendOrderStatusToMail($this->order));
+        Mail::to(User::find($this->order->user_id)->email)
+            ->send(new SendOrderStatusToMail($this->order));
     }
 }
