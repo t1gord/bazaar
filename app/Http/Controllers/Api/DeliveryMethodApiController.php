@@ -71,9 +71,9 @@ class DeliveryMethodApiController extends ApiController
      * Новый способ получения из заказа
      *
      * @param $request
-     * @return JsonResponse|Exception
+     * @return mixed
      */
-    public function newFromOrder($request): JsonResponse|Exception
+    public function newFromOrder($request): mixed
     {
         return $this->create($request, true);
     }
@@ -84,9 +84,9 @@ class DeliveryMethodApiController extends ApiController
      *
      * @param $request
      * @param bool $returnId
-     * @return JsonResponse|Exception
+     * @return mixed
      */
-    private function create($request, bool $returnId = false): JsonResponse|Exception
+    private function create($request, bool $returnId = false): mixed
     {
         $data = $request->input('query.deliveryData');
         $newData = ['user_id' => $request->input('query.userId')];
