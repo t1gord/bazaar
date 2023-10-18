@@ -64,7 +64,7 @@ class SendOrderStatusToMail extends Mailable implements ShouldQueue
         );
 
         return new Content(
-            view: 'admin.mail.order_status_mail', with: [
+            view: 'mail.orders.order_status_mail', with: [
             'userName' => $userName,
             'text' => $text->text,
             'products' => $products,

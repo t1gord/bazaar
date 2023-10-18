@@ -2,10 +2,8 @@
 
 namespace App\Observers;
 
-use App\Jobs\SendMailChangeOrderStatus;
+use App\Helpers\Mail\ChangeOrderStatus;
 use App\Models\Order;
-use App\Models\OrderStatus;
-use App\Models\UserNotification;
 
 class OrderObserver
 {
@@ -14,7 +12,9 @@ class OrderObserver
      */
     public function created(Order $order): void
     {
-        //
+        if ($order->status_id == 1) {
+            ChangeOrderStatus::sendMailAndSave($order);
+        }
     }
 
     /**
@@ -23,16 +23,8 @@ class OrderObserver
     public function updated(Order $order): void
     {
         if ($order->getOriginal('status_id') != $order->status_id) {
-            dispatch(new SendMailChangeOrderStatus($order));
-
-            $textId = OrderStatus::query()->where('id', $order->status_id)->first()->text_id;
-            $userNotification = new UserNotification();
-            $userNotification->user_id = $order->user_id;
-            $userNotification->text_id = $textId;
-            $userNotification->for_all = false;
-            $userNotification->save();
+            ChangeOrderStatus::sendMailAndSave($order);
         }
-
     }
 
     /**

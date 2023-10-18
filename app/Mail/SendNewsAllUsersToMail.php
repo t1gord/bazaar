@@ -51,7 +51,7 @@ class SendNewsAllUsersToMail extends Mailable
         }
 
         return new Content(
-            view: 'admin.mail.news_all_users_mail',
+            view: 'mail.news.news_all_users_mail',
             with: [
                 'title' => $text->title,
                 'text'=> $text->text,
