@@ -7,6 +7,7 @@ use App\Helpers\Api\CheckPick;
 use App\Http\Requests\CategoryRequest;
 use App\Http\Resources\Category\CategoryCategoryCollection;
 use App\Http\Resources\Category\CategoryResource;
+use App\Http\Resources\Category\SubCategoryCategoryCollection;
 use App\Http\Resources\Category\SubCategoryCategoryResource;
 use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
@@ -58,6 +59,7 @@ class CategoryApiController extends ApiController
             ->withCount(['products', 'productsWithColor']);
 
         $perPage = $request->input('additional.limit');
+
         $currentPage = $request->input('additional.page', 1);
 
         if ($perPage) {
