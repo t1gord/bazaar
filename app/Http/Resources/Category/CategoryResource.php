@@ -27,61 +27,61 @@ class CategoryResource extends JsonResource
 
         return [
             'id' => $this->when(
-                CheckPick::resource($pick, 'id', $invertPick),
+                CheckPick::resource('id', $pick, $invertPick),
                 $this->id
             ),
             'title' => $this->when(
-                CheckPick::resource($pick, 'title', $invertPick),
+                CheckPick::resource('title', $pick, $invertPick),
                 $this->name
             ),
             'description' => $this->when(
-                CheckPick::resource($pick, 'description', $invertPick),
+                CheckPick::resource('description', $pick, $invertPick),
                 $this->description
             ),
             'code' => $this->when(
-                CheckPick::resource($pick, 'code', $invertPick),
+                CheckPick::resource('code', $pick, $invertPick),
                 $this->seo_url
             ),
             'productsCount' => $this->when(
-                CheckPick::resource($pick, 'productsCount', $invertPick),
-                CatalogHelper::getProductsCount($this)
+                CheckPick::resource('productsCount', $pick, $invertPick),
+                CatalogHelper::getProductsCount($this->resource)
             ),
             'colorsCount' => $this->when(
-                CheckPick::resource($pick, 'colorsCount', $invertPick),
+                CheckPick::resource('colorsCount', $pick, $invertPick),
                 $this->products_with_color_count
             ),
             'seoTitle' => $this->when(
-                CheckPick::resource($pick, 'seoTitle', $invertPick),
+                CheckPick::resource('seoTitle', $pick, $invertPick),
                 $this->seo_title
             ),
             'seoDescription' => $this->when(
-                CheckPick::resource($pick, 'seoDescription', $invertPick),
+                CheckPick::resource('seoDescription', $pick, $invertPick),
                 $this->seo_description
             ),
             'seoKeywords' => $this->when(
-                CheckPick::resource($pick, 'seoKeywords', $invertPick),
+                CheckPick::resource('seoKeywords', $pick, $invertPick),
                 $this->seo_keywords
             ),
             'seoFilters' => $this->when(
-                CheckPick::resource($pick, 'seoFilters', $invertPick),
+                CheckPick::resource('seoFilters', $pick, $invertPick),
                 FilterLinksCategoryResource::collection($this->seoFilters)
             ),
             'parentId' => $this->when(
-                CheckPick::resource($pick, 'parentId', $invertPick),
+                CheckPick::resource('parentId', $pick, $invertPick),
                 $this->parent_id
             ),
             'images' => MediaResource::collection($this->whenLoaded('images')),
 //            'categories' => CategoryResource::collection($this->whenLoaded('descendants')),
             'menuIcon' => $this->when(
-                CheckPick::resource($pick, 'menuIcon', $invertPick),
+                CheckPick::resource('menuIcon', $pick, $invertPick),
                 $this->menu_icon
             ),
             'breadcrumbs' => $this->when(
-                CheckPick::resource($pick, 'breadcrumbs', $invertPick),
+                CheckPick::resource('breadcrumbs', $pick, $invertPick),
                 CatalogHelper::breadcrumbs(categoryId: $this->id, url: $url)
             ),
             'url' => $this->when(
-                CheckPick::resource($pick, 'url', $invertPick),
+                CheckPick::resource('url', $pick, $invertPick),
                 $url
             )
         ];

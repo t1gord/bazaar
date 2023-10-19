@@ -14,6 +14,7 @@ use App\Models\Category;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use function Symfony\Component\String\b;
 
 class CategoryApiController extends ApiController
 {
@@ -28,7 +29,7 @@ class CategoryApiController extends ApiController
             ->where('active', '=', true)
             ->with('children');
 
-        $invertPick = $additional['invertPick'] ?? false;
+        $invertPick = (bool)$additional['invertPick'] ?? false;
 
         $query = CheckPick::category($query, $pick, $invertPick);
 
@@ -81,7 +82,7 @@ class CategoryApiController extends ApiController
         $productsFilter = $request->input('query.productsFilter');
 
         $orderBy = $request->input('additional.orderBy');
-        $invertPick = $request->input('additional.invertPick');
+        $invertPick = $request->input('additional.invertPick', false);
 
         $pick = $request->input('pick');
 
@@ -98,7 +99,7 @@ class CategoryApiController extends ApiController
         $response = CategoryResource::collection($category);
 
 
-        if (CheckPick::resource($pick, 'products', $invertPick)) {
+        if (CheckPick::resource('products', $pick,  $invertPick)) {
             $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $request->input('additional'));
 
             if ($productsFilter)

@@ -192,7 +192,7 @@ class Product extends Model
     {
         return $this->hasOne(ProductAttribute::class)
             ->where('attribute_id', Attribute::query()
-                ->where('id', CoreAttribute::Color)
+                ->where('id', CoreAttribute::COLOR)
                 ->pluck('id')
             )
             ->with('attributeValue');
@@ -254,7 +254,7 @@ class Product extends Model
 
     public function getIsSaleAttribute()
     {
-        $attribute = $this->attributes()->where('attribute_id', CoreAttribute::Sale)->first();
+        $attribute = $this->attributes()->where('attribute_id', CoreAttribute::SALE)->first();
 
         if (!$attribute) {
             return null;
@@ -270,14 +270,14 @@ class Product extends Model
             $this->save();
         }
 
-        $attribute = $this->attributes()->where('attribute_id', CoreAttribute::Sale)->first();
+        $attribute = $this->attributes()->where('attribute_id', CoreAttribute::SALE)->first();
 
         if ($value === CoreValue::Yes) {
             $attributeValue = AttributeValue::firstOrCreate(['value' => CoreValue::Yes]);
 
             if (!$attribute) {
                 $this->attributes()->create([
-                    'attribute_id' => CoreAttribute::Sale,
+                    'attribute_id' => CoreAttribute::SALE,
                     'value_id' => $attributeValue->id
                 ]);
             } else {
@@ -292,7 +292,7 @@ class Product extends Model
     public function isSale(): hasOne
     {
         return $this->hasOne(ProductAttribute::class)
-            ->where('attribute_id', Attribute::where('id', CoreAttribute::Sale)->pluck('id'));
+            ->where('attribute_id', Attribute::where('id', CoreAttribute::SALE)->pluck('id'));
     }
 
 

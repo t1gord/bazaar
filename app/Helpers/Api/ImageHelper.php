@@ -3,15 +3,29 @@
 namespace App\Helpers\Api;
 
 use App\Models\Media;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\File;
 use Storage;
 
+/**
+ * Вспомогательный класс для работы с изображениями
+ */
 class ImageHelper
 {
-    public static function save($model, $file, $folder, $name = null, $relation = null): true|string
+    /**
+     * Сохраняет файл на диске и создает запись о нем и его связи с моделью в Базе
+     * @param Model $model
+     * @param $file
+     * @param string $folder
+     * @param string|null $name
+     * @param string|null $relation
+     * @return true|string
+     */
+    public static function save(Model $model, $file, string $folder, string $name = null, string $relation = null): true|string
     {
         try {
-            if (!$name) {
+            if ($name === null) {
                 $newPath = Storage::disk('public')->putFile($folder, $file);
                 $newFile = new File(Storage::disk('public')->path($newPath));
                 $image = Media::firstOrCreate(['file_name' => $newFile->getFilename(), 'path' => 'images/' . $folder . '/']);
@@ -24,7 +38,7 @@ class ImageHelper
         }
 
 
-        if ($relation) {
+        if ($relation !== null) {
             $model->$relation()->sync($image->id);
         } else {
             $model->images()->sync($image->id);
@@ -34,7 +48,15 @@ class ImageHelper
     }
 
 
-    public static function delete($files, $detach = false, $model = null, $relation = null): void
+    /**
+     * Удаляет файл с диска, удаляет запись о нем и его связи из БД
+     * @param Collection $files
+     * @param bool $detach
+     * @param Model|null $model
+     * @param string|null $relation
+     * @return void
+     */
+    public static function delete(Collection $files, bool $detach = false, Model $model = null, string $relation = null): void
     {
         $filesPaths = [];
         $fileIds = [];

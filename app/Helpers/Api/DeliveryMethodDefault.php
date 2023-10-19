@@ -4,14 +4,18 @@ namespace App\Helpers\Api;
 
 use App\Models\User;
 
+/**
+ * Вспомогательный класс для сброса и установки дефолтного способа получения
+ */
 class DeliveryMethodDefault
 {
 
     /**
-     * @param $id
+     * Сбрасывает дефолтный способ получения.
+     * @param int $id
      * @return void
      */
-    public static function reset($id): void
+    public static function reset(int $id): void
     {
         $user = User::find($id);
 
@@ -22,10 +26,11 @@ class DeliveryMethodDefault
 
 
     /**
-     * @param $id
+     * Устанавливает последний способ получения как дефолтный
+     * @param int $id
      * @return void
      */
-    public static function set($id): void
+    public static function set(int $id): void
     {
         $user = User::find($id);
 

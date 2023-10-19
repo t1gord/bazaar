@@ -4,17 +4,27 @@ namespace App\Helpers\Api;
 
 use Illuminate\Database\Eloquent\Builder;
 
+/**
+ * Вспомогательные методы для проверки установок ответа в поле pick запроса
+ */
 class CheckPick
 {
     /**
-     * Check additional params of Api-request
+     * Проверка значений в поле pick запроса категории.
+     * $condition = инвертировать настройки или нет, задается в additional.invertPick запроса.
+     * Добавляет или исключает отношения из построителя запроса.
+     * @param Builder $query
+     * @param array|null $pick
+     * @param bool $condition
+     * @return Builder
      */
-    public static function category($query, $pick = false, $condition = false)
+    public static function category(Builder $query, array $pick = null, bool $condition = false): Builder
     {
+        if (!isset($pick['products']) or $pick['products'] !== false) {
+            $query = $query->with('products');
+        }
+
         if (!$condition) {
-            if (!isset($pick['products']) or $pick['products'] !== false) {
-                $query = $query->with('products');
-            }
 
             if (!isset($pick['images']) or $pick['images'] !== false) {
                 $query = $query->with('images');
@@ -33,9 +43,6 @@ class CheckPick
             }
 
         } else {
-            if (!isset($pick['products']) or $pick['products'] !== false) {
-                $query = $query->with('products');
-            }
 
             if (isset($pick['images']) and $pick['images'] === true) {
                 $query = $query->with('images');
@@ -59,6 +66,9 @@ class CheckPick
 
 
     /**
+     * Проверка значений в поле pick запроса товара.
+     * $condition = инвертировать настройки или нет, задается в additional.invertPick запроса.
+     * Добавляет или исключает отношения из построителя запроса.
      * @param Builder $query
      * @param array|null $pick
      * @param bool $condition
@@ -86,7 +96,16 @@ class CheckPick
     }
 
 
-    public static function resource($pick, $field, $condition = false): bool
+    /**
+     * Проверка значений в поле pick запроса товара или категории.
+     * $condition = инвертировать настройки или нет, задается в additional.invertPick запроса.
+     * Добавляет или исключает поля из ответа.
+     * @param string $field
+     * @param array|null $pick
+     * @param bool $condition
+     * @return bool
+     */
+    public static function resource(string $field, array $pick = null, bool $condition = false): bool
     {
         if (!$condition) {
             if (!isset($pick[$field]) or $pick[$field] !== false) {
