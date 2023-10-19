@@ -3,19 +3,20 @@
 namespace App\Helpers\Api;
 
 use App\Models\UserFavoriteProduct;
-use App\Traits\ApiResponse;
 use Exception;
 
+/**
+ * Вспомогательный класс для работы с Избранными товарами
+ */
 class Favorite
 {
-    use ApiResponse;
-
     /**
-     * @param $query
-     * @param $userId
+     * Переносит избранные товары из cookies в БД
+     * @param array $query
+     * @param int|null $userId
      * @return Exception|true
      */
-    public static function importFromCookie($query, $userId = null): true|Exception
+    public static function importFromCookie(array $query, int $userId = null): true|Exception
     {
         $cookieFavorite = $query['cookieFavorite'] ?? false;
 

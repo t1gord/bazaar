@@ -5,8 +5,12 @@ namespace App\Http\Resources\Product;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
+/**
+ * @mixin LengthAwarePaginator
+ */
 class ProductUrlsResourceCollection extends ResourceCollection
 {
     /**

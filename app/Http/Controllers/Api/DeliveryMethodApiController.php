@@ -16,6 +16,12 @@ use Illuminate\Http\JsonResponse;
 class DeliveryMethodApiController extends ApiController
 {
 
+    /**
+     * Получить все способы получения пользователя
+     *
+     * @param DeliveryMethodRequest $request
+     * @return JsonResponse
+     */
     public function index(DeliveryMethodRequest $request): JsonResponse
     {
         $DeliveryMethods = DeliveryMethod::where('user_id', $request->input('query.userId'))

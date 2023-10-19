@@ -2,6 +2,8 @@
 
 namespace App\Helpers\Api;
 
+use App\Helpers\Constants\CoreAttribute;
+use App\Helpers\Constants\FilterType;
 use App\Http\Resources\Category\BreadcrumbsCategoryResource;
 use App\Models\Attribute;
 use App\Models\AttributeValue;
@@ -11,14 +13,27 @@ use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\SeoFilterCategory;
 use App\Models\Url;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-
+/**
+ * Вспомогательные методы для работы с Каталогом
+ */
 class CatalogHelper
 {
-    static public function getCategoryProductsQuery($category, $additional)
+    /**
+     * Формирует окончательный построитель запроса для товаров категории на данных из запроса.
+     * @param Category $category
+     * @param array|null $pick
+     * @param array|null $additional
+     * @return Builder
+     */
+    static public function getCategoryProductsQuery(Category $category, array $pick = null, array $additional = null): Builder
     {
-        $invertPick = $additional['invertPick'] ?? false;
+        $invertPick = (bool)$additional['invertPick'] ?? false;
+        $productPick = $pick['products']['pick'] ?? null;
 
         $productCategoryIds = $category
             ->descendants()
@@ -30,32 +45,43 @@ class CatalogHelper
             Product::whereHas('categories', function ($query) use ($productCategoryIds) {
                 $query->whereIn('id', $productCategoryIds);
             }),
-            $pick['products']['pick'] ?? false,
+            $productPick,
             $invertPick
         );
     }
 
 
-    static public function breadcrumbs($url, $categoryId, $isFilter = false): AnonymousResourceCollection|array
+    /**
+     * Формирует хлебные крошки для сущностей каталога: категория, товар, страница фильтра
+     * @param int $categoryId
+     * @param string|null $url
+     * @param bool $isFilter
+     * @return AnonymousResourceCollection|array
+     */
+    public static function breadcrumbs(
+        int    $categoryId,
+        string $url = null,
+        bool   $isFilter = false
+    ): AnonymousResourceCollection|array
     {
-        if (!$url) {
-            if ($categoryId) {
-                if ($isFilter) {
-                    $url = optional(SeoFilterCategory::find($categoryId)->url)->url;
-                } else {
-                    $url = optional(Category::find($categoryId)->url)->url;
-                }
+        if ($url === null) {
+            if ($isFilter) {
+                $url = optional(SeoFilterCategory::find($categoryId)->url)->url;
+            } else {
+                $url = optional(Category::find($categoryId)->url)->url;
             }
         }
 
-        if (!$url)
+        if ($url === null)
             return [];
+
 
         $seoUrls = explode('/', $url);
 
         array_pop($seoUrls);
 
         $breadcrumbs = [];
+
         foreach ($seoUrls as $seoUrl) {
             $breadcrumbs[] = Category::where('seo_url', $seoUrl)->select(['id', 'name', 'seo_url'])->first();
         }
@@ -64,60 +90,41 @@ class CatalogHelper
     }
 
 
-    static public function setOrderBy($queryBuilder, $orderBy)
+    /**
+     * Устанавливает направление сортировки товаров в построителе запроса
+     * @param Builder $queryBuilder
+     * @param string $orderBy
+     * @return Builder
+     */
+    static public function setOrderBy(Builder $queryBuilder, string $orderBy): Builder
     {
-        if ($queryBuilder) {
-            switch ($orderBy) {
-                case 'new':
-                    $queryBuilder = $queryBuilder->orderBy('name', 'desc');
-                    break;
-                case 'popular':
-                    $queryBuilder = $queryBuilder->orderBy('popular', 'desc');
-                    break;
-                case 'cheap':
-                    $queryBuilder = $queryBuilder->orderBy('base_price', 'asc');
-                    break;
-                case 'expensive':
-                    $queryBuilder = $queryBuilder->orderBy('base_price', 'desc');
-                    break;
-            }
-        }
-
-        return $queryBuilder;
+        return match ($orderBy) {
+            'new' => $queryBuilder->orderByDesc('new'), //TODO: с лейблом новинка вначале
+            'popular' => $queryBuilder->orderByDesc('popular'), //TODO: с лейблом хит вначале
+            'cheap' => $queryBuilder->orderBy('base_price'),
+            'expensive' => $queryBuilder->orderByDesc('base_price'),
+        };
     }
 
 
-    static public function setSortBy($collection, $orderBy)
-    {
-        if ($collection->collection !== null) {
-            switch ($orderBy) {
-                case 'new':
-                    return $collection->sortByDesc('name');
-                case 'popular':
-                    return $collection->sortByDesc('popular');
-                case 'cheap':
-                    return $collection->sortBy('base_price');
-                case 'expensive':
-                    return $collection->sortByDesc('base_price');
-            }
-        }
-
-        return $collection;
-    }
-
-
-    static public function getCategoryFilters($products, $request): array
+    /**
+     * Формирует блок с фильтрами для категории или страницы SEO фильтра
+     * @param Collection $products
+     * @param Request $request
+     * @return array
+     */
+    public static function getCategoryFilters(Collection $products, Request $request): array
     {
         $returnData = [];
 
         $productsFilter = $request->input('query.productsFilter');
 
         // переключатель со скидкой
-        $withSale = $productsFilter['switch']['salePrice'] ?? false;
+        $withSale = $productsFilter[FilterType::SWITCH][config('constants.filter.sale_name')] ?? false;
         $returnData[] = [
-            'type' => 'switch',
-            'title' => config('constants.sale_filter_title'),
-            'name' => 'salePrice',
+            'type' => FilterType::SWITCH,
+            'title' => config('constants.filter.sale_title'),
+            'name' => config('constants.filter.sale_name'),
             'values' => $withSale,
         ];
 
@@ -125,19 +132,19 @@ class CatalogHelper
         // фильтр по цене
         $productPrices = $products->pluck('base_price')->toArray();
 
-        if(!empty($productPrices)) {
+        if (!empty($productPrices)) {
             $basePriceValues = [
-                'maxValue' =>  max($productPrices)
+                'maxValue' => max($productPrices)
             ];
 
-            if(isset($productsFilter['range']['basePrice'])) {
-                $basePriceValues['fromDefault'] = $productsFilter['range']['basePrice'][0] ?? null;
+            if (isset($productsFilter[FilterType::RANGE][config('constants.filter.price_name')])) {
+                $basePriceValues['fromDefault'] = $productsFilter[FilterType::RANGE][config('constants.filter.price_name')][0] ?? null;
 
                 if ($basePriceValues['fromDefault'] and $basePriceValues['fromDefault'] > $basePriceValues['maxValue']) {
                     $basePriceValues['fromDefault'] = $basePriceValues['maxValue'];
                 }
 
-                $basePriceValues['uptoDefault'] = $productsFilter['range']['basePrice'][1] ?? null;
+                $basePriceValues['uptoDefault'] = $productsFilter[FilterType::RANGE][config('constants.filter.price_name')][1] ?? null;
 
                 if ($basePriceValues['uptoDefault'] and $basePriceValues['uptoDefault'] > $basePriceValues['maxValue']) {
                     $basePriceValues['uptoDefault'] = $basePriceValues['maxValue'];
@@ -145,9 +152,9 @@ class CatalogHelper
             }
 
             $returnData[] = [
-                'type' => 'range',
-                'title' => config('constants.price_filter_title'),
-                'name' => 'basePrice',
+                'type' => FilterType::RANGE,
+                'title' => config('constants.filter.price_title'),
+                'name' => config('constants.filter.price_name'),
                 'values' => $basePriceValues
             ];
 
@@ -158,7 +165,7 @@ class CatalogHelper
         // фильтр по свойствам
         $productIds = $products->pluck('mysklad_uuid')->toArray();
 
-        if(!empty($productIds)) {
+        if (!empty($productIds)) {
             $attributes = Attribute::whereHas('products', function ($prodQuery) use ($productIds) {
                 $prodQuery->whereIn('mysklad_uuid', $productIds);
             })
@@ -176,7 +183,7 @@ class CatalogHelper
                     $prodQuery->whereIn('mysklad_uuid', $productIds);
                 })->pluck('value')->toArray();
 
-                if ($attribute->filter_type == 'checkbox') {
+                if ($attribute->filter_type === FilterType::CHECKBOX) {
                     if (isset($productsFilter[$attribute->filter_type])) {
                         if (isset($productsFilter[$attribute->filter_type][$attribute->name])) {
                             foreach ($attributeArr as $item) {
@@ -194,7 +201,7 @@ class CatalogHelper
                     }
                 }
 
-                if ($attribute->filter_type == 'radio') {
+                if ($attribute->filter_type === FilterType::RADIO) {
                     if (isset($productsFilter[$attribute->filter_type])) {
                         if (isset($productsFilter[$attribute->filter_type][$attribute->name])) {
                             foreach ($attributeArr as $item) {
@@ -212,17 +219,17 @@ class CatalogHelper
                     }
                 }
 
-                if ($attribute->filter_type == 'range') {
+                if ($attribute->filter_type === FilterType::RANGE) {
                     $values['maxValue'] = max($attributeArr);
 
-                    if(isset($productsFilter[$attribute->filter_type][$attribute->name])) {
+                    if (isset($productsFilter[$attribute->filter_type][$attribute->name])) {
                         $values['fromDefault'] = $productsFilter[$attribute->filter_type][$attribute->name][0] ?? null;
                         $values['uptoDefault'] = $productsFilter[$attribute->filter_type][$attribute->name][1] ?? null;
                     }
                 }
 
-                if ($attribute->filter_type == 'switch') {
-                    $values = $productsFilter['switch'][$attribute->name] ?? false;
+                if ($attribute->filter_type === FilterType::SWITCH) {
+                    $values = $productsFilter[FilterType::SWITCH][$attribute->name] ?? false;
                 }
 
                 $returnData[] = [
@@ -233,31 +240,42 @@ class CatalogHelper
             }
         }
 
-
         return $returnData;
     }
 
 
-    static public function getIdByUrl($chainUrl)
+    /**
+     * Получить id категории, товара или seo-фильтра по его url
+     * @param string $chainUrl
+     * @return int|null
+     */
+    static public function getIdByUrl(string $chainUrl): ?int
     {
         $url = Url::where('url', $chainUrl)->first();
         if ($url)
             return optional($url->urlable)->id;
 
-        return false;
+        return null;
     }
 
 
-    static public function filter($query, $filter = false)
+    /**
+     * Применяет настройки фильтра к построителю запроса Eloquent\Builder.
+     * Возвращает модель Eloquent\Builder с примененными настройками фильтра
+     * @param Builder $query
+     * @param array|null $filter
+     * @return Builder
+     */
+    static public function filter(Builder $query, array $filter = null): Builder
     {
-        if (!$filter)
+        if ($filter === null)
             return $query;
 
         $productsQuery = $query;
 
         foreach ($filter as $filterType => $filterItem) {
             switch ($filterType) {
-                case 'radio':
+                case FilterType::RADIO:
                     foreach ($filterItem as $propertyName => $propertyValue) {
                         $productsQuery = $productsQuery->where(function ($query) use ($propertyName, $propertyValue) {
                             $query
@@ -266,7 +284,7 @@ class CatalogHelper
                         });
                     }
                     break;
-                case 'checkbox':
+                case FilterType::CHECKBOX:
                     foreach ($filterItem as $propertyName => $propertyValues) {
                         $productsQuery = $productsQuery->where(function ($query) use ($propertyName, $propertyValues) {
                             foreach ($propertyValues as $propertyValue) {
@@ -281,9 +299,9 @@ class CatalogHelper
                         });
                     }
                     break;
-                case 'range':
+                case FilterType::RANGE:
                     foreach ($filterItem as $propertyName => $propertyValues) {
-                        if ($propertyName == 'basePrice') {
+                        if ($propertyName === config('constants.filter.price_name')) {
                             $productsQuery = $productsQuery
                                 ->where(function ($query) use ($propertyValues) {
                                     $query
@@ -301,7 +319,7 @@ class CatalogHelper
                         }
                     }
                     break;
-                case 'switch':
+                case FilterType::SWITCH:
                     foreach ($filterItem as $propertyName => $propertyValue) {
                         if ($propertyValue === true) {
                             $productsQuery = $productsQuery->has($propertyName);
@@ -317,7 +335,13 @@ class CatalogHelper
     }
 
 
-    public static function countProductInCart($productId, $userId)
+    /**
+     * Получает количество товара в корзине
+     * @param int $productId
+     * @param int $userId
+     * @return int
+     */
+    public static function countProductInCart(int $productId, int $userId): int
     {
         return (optional(
             Cart::where('product_id', $productId)
@@ -328,39 +352,15 @@ class CatalogHelper
     }
 
 
-    public static function countProductInStock($product)
-    {
-        $quantity = 0;
-
-        foreach ($product->warehouses as $warehouse) {
-            $quantity += $warehouse->quantity;
-        }
-
-        return $quantity;
-    }
-
-
-    public static function getProductArticle($productId)
+    /**
+     * Получает для товара значение атрибута Артикул
+     * @param int $productId
+     * @return string|null
+     */
+    public static function getProductArticle(int $productId): ?string
     {
         $attribute = ProductAttribute::where('product_id', $productId)
-            ->where('attribute_id', Attribute::where('name', 'Артикул')
-                ->where('active', true)
-                ->pluck('id')
-                ->first()
-            )
-            ->with('attributeValue')
-            ->first();
-
-        return $attribute?->attributeValue->value;
-    }
-
-    public static function getProductMeasure($productId)
-    {
-        $attribute = ProductAttribute::where('product_id', $productId)
-            ->where('attribute_id', Attribute::where('name', 'Единица измерения')
-                ->pluck('id')
-                ->first()
-            )
+            ->where('attribute_id', CoreAttribute::ARTICLE)
             ->with('attributeValue')
             ->first();
 
@@ -368,7 +368,28 @@ class CatalogHelper
     }
 
 
-    public static function getProductsCount($category)
+    /**
+     * Получает для товара значение атрибута Единица измерения
+     * @param $productId
+     * @return string|null
+     */
+    public static function getProductMeasure($productId): ?string
+    {
+        $attribute = ProductAttribute::where('product_id', $productId)
+            ->where('attribute_id', CoreAttribute::MEASURE)
+            ->with('attributeValue')
+            ->first();
+
+        return $attribute?->attributeValue->value;
+    }
+
+
+    /**
+     * Подсчитывает количество товаров в категории с учетом дочерних категорий
+     * @param Category $category
+     * @return int
+     */
+    public static function getProductsCount(Category $category): int
     {
         $productsCount = $category->products_count;
 

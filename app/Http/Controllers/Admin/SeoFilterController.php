@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Helpers\Api\MakeUrl;
 use App\Http\Controllers\Controller;
+use App\Models\SeoFilterCategory;
 use App\MoonShine\Fields\SeoFilter;
-use Illuminate\Database\Eloquent\Model;
 
 class SeoFilterController extends Controller
 {
 
-    public function save(Model $item, SeoFilter $seoFilter): Model
+    public function save(SeoFilterCategory $item, SeoFilter $seoFilter): SeoFilterCategory
     {
 
         if ($seoFilter->requestValue() === false) {

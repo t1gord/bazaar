@@ -3,7 +3,6 @@
 namespace App\Helpers\Api;
 
 use App\Enums\OrderStatus;
-use App\Enums\UserType;
 use App\Helpers\Constants\MoyskladCustomerType;
 use App\Helpers\Moysklad\Counterparty;
 use App\Helpers\Moysklad\CustomerOrder;
@@ -11,19 +10,22 @@ use App\Helpers\Moysklad\Organization;
 use App\Helpers\RussianPost;
 use App\Models\Order;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Вспомогательный класс для работы с новым заказом
+ */
 class NewOrder
 {
     /**
-     * @param $userId
-     * @param $cartId
-     * @param $paymentId
-     * @param $deliveryMethodId
-     * @param $deliveryTo
+     * Создает новый заказ в БД и отправляет его в Мой Склад
+     * @param int $userId
+     * @param int $cartId
+     * @param int $paymentId
+     * @param int $deliveryMethodId
+     * @param string $deliveryTo
      * @return Order
      */
-    public static function create($userId, $cartId, $paymentId, $deliveryMethodId, $deliveryTo): Order
+    public static function create(int $userId, int $cartId, int $paymentId, int $deliveryMethodId, string $deliveryTo): Order
     {
         $order = new Order;
         $order->cart_id = $cartId;
@@ -47,11 +49,13 @@ class NewOrder
 
 
     /**
-     * @param $userId
+     * Создает заказ в Мой Склад
+     *
+     * @param int $userId
      * @param Order $order
      * @return void
      */
-    private static function createMoyskladOrder($userId, Order $order): void
+    private static function createMoyskladOrder(int $userId, Order $order): void
     {
         $user = User::find($userId);
         $counterpartyId = $user->moysklad_id;

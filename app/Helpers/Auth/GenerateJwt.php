@@ -7,9 +7,17 @@ use Carbon\Carbon;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 
+/**
+ * Вспомогательный класс для генерации JWT токенов
+ */
 class GenerateJwt
 {
-    public static function primary($userId): string
+    /**
+     * Метод генерирует primary jwt токен
+     * @param int $userId
+     * @return string
+     */
+    public static function primary(int $userId): string
     {
         $nowTimestamp = Carbon::now()->timestamp;
 
@@ -38,11 +46,16 @@ class GenerateJwt
     }
 
 
-    public static function refresh($userId, $primary = false): string
+    /** Метод генерирует refresh jwt токен
+     * @param int $userId
+     * @param string|null $primary
+     * @return string
+     */
+    public static function refresh(int $userId, string $primary = null): string
     {
         $nowTimestamp = Carbon::now()->timestamp;
 
-        if (!$primary) {
+        if ($primary === null) {
             $primary = UsersJwtToken::where('user_id', $userId)->where('type', 'primary')->first();
         }
 

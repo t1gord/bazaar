@@ -7,10 +7,14 @@ use App\Helpers\Api\CheckPick;
 use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\MediaResource;
 use App\Models\Attribute;
+use App\Models\Product;
 use App\Models\ProductAttribute;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Product
+ */
 class CategoryProductResource extends JsonResource
 {
     /**
@@ -39,39 +43,39 @@ class CategoryProductResource extends JsonResource
 
         $data = [
             'id' => $this->when(
-                CheckPick::resource($pick, 'id', $invertPick),
+                CheckPick::resource('id', $pick, $invertPick),
                 $this->id
             ),
             'code' => $this->when(
-                CheckPick::resource($pick, 'code', $invertPick),
+                CheckPick::resource('code', $pick, $invertPick),
                 $this->seo_url
             ),
             'category' => $this->when(
-                CheckPick::resource($pick, 'category', $invertPick),
+                CheckPick::resource('category', $pick, $invertPick),
                 ProductCategoryResource::collection($this->categories()->withCount('productsWithColor')->get())
             ),
             'title' => $this->when(
-                CheckPick::resource($pick, 'title', $invertPick),
+                CheckPick::resource('title', $pick, $invertPick),
                 $this->name
             ),
             'isNew' => $this->when(
-                CheckPick::resource($pick, 'isNew', $invertPick),
+                CheckPick::resource('isNew', $pick, $invertPick),
                 (bool) ProductAttribute::where('product_id', $this->id)
                     ->where('attribute_id', Attribute::where('name', 'Новинка')->where('active', true)->pluck('id')->first())
                     ->count()
             ),
             'isHit' => $this->when(
-                CheckPick::resource($pick, 'isHit', $invertPick),
+                CheckPick::resource('isHit', $pick, $invertPick),
                 (bool) ProductAttribute::where('product_id', $this->id)
                     ->where('attribute_id', Attribute::where('name', 'Хит')->where('active', true)->pluck('id')->first())
                     ->count()
             ),
             'isFavorite' => $this->when(
-                CheckPick::resource($pick, 'isFavorite', $invertPick),
+                CheckPick::resource('isFavorite', $pick, $invertPick),
                 fn() => $userId and $this->favoriteForUsers()->pluck('id')->contains($userId)
             ),
             'color' => $this->when(
-                CheckPick::resource($pick, 'color', $invertPick),
+                CheckPick::resource('color', $pick, $invertPick),
                 function () {
                     $attribute = ProductAttribute::where('product_id', $this->id)
                         ->where('attribute_id', Attribute::where('name', 'Цвет')
@@ -88,20 +92,20 @@ class CategoryProductResource extends JsonResource
                 }
             ),
             'measure' => $this->when(
-                CheckPick::resource($pick, 'measure', $invertPick),
+                CheckPick::resource('measure', $pick, $invertPick),
                 CatalogHelper::getProductMeasure($this->id)
             ),
             'basePrice' => $this->when(
-                CheckPick::resource($pick, 'basePrice', $invertPick),
+                CheckPick::resource('basePrice', $pick, $invertPick),
                 $this->base_price
             ),
             'prices' => $this->when(
-                CheckPick::resource($pick, 'prices', $invertPick),
+                CheckPick::resource('prices', $pick, $invertPick),
                 $this->volume_discount_prices
             ),
             'salePrice' => optional($this->salePrice)->discount,
             'currency' => $this->when(
-                CheckPick::resource($pick, 'currency', $invertPick),
+                CheckPick::resource('currency', $pick, $invertPick),
                 config('constants.currency')
             ),
             'images' => MediaResource::collection($this->images),
@@ -109,7 +113,7 @@ class CategoryProductResource extends JsonResource
 
         if($isSeoFilter) {
             $data['url'] = $this->when(
-                CheckPick::resource($pick, 'url', $invertPick),
+                CheckPick::resource('url', $pick, $invertPick),
                 optional($this->url)->url
             );
         }

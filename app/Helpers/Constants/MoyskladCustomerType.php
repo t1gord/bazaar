@@ -2,6 +2,9 @@
 
 namespace App\Helpers\Constants;
 
+/**
+ * Типы контрагентов в МойСклад
+ */
 class MoyskladCustomerType
 {
     const LEGAL = 'legal';

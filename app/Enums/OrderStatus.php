@@ -2,6 +2,9 @@
 
 namespace App\Enums;
 
+/**
+ * Статусы заказа
+ */
 enum OrderStatus
 {
     case NEW;
@@ -12,6 +15,10 @@ enum OrderStatus
     case RECEIVED;
 
 
+    /**
+     * id статуса заказа в БД
+     * @return int
+     */
     public function id(): int
     {
         return match ($this) {
@@ -25,6 +32,10 @@ enum OrderStatus
     }
 
 
+    /**
+     * Текстовое значение статуса заказа. Для сохранения в БД
+     * @return string
+     */
     public function name(): string
     {
         return match ($this) {

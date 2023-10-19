@@ -2,15 +2,25 @@
 
 namespace App\Helpers\Moysklad;
 
+use App\Models\Order;
 use Evgeek\Moysklad\Formatters\StdClassFormat;
 use Evgeek\Moysklad\Http\GuzzleSenderFactory;
 use Evgeek\Moysklad\MoySklad;
-use Illuminate\Database\Eloquent\Model;
 use stdClass;
 
+/**
+ * Вспомогательный класс для работы с Заказами покупателя в МойСклад
+ */
 class CustomerOrder
 {
-    public static function create($organization, $counterparty, Model $order)
+    /**
+     * Метод создает Заказ покупателя в Мой Склад
+     * @param object $organization
+     * @param object $counterparty
+     * @param Order $order
+     * @return string|stdClass
+     */
+    public static function create(object $organization, object $counterparty, Order $order): string|stdClass
     {
         $ms = new MoySklad(
             credentials: [config('services.mysklad.login'), config('services.mysklad.password')],
@@ -22,7 +32,8 @@ class CustomerOrder
             $body = new stdClass();
             $body->organization = $organization;
             $body->agent = $counterparty;
-            $body->description = "Ссылка на заказа в админ-панели сайта: https://bazaar-tech.aaccent.su/panel/resource/order-resource/{$order->id}";
+            $body->description = "Ссылка на заказа в админ-панели сайта:" .
+                config('app.url') . "/panel/resource/order-resource/{$order->id}";
 
             return $ms->query()
                 ->entity()

@@ -4,9 +4,14 @@ namespace App\Http\Resources\Category;
 
 use AllowDynamicProperties;
 use App\Helpers\Api\CatalogHelper;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use stdClass;
 
+/**
+ * @mixin Category|stdClass
+ */
 #[AllowDynamicProperties] class SeoFilterCategoryResource extends JsonResource
 {
     /**
@@ -28,7 +33,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
             'seoDescription' => $this->seo_description,
             'description' => $this->description,
             'menuIcon' => ($this->menu_icon) ? '/storage/' . $this->menu_icon : null,
-            'breadcrumbs' => CatalogHelper::breadcrumbs($url, $this->id, true),
+            'breadcrumbs' => CatalogHelper::breadcrumbs($this->id, $url, true),
             'productsCount' => $this->productsCount
         ];
     }

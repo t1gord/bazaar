@@ -5,9 +5,13 @@ namespace App\Http\Resources\Category;
 use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
 use App\Http\Resources\MediaResource;
+use App\Models\Category;
 use App\Models\SeoFilterCategory;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Category
+ */
 class CategoryCategoryResource extends JsonResource
 {
     /**
@@ -22,30 +26,30 @@ class CategoryCategoryResource extends JsonResource
         $pick = $request->input('pick', false);
         $invertPick = $additional['invertPick'] ?? false;
 
-        $data = [
+        return [
             'id' => $this->when(
-                CheckPick::resource($pick, 'id', $invertPick),
+                CheckPick::resource('id', $pick, $invertPick),
                 $this->id
             ),
             'title' => $this->when(
-                CheckPick::resource($pick, 'title', $invertPick),
+                CheckPick::resource('title', $pick, $invertPick),
                 $this->name
             ),
             'code' => $this->when(
-                CheckPick::resource($pick, 'code', $invertPick),
+                CheckPick::resource('code', $pick, $invertPick),
                 $this->seo_url
             ),
             'productsCount' => $this->when(
-                CheckPick::resource($pick, 'productsCount', $invertPick),
-                CatalogHelper::getProductsCount($this)
+                CheckPick::resource('productsCount', $pick, $invertPick),
+                CatalogHelper::getProductsCount($this->resource)
             ),
             'parentId' => $this->when(
-                CheckPick::resource($pick, 'parentId', $invertPick),
+                CheckPick::resource('parentId', $pick, $invertPick),
                 $this->parent_id
             ),
             'images' => MediaResource::collection($this->whenLoaded('images')),
             'menuIcon' => $this->when(
-                CheckPick::resource($pick, 'menuIcon', $invertPick),
+                CheckPick::resource('menuIcon', $pick, $invertPick),
                 ($this->menu_icon) ? '/storage/' . $this->menu_icon : null
             ),
             'filterTypes' => TypeMenuFilterCategoryResource::collection(
@@ -54,15 +58,13 @@ class CategoryCategoryResource extends JsonResource
                     ->select('filter_type')->distinct()->get()
             ),
             'url' => $this->when(
-                CheckPick::resource($pick, 'url', $invertPick),
+                CheckPick::resource('url', $pick, $invertPick),
                 optional($this->url)->url
             ),
             'subCategories' => $this->when(
-                CheckPick::resource($pick, 'subCategories', $invertPick),
+                CheckPick::resource('subCategories', $pick, $invertPick),
                 CategoryCategoryResource::collection($this->children)
             ),
         ];
-
-        return $data;
     }
 }

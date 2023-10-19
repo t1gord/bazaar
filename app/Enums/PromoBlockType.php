@@ -2,7 +2,10 @@
 
 namespace App\Enums;
 
-enum PromoBlockType:string
+/**
+ * Типы промо-блоков
+ */
+enum PromoBlockType: string
 {
     case Main = 'main';
     case Menu = 'menu';

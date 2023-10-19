@@ -5,10 +5,14 @@ namespace App\Http\Resources\User;
 use App\Http\Resources\DeliveryMethodResource;
 use App\Http\Resources\Product\OrderProductResource;
 use App\Models\DeliveryMethod;
+use App\Models\Order;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Order
+ */
 class OrderListResource extends JsonResource
 {
     /**

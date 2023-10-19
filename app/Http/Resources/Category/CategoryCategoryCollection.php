@@ -25,6 +25,7 @@ class CategoryCategoryCollection extends ResourceCollection
             $menuFilters = new Collection;
 
             foreach (MenuSeoFilterCategory::all() as $item) {
+                /** @var MenuSeoFilterCategory $item */
                 $menuFilters = $menuFilters->push(
                     $item->seoFilter->fill([
                         'menu_icon' => $item->menu_icon

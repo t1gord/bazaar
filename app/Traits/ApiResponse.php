@@ -16,8 +16,15 @@ trait ApiResponse
      */
     public function sendResponse($result, int $code = 200, string $message = '', array $meta = []): JsonResponse
     {
+
+
         if (is_object($result)) {
-            if (method_exists($result, 'perPage')) {
+            $object = $result;
+
+            if ($result->resource)
+                $object = $result->resource;
+
+            if (method_exists($object, 'perPage')) {
                 $meta['currentPage'] = $result->currentPage();
                 $meta['allPages'] = $result->lastPage();
                 $meta['totalItems'] = $result->total();

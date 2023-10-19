@@ -2,9 +2,13 @@
 
 namespace App\Http\Resources\User;
 
+use App\Models\Subscription;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Subscription
+ */
 class UserSubscriptionsResource extends JsonResource
 {
     /**

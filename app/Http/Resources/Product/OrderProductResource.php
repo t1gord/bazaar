@@ -4,9 +4,13 @@ namespace App\Http\Resources\Product;
 
 use App\Helpers\Api\CatalogHelper;
 use App\Http\Resources\MediaResource;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Product
+ */
 class OrderProductResource extends JsonResource
 {
     /**

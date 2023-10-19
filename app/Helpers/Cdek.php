@@ -4,8 +4,19 @@ namespace App\Helpers;
 
 use Illuminate\Http\JsonResponse;
 
-class Cdek {
-    public static function auth($clientId, $clientSecret): array
+/**
+ * Вспомогательный класс для интеграции с api CDEK
+ */
+class Cdek
+{
+
+    /**
+     * Авторизация в личном кабинете клиента CDEK
+     * @param string $clientId
+     * @param string $clientSecret
+     * @return array|false[]
+     */
+    public static function auth(string $clientId, string $clientSecret): array
     {
         try {
             $myCurl = curl_init();
@@ -31,7 +42,12 @@ class Cdek {
     }
 
 
-    public static function getCountries($jwt): array
+    /**
+     * Получить страны
+     * @param string $jwt
+     * @return array|false[]
+     */
+    public static function getCountries(string $jwt): array
     {
         $myCurl = "https://api.cdek.ru/v2/location/regions";
 
@@ -39,29 +55,46 @@ class Cdek {
     }
 
 
-    public static function getRegions($jwt, string $country = ''): array
+    /**
+     * Получить регионы
+     * @param string $jwt
+     * @param string|null $country
+     * @return array|false[]
+     */
+    public static function getRegions(string $jwt, string $country = null): array
     {
         $myCurl = "https://api.cdek.ru/v2/location/regions";
 
-        if ($country) {
+        if ($country !== null) {
             $myCurl .= '?country_codes=' . $country;
         }
 
         return self::executeCurl($myCurl, $jwt);
     }
 
-
-    public static function getCities($jwt, $countryCode, $regionCode, $city): array
+    /**
+     * @param string $jwt
+     * @param string|null $countryCode
+     * @param string|null $regionCode
+     * @param string|null $city
+     * @return array|false[]
+     */
+    public static function getCities(
+        string $jwt,
+        string $countryCode = null,
+        string $regionCode = null,
+        string $city = null
+    ): array
     {
         $myCurl = "https://api.cdek.ru/v2/location/cities?";
 
-        if ($regionCode) {
+        if ($regionCode !== null) {
             $myCurl .= "&region_code=" . $regionCode;
         }
-        if ($city) {
+        if ($city !== null) {
             $myCurl .= "&city=" . $city;
         }
-        if ($countryCode) {
+        if ($countryCode !== null) {
             $myCurl .= "&country_codes=" . $countryCode;
         }
 
@@ -69,13 +102,16 @@ class Cdek {
     }
 
 
-    public static function getOffices($jwt, $cityCodes, $postalCode = null, $pvzCode = null, $isHandout = false, $isReception = false): array|JsonResponse
+    public static function getOffices(
+        string $jwt,
+        array $cityCodes,
+        string $postalCode = null,
+        string $pvzCode = null,
+        bool $isHandout = false,
+        bool $isReception = false
+    ): array|JsonResponse
     {
         $tariffs = $allOffices = [];
-
-        if (!is_array($cityCodes)) {
-            $cityCodes = [$cityCodes];
-        }
 
         if (!empty($cityCodes)) {
 
@@ -99,7 +135,7 @@ class Cdek {
                 }
 
                 // стоимость и сроки
-                $tariff = self::calcTariff($jwt, 44, $cityCode);
+                $tariff = self::calcTariff($jwt, config('services.cdek.warehouseCityCode'), $cityCode);
                 $tariffs[] = array_merge(['cityCode' => $cityCode], $tariff);
             }
 
@@ -111,9 +147,9 @@ class Cdek {
             } else {
                 return ['result' => false];
             }
-        } elseif ($postalCode) {
+        } elseif ($postalCode !== null) {
             // список ПВЗ
-            $myCurl = "https://api.cdek.ru/v2/deliverypoints?postal_code=". $postalCode;
+            $myCurl = "https://api.cdek.ru/v2/deliverypoints?postal_code=" . $postalCode;
 
             if ($isHandout) {
                 $myCurl .= "&is_handout=" . $isHandout;
@@ -126,8 +162,8 @@ class Cdek {
             $tariffs[] = self::calcTariff($jwt, 101000, $postalCode, true);
 
             return response()->json(array_merge($allOffices, ['tariff' => $tariffs]));
-        } elseif ($pvzCode) {
-            $myCurl = "https://api.cdek.ru/v2/deliverypoints?code=". $pvzCode;
+        } elseif ($pvzCode !== null) {
+            $myCurl = "https://api.cdek.ru/v2/deliverypoints?code=" . $pvzCode;
 
             $office = self::executeCurl($myCurl, $jwt);
 
@@ -144,7 +180,7 @@ class Cdek {
     }
 
 
-    public static function executeCurl($curl, $jwt): array
+    public static function executeCurl(string $curl, string $jwt): array
     {
         $myCurl = curl_init($curl);
 
@@ -179,7 +215,7 @@ class Cdek {
         $myCurl = curl_init('https://api.cdek.ru/v2/calculator/tarifflist');
 
         $data = array(
-            'from_location'  => [(!$postalCode) ? 'code' : 'postal_code' => $from],
+            'from_location' => [(!$postalCode) ? 'code' : 'postal_code' => $from],
             'to_location' => [(!$postalCode) ? 'code' : 'postal_code' => $to],
             'packages' => [
                 [
@@ -189,7 +225,7 @@ class Cdek {
         );
 
         try {
-            curl_setopt($myCurl, CURLOPT_HTTPHEADER, array('Authorization: Bearer '. $jwt, 'Content-Type:application/json'));
+            curl_setopt($myCurl, CURLOPT_HTTPHEADER, array('Authorization: Bearer ' . $jwt, 'Content-Type:application/json'));
             curl_setopt($myCurl, CURLOPT_POST, 1);
             curl_setopt($myCurl, CURLOPT_POSTFIELDS, json_encode($data, JSON_UNESCAPED_UNICODE));
             curl_setopt($myCurl, CURLOPT_RETURNTRANSFER, true);
@@ -203,7 +239,7 @@ class Cdek {
                 $return = [];
 
                 foreach ($result['tariff_codes'] as $tariff) {
-                    if ($tariff['tariff_code'] === 136)  {
+                    if ($tariff['tariff_code'] === 136) {
                         $return['price'] = $tariff['delivery_sum'];
                         $return['deliveryTime'] = [
                             'min' => $tariff['calendar_min'],

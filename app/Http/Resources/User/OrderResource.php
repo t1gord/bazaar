@@ -5,12 +5,16 @@ namespace App\Http\Resources\User;
 use App\Http\Resources\DeliveryMethodResource;
 use App\Http\Resources\Product\OrderProductResource;
 use App\Models\DeliveryMethod;
+use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
 
+/**
+ * @mixin Order
+ */
 class OrderResource extends JsonResource
 {
     /**
@@ -29,7 +33,7 @@ class OrderResource extends JsonResource
         }
 
 
-        $data = [
+        return [
             'id' => $this->id,
             'innerId' => $this->inner_id,
             'status' => optional($this->status)->name,
@@ -40,7 +44,5 @@ class OrderResource extends JsonResource
             'createdAt' => $this->created_at->translatedFormat('d M Y H:i'),
             'products' => OrderProductResource::collection($products),
         ];
-
-        return $data;
     }
 }

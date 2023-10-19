@@ -81,8 +81,9 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 class Product extends Model
 {
     use HasFactory;
-
 //    use Searchable;
+
+    public int $quantity;
 
     /**
      * Таблица БД, ассоциированная с моделью.
@@ -108,7 +109,8 @@ class Product extends Model
     ];
 
     protected $appends = [
-        'volume_discount_prices'
+        'volume_discount_prices',
+        'quantity'
     ];
 
     protected $attributes = [
@@ -134,15 +136,18 @@ class Product extends Model
 
 
     /**
-     * Получить id медиафайлов для товара
+     * Отношение с моделью ProductsMedia. Получить id медиа-файлов привязанных к товару
+     * @return HasMany
      */
     public function media(): HasMany
     {
         return $this->hasMany(ProductsMedia::class);
     }
 
+
     /**
-     * Получить картинки товара
+     * Изображения товара
+     * @return BelongsToMany
      */
     public function images(): BelongsToMany
     {
@@ -151,7 +156,8 @@ class Product extends Model
 
 
     /**
-     * Получить категории для товара
+     * Категории, к которым принадлежит товар
+     * @return BelongsToMany
      */
     public function categories(): BelongsToMany
     {
@@ -160,7 +166,8 @@ class Product extends Model
 
 
     /**
-     * Все атрибуты для товара
+     * Атрибуты товара
+     * @return HasMany
      */
     public function attributes(): HasMany
     {
@@ -170,6 +177,7 @@ class Product extends Model
 
     /**
      * Атрибуты товара для показа на странице
+     * @return HasMany
      */
     public function activeAttributes(): HasMany
     {
@@ -178,26 +186,36 @@ class Product extends Model
     }
 
 
+    /**
+     * Цвет товара
+     * @return HasOne
+     */
     public function color(): HasOne
     {
         return $this->hasOne(ProductAttribute::class)
-            ->where('attribute_id', Attribute::where('id', 11)->pluck('id'));
+            ->where('attribute_id', Attribute::query()
+                ->where('id', CoreAttribute::COLOR)
+                ->pluck('id')
+            )
+            ->with('attributeValue');
     }
 
 
-    public function getColorAttribute()
+    /**
+     * Установить значение атрибута color. Получаем значение свойства Цвет
+     * @return string|null
+     */
+    public function getColorAttribute(): ?string
     {
-        $attribute = $this->color()->first();
-
-        if (!$attribute) {
-            return null;
-        }
-
-        return optional(AttributeValue::find($attribute->value_id))->value;
+        return $this->color()->first()?->attributeValue?->value;
     }
 
 
-    public function getArticleAttribute()
+    /**
+     * Установить значение атрибута article. Получаем значение свойства Артикул
+     * @return string|null
+     */
+    public function getArticleAttribute(): ?string
     {
         $attribute = ProductAttribute::where('product_id', $this->id)
             ->where('attribute_id', Attribute::where('name', 'Артикул')
@@ -236,22 +254,9 @@ class Product extends Model
     }
 
 
-    public function setSalePriceValueAttribute($value): void
-    {
-        if (!$this->exists) {
-            return;
-        }
-
-        $this->salePrice()->updateOrCreate(
-            ['product_id' => $this->id, 'condition' => null],
-            ['discount' => $value]
-        );
-    }
-
-
     public function getIsSaleAttribute()
     {
-        $attribute = $this->attributes()->where('attribute_id', CoreAttribute::Sale)->first();
+        $attribute = $this->attributes()->where('attribute_id', CoreAttribute::SALE)->first();
 
         if (!$attribute) {
             return null;
@@ -267,14 +272,14 @@ class Product extends Model
             $this->save();
         }
 
-        $attribute = $this->attributes()->where('attribute_id', CoreAttribute::Sale)->first();
+        $attribute = $this->attributes()->where('attribute_id', CoreAttribute::SALE)->first();
 
         if ($value === CoreValue::Yes) {
             $attributeValue = AttributeValue::firstOrCreate(['value' => CoreValue::Yes]);
 
             if (!$attribute) {
                 $this->attributes()->create([
-                    'attribute_id' => CoreAttribute::Sale,
+                    'attribute_id' => CoreAttribute::SALE,
                     'value_id' => $attributeValue->id
                 ]);
             } else {
@@ -289,7 +294,7 @@ class Product extends Model
     public function isSale(): hasOne
     {
         return $this->hasOne(ProductAttribute::class)
-            ->where('attribute_id', Attribute::where('id', CoreAttribute::Sale)->pluck('id'));
+            ->where('attribute_id', Attribute::where('id', CoreAttribute::SALE)->pluck('id'));
     }
 
 

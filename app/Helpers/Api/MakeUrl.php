@@ -3,10 +3,19 @@
 namespace App\Helpers\Api;
 
 use App\Models\Category;
+use App\Models\SeoFilterCategory;
 
+/**
+ * Вспомогательный класс для формирования url строки
+ */
 class MakeUrl
 {
-    public static function seoFilter($model)
+    /**
+     * Создает url страницы SEO-фильтра
+     * @param SeoFilterCategory $model
+     * @return void
+     */
+    public static function seoFilter(SeoFilterCategory $model): void
     {
         $url = '';
 
@@ -27,7 +36,5 @@ class MakeUrl
             [],
             ['url' => $url]
         );
-
-        return $model->url;
     }
 }

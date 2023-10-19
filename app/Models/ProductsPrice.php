@@ -47,6 +47,7 @@ class ProductsPrice extends Model
 	];
 
 	protected $fillable = [
+        'id',
 		'product_id',
 		'opt_price',
 		'discount',
@@ -60,7 +61,7 @@ class ProductsPrice extends Model
 		return $this->belongsTo(Product::class, 'product_id');
 	}
 
-    
+
 	public function attribute(): belongsTo
 	{
 		return $this->belongsTo(Attribute::class, 'attribute_id');
