@@ -3,15 +3,16 @@
 namespace App\Http\Resources\Product;
 
 use App\Helpers\Api\CatalogHelper;
+use App\Helpers\Api\CheckPick;
 use App\Http\Resources\Attribute\ProductAttributeResource;
 use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\MediaResource;
 use App\Models\Attribute;
 use App\Models\Delivery;
+use App\Models\Product;
 use App\Models\ProductAttribute;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use App\Helpers\Api\CheckPick;
 
 class ProductResource extends JsonResource
 {
@@ -27,7 +28,9 @@ class ProductResource extends JsonResource
         $invertPick = $additional['invertPick'] ?? false;
         $userId = $additional['userId'] ?? ($additional['sessionId'] ?? false);
 
-        $data = [
+        /** @var Product $this */
+
+        return [
             'id' => $this->when(
                 CheckPick::resource('id', $pick, $invertPick),
                 $this->id
@@ -116,11 +119,8 @@ class ProductResource extends JsonResource
             ),
             'deliveryInfo' => $this->when(
                 CheckPick::resource('deliveryInfo', $pick, $invertPick),
-//                function () use ($city) {
-//                    return City::find($city);
-//                }
                 Delivery::all()
-            ), // TODO: receive delivery for selected region
+            ),
             'basePrice' => $this->when(
                 CheckPick::resource('basePrice', $pick, $invertPick),
                 $this->base_price
@@ -160,7 +160,5 @@ class ProductResource extends JsonResource
             ),
 
         ];
-
-        return $data;
     }
 }

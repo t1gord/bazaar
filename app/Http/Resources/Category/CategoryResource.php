@@ -5,6 +5,7 @@ namespace App\Http\Resources\Category;
 use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
 use App\Http\Resources\MediaResource;
+use App\Models\Category;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CategoryResource extends JsonResource
@@ -16,6 +17,7 @@ class CategoryResource extends JsonResource
      */
     public function toArray($request): array
     {
+        /** @var Category $this */
 
         $additional = $request->input('additional', false);
 
@@ -71,7 +73,6 @@ class CategoryResource extends JsonResource
                 $this->parent_id
             ),
             'images' => MediaResource::collection($this->whenLoaded('images')),
-//            'categories' => CategoryResource::collection($this->whenLoaded('descendants')),
             'menuIcon' => $this->when(
                 CheckPick::resource('menuIcon', $pick, $invertPick),
                 $this->menu_icon

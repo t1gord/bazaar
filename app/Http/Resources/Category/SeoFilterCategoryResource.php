@@ -4,8 +4,10 @@ namespace App\Http\Resources\Category;
 
 use AllowDynamicProperties;
 use App\Helpers\Api\CatalogHelper;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use stdClass;
 
 #[AllowDynamicProperties] class SeoFilterCategoryResource extends JsonResource
 {
@@ -16,6 +18,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
      */
     public function toArray(Request $request): array
     {
+        /** @var Category|stdClass $this */
+
         $url = optional($this->url)->url;
 
         return [

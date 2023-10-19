@@ -7,6 +7,7 @@ use App\Helpers\Api\CheckPick;
 use App\Http\Resources\Category\ProductCategoryResource;
 use App\Http\Resources\MediaResource;
 use App\Models\Attribute;
+use App\Models\Product;
 use App\Models\ProductAttribute;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -37,6 +38,8 @@ class CategoryProductResource extends JsonResource
 
         $userId = $additional['userId'] ?? ($additional['sessionId'] ?? false);
 
+        /** @var Product $this */
+        
         $data = [
             'id' => $this->when(
                 CheckPick::resource('id', $pick, $invertPick),

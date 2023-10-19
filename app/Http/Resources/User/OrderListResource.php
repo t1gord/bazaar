@@ -5,6 +5,7 @@ namespace App\Http\Resources\User;
 use App\Http\Resources\DeliveryMethodResource;
 use App\Http\Resources\Product\OrderProductResource;
 use App\Models\DeliveryMethod;
+use App\Models\Order;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -18,6 +19,8 @@ class OrderListResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        /** @var Order $this */
+        
         return [
             'id' => $this->id,
             'innerId' => $this->inner_id,

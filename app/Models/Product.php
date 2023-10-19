@@ -81,8 +81,9 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 class Product extends Model
 {
     use HasFactory;
-
 //    use Searchable;
+
+    public int $quantity;
 
     /**
      * Таблица БД, ассоциированная с моделью.
@@ -108,7 +109,8 @@ class Product extends Model
     ];
 
     protected $appends = [
-        'volume_discount_prices'
+        'volume_discount_prices',
+        'quantity'
     ];
 
     protected $attributes = [

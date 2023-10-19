@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Category;
 
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,6 +15,8 @@ class FilterLinksCategoryResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        /** @var Category $this */
+        
         $data = [
             'id' => $this->id,
             'title' => $this->name,

@@ -5,6 +5,7 @@ namespace App\Http\Resources\Category;
 use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
 use App\Http\Resources\MediaResource;
+use App\Models\Category;
 use App\Models\SeoFilterCategory;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -22,7 +23,8 @@ class CategoryCategoryResource extends JsonResource
         $pick = $request->input('pick', false);
         $invertPick = $additional['invertPick'] ?? false;
 
-        $data = [
+        /** @var Category $this */
+        return [
             'id' => $this->when(
                 CheckPick::resource('id', $pick, $invertPick),
                 $this->id
@@ -62,7 +64,5 @@ class CategoryCategoryResource extends JsonResource
                 CategoryCategoryResource::collection($this->children)
             ),
         ];
-
-        return $data;
     }
 }
