@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use stdClass;
 
+/**
+ * @mixin Category|stdClass
+ */
 #[AllowDynamicProperties] class SeoFilterCategoryResource extends JsonResource
 {
     /**
@@ -18,8 +21,6 @@ use stdClass;
      */
     public function toArray(Request $request): array
     {
-        /** @var Category|stdClass $this */
-
         $url = optional($this->url)->url;
 
         return [

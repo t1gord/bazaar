@@ -10,6 +10,9 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Order
+ */
 class OrderListResource extends JsonResource
 {
     /**
@@ -19,8 +22,6 @@ class OrderListResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var Order $this */
-        
         return [
             'id' => $this->id,
             'innerId' => $this->inner_id,

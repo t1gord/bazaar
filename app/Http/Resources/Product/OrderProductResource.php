@@ -8,6 +8,9 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Product
+ */
 class OrderProductResource extends JsonResource
 {
     /**
@@ -17,8 +20,6 @@ class OrderProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var Product $this */
-        
         return [
             "id" => $this->id,
             "code" => $this->seo_url,

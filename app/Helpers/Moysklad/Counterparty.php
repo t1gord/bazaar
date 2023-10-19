@@ -6,10 +6,19 @@ use App\Helpers\Constants\MoyskladCustomerType;
 use Evgeek\Moysklad\Formatters\StdClassFormat;
 use Evgeek\Moysklad\Http\GuzzleSenderFactory;
 use Evgeek\Moysklad\MoySklad;
+use stdClass;
 
+/**
+ * Вспомогательный класс для работы с контрагентами в МойСклад
+ */
 class Counterparty
 {
-    public static function get(string $counterpartyId)
+    /**
+     * Метод для получения контрагента в МойСклад по его id
+     * @param string $counterpartyId
+     * @return false|stdClass
+     */
+    public static function get(string $counterpartyId): false|stdClass
     {
         $ms = new MoySklad(
             credentials: [config('services.mysklad.login'), config('services.mysklad.password')],
@@ -29,14 +38,23 @@ class Counterparty
         }
     }
 
-
+    
+    /**
+     * Метод для создания контрагента в МойСклад
+     * @param string $name
+     * @param string $email
+     * @param string $phone
+     * @param string $type
+     * @param string $inn
+     * @return false|stdClass
+     */
     public static function create(
         string $name,
         string $email = '',
         string $phone = '',
         string $type = MoyskladCustomerType::INDIVIDUAL,
         string $inn = ''
-    )
+    ): false|stdClass
     {
         $ms = new MoySklad(
             credentials: [config('services.mysklad.login'), config('services.mysklad.password')],

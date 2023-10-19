@@ -9,6 +9,9 @@ use App\Models\Category;
 use App\Models\SeoFilterCategory;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Category
+ */
 class CategoryCategoryResource extends JsonResource
 {
     /**
@@ -23,7 +26,6 @@ class CategoryCategoryResource extends JsonResource
         $pick = $request->input('pick', false);
         $invertPick = $additional['invertPick'] ?? false;
 
-        /** @var Category $this */
         return [
             'id' => $this->when(
                 CheckPick::resource('id', $pick, $invertPick),

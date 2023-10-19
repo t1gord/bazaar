@@ -6,6 +6,9 @@ use App\Models\MainSlider;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin MainSlider
+ */
 class SliderResource extends JsonResource
 {
     /**
@@ -16,7 +19,6 @@ class SliderResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var MainSlider $this */
         return [
             'id' => $this->id,
             'header' => $this->header,

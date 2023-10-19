@@ -2,6 +2,9 @@
 
 namespace App\Helpers\Constants;
 
+/**
+ * Коды ошибок для ответов api
+ */
 class ErrorCode
 {
     const Type = 'type';

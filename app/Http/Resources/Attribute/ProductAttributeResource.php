@@ -6,6 +6,9 @@ use App\Models\ProductAttribute;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin ProductAttribute
+ */
 class ProductAttributeResource extends JsonResource
 {
     /**
@@ -16,7 +19,6 @@ class ProductAttributeResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var ProductAttribute $this */
         return [
             'title' => $this->attribute->name,
             'value' => $this->attributeValue->value,

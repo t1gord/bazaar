@@ -6,6 +6,9 @@ use App\Models\UserNotification;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin UserNotification
+ */
 class UserNotificationResource extends JsonResource
 {
     /**
@@ -16,7 +19,6 @@ class UserNotificationResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var UserNotification $this */
         return [
             'id' => $this->id,
             'title' => $this->value->title,

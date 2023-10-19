@@ -12,6 +12,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
 
+/**
+ * @mixin Order
+ */
 class OrderResource extends JsonResource
 {
     /**
@@ -22,8 +25,6 @@ class OrderResource extends JsonResource
     public function toArray(Request $request): array
     {
         $products = [];
-
-        /** @var Order $this */
 
         foreach ($this->carts()->with('product')->get() as $cart) {
             $product = $cart->product()->with('images')->first();

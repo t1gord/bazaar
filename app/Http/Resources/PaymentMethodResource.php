@@ -6,6 +6,9 @@ use App\Models\PaymentMethod;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin PaymentMethod
+ */
 class PaymentMethodResource extends JsonResource
 {
     /**
@@ -16,8 +19,6 @@ class PaymentMethodResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var PaymentMethod $this */
-
         return [
             'id' => $this->id,
             'name' => $this->name,

@@ -2,6 +2,9 @@
 
 namespace App\Helpers\Constants;
 
+/**
+ * Подписки на рассылку писем и их id в БД
+ */
 class Subscription
 {
     const NEWS = 1;

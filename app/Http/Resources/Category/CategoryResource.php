@@ -8,6 +8,9 @@ use App\Http\Resources\MediaResource;
 use App\Models\Category;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Category
+ */
 class CategoryResource extends JsonResource
 {
     /**
@@ -17,8 +20,6 @@ class CategoryResource extends JsonResource
      */
     public function toArray($request): array
     {
-        /** @var Category $this */
-
         $additional = $request->input('additional', false);
 
         $pick = $request->input('pick', false);

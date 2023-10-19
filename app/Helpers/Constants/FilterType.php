@@ -2,6 +2,9 @@
 
 namespace App\Helpers\Constants;
 
+/**
+ * Типы элементов фильтра
+ */
 class FilterType
 {
     const SWITCH = 'switch';

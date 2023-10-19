@@ -2,6 +2,9 @@
 
 namespace App\Helpers\Constants;
 
+/**
+ * Основные свойства товаров и их id в БД
+ */
 class CoreAttribute
 {
     const ARTICLE = 16;

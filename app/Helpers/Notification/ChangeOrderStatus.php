@@ -5,6 +5,9 @@ namespace App\Helpers\Notification;
 use App\Models\Order;
 use App\Models\UserNotification;
 
+/**
+ * Вспомогательный класс для обработки события смены статуса заказа
+ */
 class ChangeOrderStatus
 {
     /**

@@ -14,6 +14,9 @@ use App\Models\ProductAttribute;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Product
+ */
 class ProductResource extends JsonResource
 {
     /**
@@ -28,7 +31,6 @@ class ProductResource extends JsonResource
         $invertPick = $additional['invertPick'] ?? false;
         $userId = $additional['userId'] ?? ($additional['sessionId'] ?? false);
 
-        /** @var Product $this */
 
         return [
             'id' => $this->when(

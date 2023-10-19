@@ -8,6 +8,9 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Product
+ */
 class CartProductResource extends JsonResource
 {
     /**
@@ -19,8 +22,6 @@ class CartProductResource extends JsonResource
     {
         $query = $request->input('query', false);
         $userId = $query['userId'] ?? ($query['sessionId'] ?? false);
-
-        /** @var Product $this */
 
         return [
             'id' => $this->id,

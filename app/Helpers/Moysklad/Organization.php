@@ -5,10 +5,18 @@ namespace App\Helpers\Moysklad;
 use Evgeek\Moysklad\Formatters\StdClassFormat;
 use Evgeek\Moysklad\Http\GuzzleSenderFactory;
 use Evgeek\Moysklad\MoySklad;
+use stdClass;
 
+/**
+ * Вспомогательный класс для работы с компаниями в МойСклад
+ */
 class Organization
 {
-    public static function get()
+    /**
+     * Получить объект компании для которой создавать заказы
+     * @return false|stdClass
+     */
+    public static function get(): false|stdClass
     {
         $ms = new MoySklad(
             credentials: [config('services.mysklad.login'), config('services.mysklad.password')],

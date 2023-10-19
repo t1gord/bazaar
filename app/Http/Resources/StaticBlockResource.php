@@ -6,6 +6,9 @@ use App\Models\StaticBlock;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin StaticBlock
+ */
 class StaticBlockResource extends JsonResource
 {
     /**
@@ -16,7 +19,6 @@ class StaticBlockResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var StaticBlock $this */
         return [
             'id' => $this->id,
             'title' => $this->title,

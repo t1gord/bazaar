@@ -6,6 +6,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
+/**
+ * @mixin LengthAwarePaginator
+ */
 class SubCategoryCategoryCollection extends ResourceCollection
 {
     /**
@@ -15,8 +18,6 @@ class SubCategoryCategoryCollection extends ResourceCollection
      */
     public function toArray(Request $request): array
     {
-        /** @var LengthAwarePaginator|ResourceCollection $this */
-
         return array(
             'data' => SubCategoryCategoryResource::collection($this->collection),
             'meta' => array(

@@ -12,6 +12,9 @@ use App\Models\ProductAttribute;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Product
+ */
 class CategoryProductResource extends JsonResource
 {
     /**
@@ -38,8 +41,6 @@ class CategoryProductResource extends JsonResource
 
         $userId = $additional['userId'] ?? ($additional['sessionId'] ?? false);
 
-        /** @var Product $this */
-        
         $data = [
             'id' => $this->when(
                 CheckPick::resource('id', $pick, $invertPick),

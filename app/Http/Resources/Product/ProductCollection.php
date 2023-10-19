@@ -8,6 +8,9 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
+/**
+ * @mixin LengthAwarePaginator
+ */
 class ProductCollection extends ResourceCollection
 {
     /**
@@ -17,8 +20,6 @@ class ProductCollection extends ResourceCollection
      */
     public function toArray(Request $request): array
     {
-        /** @var LengthAwarePaginator|ResourceCollection $this */
-        
         return [
             'data' => CategoryProductResource::collection($this->collection),
             'meta' => [

@@ -6,6 +6,9 @@ use App\Models\DeliveryMethod;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin DeliveryMethod
+ */
 class DeliveryMethodResource extends JsonResource
 {
     /**
@@ -16,8 +19,6 @@ class DeliveryMethodResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var DeliveryMethod $this */
-
         return [
             'id' => $this->id,
             'delivery' => [

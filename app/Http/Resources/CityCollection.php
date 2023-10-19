@@ -6,6 +6,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
+/**
+ * @mixin  LengthAwarePaginator|ResourceCollection
+ */
 class CityCollection extends ResourceCollection
 {
     /**
@@ -15,10 +18,6 @@ class CityCollection extends ResourceCollection
      */
     public function toArray(Request $request): array
     {
-        /**
-         * @var LengthAwarePaginator|ResourceCollection $this
-         */
-
         return [
             'data' => $this->collection,
             'meta' => [

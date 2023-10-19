@@ -38,6 +38,8 @@ return [
     'cdek' => [
         'clientId' => env('CDEK_CLIENT_ID'),
         'clientSecret' => env('CDEK_CLIENT_SECRET'),
+        'warehouseCityCode' => env('CDEK_WAREHOUSE_CITY_CODE', '44'),
+        'warehousePostalCode' => env('CDEK_WAREHOUSE_POSTAL_CODE', '101000'),
     ],
 
     'post' => [

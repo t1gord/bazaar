@@ -8,6 +8,9 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Cart
+ */
 class CartResource extends JsonResource
 {
     /**
@@ -18,8 +21,6 @@ class CartResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var Cart $this */
-
         $cookieCart = $request->cookie('cart');
 
         if ($cookieCart) {
