@@ -21,7 +21,7 @@ class ReviewApiController extends ApiController
     /**
      * Store a newly created resource in storage.
      */
-    public function sendReview(ReviewStoreRequest $request): JsonResponse
+    public function store(ReviewStoreRequest $request): JsonResponse
     {
             $data = $request->input('query');
 
