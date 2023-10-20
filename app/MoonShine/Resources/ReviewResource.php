@@ -36,7 +36,8 @@ class ReviewResource extends Resource
             Text::make('Email', 'email')
                 ->readonly()
                 ->hideOnIndex(),
-            Date::make('Дата', 'created_at'),
+            Date::make('Дата', 'created_at')
+                ->format('d.m.Y'),
         ];
 	}
 
