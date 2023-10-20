@@ -17,9 +17,9 @@ class ReviewStoreRequest extends ApiRequest
             'query.review' => 'required|string|max:1000',
             'query.offer' => 'string|max:500',
             'query.userId' => 'sometimes|numeric|exists:users,id',
-            'query.userName' => 'required|string|max:255',
-            'query.phone' => 'required|numeric',
-            'query.email' => 'required|email|string',
+            'query.userName' => 'required_without:query.userId|string|max:255',
+            'query.phone' => 'required_without:query.userId|numeric',
+            'query.email' => 'required_without:query.userId|email|string',
         ];
     }
 }
