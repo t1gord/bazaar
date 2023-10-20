@@ -73,6 +73,7 @@ class Cdek
     }
 
     /**
+     * Получить города
      * @param string $jwt
      * @param string|null $countryCode
      * @param string|null $regionCode
@@ -102,6 +103,16 @@ class Cdek
     }
 
 
+    /**
+     * Получить пункты выдачи для одного города или не скольки городов
+     * @param string $jwt
+     * @param array $cityCodes
+     * @param string|null $postalCode
+     * @param string|null $pvzCode
+     * @param bool $isHandout
+     * @param bool $isReception
+     * @return array|JsonResponse
+     */
     public static function getOffices(
         string $jwt,
         array $cityCodes,
@@ -159,7 +170,7 @@ class Cdek
             }
 
             $allOffices = self::executeCurl($myCurl, $jwt);
-            $tariffs[] = self::calcTariff($jwt, 101000, $postalCode, true);
+            $tariffs[] = self::calcTariff($jwt, config('services.cdek.warehousePostalCode'), $postalCode, true);
 
             return response()->json(array_merge($allOffices, ['tariff' => $tariffs]));
         } elseif ($pvzCode !== null) {
@@ -170,7 +181,7 @@ class Cdek
             $cityCode = $office['result'][0]['location']['city_code'] ?? false;
 
             // стоимость и сроки
-            $tariff = self::calcTariff($jwt, 44, $cityCode);
+            $tariff = self::calcTariff($jwt, config('services.cdek.warehouseCityCode'), $cityCode);
             $tariffs[] = array_merge(['cityCode' => $cityCode], $tariff);
 
             return response()->json(array_merge($office, ['tariff' => $tariffs]));
@@ -180,6 +191,12 @@ class Cdek
     }
 
 
+    /**
+     * Выполняет CURL зарос к api CDEK
+     * @param string $curl
+     * @param string $jwt
+     * @return array|false[]
+     */
     public static function executeCurl(string $curl, string $jwt): array
     {
         $myCurl = curl_init($curl);
@@ -210,7 +227,15 @@ class Cdek
     }
 
 
-    public static function calcTariff($jwt, $from, $to, $postalCode = false): array
+    /**
+     * Расчет минимальной стоимости доставки
+     * @param string $jwt
+     * @param string $from
+     * @param string $to
+     * @param bool $postalCode
+     * @return array|false[]
+     */
+    public static function calcTariff(string $jwt, string $from, string $to, bool $postalCode = false): array
     {
         $myCurl = curl_init('https://api.cdek.ru/v2/calculator/tarifflist');
 
@@ -258,7 +283,13 @@ class Cdek
     }
 
 
-    public static function getOrderStatus($jwt, $uuid): array
+    /**
+     * Получить статус заказа
+     * @param string $jwt
+     * @param string $uuid
+     * @return array|false[]
+     */
+    public static function getOrderStatus(string $jwt, string $uuid): array
     {
         $myCurl = curl_init("https://api.cdek.ru/v2/orders/$uuid");
         $headers = ['Authorization: Bearer ' . $jwt];

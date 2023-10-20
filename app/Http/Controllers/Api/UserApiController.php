@@ -158,6 +158,7 @@ class UserApiController extends ApiController
             $user->password = password_hash($newPass, null);
             $user->save();
 
+            // TODO: настроить отправку нового пароля на почту или телефон
             return $this->sendResponse(
                'Пароль изменен и отправлен на ваш телефон и e-mail',
                200,

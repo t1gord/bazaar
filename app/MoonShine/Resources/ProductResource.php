@@ -93,6 +93,7 @@ class ProductResource extends Resource
                             NoInput::make('Свойство', 'attribute_name_display')->readonly(),
                             Text::make('Значение', 'attribute_value_display')
                         ])
+                        ->canSave(false)
                         ->hideOnIndex(),
                 ]),
                 Tab::make('Категория', [

@@ -19,6 +19,7 @@ use App\MoonShine\Resources\PaymentMethodResource;
 use App\MoonShine\Resources\PaymentTermResource;
 use App\MoonShine\Resources\ProductResource;
 use App\MoonShine\Resources\RequisiteResource;
+use App\MoonShine\Resources\ReviewResource;
 use App\MoonShine\Resources\SeoFilterCategoryResource;
 use App\MoonShine\Resources\SiteSettingsResource;
 use App\MoonShine\Resources\StaticBlockResource;
@@ -62,7 +63,10 @@ class MoonShineServiceProvider extends ServiceProvider
                     ->icon('heroicons.cog-6-tooth'),
                 MenuItem::make('Тексты и шаблоны уведомлений', new UserNotificationTextResource())
                     ->translatable()
-                    ->icon('heroicons.cog-6-tooth')
+                    ->icon('heroicons.cog-6-tooth'),
+                MenuItem::make('Отзывы', new ReviewResource())
+                    ->translatable()
+                    ->icon('heroicons.chat-bubble-left-ellipsis'),
             ])->translatable(),
 
             MenuGroup::make('Информационные блоки', [

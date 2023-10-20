@@ -113,12 +113,13 @@ class ProductApiController extends ApiController
 
 
     /**
-     * @param mixed $additional
+     * Устанавливает состав полей в ответе на основе настроек в `pick` и `additional` из запроса
+     * @param array $additional
      * @param Builder $q
-     * @param mixed $pick
+     * @param array $pick
      * @return ProductCollection|AnonymousResourceCollection
      */
-    public function setResponse(mixed $additional, Builder $q, mixed $pick): ProductCollection|AnonymousResourceCollection
+    public function setResponse(array $additional, Builder $q, array $pick): ProductCollection|AnonymousResourceCollection
     {
         $invertPick = $additional['invertPick'] ?? false;
 

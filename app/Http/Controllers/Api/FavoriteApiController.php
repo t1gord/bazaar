@@ -2,33 +2,42 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\Favorite;
-use App\Helpers\Error;
+use App\Http\Requests\FavoriteGetRequest;
 use App\Http\Requests\FavoriteRequest;
 use App\Http\Requests\ImportFavoriteRequest;
-use App\Http\Requests\UserRequest;
 use App\Http\Resources\Product\CategoryProductResource;
 use App\Models\User;
 use App\Models\UserFavoriteProduct;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class FavoriteApiController extends ApiController
 {
     /**
      * Получить избранные товары пользователя
      *
-     * @param UserRequest $request
+     * @param FavoriteGetRequest $request
      * @return JsonResponse
      */
-    public function getFavoriteProducts(UserRequest $request): JsonResponse
+    public function get(FavoriteGetRequest $request): JsonResponse
     {
+        $productsFilter = $request->input('query.productsFilter');
+        $orderBy = $request->input('additional.orderBy');
+
+        $productsQuery = User::find($request->input('query.userId'))
+            ->favorite()
+            ->with('images');
+
+        if ($productsFilter)
+            $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
+
+        if ($orderBy)
+            $productsQuery = CatalogHelper::setOrderBy($productsQuery, $orderBy);
+
         return $this->sendResponse(
             CategoryProductResource::collection(
-                User::find($request->input('query.userId'))
-                    ->favorite()
-                    ->with('images')
-                    ->get()
+                $productsQuery->get()
             )
         );
     }
@@ -40,7 +49,7 @@ class FavoriteApiController extends ApiController
      * @param FavoriteRequest $request
      * @return JsonResponse
      */
-    public function addFavorite(FavoriteRequest $request): JsonResponse
+    public function add(FavoriteRequest $request): JsonResponse
     {
         try {
             UserFavoriteProduct::firstOrCreate(
@@ -64,7 +73,7 @@ class FavoriteApiController extends ApiController
      * @param FavoriteRequest $request
      * @return JsonResponse
      */
-    public function deleteFavorite(FavoriteRequest $request): JsonResponse
+    public function delete(FavoriteRequest $request): JsonResponse
     {
         try {
             UserFavoriteProduct::where([

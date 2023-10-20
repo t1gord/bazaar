@@ -255,6 +255,8 @@ interface Request {
 
 `POST:/api/getSeoFilter`
 
+`POST:/api/user/getFavorite`
+
 `POST:/api/search`
 
 **Структура запроса:**
@@ -304,6 +306,32 @@ interface Request {
     }
 }
 ```
+
+### Сортировка товаров
+
+**Сортировка товаров работает для следующих запросов:**
+
+`POST:/api/getCategories`
+
+`POST:/api/getSeoFilter`
+
+`POST:/api/user/getFavorite`
+
+`POST:/api/search`
+
+**Структура запроса:**
+
+```ts
+interface Request {
+    additional: Additional
+}
+```
+
+***additional:***
+
+| Property  |   Type   | Description                                                                                                              |
+|-----------|:--------:|--------------------------------------------------------------------------------------------------------------------------|
+| `orderBy` | `string` | `cheap` - сначала дешевые, `expensive` - сначала дорогие, `new` - сначала новинки, `popular` - сначала популярные (хиты) |
 
 ### SEO фильтры
 

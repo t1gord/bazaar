@@ -20,6 +20,10 @@ class SeoFilterCategoryShowRequest extends ApiRequest
                 'query.categoryId' => 'numeric|exists:categories_categories,id',
                 'query.seoFilter' => 'required_without:query.url|string|exists:seo_filter_categories,seo_url',
                 'query.url' => 'required_without:query.seoFilter|string|exists:urls,url',
+                'additional' => 'array',
+                'additional.limit' => 'numeric',
+                'additional.page' => 'numeric',
+                'additional.orderBy' => 'string',
             ]
         );
     }

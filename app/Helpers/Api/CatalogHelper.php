@@ -15,6 +15,7 @@ use App\Models\SeoFilterCategory;
 use App\Models\Url;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -27,12 +28,12 @@ class CatalogHelper
      * Формирует окончательный построитель запроса для товаров категории на данных из запроса.
      * @param Category $category
      * @param array|null $pick
-     * @param array|null $additional
+     * @param array $additional
      * @return Builder
      */
-    static public function getCategoryProductsQuery(Category $category, array $pick = null, array $additional = null): Builder
+    static public function getCategoryProductsQuery(Category $category, array $pick = null, array $additional = []): Builder
     {
-        $invertPick = (bool)$additional['invertPick'] ?? false;
+        $invertPick = $additional['invertPick'] ?? false;
         $productPick = $pick['products']['pick'] ?? null;
 
         $productCategoryIds = $category
@@ -92,17 +93,32 @@ class CatalogHelper
 
     /**
      * Устанавливает направление сортировки товаров в построителе запроса
-     * @param Builder $queryBuilder
+     * @param Builder|Relation $queryBuilder
      * @param string $orderBy
-     * @return Builder
+     * @return Builder|Relation
      */
-    static public function setOrderBy(Builder $queryBuilder, string $orderBy): Builder
+    static public function setOrderBy(Builder|Relation $queryBuilder, string $orderBy): Builder|Relation
     {
         return match ($orderBy) {
-            'new' => $queryBuilder->orderByDesc('new'), //TODO: с лейблом новинка вначале
-            'popular' => $queryBuilder->orderByDesc('popular'), //TODO: с лейблом хит вначале
+            'new' => $queryBuilder
+                ->leftJoin('product_attributes', function ($join) {
+                    $join->on('product_attributes.product_id', '=', 'products_products.id')
+                        ->where('product_attributes.attribute_id', '=', CoreAttribute::NEW);
+                })
+                ->orderBy('product_attributes.value_id'),
+
+            'popular' => $queryBuilder
+                ->leftJoin('product_attributes', function ($join) {
+                    $join->on('product_attributes.product_id', '=', 'products_products.id')
+                        ->where('product_attributes.attribute_id', '=', CoreAttribute::HIT);
+                })
+                ->orderBy('product_attributes.value_id'),
+
             'cheap' => $queryBuilder->orderBy('base_price'),
+
             'expensive' => $queryBuilder->orderByDesc('base_price'),
+
+            default => $queryBuilder,
         };
     }
 
@@ -262,11 +278,11 @@ class CatalogHelper
     /**
      * Применяет настройки фильтра к построителю запроса Eloquent\Builder.
      * Возвращает модель Eloquent\Builder с примененными настройками фильтра
-     * @param Builder $query
+     * @param Builder|Relation $query
      * @param array|null $filter
-     * @return Builder
+     * @return Builder|Relation
      */
-    static public function filter(Builder $query, array $filter = null): Builder
+    static public function filter(Builder|Relation $query, array $filter = null): Builder|Relation
     {
         if ($filter === null)
             return $query;

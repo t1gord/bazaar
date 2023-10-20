@@ -20,9 +20,9 @@ class CategoryResource extends JsonResource
      */
     public function toArray($request): array
     {
-        $additional = $request->input('additional', false);
+        $additional = $request->input('additional');
 
-        $pick = $request->input('pick', false);
+        $pick = $request->input('pick');
 
         $invertPick = $additional['invertPick'] ?? false;
 

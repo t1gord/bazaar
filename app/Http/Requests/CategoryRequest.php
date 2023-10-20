@@ -19,6 +19,8 @@ class CategoryRequest extends ApiRequest
             [
                 'query.id' => 'required_without:query.chainUrl|numeric|exists:categories_categories,id',
                 'query.chainUrl' => 'required_without:query.id|string',
+                'additional.orderBy' => 'string',
+                'additional.invertPick' => 'boolean',
             ]
         );
     }
