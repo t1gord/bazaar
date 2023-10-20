@@ -113,7 +113,7 @@ class ProductApiController extends ApiController
 
 
     /**
-     *
+     * Устанавливает состав полей в ответе на основе настроек в `pick` и `additional` из запроса
      * @param array $additional
      * @param Builder $q
      * @param array $pick

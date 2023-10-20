@@ -15,6 +15,7 @@ use App\Models\SeoFilterCategory;
 use App\Models\Url;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -262,11 +263,11 @@ class CatalogHelper
     /**
      * Применяет настройки фильтра к построителю запроса Eloquent\Builder.
      * Возвращает модель Eloquent\Builder с примененными настройками фильтра
-     * @param Builder $query
+     * @param Builder|Relation $query
      * @param array|null $filter
-     * @return Builder
+     * @return Builder|Relation
      */
-    static public function filter(Builder $query, array $filter = null): Builder
+    static public function filter(Builder|Relation $query, array $filter = null): Builder|Relation
     {
         if ($filter === null)
             return $query;

@@ -93,10 +93,10 @@ Route::middleware('jwt.user')->group(function () {
 
 
     // Избранное
-    Route::post('user/getFavorite', [FavoriteApiController::class, 'getFavoriteProducts']); //doc
+    Route::post('user/getFavorite', [FavoriteApiController::class, 'get']); //doc
     // - добавить/удалить из избранного
-    Route::post('user/addFavorite', [FavoriteApiController::class, 'addFavorite']); //doc
-    Route::post('user/deleteFavorite', [FavoriteApiController::class, 'deleteFavorite']); //doc
+    Route::post('user/addFavorite', [FavoriteApiController::class, 'add']); //doc
+    Route::post('user/deleteFavorite', [FavoriteApiController::class, 'delete']); //doc
     // - импорт избранного из cookie в бд при регистрации/авторизации
     Route::post('user/importFavorite', [FavoriteApiController::class, 'importFavoriteFromCookies']); //doc
 
