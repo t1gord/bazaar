@@ -10,6 +10,7 @@ use MoonShine\Fields\TinyMce;
 use MoonShine\Resources\Resource;
 use MoonShine\Fields\ID;
 use MoonShine\Actions\FiltersAction;
+use MoonShine\Fields\Date;
 
 class ReviewResource extends Resource
 {
@@ -21,11 +22,21 @@ class ReviewResource extends Resource
 	{
 		return [
 		    ID::make()->sortable(),
-            TinyMce::make('Отзыв', 'review')->hideOnIndex(),
-            TinyMce::make('Предложение', 'offer')->hideOnIndex(),
-            Text::make('Имя пользователя', 'user_name'),
-            Text::make('Телефон', 'phone'),
-            Text::make('Email', 'email'),
+            Text::make('Отзыв', 'review')
+                ->readonly()
+                ->hideOnIndex(),
+            Text::make('Предложение', 'offer')
+                ->readonly()
+                ->hideOnIndex(),
+            Text::make('Имя пользователя', 'user_name')
+                ->readonly(),
+            Text::make('Телефон', 'phone')
+                ->readonly()
+                ->hideOnIndex(),
+            Text::make('Email', 'email')
+                ->readonly()
+                ->hideOnIndex(),
+            Date::make('Дата', 'created_at'),
         ];
 	}
 
@@ -36,7 +47,7 @@ class ReviewResource extends Resource
 
     public function search(): array
     {
-        return ['id', 'user_name', 'phone', 'email'];
+        return ['review', 'offer', 'user_name', 'phone', 'email'];
     }
 
     public function filters(): array
