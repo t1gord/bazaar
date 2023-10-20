@@ -3,18 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Helpers\Constants\ErrorCode;
-use Illuminate\Foundation\Http\FormRequest;
 
-class ReviewStoreRequest extends FormRequest
+class ReviewStoreRequest extends ApiRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -23,12 +14,12 @@ class ReviewStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'query.review' => 'string|max:1000',
+            'query.review' => 'required|string|max:1000',
             'query.offer' => 'string|max:500',
             'query.userId' => 'sometimes|numeric|exists:users,id',
-            'query.userName' => 'string|max:255',
-            'query.phone' => 'numeric',
-            'query.email' => 'email|string',
+            'query.userName' => 'required|string|max:255',
+            'query.phone' => 'required|numeric',
+            'query.email' => 'required|email|string',
         ];
     }
 }
