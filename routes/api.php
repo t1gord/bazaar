@@ -166,4 +166,4 @@ Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']
 //Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
 
 // Отзывы
-Route::post('addReview', [ReviewApiController::class, 'store']);
+Route::post('addReview', [ReviewApiController::class, 'sendReview']);

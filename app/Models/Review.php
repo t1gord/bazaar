@@ -41,5 +41,5 @@ use PHPUnit\Event\Code\Throwable;
 class Review extends Model
 {
     use HasFactory;
-    protected $guarded = [];
+    protected $guarded = ['id'];
 }

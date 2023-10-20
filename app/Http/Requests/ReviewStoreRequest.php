@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Helpers\Constants\ErrorCode;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ReviewStoreRequest extends FormRequest
@@ -22,11 +23,12 @@ class ReviewStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'review' => 'string',
-            'offer' => 'string',
-            'user_name' => 'string',
-            'phone' => 'numeric',
-            'email' => 'email',
+            'query.review' => 'string|max:1000',
+            'query.offer' => 'string|max:500',
+            'query.userId' => 'sometimes|numeric|exists:users,id',
+            'query.userName' => 'string|max:255',
+            'query.phone' => 'numeric',
+            'query.email' => 'email|string',
         ];
     }
 }
