@@ -17,8 +17,8 @@ class ReviewApiController extends ApiController
     {
             $data = $request->input('query');
 
-            if (isset($data['userId'])) {
-                $user = User::find($data['userId']);
+            if ($request->input('query.userId') !== null) {
+                $user = User::find($request->input('query.userId'));
             }
         
 
