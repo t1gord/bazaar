@@ -21,7 +21,7 @@ trait ApiResponse
         if (is_object($result)) {
             $object = $result;
 
-            if ($result->resource)
+            if (isset($result->resource))
                 $object = $result->resource;
 
             if (method_exists($object, 'perPage')) {

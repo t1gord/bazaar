@@ -113,12 +113,13 @@ class ProductApiController extends ApiController
 
 
     /**
-     * @param mixed $additional
+     *
+     * @param array $additional
      * @param Builder $q
-     * @param mixed $pick
+     * @param array $pick
      * @return ProductCollection|AnonymousResourceCollection
      */
-    public function setResponse(mixed $additional, Builder $q, mixed $pick): ProductCollection|AnonymousResourceCollection
+    public function setResponse(array $additional, Builder $q, array $pick): ProductCollection|AnonymousResourceCollection
     {
         $invertPick = $additional['invertPick'] ?? false;
 

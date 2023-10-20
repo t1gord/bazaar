@@ -16,25 +16,26 @@ use MoonShine\Actions\FiltersAction;
 
 class UserNotificationResource extends Resource
 {
-	public static string $model = UserNotification::class;
+    public static string $model = UserNotification::class;
 
-	public static string $title = 'Уведомления для пользователей';
+    public static string $title = 'Уведомления для пользователей';
 
-	public function fields(): array
-	{
-		return [
-		    ID::make()->sortable(),
+    public function fields(): array
+    {
+        return [
+            ID::make()->sortable(),
             BelongsTo::make('Уведомление текст/шаблон', 'value', 'title'),
-            BelongsTo::make('Пользователь', 'user', 'name'),
+            BelongsTo::make('Пользователь', 'user', 'name')
+                ->nullable(),
             SwitchBoolean::make('Всем', 'for_all')
-                ->default('true')
+                ->default(true)
                 ->autoUpdate(false)
         ];
-	}
+    }
 
-	public function rules(Model $item): array
-	{
-	    return [];
+    public function rules(Model $item): array
+    {
+        return [];
     }
 
     public function search(): array
