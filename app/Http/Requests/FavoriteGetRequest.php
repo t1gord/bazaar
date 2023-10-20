@@ -18,6 +18,10 @@ class FavoriteGetRequest extends ApiRequest
             [
                 'query.userId' => 'required|numeric|exists:users,id',
                 'query.productsFilter' => 'array:radio,checkbox,range,switch',
+                'additional' => 'array',
+                'additional.limit' => 'numeric',
+                'additional.page' => 'numeric',
+                'additional.orderBy' => 'string',
             ]
         );
     }

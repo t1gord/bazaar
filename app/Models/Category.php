@@ -217,9 +217,22 @@ class Category extends Model
             ->where('attributes_attributes.active', true);
     }
 
+
     public function discounts(): HasMany
     {
         return $this->hasMany(CategoryDiscount::class, 'category_id');
+    }
+
+
+    public function delete(): ?bool
+    {
+        $this->products()->delete();
+        $this->images()->delete();
+        $this->attributes()->delete();
+        $this->discounts()->delete();
+        $this->url()->delete();
+
+        return parent::delete();
     }
 }
 

@@ -28,12 +28,12 @@ class CatalogHelper
      * Формирует окончательный построитель запроса для товаров категории на данных из запроса.
      * @param Category $category
      * @param array|null $pick
-     * @param array|null $additional
+     * @param array $additional
      * @return Builder
      */
-    static public function getCategoryProductsQuery(Category $category, array $pick = null, array $additional = null): Builder
+    static public function getCategoryProductsQuery(Category $category, array $pick = null, array $additional = []): Builder
     {
-        $invertPick = (bool)$additional['invertPick'] ?? false;
+        $invertPick = $additional['invertPick'] ?? false;
         $productPick = $pick['products']['pick'] ?? null;
 
         $productCategoryIds = $category
@@ -93,17 +93,32 @@ class CatalogHelper
 
     /**
      * Устанавливает направление сортировки товаров в построителе запроса
-     * @param Builder $queryBuilder
+     * @param Builder|Relation $queryBuilder
      * @param string $orderBy
-     * @return Builder
+     * @return Builder|Relation
      */
-    static public function setOrderBy(Builder $queryBuilder, string $orderBy): Builder
+    static public function setOrderBy(Builder|Relation $queryBuilder, string $orderBy): Builder|Relation
     {
         return match ($orderBy) {
-            'new' => $queryBuilder->orderByDesc('new'), //TODO: с лейблом новинка вначале
-            'popular' => $queryBuilder->orderByDesc('popular'), //TODO: с лейблом хит вначале
+            'new' => $queryBuilder
+                ->leftJoin('product_attributes', function ($join) {
+                    $join->on('product_attributes.product_id', '=', 'products_products.id')
+                        ->where('product_attributes.attribute_id', '=', CoreAttribute::NEW);
+                })
+                ->orderBy('product_attributes.value_id'),
+
+            'popular' => $queryBuilder
+                ->leftJoin('product_attributes', function ($join) {
+                    $join->on('product_attributes.product_id', '=', 'products_products.id')
+                        ->where('product_attributes.attribute_id', '=', CoreAttribute::HIT);
+                })
+                ->orderBy('product_attributes.value_id'),
+
             'cheap' => $queryBuilder->orderBy('base_price'),
+
             'expensive' => $queryBuilder->orderByDesc('base_price'),
+
+            default => $queryBuilder,
         };
     }
 

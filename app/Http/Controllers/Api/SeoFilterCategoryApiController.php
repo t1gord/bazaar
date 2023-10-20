@@ -50,6 +50,7 @@ class SeoFilterCategoryApiController extends ApiController
         $seoFilter = $request->input('query.seoFilter');
         $url = $request->input('query.url');
         $productsFilter = $request->input('query.productsFilter');
+        $orderBy = $request->input('additional.orderBy');
 
         $additional = $request->input('additional');
 
@@ -104,7 +105,7 @@ class SeoFilterCategoryApiController extends ApiController
             }
         }
 
-        if($filterBlock)
+        if ($filterBlock)
             return $productsQuery ?? null;
 
         $response = new stdClass();
@@ -116,6 +117,10 @@ class SeoFilterCategoryApiController extends ApiController
         if ($filter) {
             if ($productsFilter)
                 $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
+
+            if ($orderBy)
+                $productsQuery = CatalogHelper::setOrderBy($productsQuery, $orderBy);
+
 
             $response->data->productsCount = $productsQuery->count();
 
@@ -144,7 +149,7 @@ class SeoFilterCategoryApiController extends ApiController
     {
         $productsQuery = $this->show($request, true);
 
-        if($productsQuery) {
+        if ($productsQuery) {
             $productsIds = $productsQuery
                 ->with(['activeAttributes', 'activeAttributes.attributeValue', 'activeAttributes.attribute'])
                 ->select(['id', 'mysklad_uuid', 'base_price'])

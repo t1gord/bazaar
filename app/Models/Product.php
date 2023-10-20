@@ -110,7 +110,6 @@ class Product extends Model
 
     protected $appends = [
         'volume_discount_prices',
-        'quantity'
     ];
 
     protected $attributes = [
@@ -298,6 +297,20 @@ class Product extends Model
     }
 
 
+    public function isNew(): hasOne
+    {
+        return $this->hasOne(ProductAttribute::class)
+            ->where('attribute_id', Attribute::where('id', CoreAttribute::NEW)->pluck('id'));
+    }
+
+
+    public function isHit(): hasOne
+    {
+        return $this->hasOne(ProductAttribute::class)
+            ->where('attribute_id', Attribute::where('id', CoreAttribute::HIT)->pluck('id'));
+    }
+
+
     /**
      * Получить url товара.
      */
@@ -347,12 +360,6 @@ class Product extends Model
     public function favoriteForUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_favorite_products');
-    }
-
-
-    public function warehouses(): HasMany
-    {
-        return $this->hasMany(ProductWarehouse::class);
     }
 
 

@@ -16,8 +16,9 @@ class SearchApiController extends ApiController
     public function search(Request $request): JsonResponse|AnonymousResourceCollection
     {
         $query = $request->input('query');
-        $additional = $request->input('additional', false);
-        $productsFilter = $query['productsFilter'] ?? false;
+        $additional = $request->input('additional');
+        $productsFilter = $request->input('query.productsFilter');
+        $orderBy = $request->input('additional.orderBy');
 
         if (!$query or !isset($query['q'])) {
             return response()->json(false);
@@ -34,6 +35,9 @@ class SearchApiController extends ApiController
         // если есть фильтр
         if ($productsFilter)
             $productQueryBuilder = CatalogHelper::filter($productQueryBuilder, $productsFilter);
+
+        if ($orderBy)
+            $productQueryBuilder = CatalogHelper::setOrderBy($productQueryBuilder, $orderBy);
 
         // если есть пагинация
         if (isset($additional['limit'])) {

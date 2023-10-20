@@ -107,7 +107,6 @@ class CategoryApiController extends ApiController
             if ($productsFilter)
                 $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
 
-
             if ($orderBy) {
                 $productsQuery = CatalogHelper::setOrderBy($productsQuery, $orderBy);
             }
@@ -125,18 +124,6 @@ class CategoryApiController extends ApiController
 
             $additionalToResource['products'] = $products;
         }
-
-
-//        if (CheckPick::resource($pick, 'filter', $invertPick)) {
-//            $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $request->input('additional'));
-//
-//            $productsIds = $productsQuery
-//                ->with(['activeAttributes', 'activeAttributes.attributeValue', 'activeAttributes.attribute'])
-//                ->select(['id', 'mysklad_uuid', 'base_price'])
-//                ->get();
-//
-//            $additionalToResource['filter'] = CatalogHelper::getCategoryFilters($productsIds, $request);
-//        }
 
 
         if ($additionalToResource)

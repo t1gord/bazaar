@@ -23,17 +23,21 @@ class FavoriteApiController extends ApiController
     public function get(FavoriteGetRequest $request): JsonResponse
     {
         $productsFilter = $request->input('query.productsFilter');
+        $orderBy = $request->input('additional.orderBy');
 
-        $queryBuilder = User::find($request->input('query.userId'))
+        $productsQuery = User::find($request->input('query.userId'))
             ->favorite()
             ->with('images');
 
         if ($productsFilter)
-            $queryBuilder = CatalogHelper::filter($queryBuilder, $productsFilter);
+            $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
+
+        if ($orderBy)
+            $productsQuery = CatalogHelper::setOrderBy($productsQuery, $orderBy);
 
         return $this->sendResponse(
             CategoryProductResource::collection(
-                $queryBuilder->get()
+                $productsQuery->get()
             )
         );
     }
