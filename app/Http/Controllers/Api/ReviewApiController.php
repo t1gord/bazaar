@@ -19,29 +19,18 @@ class ReviewApiController extends ApiController
 
             if (isset($data['userId'])) {
                 $user = User::find($data['userId']);
-                $name = $user->name;
-                $phone = $user->phone_number;
-                $email = $user->email;
-
-            } else {
-                $name = $data['userName'];
-                $phone = $data['phone'];
-                $email = $data['email'];
             }
+        
 
-            $reviewData = [
+            Review::create([
                 'review' => $data['review'],
                 'offer' => $data['offer'],
-                'user_name' => $name,
-                'phone' => $phone,
-                'email' => $email,
-                'user_id' => $data['userId'] ?? null,
-            ];
-
-            Review::create($reviewData);
-            return response()->json([
-                'ok' => true,
-                'message' => 'Отзыв успешно отправлен',
+                'user_name' => $data['userName'] ?? $user->name,
+                'phone' => $data['phone'] ?? $user->phone_number,
+                'email' => $data['email'] ?? $user->email,
+                'user_id' => $request->input('query.userId'),
             ]);
+        
+            return $this->sendResponse('Отзыв успешно отправлен');
     }
 }
