@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\PaymentTermController;
 use App\Http\Controllers\Api\ProductApiController;
 use App\Http\Controllers\Api\RegistrApiController;
 use App\Http\Controllers\Api\RequisiteApiController;
+use App\Http\Controllers\Api\ReviewApiController;
 use App\Http\Controllers\Api\RussianPostController;
 use App\Http\Controllers\Api\SearchApiController;
 use App\Http\Controllers\Api\SeoFilterCategoryApiController;
@@ -163,3 +164,6 @@ Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatc
 Route::get('mysklad/testProducts', [MyskladController::class, 'getProducts']);
 Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']);
 //Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
+
+// Отзывы
+Route::post('sendReview', [ReviewApiController::class, 'store']);
