@@ -96,10 +96,9 @@ class CdekApiController extends ApiController
                 isHandout: true
             );
         } else {
-            return response()->json([
-                'ok' => false,
-                'error' => 'no authorized by CDEK'
-            ]);
+            return $this->sendError(
+                (isset($res['result']) ?? false) ? $res['result'] : 'no authorized by CDEK'
+            );
         }
     }
 

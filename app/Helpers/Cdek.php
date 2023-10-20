@@ -2,6 +2,7 @@
 
 namespace App\Helpers;
 
+use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -9,6 +10,8 @@ use Illuminate\Http\JsonResponse;
  */
 class Cdek
 {
+
+    use ApiResponse;
 
     /**
      * Авторизация в личном кабинете клиента CDEK
@@ -187,7 +190,9 @@ class Cdek
             return response()->json(array_merge($office, ['tariff' => $tariffs]));
         }
 
-        return Error::empty('cityCodes, postalCode or pvzCode');
+        $cdek = new self();
+
+        return $cdek->sendError('cityCodes, postalCode or pvzCode');
     }
 
 
