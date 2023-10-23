@@ -2,6 +2,7 @@
 
 namespace App\Helpers;
 
+use App\Traits\ApiResponse;
 use Carbon\Carbon;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\JsonResponse;
@@ -14,6 +15,8 @@ use LapayGroup\RussianPost\TariffCalculation;
 
 class RussianPost
 {
+    use ApiResponse;
+
     public static function authData($method): array
     {
         $authData = [
@@ -44,6 +47,8 @@ class RussianPost
     {
         $error = $postalCodes = $officeList = [];
 
+        $obj = new self();
+
         try {
             $api = new OtpravkaApi(self::authData('otpravka'));
 
@@ -52,12 +57,12 @@ class RussianPost
                     try {
                         $result = $api->searchPostOfficeByAddress($address);
                     } catch (\Exception $e) {
-                        return Error::empty($e->getMessage());
+                        return $obj->sendError($e->getMessage(), $e->getCode());
                     }
 
                     $postalCodes = $result['postoffices'] ?? false;
                 } else {
-                    return Error::empty('postalCode or address');
+                    return $obj->sendError('postalCode or address');
                 }
             }
 
@@ -74,12 +79,13 @@ class RussianPost
             } elseif ($postalCode) {
                 $officeList[] = $api->searchPostOfficeByIndex($postalCode);
             } else {
-                return Error::empty('postalCode');
+                return $obj->sendError('postalCode');
             }
 
             $return->data = $officeList;
 
-            return $return;
+
+            return $obj->sendResponse($return);
 
         } catch (\InvalidArgumentException $e) {
             $error['InvalidArgument'] = $e->getMessage();
@@ -142,6 +148,7 @@ class RussianPost
     public static function calculateShippingCost($from, $to): JsonResponse
     {
         $errors = [];
+        $obj = new self();
 
         // Вид отправления (Посылки для организаций: Посылка онлайн обыкновенная)
         $tariff = 23030;
@@ -158,7 +165,7 @@ class RussianPost
             $object = new TariffCalculation();
             $calcInfo = $object->calculate($tariff, $params);
 
-            return response()->json(["result" => $calcInfo->getPayNds()]);
+            return $obj->sendResponse(["result" => $calcInfo->getPayNds()]);
         } catch (RussianPostTarrificatorException $e) {
             // Обработка ошибок тарификатора
             $errors['Ошибки Тарификатора'] = $e->getErrors(); // Массив вида [['msg' => 'текст ошибки', 'code' => код ошибки]]

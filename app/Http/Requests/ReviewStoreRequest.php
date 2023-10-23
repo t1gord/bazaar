@@ -15,7 +15,7 @@ class ReviewStoreRequest extends ApiRequest
     {
         return [
             'query.review' => 'required|string|max:1000',
-            'query.offer' => 'string|max:500',
+            'query.offer' => 'string|max:1000',
             'query.userId' => 'sometimes|numeric|exists:users,id',
             'query.userName' => 'required_without:query.userId|string|max:255',
             'query.phone' => 'required_without:query.userId|numeric',

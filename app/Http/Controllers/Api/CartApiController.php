@@ -21,7 +21,7 @@ class CartApiController extends ApiController
      */
     public function store(CartStoreRequest $request): JsonResponse
     {
-        CartHelper::add(
+        $cart = CartHelper::add(
             productId: $request->input('query.productId'),
             quantity: $request->input('query.quantity'),
             userId: $request->input('query.userId'),

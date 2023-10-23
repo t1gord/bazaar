@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Helpers\Error;
 use App\Helpers\RussianPost;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -13,8 +12,11 @@ class RussianPostController extends ApiController
     public function getPostOffices(Request $request): JsonResponse|\stdClass //TODO: встроить валидацию
     {
         $query = $request->input('query');
-        if (!$query)
-            return Error::empty('query');
+        if (!$query) {
+            $obj = new self();
+            return $obj->sendError('query');
+        }
+
 
         $postalCode = $query['postalCode'] ?? false;
         $address = $query['address'] ?? false;
@@ -26,11 +28,12 @@ class RussianPostController extends ApiController
     {
         $query = $request->input('query');
         if (!$query)
-            return Error::empty('query');
+            return $this->sendError('query');
 
         $trackId = $query['trackId'] ?? false;
         if (!$trackId)
-            return Error::empty('query.trackId');
+            return $this->sendError('query.trackId');
+
 
         return RussianPost::status($trackId);
     }
@@ -40,15 +43,15 @@ class RussianPostController extends ApiController
     {
         $query = $request->input('query');
         if (!$query)
-            return Error::empty('query');
+            return $this->sendError('query');
 
         $from = $query['from'] ?? false;
         if (!$from)
-            return Error::empty('query.from');
+            return $this->sendError('query.from');
 
         $to = $query['to'] ?? false;
         if (!$to)
-            return Error::empty('query.to');
+            return $this->sendError('query.to');
 
         return RussianPost::calculateShippingCost($from, $to);
     }
@@ -58,15 +61,15 @@ class RussianPostController extends ApiController
     {
         $query = $request->input('query');
         if (!$query)
-            return Error::empty('query');
+            return $this->sendError('query');
 
         $from = $query['from'] ?? false;
         if (!$from)
-            return Error::empty('query.from');
+            return $this->sendError('query.from');
 
         $to = $query['to'] ?? false;
         if (!$to)
-            return Error::empty('query.to');
+            return $this->sendError('query.to');
 
         return RussianPost::period($from, $to);
     }

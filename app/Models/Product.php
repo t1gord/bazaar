@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Laravel\Scout\Searchable;
 
 
 /**
@@ -81,7 +82,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 class Product extends Model
 {
     use HasFactory;
-//    use Searchable;
+    use Searchable;
 
     public int $quantity;
 
@@ -125,10 +126,10 @@ class Product extends Model
     public function toSearchableArray(): array
     {
         return [
-            'id' => (int)$this->id,
+            'id' => $this->id,
             'name' => $this->name,
             'description' => $this->description,
-            'base_price' => (float)$this->base_price,
+            'base_price' => $this->base_price,
             'code' => $this->seo_url,
         ];
     }

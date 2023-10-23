@@ -95,7 +95,8 @@ class User extends Authenticatable
         'remember_token',
         'last_name',
         'surname',
-        'phone_number'
+        'phone_number',
+        'type'
     ];
 
 

@@ -18,6 +18,8 @@ class ReviewResource extends Resource
 
 	public static string $title = 'Отзывы';
 
+    public static array $activeActions = ['show', 'delete'];
+
 	public function fields(): array
 	{
 		return [
@@ -37,6 +39,7 @@ class ReviewResource extends Resource
                 ->readonly()
                 ->hideOnIndex(),
             Date::make('Дата', 'created_at')
+                ->readonly()
                 ->format('d.m.Y'),
         ];
 	}
