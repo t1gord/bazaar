@@ -13,18 +13,20 @@ class CartHelper
 {
     /**
      * Выбирает из БД записи корзины пользователя по id корзины и id пользователя
-     * @param $userId
-     * @param $cartId
+     * @param int|null $userId
+     * @param int|null $cartId
      * @param bool $clear
      * @return array
      */
-    public static function getCard($userId, $cartId, bool $clear = false): array
+    public static function getCard(int $userId = null, int $cartId = null, bool $clear = false): array
     {
         $cartQuery = Cart::query();
 
-        if ($userId) {
+        if ($userId !== null) {
             $cartQuery = $cartQuery->where('user_id', $userId);
-        } else {
+        }
+
+        if ($cartId !== null) {
             $cartQuery = $cartQuery->where('cart_id', $cartId);
         }
 
@@ -93,10 +95,12 @@ class CartHelper
      */
     public static function add(int $productId, int $quantity, int $userId, int $cartId = null): Model|Cart
     {
+
         if ($cartId === null)
             $cartId = self::getCartId($userId);
 
-        if ($cartId !== null) {
+
+        if ($cartId === null) {
 
             $cart = Cart::updateOrCreate(
                 ['user_id' => $userId, 'ordered' => false, 'product_id' => $productId],
