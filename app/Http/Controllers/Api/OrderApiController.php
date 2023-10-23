@@ -88,7 +88,7 @@ class OrderApiController extends ApiController
 
 
         // создаем способ получения
-        if (!$deliveryMethodId) {
+        if ($deliveryMethodId === null) {
             $deliveryTo = $request->input('query.deliveryData.postalCode');
             $controller = new DeliveryMethodApiController();
             $deliveryMethodId = $controller->newFromOrder($request);

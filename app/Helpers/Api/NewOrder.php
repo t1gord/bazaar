@@ -21,11 +21,11 @@ class NewOrder
      * @param int $userId
      * @param int $cartId
      * @param int $paymentId
-     * @param int $deliveryMethodId
-     * @param string $deliveryTo
+     * @param int|null $deliveryMethodId
+     * @param string|null $deliveryTo
      * @return Order
      */
-    public static function create(int $userId, int $cartId, int $paymentId, int $deliveryMethodId, string $deliveryTo): Order
+    public static function create(int $userId, int $cartId, int $paymentId, int $deliveryMethodId = null, string $deliveryTo = null): Order
     {
         $order = new Order;
         $order->cart_id = $cartId;
@@ -34,14 +34,14 @@ class NewOrder
         $order->delivery_method_id = $deliveryMethodId;
         $order->status_id = OrderStatus::NEW->id();
 
-        if ($deliveryTo) {
+        if ($deliveryTo !== null) {
             $deliveryFrom = 101000; //TODO: убрать в хуки, добавлять дату доставки на этом этапе и получать из Мой Склад, после отправки заказа
             $order->delivery_date = RussianPost::period($deliveryFrom, $deliveryTo);
         }
 
         $order->save();
 
-        if (config('services.mysklad.createOrder') === true)
+        if ($order->id !== null && config('services.mysklad.createOrder') === true)
             self::createMoyskladOrder($userId, $order);
 
         return $order;

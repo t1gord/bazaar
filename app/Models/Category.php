@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Kalnoy\Nestedset\NodeTrait;
+use Laravel\Scout\Searchable;
 
 /**
  * Class Category
@@ -114,9 +115,9 @@ class Category extends Model
 {
     use HasFactory;
     use NodeTrait;
-/*    use Searchable {
+    use Searchable {
         Searchable::usesSoftDelete insteadof NodeTrait;
-    }*/
+    }
 
     /**
      * Таблица БД, ассоциированная с моделью.
