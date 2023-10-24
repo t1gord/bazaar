@@ -21,6 +21,7 @@ class CategoryRequest extends ApiRequest
                 'query.chainUrl' => 'required_without:query.id|string',
                 'additional.orderBy' => 'string',
                 'additional.invertPick' => 'boolean',
+                'query.productsFilter' => 'array:radio,checkbox,range,switch',
             ]
         );
     }

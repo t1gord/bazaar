@@ -93,11 +93,11 @@ class CatalogHelper
 
     /**
      * Устанавливает направление сортировки товаров в построителе запроса
-     * @param Builder|Relation $queryBuilder
+     * @param $queryBuilder
      * @param string $orderBy
-     * @return Builder|Relation
+     * @return mixed
      */
-    static public function setOrderBy(Builder|Relation $queryBuilder, string $orderBy): Builder|Relation
+    static public function setOrderBy($queryBuilder, string $orderBy): mixed
     {
         return match ($orderBy) {
             'new' => $queryBuilder
@@ -278,11 +278,11 @@ class CatalogHelper
     /**
      * Применяет настройки фильтра к построителю запроса Eloquent\Builder.
      * Возвращает модель Eloquent\Builder с примененными настройками фильтра
-     * @param Builder|Relation $query
+     * @param $query
      * @param array|null $filter
-     * @return Builder|Relation
+     * @return mixed
      */
-    static public function filter(Builder|Relation $query, array $filter = null): Builder|Relation
+    static public function filter($query, array $filter = null): mixed
     {
         if ($filter === null)
             return $query;

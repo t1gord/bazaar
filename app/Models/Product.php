@@ -305,6 +305,11 @@ class Product extends Model
     }
 
 
+    public function getNewAttribute()
+    {
+        return $this->isNew()->first() !== null;
+    }
+
     public function isHit(): hasOne
     {
         return $this->hasOne(ProductAttribute::class)

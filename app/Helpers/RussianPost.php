@@ -17,7 +17,11 @@ class RussianPost
 {
     use ApiResponse;
 
-    public static function authData($method): array
+    /**
+     * @param string $method
+     * @return array|array[]
+     */
+    public static function authData(string $method): array
     {
         $authData = [
             'otpravka' => [
@@ -43,24 +47,24 @@ class RussianPost
     }
 
 
-    public static function offices($postalCode = false, $address = false): JsonResponse|\stdClass
+    public static function offices(int $postalCode = null, string $address = null): JsonResponse|\stdClass
     {
-        $error = $postalCodes = $officeList = [];
+        $error = $foundOfficesCodes = $officeList = [];
 
         $obj = new self();
 
         try {
             $api = new OtpravkaApi(self::authData('otpravka'));
 
-            if (!$postalCode) {
-                if ($address) {
+            if ($postalCode === null) {
+                if ($address !== null) {
                     try {
                         $result = $api->searchPostOfficeByAddress($address);
                     } catch (\Exception $e) {
                         return $obj->sendError($e->getMessage(), $e->getCode());
                     }
 
-                    $postalCodes = $result['postoffices'] ?? false;
+                    $foundOfficesCodes = $result['postoffices'] ?? false;
                 } else {
                     return $obj->sendError('postalCode or address');
                 }
@@ -68,15 +72,15 @@ class RussianPost
 
             $return = new \stdClass();
 
-            if ($postalCodes) {
-                if (count($postalCodes) == 1) {
-                    $officeList[] = $api->searchPostOfficeByIndex($postalCodes[0]);
+            if ($foundOfficesCodes) {
+                if (count($foundOfficesCodes) == 1) {
+                    $officeList[] = $api->searchPostOfficeByIndex($foundOfficesCodes[0]);
                 } else {
-                    foreach ($postalCodes as $code) {
+                    foreach ($foundOfficesCodes as $code) {
                         $officeList[] = $api->searchPostOfficeByIndex($code);
                     }
                 }
-            } elseif ($postalCode) {
+            } elseif ($postalCode !== null) {
                 $officeList[] = $api->searchPostOfficeByIndex($postalCode);
             } else {
                 return $obj->sendError('postalCode');
