@@ -3,21 +3,27 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\SearchRequest;
-use App\Http\Resources\Category\FilterLinksCategoryResource;
-use App\Models\Category;
+use App\Repositories\SearchCategoryRepository;
 use App\Repositories\SearchProductRepository;
+use Illuminate\Http\JsonResponse;
 
 class SearchApiController extends ApiController
 {
-    public function search(SearchRequest $request, SearchProductRepository $searchProductRepository)
+    /**
+     * @param SearchRequest $request
+     * @param SearchProductRepository $searchProductRepository
+     * @param SearchCategoryRepository $searchCategoryRepository
+     * @return JsonResponse
+     */
+    public function search(
+        SearchRequest $request,
+        SearchProductRepository $searchProductRepository,
+        SearchCategoryRepository $searchCategoryRepository
+    ): JsonResponse
     {
-        $query = $request->input('query');
-
-        $categoryQueryBuilder = Category::search($query['q']);
-
         $response = new \stdClass();
         $response->products = $searchProductRepository->getFoundProducts($request);
-        $response->categories = FilterLinksCategoryResource::collection($categoryQueryBuilder->get());
+        $response->categories = $searchCategoryRepository->getFoundCategories($request->input('query.q'));
 
         return $this->sendResponse($response);
     }
