@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\StaticPageApiController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\Api\UserNotificationsApiController;
 use App\Http\Controllers\Api\UserSubscriptionsApiController;
+use App\Http\Controllers\WebhookController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -167,3 +168,5 @@ Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']
 
 // Отзывы
 Route::post('sendReview', [ReviewApiController::class, 'store']);
+
+Route::post('moysklad/webhook', [WebhookController::class, 'handle']);
