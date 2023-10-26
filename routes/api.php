@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\ReviewApiController;
 use App\Http\Controllers\Api\RussianPostController;
 use App\Http\Controllers\Api\SearchApiController;
 use App\Http\Controllers\Api\SeoFilterCategoryApiController;
+use App\Http\Controllers\Api\SiteSettingsController;
 use App\Http\Controllers\Api\StaticBlockApiController;
 use App\Http\Controllers\Api\StaticPageApiController;
 use App\Http\Controllers\Api\UserApiController;
@@ -167,3 +168,5 @@ Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']
 
 // Отзывы
 Route::post('sendReview', [ReviewApiController::class, 'store']);
+// Настройка сайта
+Route::post('siteSettings', [SiteSettingsController::class, 'getSiteSettings']);
