@@ -172,6 +172,6 @@ Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']
 // Отзывы
 Route::post('sendReview', [ReviewApiController::class, 'store']);
 // Настройка сайта
-Route::post('siteSettings', [SiteSettingsController::class, 'getSiteSettings']);
+Route::post('getSiteSettings', [SiteSettingsController::class, 'getSiteSettings']);
 
 Route::post('moysklad/webhook', [WebhookController::class, 'handle']);
