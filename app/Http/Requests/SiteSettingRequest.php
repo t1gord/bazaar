@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Helpers\Constants\ErrorCode;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SiteSettingRequest extends ApiRequest
@@ -25,7 +26,7 @@ class SiteSettingRequest extends ApiRequest
     public function rules(): array
     {
         return [
-            'query.city'=> 'string|max:255|exists:cities,name'
+            'query.id' => 'numeric|exists:cities,id',
         ];
     }
 
@@ -37,7 +38,11 @@ class SiteSettingRequest extends ApiRequest
         return array_merge(
             parent::messages(),
             [
-                'query.city.exists' => 'City with this name was not found'
+                'query.id.exists' => 'City with this id was not found',
+                'query.id.numeric' => [
+                    'code' => ErrorCode::Type,
+                    'message' => 'id field must be a numeric type'
+                ],
 
             ]
         );

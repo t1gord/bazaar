@@ -16,18 +16,18 @@ class SiteSettingsController extends ApiController
      */
     public function getSiteSettings(SiteSettingRequest $request): JsonResponse
     {
-        $selectedCity = $request->input('query.city');
+        $selectedCity = $request->input('query.id');
 
         $siteSettings = SiteSettings::first();
 
         if ($selectedCity) {
-            $cityData = City::where('name', $selectedCity)->first();
+            $cityData = City::where('id', $selectedCity)->first();
             if ($cityData) {
                 $siteSettings->fill([
-                    'address' => $cityData->address,
-                    'phone' => $cityData->phone,
-                    'email' => $cityData->email,
-                    'work_time' => $cityData->work_mode,
+                    'address' => $cityData->address ?? null,
+                    'phone' => $cityData->phone ?? null,
+                    'email' => $cityData->email ?? null,
+                    'work_time' => $cityData->work_mode ?? null,
                 ]);
             }
         }
