@@ -49,6 +49,8 @@ Route::post('getMenuFilters', [SeoFilterCategoryApiController::class, 'getMenuFi
 Route::post('getSeoFiltersFilter', [SeoFilterCategoryApiController::class, 'getFilters']); //doc
 
 // Статичные элементы
+// Настройки сайта
+Route::post('siteSettings', [SiteSettingsController::class, 'getSiteSettings']);
 // - Промо-слайдеры на главной
 Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']); //doc
 // - Города
