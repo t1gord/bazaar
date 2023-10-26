@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use MoonShine\Actions\FiltersAction;
 use MoonShine\Fields\ID;
 use MoonShine\Fields\Image;
+use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
 use MoonShine\Resources\Resource;
@@ -24,7 +25,17 @@ class PaymentMethodResource extends Resource
         return [
             ID::make()->sortable(),
             Text::make('Название', 'name')
-                ->required(),
+                ->required()
+                ->hideOnIndex()
+                ->hideOnDetail(),
+            NoInput::make('Название', 'name', function ($item) {
+                $prefix = config('moonshine.route.prefix');
+                return '<a href="/' . $prefix . '/resource/payment-method-resource/'
+                    . $item->id . '/edit">' . $item->name . '</a>';
+            })
+                ->hideOnUpdate()
+                ->hideOnCreate()
+                ->hideOnForm(),
             Text::make('Подзаголовок', 'subtitle')
                 ->hideOnIndex(),
             Textarea::make('Описание', 'description')

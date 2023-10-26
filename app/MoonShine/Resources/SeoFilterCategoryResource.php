@@ -35,7 +35,17 @@ class SeoFilterCategoryResource extends Resource
                     ID::make()->sortable(),
                     Text::make('Заголовок', 'name')
                         ->required()
-                        ->sortable(),
+                        ->sortable()
+                        ->hideOnIndex()
+                        ->hideOnDetail(),
+                    NoInput::make('Заголовок', 'name', function ($item) {
+                        $prefix = config('moonshine.route.prefix');
+                        return '<a href="/' . $prefix . '/resource/seo-filter-category-resource/'
+                            . $item->id . '/edit">' . $item->name . '</a>';
+                    })
+                        ->hideOnUpdate()
+                        ->hideOnCreate()
+                        ->hideOnForm(),
                     Slug::make('Псевдоним для url', 'seo_url')
                         ->from('name')
                         ->unique()
