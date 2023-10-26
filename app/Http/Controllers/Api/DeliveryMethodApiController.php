@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Helpers\Api\DeliveryMethodDefault;
+use App\Helpers\Constants\DeliveryType;
 use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\DeliveryMethodRequest;
 use App\Http\Requests\DeliveryMethodShowRequest;
@@ -95,6 +96,10 @@ class DeliveryMethodApiController extends ApiController
     private function create($request, bool $returnId = false): mixed
     {
         $data = $request->input('query.deliveryData');
+
+        if ($data['deliveryId'] === DeliveryType::OTHER)
+            return null;
+
         $newData = ['user_id' => $request->input('query.userId')];
 
         $newData = self::setNewData($data, $newData);

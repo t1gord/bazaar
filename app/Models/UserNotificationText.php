@@ -32,6 +32,7 @@ class UserNotificationText extends Model
     use HasFactory;
 
     protected $fillable = [
+        'title',
         'text'
     ];
 }

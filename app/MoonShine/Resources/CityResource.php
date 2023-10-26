@@ -8,6 +8,7 @@ use MoonShine\Actions\FiltersAction;
 use MoonShine\Decorations\Block;
 use MoonShine\Fields\Email;
 use MoonShine\Fields\ID;
+use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Number;
 use MoonShine\Fields\Phone;
 use MoonShine\Fields\Slug;
@@ -39,7 +40,17 @@ class CityResource extends Resource
                 ID::make()->sortable(),
                 Text::make('Название', 'name')
                     ->sortable()
-                    ->required(),
+                    ->required()
+                    ->hideOnIndex()
+                    ->hideOnDetail(),
+                NoInput::make('Название', 'name', function ($item) {
+                    $prefix = config('moonshine.route.prefix');
+                    return '<a href="/' . $prefix . '/resource/city-resource/'
+                        . $item->id . '/edit">' . $item->name . '</a>';
+                })
+                    ->hideOnUpdate()
+                    ->hideOnCreate()
+                    ->hideOnForm(),
                 Slug::make('Slug')->from('name')->separator('-')->unique(),
                 Phone::make('Телефон', 'phone')
                     ->mask('7 999 999-99-99')

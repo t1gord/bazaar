@@ -61,7 +61,7 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('Уведомления', new UserNotificationResource())
                     ->translatable()
                     ->icon('heroicons.cog-6-tooth'),
-                MenuItem::make('Тексты и шаблоны уведомлений', new UserNotificationTextResource())
+                MenuItem::make('Шаблоны уведомлений', new UserNotificationTextResource())
                     ->translatable()
                     ->icon('heroicons.cog-6-tooth'),
                 MenuItem::make('Отзывы', new ReviewResource())

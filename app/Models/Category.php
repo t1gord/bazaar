@@ -9,7 +9,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Support\Facades\Storage;
 use Kalnoy\Nestedset\NodeTrait;
+use Laravel\Scout\Searchable;
 
 /**
  * Class Category
@@ -114,9 +116,9 @@ class Category extends Model
 {
     use HasFactory;
     use NodeTrait;
-/*    use Searchable {
+    use Searchable {
         Searchable::usesSoftDelete insteadof NodeTrait;
-    }*/
+    }
 
     /**
      * Таблица БД, ассоциированная с моделью.
@@ -221,6 +223,12 @@ class Category extends Model
     public function discounts(): HasMany
     {
         return $this->hasMany(CategoryDiscount::class, 'category_id');
+    }
+
+
+    public function getMenuIconAttribute($value): ?string
+    {
+        return ($value) ? Storage::url($value): null;
     }
 
 
