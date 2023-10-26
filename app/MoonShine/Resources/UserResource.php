@@ -44,7 +44,17 @@ class UserResource extends Resource
                     Email::make('Почта (логин)', 'email')
                         ->required(),
                     Text::make('Имя', 'name')
-                        ->required(),
+                        ->required()
+                        ->hideOnIndex()
+                        ->hideOnDetail(),
+                    NoInput::make('Имя', 'name', function ($item) {
+                        $prefix = config('moonshine.route.prefix');
+                        return '<a href="/' . $prefix . '/resource/user-resource/'
+                            . $item->id . '/edit">' . $item->name . '</a>';
+                    })
+                        ->hideOnUpdate()
+                        ->hideOnCreate()
+                        ->hideOnForm(),
                     Phone::make('Номер телефона', 'phone_number'),
                     Password::make('Пароль', 'password')
                         ->hideOnIndex(),
@@ -148,8 +158,7 @@ class UserResource extends Resource
                             foreach ($item->carts as $cart) {
                                 $quantity = $cart->quantity;
                                 $prefix = config('moonshine.route.prefix');
-                                return $item->products()->map(fn(Product $product) =>
-                                "<a href='/{$prefix}/resource/product-resource/{$product->id}'>{$product->name} x {$quantity}</a>")->implode(' <br> ');
+                                return $item->products()->map(fn(Product $product) => "<a href='/{$prefix}/resource/product-resource/{$product->id}'>{$product->name} x {$quantity}</a>")->implode(' <br> ');
                             }
                         })->hideOnDetail(),
                     ])

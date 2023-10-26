@@ -5,6 +5,7 @@ namespace App\MoonShine\Resources;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\PaymentTerm;
 
+use MoonShine\Fields\NoInput;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
@@ -23,7 +24,17 @@ class PaymentTermResource extends Resource
 		return [
 		    ID::make()->sortable(),
             Text::make('Название', 'title')
-                ->required(),
+                ->required()
+                ->hideOnIndex()
+                ->hideOnDetail(),
+            NoInput::make('Название', 'title', function ($item) {
+                $prefix = config('moonshine.route.prefix');
+                return '<a href="/' . $prefix . '/resource/payment-term-resource/'
+                    . $item->id . '/edit">' . $item->title . '</a>';
+            })
+                ->hideOnUpdate()
+                ->hideOnCreate()
+                ->hideOnForm(),
             Text::make('Подзаголовок', 'subtitle'),
 
             Textarea::make('Описание', 'text')

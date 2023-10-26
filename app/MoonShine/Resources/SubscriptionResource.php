@@ -8,35 +8,46 @@ use MoonShine\Actions\FiltersAction;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\ID;
+use MoonShine\Fields\NoInput;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Resources\Resource;
 
 class SubscriptionResource extends Resource
 {
-	public static string $model = Subscription::class;
+    public static string $model = Subscription::class;
 
-	public static string $title = 'Виды подписок';
+    public static string $title = 'Виды подписок';
 
     public string $titleField = 'name';
 
-	public function fields(): array
-	{
+    public function fields(): array
+    {
         return [
             Tabs::make([
                 Tab::make('Основные настройки', [
                     ID::make()->sortable(),
                     Text::make('Название', 'name')
-                        ->required(),
+                        ->required()
+                        ->hideOnIndex()
+                        ->hideOnDetail(),
+                    NoInput::make('Название', 'name', function ($item) {
+                        $prefix = config('moonshine.route.prefix');
+                        return '<a href="/' . $prefix . '/resource/subscription-resource/'
+                            . $item->id . '/edit">' . $item->name . '</a>';
+                    })
+                        ->hideOnUpdate()
+                        ->hideOnCreate()
+                        ->hideOnForm(),
                     SwitchBoolean::make('Активность', 'active')
                 ])
             ])
         ];
-	}
+    }
 
-	public function rules(Model $item): array
-	{
-	    return [];
+    public function rules(Model $item): array
+    {
+        return [];
     }
 
     public function search(): array
