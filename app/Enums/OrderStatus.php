@@ -3,7 +3,10 @@
 namespace App\Enums;
 
 /**
+ * Class OrderStatus
  * Статусы заказа
+ *
+ * @package App\Enums
  */
 enum OrderStatus
 {

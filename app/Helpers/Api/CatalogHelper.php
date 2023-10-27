@@ -2,7 +2,7 @@
 
 namespace App\Helpers\Api;
 
-use App\Helpers\Constants\CoreAttribute;
+use App\Enums\AttributeEnum;
 use App\Helpers\Constants\FilterType;
 use App\Http\Resources\Category\BreadcrumbsCategoryResource;
 use App\Models\Attribute;
@@ -15,7 +15,6 @@ use App\Models\SeoFilterCategory;
 use App\Models\Url;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -103,14 +102,14 @@ class CatalogHelper
             'new' => $queryBuilder
                 ->leftJoin('product_attributes', function ($join) {
                     $join->on('product_attributes.product_id', '=', 'products_products.id')
-                        ->where('product_attributes.attribute_id', '=', CoreAttribute::NEW);
+                        ->where('product_attributes.attribute_id', '=', AttributeEnum::NEW->id());
                 })
                 ->orderBy('product_attributes.value_id'),
 
             'popular' => $queryBuilder
                 ->leftJoin('product_attributes', function ($join) {
                     $join->on('product_attributes.product_id', '=', 'products_products.id')
-                        ->where('product_attributes.attribute_id', '=', CoreAttribute::HIT);
+                        ->where('product_attributes.attribute_id', '=', AttributeEnum::HIT->id());
                 })
                 ->orderBy('product_attributes.value_id'),
 
@@ -376,7 +375,7 @@ class CatalogHelper
     public static function getProductArticle(int $productId): ?string
     {
         $attribute = ProductAttribute::where('product_id', $productId)
-            ->where('attribute_id', CoreAttribute::ARTICLE)
+            ->where('attribute_id', AttributeEnum::ARTICLE->id())
             ->with('attributeValue')
             ->first();
 
@@ -392,7 +391,7 @@ class CatalogHelper
     public static function getProductMeasure($productId): ?string
     {
         $attribute = ProductAttribute::where('product_id', $productId)
-            ->where('attribute_id', CoreAttribute::MEASURE)
+            ->where('attribute_id', AttributeEnum::MEASURE->id())
             ->with('attributeValue')
             ->first();
 

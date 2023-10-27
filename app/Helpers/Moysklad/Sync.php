@@ -12,38 +12,13 @@ use App\Models\ProductsCategory;
 use App\Models\ProductsMedia;
 use Evgeek\Moysklad\Exceptions\RequestException;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Вспомогательный класс для синхронизации товаров с МойСклад
  */
 class Sync
 {
-
-    /**
-     * Создает slug для seo_url из названия объекта
-     * @param string $value
-     * @return string
-     */
-    public static function toSeoUrl(string $value): string
-    {
-        $converter = array(
-            'а' => 'a', 'б' => 'b', 'в' => 'v', 'г' => 'g', 'д' => 'd',
-            'е' => 'e', 'ё' => 'e', 'ж' => 'zh', 'з' => 'z', 'и' => 'i',
-            'й' => 'y', 'к' => 'k', 'л' => 'l', 'м' => 'm', 'н' => 'n',
-            'о' => 'o', 'п' => 'p', 'р' => 'r', 'с' => 's', 'т' => 't',
-            'у' => 'u', 'ф' => 'f', 'х' => 'h', 'ц' => 'c', 'ч' => 'ch',
-            'ш' => 'sh', 'щ' => 'sch', 'ь' => '', 'ы' => 'y', 'ъ' => '',
-            'э' => 'e', 'ю' => 'yu', 'я' => 'ya',
-        );
-
-        $value = mb_strtolower($value);
-        $value = strtr($value, $converter);
-        $value = mb_ereg_replace('[^-0-9a-z]', '-', $value);
-        $value = mb_ereg_replace('[-]+', '-', $value);
-
-        return trim($value, '-');
-    }
-
 
     /**
      * Выгружает категории
@@ -84,7 +59,7 @@ class Sync
                     $parentUuid = array_pop($parentUuid);
                 }
 
-                $result[self::toSeoUrl($category->name)] = array(
+                $result[Str::slug($category->name, '-', 'ru')] = array(
                     'id' => $category->id,
                     'name' => $category->name,
                     'parent' => $category->pathName,
@@ -94,7 +69,7 @@ class Sync
                 $upsert = array(
                     'mysklad_uuid' => $category->id,
                     'name' => $category->name,
-                    'seo_url' => self::toSeoUrl($category->name),
+                    'seo_url' => Str::slug($category->name, '-', 'ru'),
                     'active' => 1
                 );
 
@@ -111,7 +86,7 @@ class Sync
                 $upsert = array(
                     'mysklad_uuid' => $item['id'],
                     'name' => $item['name'],
-                    'seo_url' => self::toSeoUrl($item['name']),
+                    'seo_url' => Str::slug($item['name'], '-', 'ru'),
                     'active' => 1,
                     'parent_id' => $parent->id
                 );
@@ -247,7 +222,7 @@ class Sync
             $upsert = array(
                 'mysklad_uuid' => $product->id,
                 'name' => $product->name,
-                'seo_url' => self::toSeoUrl($product->name),
+                'seo_url' =>  Str::slug($product->name, '-', 'ru'),
             );
 
             // добавляем описание из свойств в массив $upsert для обновления/создания

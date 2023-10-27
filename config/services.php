@@ -54,6 +54,11 @@ return [
         'password' => env('MYSKLAD_PASS'),
         'organization' => env('MYSKLAD_ORGANIZATION_ID'),
         'createOrder' => env('MYSKLAD_CREATE_ORDER', false),
+        'productImgPath' => 'images/product/',
+    ],
+
+    'sms' => [
+        'apiId' => env('SMS_API_ID'),
     ],
 
 ];

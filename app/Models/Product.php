@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Helpers\Constants\CoreAttribute;
+use App\Enums\AttributeEnum;
 use App\Helpers\Constants\CoreValue;
 use Carbon\Carbon;
 use Eloquent;
@@ -194,7 +194,7 @@ class Product extends Model
     {
         return $this->hasOne(ProductAttribute::class)
             ->where('attribute_id', Attribute::query()
-                ->where('id', CoreAttribute::COLOR)
+                ->where('id', AttributeEnum::COLOR->id())
                 ->pluck('id')
             )
             ->with('attributeValue');
@@ -256,7 +256,7 @@ class Product extends Model
 
     public function getIsSaleAttribute()
     {
-        $attribute = $this->attributes()->where('attribute_id', CoreAttribute::SALE)->first();
+        $attribute = $this->attributes()->where('attribute_id', AttributeEnum::SALE->id())->first();
 
         if (!$attribute) {
             return null;
@@ -272,14 +272,14 @@ class Product extends Model
             $this->save();
         }
 
-        $attribute = $this->attributes()->where('attribute_id', CoreAttribute::SALE)->first();
+        $attribute = $this->attributes()->where('attribute_id', AttributeEnum::SALE->id())->first();
 
         if ($value === CoreValue::Yes) {
             $attributeValue = AttributeValue::firstOrCreate(['value' => CoreValue::Yes]);
 
             if (!$attribute) {
                 $this->attributes()->create([
-                    'attribute_id' => CoreAttribute::SALE,
+                    'attribute_id' => AttributeEnum::SALE->id(),
                     'value_id' => $attributeValue->id
                 ]);
             } else {
@@ -294,14 +294,14 @@ class Product extends Model
     public function isSale(): hasOne
     {
         return $this->hasOne(ProductAttribute::class)
-            ->where('attribute_id', Attribute::where('id', CoreAttribute::SALE)->pluck('id'));
+            ->where('attribute_id', Attribute::where('id', AttributeEnum::SALE->id())->pluck('id'));
     }
 
 
     public function isNew(): hasOne
     {
         return $this->hasOne(ProductAttribute::class)
-            ->where('attribute_id', Attribute::where('id', CoreAttribute::NEW)->pluck('id'));
+            ->where('attribute_id', Attribute::where('id', AttributeEnum::NEW->id())->pluck('id'));
     }
 
 
@@ -313,7 +313,7 @@ class Product extends Model
     public function isHit(): hasOne
     {
         return $this->hasOne(ProductAttribute::class)
-            ->where('attribute_id', Attribute::where('id', CoreAttribute::HIT)->pluck('id'));
+            ->where('attribute_id', Attribute::where('id', AttributeEnum::HIT->id())->pluck('id'));
     }
 
 
