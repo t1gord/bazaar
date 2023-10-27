@@ -192,10 +192,10 @@ class Sync
      * Выгрузка товаров
      * @param int $offset
      * @param int $limit
-     * @return true
+     * @return \stdClass
      * @throws RequestException
      */
-    public static function products(int $offset = 0, int $limit = 1000): true
+    public static function products(int $offset = 0, int $limit = 1000): \stdClass
     {
         $ms = new \Evgeek\Moysklad\MoySklad(
             credentials: [config('services.mysklad.login'), config('services.mysklad.password')],
@@ -394,8 +394,8 @@ class Sync
 
             self::setOptPrice($optPriceData, $product->id); // устанавливаем оптовую цену товару
         }
-//        return $result;
-        return true;
+
+        return $result;
     }
 
 

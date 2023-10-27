@@ -2,54 +2,80 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Helpers\Moysklad\Sync;
 use App\Jobs\SyncCategories;
 use App\Jobs\SyncProducts;
-use Illuminate\Http\Request;
+use App\Services\MoySklad\MoySkladCategoryService;
+use App\Services\MoySklad\MoySkladProductService;
+use Evgeek\Moysklad\Exceptions\RequestException;
+use Exception;
+use Illuminate\Http\JsonResponse;
+use stdClass;
 
 class MyskladController extends ApiController
 {
 
-    public function dispatchSyncProducts(Request $request)
+    /**
+     * @return true
+     */
+    public function dispatchSyncProducts(): true
     {
         SyncProducts::dispatch();
-        return "ok";
+
+        return true;
     }
 
-    public function dispatchSyncCategories()
+
+    /**
+     * @return true
+     */
+    public function dispatchSyncCategories(): true
     {
         SyncCategories::dispatch();
-        return "ok";
+
+        return true;
     }
 
-    public function getCategories()
-    {
-        $categories = Sync::categories();
 
-        return $categories;
-        return response()->json(true);
+    /**
+     * Ручная выгрузка категорий из Мой Склад
+     *
+     * @return stdClass
+     * @throws RequestException
+     */
+    public function getCategories(): stdClass
+    {
+        $limit = null;
+
+        return MoySkladCategoryService::categories($limit);
     }
 
-    public function getProducts()
+
+    /**
+     * Ручная выгрузка товаров из Мой Склад
+     * Для тестов
+     *
+     * @return JsonResponse
+     */
+    public function getProducts(): JsonResponse
     {
-        //        ini_set('max_execution_time', 6000);
-//
-//        try {
-//            for ($i = 1; $i < 36; $i++) {
-//                $offset = ($i-1) * 100;
-//                Sync::products($offset, 100);
-//                file_put_contents($_SERVER['DOCUMENT_ROOT'] . '/mmyskladsynchlog.txt', $i . "\n", FILE_APPEND);
-//                sleep(1);
-//            }
-//        } catch (Exception $e) {
-//            Log::error($e->getTraceAsString());
-//            return $e->getTraceAsString();
-//        }
+        try {
+            $i = 1;
 
-        $products = Sync::products(200, 10);
-//        $products = Sync::products(100, 10);
+            do {
+                $limit = $i * 100;
+                $offset = ($i - 1) * 100;
 
-        return response()->json(true);
-//        return response()->json($products);
+                $result = MoySkladProductService::products($offset, $limit);
+
+                $i++;
+
+                $next = !empty($result->rows);
+            } while ($next);
+
+            return response()->json(true);
+
+        } catch (Exception $e) {
+            return response()->json($e->getTraceAsString());
+        }
     }
 }

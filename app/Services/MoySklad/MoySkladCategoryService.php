@@ -5,18 +5,19 @@ namespace App\Services\MoySklad;
 use App\Models\Category;
 use Evgeek\Moysklad\Exceptions\RequestException;
 use Illuminate\Support\Str;
+use stdClass;
 
 class MoySkladCategoryService
 {
     /**
      * Выгружает категории
-     * @return true
+     * @param int|null $limit
+     * @return stdClass
      * @throws RequestException
      */
-    public static function categories(): true
+    public static function categories(int $limit = null): stdClass
     {
-        Category::where('id', '!=', 0)
-            ->update(['active' => 0]);
+        Category::query()->update(['active' => false]);
 
         $ms = new \Evgeek\Moysklad\MoySklad(
             credentials: [config('services.mysklad.login'), config('services.mysklad.password')],
@@ -24,7 +25,8 @@ class MoySkladCategoryService
             requestSenderFactory: new \Evgeek\Moysklad\Http\GuzzleSenderFactory(retries: 3, exceptionTruncateAt: 4000)
         );
 
-        $limit = 1000;
+        $limit = $limit ?? 1000;
+
         $categories = $ms->query()
             ->entity()
             ->method('productfolder')
@@ -38,6 +40,7 @@ class MoySkladCategoryService
         foreach ($categories->rows as $category) {
             if ($category->externalCode !== 'xmeN8jQwha1QNrvEn48nX1') {
                 $parentUuid = '';
+
                 if ($category->pathName) {
                     $parentUuid = $category->productFolder->meta->uuidHref;
                 }
@@ -58,7 +61,7 @@ class MoySkladCategoryService
                     'mysklad_uuid' => $category->id,
                     'name' => $category->name,
                     'seo_url' => Str::slug($category->name, '-', 'ru'),
-                    'active' => 1
+                    'active' => true
                 );
 
                 self::updateCategories($upsert);
@@ -87,7 +90,7 @@ class MoySkladCategoryService
 
         self::setCategoryUrls(); // генерируем и записываем в базу url для категорий
 
-        return true;
+        return $categories;
     }
 
 
@@ -125,18 +128,14 @@ class MoySkladCategoryService
 
 
     /** Обновляет категории
-     * @param $array
-     * @param $parent
+     * @param array $upsertData
+     * @param bool $isSetParent
      * @return void
      */
-    // TODO: отдебажить и доделать
-    public static function updateCategories($array, $parent = false)
+    public static function updateCategories(array $upsertData, bool $isSetParent = false): void
     {
-        $upsert = array_values($array);
-        if ($parent) {
-            Category::upsert($array, ["mysklad_uuid"], ["parent_id"]);
-        } else {
-            Category::upsert($array, ["mysklad_uuid"], ["name", "seo_url", "active"]);
-        }
+        $updatingColumns = ($isSetParent) ? ["parent_id"] : ["name", "seo_url", "active"];
+
+        Category::upsert($upsertData, ["mysklad_uuid"], $updatingColumns);
     }
 }

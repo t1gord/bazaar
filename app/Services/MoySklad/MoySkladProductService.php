@@ -24,7 +24,7 @@ class MoySkladProductService
      * @return true
      * @throws RequestException
      */
-    public function products(int $offset = 0, int $limit = 1000): true
+    public static function products(int $offset = 0, int $limit = 1000): true
     {
         $ms = new \Evgeek\Moysklad\MoySklad(
             credentials: [config('services.mysklad.login'), config('services.mysklad.password')],
@@ -100,7 +100,7 @@ class MoySkladProductService
                     $category = explode("/", $product->productFolder->meta->href);
                     $productCategory = Category::where('mysklad_uuid', end($category))->first();
                     if ($productCategory !== null) {
-                        self::productToCategory($productModel->id, $productCategory->id);
+                        $product->categories()->sync([$productCategory->id]);
 
                         $url = optional($productCategory->url)->url . '/' . $productModel->seo_url;
                     }

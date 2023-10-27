@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Helpers\Moysklad\Sync;
+use App\Services\MoySklad\MoySkladProductService;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -29,12 +29,19 @@ class SyncProducts implements ShouldQueue
     public function handle(): void
     {
         try {
-            for ($i = 1; $i < 35; $i++) {
-                $limit = $i*100;
-                $offset = ($i-1) * 100;
-                Sync::products($offset, $limit);
-                sleep(1);
-            }
+            $i = 1;
+
+            do {
+                $limit = $i * 100;
+                $offset = ($i - 1) * 100;
+
+                $result = MoySkladProductService::products($offset, $limit);
+
+                $i++;
+
+                $next = !empty($result->rows);
+            } while ($next);
+
         } catch (Exception $e) {
             Log::error($e->getTraceAsString());
         }
