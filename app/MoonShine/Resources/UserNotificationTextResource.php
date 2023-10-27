@@ -49,7 +49,6 @@ class UserNotificationTextResource extends Resource
             Textarea::make('Текст', 'text')
                 ->hideOnIndex(),
 
-            //или в таблице что бы было по умолчанию тру
             SwitchBoolean::make('шаблон', 'is_pattern')
                 ->default(true)
                 ->autoUpdate(false)
