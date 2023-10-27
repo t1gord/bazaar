@@ -20,7 +20,6 @@ class BazaarUserNotificationsHasOne extends HasOne
             if ($value !== null)
                 $newTextData[$key] = $value;
         }
-        $newTextData['is_pattern'] = false;
 
         $userNotificationText = UserNotificationText::create($newTextData);
 
