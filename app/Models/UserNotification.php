@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * App\Models\UserNotification
@@ -37,11 +38,7 @@ class UserNotification extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'title',
-        'text_id',
-        'user_id',
-    ];
+    protected $guarded = ['id'];
 
 
     /**
@@ -55,10 +52,20 @@ class UserNotification extends Model
 
 
     /**
+     * Отношение для вывода текста уведомления в админ-панели в виде редактируемых полей
+     * @return HasOne
+     */
+    public function value(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(UserNotificationText::class, 'id','text_id');
+    }
+
+
+    /**
      * Текст уведомления
      * @return BelongsTo
      */
-    public function value(): BelongsTo
+    public function text(): BelongsTo
     {
         return $this->belongsTo(UserNotificationText::class, 'text_id');
     }

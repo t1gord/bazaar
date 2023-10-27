@@ -24,24 +24,24 @@ class UserNotificationTextResource extends Resource
     {
         return [
             ID::make()->sortable(),
-            NoInput::make('')
-                ->customView('admin.fields.notification_text_instruction'),
+/*            NoInput::make('')
+                ->customView('admin.fields.notification_text_instruction'),*/
 
             Text::make('Заголовок', 'title')
                 ->hideOnIndex()
                 ->hideOnDetail(),
-            NoInput::make('Заголовок', 'title', function ($item) {
+/*            NoInput::make('Заголовок', 'title', function ($item) {
                 $prefix = config('moonshine.route.prefix');
                 return '<a href="/' . $prefix . '/resource/user-notification-text-resource/'
                     . $item->id . '/edit">' . $item->title . '</a>';
             })
                 ->hideOnUpdate()
                 ->hideOnCreate()
-                ->hideOnForm(),
+                ->hideOnForm(),*/
 
             Textarea::make('Текст', 'text')
                 ->hideOnIndex(),
-
+/*
             //или в таблице что бы было по умолчанию тру
             SwitchBoolean::make('шаблон', 'is_pattern')
                 ->default(true)
@@ -49,7 +49,7 @@ class UserNotificationTextResource extends Resource
                 ->hideOnIndex()
                 ->hideOnCreate()
                 ->hideOnDetail()
-                ->hideOnUpdate(),
+                ->hideOnUpdate(),*/
         ];
     }
 
