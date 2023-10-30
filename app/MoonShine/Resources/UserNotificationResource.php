@@ -36,7 +36,7 @@ class UserNotificationResource extends Resource
                     ID::make()->sortable(),
                     Text::make('Заголовок', 'title'),
                     TextArea::make('Текст', 'text'),
-                ])->fullPage()->hideOnIndex()
+                ])->fullPage()->hideOnIndex()->hideOnDetail(),
         ];
     }
 
