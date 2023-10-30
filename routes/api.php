@@ -26,7 +26,7 @@ use App\Http\Controllers\Api\StaticPageApiController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\Api\UserNotificationsApiController;
 use App\Http\Controllers\Api\UserSubscriptionsApiController;
-use App\Http\Controllers\WebhookController;
+use App\Http\Controllers\MoySkladWebhookController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -165,13 +165,15 @@ Route::post('search', [SearchApiController::class, 'search']);
 // МойСклад
 Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
+Route::get('mysklad/dispatchSyncProductsWithoutImages', [MyskladController::class, 'dispatchSyncProductsWithoutImages']);
+// тест МойСклад
 Route::get('mysklad/testProducts', [MyskladController::class, 'getProducts']);
+Route::post('mysklad/testSyncProduct', [MyskladController::class, 'syncProduct']);
 Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']);
-//Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
 
 // Отзывы
 Route::post('sendReview', [ReviewApiController::class, 'store']);
 // Настройка сайта
 Route::post('getSiteSettings', [SiteSettingsController::class, 'getSiteSettings']);
 
-Route::post('moysklad/webhook', [WebhookController::class, 'handle']);
+Route::post('moysklad/webhook', [MoySkladWebhookController::class, 'handle']);

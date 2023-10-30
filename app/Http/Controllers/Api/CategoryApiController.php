@@ -7,7 +7,6 @@ use App\Helpers\Api\CheckPick;
 use App\Http\Requests\CategoryRequest;
 use App\Http\Resources\Category\CategoryCategoryCollection;
 use App\Http\Resources\Category\CategoryResource;
-use App\Http\Resources\Category\SubCategoryCategoryCollection;
 use App\Http\Resources\Category\SubCategoryCategoryResource;
 use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
@@ -15,7 +14,6 @@ use App\Models\Category;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use function Symfony\Component\String\b;
 
 class CategoryApiController extends ApiController
 {
@@ -30,7 +28,7 @@ class CategoryApiController extends ApiController
             ->where('active', '=', true)
             ->with('children');
 
-        $invertPick = (bool)$additional['invertPick'] ?? false;
+        $invertPick = (bool)$request->input('additional.invertPick', false);
 
         $query = CheckPick::category($query, $pick, $invertPick);
 

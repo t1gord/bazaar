@@ -7,7 +7,7 @@ use Evgeek\Moysklad\Exceptions\RequestException;
 use Illuminate\Support\Str;
 use stdClass;
 
-class MoySkladCategoryService
+class MoySkladCategoryService extends MoySkladService
 {
     /**
      * Выгружает категории
@@ -15,19 +15,13 @@ class MoySkladCategoryService
      * @return stdClass
      * @throws RequestException
      */
-    public static function categories(int $limit = null): stdClass
+    public function categories(int $limit = null): stdClass
     {
         Category::query()->update(['active' => false]);
 
-        $ms = new \Evgeek\Moysklad\MoySklad(
-            credentials: [config('services.mysklad.login'), config('services.mysklad.password')],
-            formatter: new \Evgeek\Moysklad\Formatters\StdClassFormat(),
-            requestSenderFactory: new \Evgeek\Moysklad\Http\GuzzleSenderFactory(retries: 3, exceptionTruncateAt: 4000)
-        );
-
         $limit = $limit ?? 1000;
 
-        $categories = $ms->query()
+        $categories = $this->moySklad->query()
             ->entity()
             ->method('productfolder')
             ->limit($limit)
@@ -64,7 +58,7 @@ class MoySkladCategoryService
                     'active' => true
                 );
 
-                self::updateCategories($upsert);
+                $this->updateCategories($upsert);
             }
         }
 
@@ -82,7 +76,7 @@ class MoySkladCategoryService
                     'parent_id' => $parent->id
                 );
 
-                self::updateCategories($upsert, true);
+                $this->updateCategories($upsert, true);
             }
         }
 
@@ -98,7 +92,7 @@ class MoySkladCategoryService
      * Создает url строку для выгруженных категорий
      * @return void
      */
-    public static function setCategoryUrls(): void
+    private static function setCategoryUrls(): void
     {
         $categories = Category::all();
 
@@ -132,7 +126,7 @@ class MoySkladCategoryService
      * @param bool $isSetParent
      * @return void
      */
-    public static function updateCategories(array $upsertData, bool $isSetParent = false): void
+    private function updateCategories(array $upsertData, bool $isSetParent = false): void
     {
         $updatingColumns = ($isSetParent) ? ["parent_id"] : ["name", "seo_url", "active"];
 

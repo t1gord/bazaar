@@ -9,31 +9,25 @@ use App\Models\Category;
 use App\Models\Media;
 use App\Models\Product;
 use App\Models\ProductAttribute;
-use App\Models\ProductsCategory;
 use App\Models\ProductsMedia;
 use Evgeek\Moysklad\Exceptions\RequestException;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use stdClass;
 
-class MoySkladProductService
+
+class MoySkladProductService extends MoySkladService
 {
     /**
      * Выгрузка товаров
      * @param int $offset
      * @param int $limit
-     * @return true
+     * @param bool $withImages
      * @throws RequestException
      */
-    public static function products(int $offset = 0, int $limit = 1000): true
+    public function products(int $offset = 0, int $limit = 1000, bool $withImages = true, $test = false)
     {
-        $ms = new \Evgeek\Moysklad\MoySklad(
-            credentials: [config('services.mysklad.login'), config('services.mysklad.password')],
-            formatter: new \Evgeek\Moysklad\Formatters\StdClassFormat(),
-            requestSenderFactory: new \Evgeek\Moysklad\Http\GuzzleSenderFactory(retries: 3, exceptionTruncateAt: 4000)
-        );
-
-
-        $result = $ms->query()
+        $query = $this->moySklad->query()
             ->entity()
             ->assortment()
             ->filter([
@@ -42,176 +36,24 @@ class MoySkladProductService
                 ['https://api.moysklad.ru/api/remap/1.2/entity/product/metadata/attributes/68ddda36-8115-11ed-0a80-039900242d33', false]
             ])
             ->limit($limit)
-            ->offset($offset)
-            ->expand(['images'])
-            ->get();
+            ->offset($offset);
+
+        if ($withImages)
+            $query = $query->expand(['images']);
+
+        $result = $query->get();
+
+        // TODO: удалить условие
+        if ($test)
+            return $result;
+
+        Product::query()->update(['active' => false]);
 
         foreach ($result->rows as $product) {
-            // добавляем mysklad_uuid, name и seo_url в массив $upsert для обновления/создания
-            $upsert = array(
-                'mysklad_uuid' => $product->id,
-                'name' => $product->name,
-                'seo_url' => Str::slug($product->name, '-', 'ru'),
-            );
-
-            // добавляем описание из свойств в массив $upsert для обновления/создания
-            foreach ($product->attributes as $attribute) {
-                if ($attribute->id == '52fc69fb-81d6-11ed-0a80-0140000b7b1e') {
-                    $upsert['description'] = $attribute->value;
-                    break;
-                }
-            }
-
-            // добавляем базовую цену товара в массив $upsert для обновления/создания
-            foreach ($product->salePrices as $price) {
-                if ($price->priceType->id == 'a9c1c826-4127-11e8-9109-f8fc000b694c') {
-                    $upsert['base_price'] = $price->value / 100;
-                    break;
-                }
-            }
-
-            // Обновляем поля или создаем новый товар с данными из $upsert
-            foreach ($product->attributes as $attribute) {
-                if ($attribute->id == '68ddda36-8115-11ed-0a80-039900242d33') {
-                    if (!$attribute->value) {
-                        self::upsertProduct($upsert);
-                        break;
-                    }
-                }
-            }
-
-            // получаем модель товара
-            $productModel = Product::where('mysklad_uuid', $product->id)->first();
-
-            if ($productModel !== null) {
-                // получаем оптовую цену в массив $optPriceData
-                $optPriceData = [];
-                foreach ($product->salePrices as $price) {
-                    if ($price->priceType->id == '9381503e-828e-11ed-0a80-0140001ec2d5') {
-                        $optPriceData['opt_price'] = intval($price->value / 100);
-                        break;
-                    }
-                }
-
-                // назначаем товару категорию и получаем значение url
-                $url = '';
-
-                if (isset($product->productFolder)) {
-                    $category = explode("/", $product->productFolder->meta->href);
-                    $productCategory = Category::where('mysklad_uuid', end($category))->first();
-                    if ($productCategory !== null) {
-                        $product->categories()->sync([$productCategory->id]);
-
-                        $url = optional($productCategory->url)->url . '/' . $productModel->seo_url;
-                    }
-                } else {
-                    $url = $productModel->seo_url;
-                }
-
-                // записываем в базу url для товара
-                $productModel->url()->updateOrCreate(
-                    [],
-                    ['url' => $url]
-                );
-
-                unset($url);
-
-
-                /**
-                 * Свойства товара
-                 */
-                // список свойств, которые не нужно добавлять в attributes
-                $skipAttributes = [
-                    '68ddda36-8115-11ed-0a80-039900242d33',
-                    '52fc69fb-81d6-11ed-0a80-0140000b7b1e',
-                ];
-
-                foreach ($product->attributes as $attribute) {
-                    if (!empty($attribute->value) and !in_array($attribute->id, $skipAttributes)) {
-                        if ($attribute->id == 'ddb10c6d-81d6-11ed-0a80-04de000a9b04') {
-                            // получаем условие для оптовой цены в массив $optPriceData
-                            $optPriceData['condition'] = $attribute->value;
-                        } else {
-                            $attr = array(
-                                'id' => $attribute->id,
-                                'name' => $attribute->name,
-                                'value' => $attribute->value
-                            );
-
-                            self::setAttribute($attr, $productModel->id);
-                        }
-                    }
-                }
-
-                // добавляем артикул товара в attributes
-                if (isset($product->article)) {
-                    // проверяем наличие атрибута Артикул и если его нет, то создаем
-                    $articleAttribute = Attribute::firstOrCreate(['name' => AttributeEnum::ARTICLE->name()]);
-
-                    // проверяем наличие значения атрибута и если его нет, то создаем
-                    $attributeValue = AttributeValue::firstOrCreate(['value' => $product->article]);
-
-                    // проверяем есть ли у товара свойство Артикул и если нет, то добавляем
-                    $productModel->attributes()
-                        ->updateOrCreate(['attribute_id' => $articleAttribute->id], ['value_id' => $attributeValue->id]);
-                }
-
-                // добавляем единицу измерения товара в attributes
-                if (isset($product->uom)) {
-                    if ($product->uom->meta->href) {
-                        $array = explode('/', $product->uom->meta->href);
-
-                        // проверяем наличие атрибута Единица измерения и если его нет, то создаем
-                        $uomAttribute = Attribute::firstOrCreate([
-                            'name' => AttributeEnum::MEASURE->name(),
-                            'filterable' => false,
-                            'active' => false,
-                        ]);
-
-                        // получаем значение Единицы измерения из Мой Склад
-                        $uom = $ms->query()
-                            ->entity()
-                            ->method('uom')
-                            ->byId(end($array))
-                            ->get();
-
-                        // проверяем наличие значения атрибута и если его нет, то создаем
-                        $uomValue = AttributeValue::firstOrCreate(['value' => $uom->name]);
-
-                        // проверяем есть ли у товара свойство Единицы измерения и если нет, то добавляем
-                        $productModel->attributes()
-                            ->updateOrCreate(['attribute_id' => $uomAttribute->id], ['value_id' => $uomValue->id]);
-                    }
-                }
-
-
-                /**
-                 * Изображения товара
-                 */
-                if (isset($product->images->rows)) {
-
-                    foreach ($product->images->rows as $img) {
-                        $contents = self::productsImg($img->meta->downloadHref);
-
-                        if (!isset($contents['done'])) {
-                            Storage::disk('public')->put('/' . config('services.mysklad.productImgPath') . $img->filename, $contents);
-
-                            $image = Media::firstOrCreate([
-                                'file_name' => $img->filename,
-                                'path' => config('services.mysklad.productImgPath'),
-                            ]);
-
-                            ProductsMedia::firstOrCreate(['media_id' => $image->id, 'product_id' => $productModel->id]);
-                        }
-                    }
-                }
-
-                // устанавливаем оптовую цену товару
-                self::setOptPrice($productModel, $optPriceData);
-            }
+            $this->syncProduct(product: $product, withImages: $withImages);
         }
 
-        return true;
+        return $result;
     }
 
 
@@ -222,7 +64,7 @@ class MoySkladProductService
      * @param string $url
      * @return array|string
      */
-    private static function productsImg(string $url): array|string
+    private function productsImg(string $url): array|string
     {
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
@@ -265,7 +107,7 @@ class MoySkladProductService
      * @param int $product_id
      * @return void
      */
-    private static function setAttribute(array $attributes, int $product_id): void
+    private function setAttribute(array $attributes, int $product_id): void
     {
         $attr = Attribute::firstOrCreate([
             'mysklad_uuid' => $attributes['id'],
@@ -294,7 +136,7 @@ class MoySkladProductService
      * @param array $data
      * @return void
      */
-    private static function setOptPrice(Product $product, array $data = []): void
+    private function setOptPrice(Product $product, array $data = []): void
     {
         if (empty($data)) {
             $product->optPrice()->delete();
@@ -308,28 +150,197 @@ class MoySkladProductService
      * @param array $upsert
      * @return void
      */
-    private static function upsertProduct(array $upsert): void
+    private function upsertProduct(array $upsert): void
     {
         Product::upsert($upsert, ['mysklad_uuid'], array_keys($upsert));
     }
 
 
     /**
-     * Устанавливает родительскую категорию для товара
-     * @param int $product_id
-     * @param int $category_id
-     * @return void
+     * @param string|null $id
+     * @param stdClass|null $product
+     * @param bool $withImages
+     * @return bool
+     * @throws RequestException
      */
-    private static function productToCategory(int $product_id, int $category_id): void
+    public function syncProduct(string $id = null, stdClass $product = null, bool $withImages = true): bool
     {
-        if ($relations = ProductsCategory::where('product_id', $product_id)->first()) {
-            $relations->category_id = $category_id;
-            $relations->save();
-        } else {
-            $model = new ProductsCategory;
-            $model->product_id = $product_id;
-            $model->category_id = $category_id;
-            $model->save();
+        $product = $product ?? $this->moySklad->query()
+            ->entity()
+            ->product()
+            ->byId($id)
+            ->get();
+
+
+        // добавляем mysklad_uuid, name и seo_url в массив $upsert для обновления/создания
+        $upsert = array(
+            'mysklad_uuid' => $product->id,
+            'name' => $product->name,
+            'seo_url' => Str::slug($product->name, '-', 'ru'),
+            'active' => true,
+        );
+
+
+        // добавляем описание из свойств в массив $upsert для обновления/создания
+        foreach ($product->attributes as $attribute) {
+            if ($attribute->id == '52fc69fb-81d6-11ed-0a80-0140000b7b1e') {
+                $upsert['description'] = $attribute->value;
+                break;
+            }
         }
+
+
+        // добавляем базовую цену товара в массив $upsert для обновления/создания
+        foreach ($product->salePrices as $price) {
+            if ($price->priceType->id == 'a9c1c826-4127-11e8-9109-f8fc000b694c') {
+                $upsert['base_price'] = $price->value / 100;
+                break;
+            }
+        }
+
+
+        // Обновляем поля или создаем новый товар с данными из $upsert
+        foreach ($product->attributes as $attribute) {
+            if ($attribute->id == '68ddda36-8115-11ed-0a80-039900242d33') {
+                if (!$attribute->value) {
+                    $this->upsertProduct($upsert);
+                    break;
+                }
+            }
+        }
+
+        // получаем модель товара
+        $productModel = Product::where('mysklad_uuid', $product->id)->first();
+
+        if ($productModel !== null) {
+            // получаем оптовую цену в массив $optPriceData
+            $optPriceData = [];
+            foreach ($product->salePrices as $price) {
+                if ($price->priceType->id == '9381503e-828e-11ed-0a80-0140001ec2d5') {
+                    $optPriceData['opt_price'] = intval($price->value / 100);
+                    break;
+                }
+            }
+
+            // назначаем товару категорию и получаем значение url
+            $url = '';
+
+            if (isset($product->productFolder)) {
+                $category = explode("/", $product->productFolder->meta->href);
+                $productCategory = Category::where('mysklad_uuid', end($category))->first();
+                if ($productCategory !== null) {
+                    $productModel->categories()->sync([$productCategory->id]);
+
+                    $url = optional($productCategory->url)->url . '/' . $productModel->seo_url;
+                }
+            } else {
+                $url = $productModel->seo_url;
+            }
+
+            // записываем в базу url для товара
+            $productModel->url()->updateOrCreate(
+                [],
+                ['url' => $url]
+            );
+
+            unset($url);
+
+
+            /**
+             * Свойства товара
+             */
+            // список свойств, которые не нужно добавлять в attributes
+            $skipAttributes = [
+                '68ddda36-8115-11ed-0a80-039900242d33',
+                '52fc69fb-81d6-11ed-0a80-0140000b7b1e',
+            ];
+
+            foreach ($product->attributes as $attribute) {
+                if (!empty($attribute->value) and !in_array($attribute->id, $skipAttributes)) {
+                    if ($attribute->id == 'ddb10c6d-81d6-11ed-0a80-04de000a9b04') {
+                        // получаем условие для оптовой цены в массив $optPriceData
+                        $optPriceData['condition'] = $attribute->value;
+                    } else {
+                        $attr = array(
+                            'id' => $attribute->id,
+                            'name' => $attribute->name,
+                            'value' => $attribute->value
+                        );
+
+                        $this->setAttribute($attr, $productModel->id);
+                    }
+                }
+            }
+
+            // добавляем артикул товара в attributes
+            if (isset($product->article)) {
+                // проверяем наличие атрибута Артикул и если его нет, то создаем
+                $articleAttribute = Attribute::firstOrCreate(['name' => AttributeEnum::ARTICLE->name()]);
+
+                // проверяем наличие значения атрибута и если его нет, то создаем
+                $attributeValue = AttributeValue::firstOrCreate(['value' => $product->article]);
+
+                // проверяем есть ли у товара свойство Артикул и если нет, то добавляем
+                $productModel->attributes()
+                    ->updateOrCreate(['attribute_id' => $articleAttribute->id], ['value_id' => $attributeValue->id]);
+            }
+
+            // добавляем единицу измерения товара в attributes
+            if (isset($product->uom)) {
+                if ($product->uom->meta->href) {
+                    $array = explode('/', $product->uom->meta->href);
+
+                    // проверяем наличие атрибута Единица измерения и если его нет, то создаем
+                    $uomAttribute = Attribute::firstOrCreate([
+                        'name' => AttributeEnum::MEASURE->name(),
+                        'filterable' => false,
+                        'active' => false,
+                    ]);
+
+                    // получаем значение Единицы измерения из Мой Склад
+                    $uom = $this->moySklad->query()
+                        ->entity()
+                        ->method('uom')
+                        ->byId(end($array))
+                        ->get();
+
+                    // проверяем наличие значения атрибута и если его нет, то создаем
+                    $uomValue = AttributeValue::firstOrCreate(['value' => $uom->name]);
+
+                    // проверяем есть ли у товара свойство Единицы измерения и если нет, то добавляем
+                    $productModel->attributes()
+                        ->updateOrCreate(['attribute_id' => $uomAttribute->id], ['value_id' => $uomValue->id]);
+                }
+            }
+
+
+            /**
+             * Изображения товара
+             */
+            if ($withImages && isset($product->images->rows)) {
+
+                foreach ($product->images->rows as $img) {
+                    $contents = $this->productsImg($img->meta->downloadHref);
+
+                    if (!isset($contents['done'])) {
+                        Storage::disk('public')->put('/' . config('services.mysklad.productImgPath') . $img->filename, $contents);
+
+                        $image = Media::firstOrCreate([
+                            'file_name' => $img->filename,
+                            'path' => config('services.mysklad.productImgPath'),
+                        ]);
+
+                        ProductsMedia::firstOrCreate(['media_id' => $image->id, 'product_id' => $productModel->id]);
+                    }
+                }
+            }
+
+            // устанавливаем оптовую цену товару
+            $this->setOptPrice($productModel, $optPriceData);
+
+            return true;
+        }
+
+        return false;
     }
 }

@@ -414,6 +414,6 @@ class CatalogHelper
             $productsCount += $category->products_count;
         }
 
-        return $productsCount;
+        return $productsCount ?? 0;
     }
 }

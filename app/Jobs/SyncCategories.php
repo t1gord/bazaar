@@ -25,11 +25,12 @@ class SyncCategories implements ShouldQueue
 
     /**
      * Execute the job.
+     * @param MoySkladCategoryService $categoryService
      */
-    public function handle(): void
+    public function handle(MoySkladCategoryService $categoryService): void
     {
         try {
-            MoySkladCategoryService::categories();
+            $categoryService->categories();
         } catch (Exception $e) {
             Log::error($e->getTraceAsString());
         }

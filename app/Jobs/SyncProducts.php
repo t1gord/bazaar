@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Services\MoySklad\MoySkladProductService;
 use Exception;
+use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -13,20 +14,24 @@ use Illuminate\Support\Facades\Log;
 
 class SyncProducts implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Batchable, Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+
+    public bool $withImages;
 
     /**
      * Create a new job instance.
      */
-    public function __construct()
+    public function __construct($withImages)
     {
-        //
+        $this->withImages = $withImages;
     }
 
     /**
      * Execute the job.
+     * @param MoySkladProductService $productService
      */
-    public function handle(): void
+    public function handle(MoySkladProductService $productService): void
     {
         try {
             $i = 1;
@@ -35,7 +40,7 @@ class SyncProducts implements ShouldQueue
                 $limit = $i * 100;
                 $offset = ($i - 1) * 100;
 
-                $result = MoySkladProductService::products($offset, $limit);
+                $result = $productService->products($offset, $limit, $this->withImages);
 
                 $i++;
 

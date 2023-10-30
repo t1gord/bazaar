@@ -82,7 +82,7 @@ use Laravel\Scout\Searchable;
 class Product extends Model
 {
     use HasFactory;
-//    use Searchable;
+    use Searchable;
 
     public int $quantity;
 

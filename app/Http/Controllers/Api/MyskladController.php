@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Jobs\SyncCategories;
+use App\Jobs\SyncOneProduct;
 use App\Jobs\SyncProducts;
 use App\Services\MoySklad\MoySkladCategoryService;
 use App\Services\MoySklad\MoySkladProductService;
 use Evgeek\Moysklad\Exceptions\RequestException;
 use Exception;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use stdClass;
 
 class MyskladController extends ApiController
@@ -37,16 +39,28 @@ class MyskladController extends ApiController
 
 
     /**
+     * @return true
+     */
+    public function dispatchSyncProductsWithoutImages(): true
+    {
+        SyncProducts::dispatch(withImages: false);
+
+        return true;
+    }
+
+
+    /**
      * Ручная выгрузка категорий из Мой Склад
      *
+     * @param MoySkladCategoryService $categoryService
      * @return stdClass
      * @throws RequestException
      */
-    public function getCategories(): stdClass
+    public function getCategories(MoySkladCategoryService $categoryService): stdClass
     {
         $limit = null;
 
-        return MoySkladCategoryService::categories($limit);
+        return $categoryService->categories($limit);
     }
 
 
@@ -54,10 +68,14 @@ class MyskladController extends ApiController
      * Ручная выгрузка товаров из Мой Склад
      * Для тестов
      *
-     * @return JsonResponse
+     * @param MoySkladProductService $productService
      */
-    public function getProducts(): JsonResponse
+    public function getProducts(MoySkladProductService $productService)
     {
+//        return $productService->products(0, 99, test: true);
+
+        // TODO: Настроить пакетную обработку выгрузки по 100 товаров
+
         try {
             $i = 1;
 
@@ -65,7 +83,7 @@ class MyskladController extends ApiController
                 $limit = $i * 100;
                 $offset = ($i - 1) * 100;
 
-                $result = MoySkladProductService::products($offset, $limit);
+                $result = $productService->products($offset, $limit);
 
                 $i++;
 
@@ -77,5 +95,19 @@ class MyskladController extends ApiController
         } catch (Exception $e) {
             return response()->json($e->getTraceAsString());
         }
+    }
+
+
+    /**
+     * Ручная выгрузка 1 товара
+     *
+     * @param Request $request
+     * @param MoySkladProductService $productService
+     * @return JsonResponse
+     * @throws RequestException
+     */
+    public function syncProduct(Request $request, MoySkladProductService $productService): JsonResponse
+    {
+        return response()->json($productService->syncProduct($request->input('id')));
     }
 }
