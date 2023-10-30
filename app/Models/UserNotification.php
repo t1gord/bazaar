@@ -32,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @method static \Illuminate\Database\Eloquent\Builder|UserNotification whereTextId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|UserNotification whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|UserNotification whereUserId($value)
+ * @property-read \App\Models\UserNotificationText $text
  * @mixin \Eloquent
  */
 class UserNotification extends Model

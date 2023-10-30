@@ -25,7 +25,7 @@ class BazaarUserNotificationsHasOne extends HasOne
 
         $item->text()->associate($userNotificationText);
     }
-    
+
 
     public function save(Model $item): Model
     {
