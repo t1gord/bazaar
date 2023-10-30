@@ -32,5 +32,5 @@ class UserNotificationText extends Model
     use HasFactory;
 
     protected $guarded = [];
-    
+
 }
