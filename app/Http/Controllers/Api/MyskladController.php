@@ -22,6 +22,7 @@ class MyskladController extends ApiController
      */
     public function dispatchSyncProducts(MoySkladProductService $productService)
     {
+        // TODO: перенести в Action или в Service
         $batches = [];
         $i = 1;
 
