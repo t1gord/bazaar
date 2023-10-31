@@ -10,6 +10,7 @@ use App\Helpers\Moysklad\Organization;
 use App\Helpers\RussianPost;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\MoySklad\MoySkladEntityService;
 
 /**
  * Вспомогательный класс для работы с новым заказом
@@ -21,11 +22,19 @@ class NewOrder
      * @param int $userId
      * @param int $cartId
      * @param int $paymentId
+     * @param MoySkladEntityService $moySkladEntity
      * @param int|null $deliveryMethodId
      * @param string|null $deliveryTo
      * @return Order
      */
-    public static function create(int $userId, int $cartId, int $paymentId, int $deliveryMethodId = null, string $deliveryTo = null): Order
+    public static function create(
+        int    $userId,
+        int    $cartId,
+        int    $paymentId,
+        MoySkladEntityService $moySkladEntity,
+        int    $deliveryMethodId = null,
+        string $deliveryTo = null
+    ): Order
     {
         $order = new Order;
         $order->cart_id = $cartId;
@@ -42,7 +51,7 @@ class NewOrder
         $order->save();
 
         if ($order->id !== null && config('services.mysklad.createOrder') === true)
-            self::createMoyskladOrder($userId, $order);
+            self::createMoyskladOrder($userId, $order, $moySkladEntity);
 
         return $order;
     }
@@ -53,9 +62,10 @@ class NewOrder
      *
      * @param int $userId
      * @param Order $order
+     * @param $moySkladEntity
      * @return void
      */
-    private static function createMoyskladOrder(int $userId, Order $order): void
+    private static function createMoyskladOrder(int $userId, Order $order, $moySkladEntity): void
     {
         $user = User::find($userId);
         $counterpartyId = $user->moysklad_id;
@@ -66,12 +76,12 @@ class NewOrder
          */
         // существующего
         if ($counterpartyId) {
-            $counterparty = Counterparty::get($counterpartyId);
+            $counterparty = $moySkladEntity->getCounterparty($counterpartyId);
         }
 
         // создание нового
         if (!$counterparty) {
-            $counterparty = Counterparty::create(
+            $counterparty = $moySkladEntity->createCounterparty(
                 $user->name,
                 $user->email,
                 $user->phone_number,
@@ -87,12 +97,12 @@ class NewOrder
         /**
          * Получаем мета-данные юр лица
          */
-        $organization = Organization::get();
+        $organization = $moySkladEntity->getOrganization();
 
 
         /**
          * Создаем заказ
          */
-        CustomerOrder::create($organization, $counterparty, $order);
+        $moySkladEntity->createCustomerOrder($organization, $counterparty, $order);
     }
 }

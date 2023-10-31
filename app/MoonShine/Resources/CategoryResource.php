@@ -12,6 +12,7 @@ use MoonShine\Fields\BelongsTo;
 use MoonShine\Fields\BelongsToMany;
 use MoonShine\Fields\HasMany;
 use MoonShine\Fields\Image;
+use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Number;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\SwitchBoolean;
@@ -40,7 +41,17 @@ class CategoryResource extends Resource
                 Tab::make('Основные настройки', [
                     ID::make()->sortable(),
                     Text::make('Название', 'name')
-                        ->required(),
+                        ->required()
+                        ->hideOnIndex()
+                        ->hideOnDetail(),
+                    NoInput::make('Название', 'name', function ($item) {
+                        $prefix = config('moonshine.route.prefix');
+                        return '<a href="/' . $prefix . '/resource/category-resource/'
+                            . $item->id . '/edit">' . $item->name . '</a>';
+                    })
+                        ->hideOnUpdate()
+                        ->hideOnCreate()
+                        ->hideOnForm(),
                     Slug::make('Псевдоним для URL', 'seo_url')
                         ->from('name')
                         ->separator('-')

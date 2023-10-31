@@ -44,7 +44,17 @@ class ProductResource extends Resource
                     ID::make()
                         ->sortable(),
                     Text::make('Название', 'name')
-                        ->required(),
+                        ->required()
+                        ->hideOnIndex()
+                        ->hideOnDetail(),
+                    NoInput::make('Название', 'name', function ($item) {
+                        $prefix = config('moonshine.route.prefix');
+                        return '<a href="/' . $prefix . '/resource/product-resource/'
+                            . $item->id . '/edit">' . $item->name . '</a>';
+                    })
+                        ->hideOnUpdate()
+                        ->hideOnCreate()
+                        ->hideOnForm(),
                     Slug::make('Псевдоним для URL', 'seo_url')
                         ->from('name')
                         ->separator('-')

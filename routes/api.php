@@ -20,11 +20,13 @@ use App\Http\Controllers\Api\ReviewApiController;
 use App\Http\Controllers\Api\RussianPostController;
 use App\Http\Controllers\Api\SearchApiController;
 use App\Http\Controllers\Api\SeoFilterCategoryApiController;
+use App\Http\Controllers\Api\SiteSettingsController;
 use App\Http\Controllers\Api\StaticBlockApiController;
 use App\Http\Controllers\Api\StaticPageApiController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\Api\UserNotificationsApiController;
 use App\Http\Controllers\Api\UserSubscriptionsApiController;
+use App\Http\Controllers\MoySkladWebhookController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -48,6 +50,8 @@ Route::post('getMenuFilters', [SeoFilterCategoryApiController::class, 'getMenuFi
 Route::post('getSeoFiltersFilter', [SeoFilterCategoryApiController::class, 'getFilters']); //doc
 
 // Статичные элементы
+// Настройки сайта
+Route::post('siteSettings', [SiteSettingsController::class, 'getSiteSettings']);
 // - Промо-слайдеры на главной
 Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']); //doc
 // - Города
@@ -161,9 +165,15 @@ Route::post('search', [SearchApiController::class, 'search']);
 // МойСклад
 Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
 Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
+Route::get('mysklad/dispatchSyncProductsWithoutImages', [MyskladController::class, 'dispatchSyncProductsWithoutImages']);
+// тест МойСклад
 Route::get('mysklad/testProducts', [MyskladController::class, 'getProducts']);
+Route::post('mysklad/testSyncProduct', [MyskladController::class, 'syncProduct']);
 Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']);
-//Route::get('mysklad/syncQuantity', [MyskladController::class, 'syncQuantity']);
 
 // Отзывы
 Route::post('sendReview', [ReviewApiController::class, 'store']);
+// Настройка сайта
+Route::post('getSiteSettings', [SiteSettingsController::class, 'getSiteSettings']);
+
+Route::post('moysklad/webhook', [MoySkladWebhookController::class, 'handle']);

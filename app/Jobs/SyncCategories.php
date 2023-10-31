@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Helpers\Moysklad\Sync;
+use App\Services\MoySklad\MoySkladCategoryService;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -25,11 +25,12 @@ class SyncCategories implements ShouldQueue
 
     /**
      * Execute the job.
+     * @param MoySkladCategoryService $categoryService
      */
-    public function handle(): void
+    public function handle(MoySkladCategoryService $categoryService): void
     {
         try {
-            Sync::categories();
+            $categoryService->categories();
         } catch (Exception $e) {
             Log::error($e->getTraceAsString());
         }

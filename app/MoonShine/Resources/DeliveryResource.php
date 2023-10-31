@@ -9,6 +9,7 @@ use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\ID;
 use MoonShine\Fields\Image;
+use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Text;
 use MoonShine\Resources\Resource;
 
@@ -29,7 +30,18 @@ class DeliveryResource extends Resource
                 Tab::make('Основные настройки', [
                     ID::make()->sortable(),
                     Text::make('Название', 'name')
-                        ->required(),
+                        ->required()
+                        ->hideOnIndex()
+                        ->hideOnDetail(),
+                    NoInput::make('Название', 'title', function ($item) {
+                        $prefix = config('moonshine.route.prefix');
+                        return '<a href="/' . $prefix . '/resource/delivery-resource/'
+                            . $item->id . '/edit">' . $item->title . '</a>';
+                    })
+                        ->hideOnUpdate()
+                        ->hideOnCreate()
+                        ->hideOnForm(),
+
                     Text::make('Информация', 'info')
                         ->nullable(),
                     Image::make('Логотип', 'logo')

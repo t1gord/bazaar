@@ -31,6 +31,8 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|City whereUpdatedAt($value)
  * @property bool $sklad
  * @method static \Illuminate\Database\Eloquent\Builder|City whereSklad($value)
+ * @property string|null $work_mode
+ * @method static \Illuminate\Database\Eloquent\Builder|City whereWorkMode($value)
  * @mixin \Eloquent
  */
 class City extends Model

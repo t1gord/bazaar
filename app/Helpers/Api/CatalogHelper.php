@@ -2,7 +2,7 @@
 
 namespace App\Helpers\Api;
 
-use App\Helpers\Constants\CoreAttribute;
+use App\Enums\AttributeEnum;
 use App\Helpers\Constants\FilterType;
 use App\Http\Resources\Category\BreadcrumbsCategoryResource;
 use App\Models\Attribute;
@@ -15,7 +15,6 @@ use App\Models\SeoFilterCategory;
 use App\Models\Url;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -93,24 +92,24 @@ class CatalogHelper
 
     /**
      * Устанавливает направление сортировки товаров в построителе запроса
-     * @param Builder|Relation $queryBuilder
+     * @param $queryBuilder
      * @param string $orderBy
-     * @return Builder|Relation
+     * @return mixed
      */
-    static public function setOrderBy(Builder|Relation $queryBuilder, string $orderBy): Builder|Relation
+    static public function setOrderBy($queryBuilder, string $orderBy): mixed
     {
         return match ($orderBy) {
             'new' => $queryBuilder
                 ->leftJoin('product_attributes', function ($join) {
                     $join->on('product_attributes.product_id', '=', 'products_products.id')
-                        ->where('product_attributes.attribute_id', '=', CoreAttribute::NEW);
+                        ->where('product_attributes.attribute_id', '=', AttributeEnum::NEW->id());
                 })
                 ->orderBy('product_attributes.value_id'),
 
             'popular' => $queryBuilder
                 ->leftJoin('product_attributes', function ($join) {
                     $join->on('product_attributes.product_id', '=', 'products_products.id')
-                        ->where('product_attributes.attribute_id', '=', CoreAttribute::HIT);
+                        ->where('product_attributes.attribute_id', '=', AttributeEnum::HIT->id());
                 })
                 ->orderBy('product_attributes.value_id'),
 
@@ -278,11 +277,11 @@ class CatalogHelper
     /**
      * Применяет настройки фильтра к построителю запроса Eloquent\Builder.
      * Возвращает модель Eloquent\Builder с примененными настройками фильтра
-     * @param Builder|Relation $query
+     * @param $query
      * @param array|null $filter
-     * @return Builder|Relation
+     * @return mixed
      */
-    static public function filter(Builder|Relation $query, array $filter = null): Builder|Relation
+    static public function filter($query, array $filter = null): mixed
     {
         if ($filter === null)
             return $query;
@@ -376,7 +375,7 @@ class CatalogHelper
     public static function getProductArticle(int $productId): ?string
     {
         $attribute = ProductAttribute::where('product_id', $productId)
-            ->where('attribute_id', CoreAttribute::ARTICLE)
+            ->where('attribute_id', AttributeEnum::ARTICLE->id())
             ->with('attributeValue')
             ->first();
 
@@ -392,7 +391,7 @@ class CatalogHelper
     public static function getProductMeasure($productId): ?string
     {
         $attribute = ProductAttribute::where('product_id', $productId)
-            ->where('attribute_id', CoreAttribute::MEASURE)
+            ->where('attribute_id', AttributeEnum::MEASURE->id())
             ->with('attributeValue')
             ->first();
 
@@ -415,6 +414,6 @@ class CatalogHelper
             $productsCount += $category->products_count;
         }
 
-        return $productsCount;
+        return $productsCount ?? 0;
     }
 }

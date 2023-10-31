@@ -24,7 +24,11 @@ class AttributeResource extends Resource
     {
         return [
             ID::make()->sortable(),
-            NoInput::make('Название', 'name'),
+            NoInput::make('Название', 'name', function ($item) {
+                $prefix = config('moonshine.route.prefix');
+                return '<a href="/' . $prefix . '/resource/attribute-resource/'
+                    . $item->id . '/edit">' . $item->name . '</a>';
+            }),
             SwitchBoolean::make('Показывать в фильтре', 'filterable')
                 ->autoUpdate(false),
             SwitchBoolean::make('Показать на странице товара', 'active')

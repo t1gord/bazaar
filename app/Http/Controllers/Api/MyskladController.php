@@ -2,54 +2,112 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Helpers\Moysklad\Sync;
 use App\Jobs\SyncCategories;
+use App\Jobs\SyncOneProduct;
 use App\Jobs\SyncProducts;
+use App\Services\MoySklad\MoySkladCategoryService;
+use App\Services\MoySklad\MoySkladProductService;
+use Evgeek\Moysklad\Exceptions\RequestException;
+use Exception;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use stdClass;
 
 class MyskladController extends ApiController
 {
 
-    public function dispatchSyncProducts(Request $request)
+    /**
+     * @return true
+     */
+    public function dispatchSyncProducts(): true
     {
         SyncProducts::dispatch();
-        return "ok";
+
+        return true;
     }
 
-    public function dispatchSyncCategories()
+
+    /**
+     * @return true
+     */
+    public function dispatchSyncCategories(): true
     {
         SyncCategories::dispatch();
-        return "ok";
+
+        return true;
     }
 
-    public function getCategories()
-    {
-        $categories = Sync::categories();
 
-        return $categories;
-        return response()->json(true);
+    /**
+     * @return true
+     */
+    public function dispatchSyncProductsWithoutImages(): true
+    {
+        SyncProducts::dispatch(withImages: false);
+
+        return true;
     }
 
-    public function getProducts()
+
+    /**
+     * Ручная выгрузка категорий из Мой Склад
+     *
+     * @param MoySkladCategoryService $categoryService
+     * @return stdClass
+     * @throws RequestException
+     */
+    public function getCategories(MoySkladCategoryService $categoryService): stdClass
     {
-        //        ini_set('max_execution_time', 6000);
-//
-//        try {
-//            for ($i = 1; $i < 36; $i++) {
-//                $offset = ($i-1) * 100;
-//                Sync::products($offset, 100);
-//                file_put_contents($_SERVER['DOCUMENT_ROOT'] . '/mmyskladsynchlog.txt', $i . "\n", FILE_APPEND);
-//                sleep(1);
-//            }
-//        } catch (Exception $e) {
-//            Log::error($e->getTraceAsString());
-//            return $e->getTraceAsString();
-//        }
+        $limit = null;
 
-        $products = Sync::products(200, 10);
-//        $products = Sync::products(100, 10);
+        return $categoryService->categories($limit);
+    }
 
-        return response()->json(true);
-//        return response()->json($products);
+
+    /**
+     * Ручная выгрузка товаров из Мой Склад
+     * Для тестов
+     *
+     * @param MoySkladProductService $productService
+     */
+    public function getProducts(MoySkladProductService $productService)
+    {
+//        return $productService->products(0, 99, test: true);
+
+        // TODO: Настроить пакетную обработку выгрузки по 100 товаров
+
+        try {
+            $i = 1;
+
+            do {
+                $limit = $i * 100;
+                $offset = ($i - 1) * 100;
+
+                $result = $productService->products($offset, $limit);
+
+                $i++;
+
+                $next = !empty($result->rows);
+            } while ($next);
+
+            return response()->json(true);
+
+        } catch (Exception $e) {
+            return response()->json($e->getTraceAsString());
+        }
+    }
+
+
+    /**
+     * Ручная выгрузка 1 товара
+     *
+     * @param Request $request
+     * @param MoySkladProductService $productService
+     * @return JsonResponse
+     * @throws RequestException
+     */
+    public function syncProduct(Request $request, MoySkladProductService $productService): JsonResponse
+    {
+        return response()->json($productService->syncProduct($request->input('id')));
     }
 }
