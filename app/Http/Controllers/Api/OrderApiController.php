@@ -17,6 +17,7 @@ use App\Models\DeliveryMethod;
 use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\User;
+use App\Services\MoySklad\MoySkladEntityService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -77,9 +78,10 @@ class OrderApiController extends ApiController
      * Создать заказ
      *
      * @param OrderStoreRequest $request
+     * @param MoySkladEntityService $moySkladEntity
      * @return JsonResponse
      */
-    public function store(OrderStoreRequest $request): JsonResponse
+    public function store(OrderStoreRequest $request, MoySkladEntityService $moySkladEntity): JsonResponse
     {
         $userId = $request->input('query.userId');
         $cartId = $request->input('query.cartId');
@@ -110,7 +112,7 @@ class OrderApiController extends ApiController
 
         return $this->sendResponse(
             new OrderResource(
-                NewOrder::create($userId, $cartId, $paymentId, $deliveryMethodId, $deliveryTo)
+                NewOrder::create($userId, $cartId, $paymentId, $moySkladEntity, $deliveryMethodId, $deliveryTo)
             )
         );
     }
@@ -120,9 +122,10 @@ class OrderApiController extends ApiController
      * Создать заказ для неавторизованного пользователя
      *
      * @param OrderStoreRequest $request
+     * @param MoySkladEntityService $moySkladEntity
      * @return JsonResponse
      */
-    public function newUserStore(OrderStoreRequest $request): JsonResponse
+    public function newUserStore(OrderStoreRequest $request, MoySkladEntityService $moySkladEntity): JsonResponse
     {
         $response = new \stdClass();
 
@@ -176,6 +179,7 @@ class OrderApiController extends ApiController
             $user->id,
             $cartId,
             $request->input('query.paymentId'),
+            $moySkladEntity,
             $deliveryMethodId,
             $deliveryTo
         );
