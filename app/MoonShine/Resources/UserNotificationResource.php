@@ -12,6 +12,8 @@ use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
 use MoonShine\Resources\Resource;
+use Illuminate\Contracts\Database\Eloquent\Builder;
+
 
 class UserNotificationResource extends Resource
 {
@@ -21,6 +23,11 @@ class UserNotificationResource extends Resource
 
     public static array $activeActions = ['create', 'show', 'delete'];
 
+    public function query(): Builder
+    {
+        return parent::query()
+            ->where('for_all', true);
+    }
     public function fields(): array
     {
         return [
