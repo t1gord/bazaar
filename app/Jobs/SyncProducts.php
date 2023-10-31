@@ -17,14 +17,18 @@ class SyncProducts implements ShouldQueue
     use Batchable, Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
 
-    public bool $withImages;
+    protected bool $withImages;
+    protected int $offset;
+    protected int $limit;
 
     /**
      * Create a new job instance.
      */
-    public function __construct($withImages)
+    public function __construct(int $offset, int $limit, bool $withImages)
     {
         $this->withImages = $withImages;
+        $this->offset = $offset;
+        $this->limit = $limit;
     }
 
     /**
@@ -33,6 +37,12 @@ class SyncProducts implements ShouldQueue
      */
     public function handle(MoySkladProductService $productService): void
     {
+        try {
+            $productService->products($this->offset, $this->limit, $this->withImages);
+        } catch (Exception $e) {
+            Log::error($e->getMessage());
+        }
+/*
         try {
             $i = 1;
 
@@ -49,6 +59,6 @@ class SyncProducts implements ShouldQueue
 
         } catch (Exception $e) {
             Log::error($e->getTraceAsString());
-        }
+        }*/
     }
 }

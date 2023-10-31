@@ -6,6 +6,7 @@ use App\Models\UserNotification;
 use App\MoonShine\Fields\BazaarUserNotificationsHasOne;
 use Illuminate\Database\Eloquent\Model;
 use MoonShine\Actions\FiltersAction;
+use MoonShine\Fields\Date;
 use MoonShine\Fields\ID;
 use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Text;
@@ -25,18 +26,24 @@ class UserNotificationResource extends Resource
         return [
             ID::make()->sortable(),
             NoInput::make('Уведомление', 'value', function ($item) {
-                return optional($item->value)->title;
+                $prefix = config('moonshine.route.prefix');
+                echo '<a href="/' . $prefix . '/resource/user-notification-resource/'
+                    . $item->id . '">' . $item->value->title . '</a>';
             })->hideOnCreate()
                 ->hideOnForm(),
-            NoInput::make('Уведомление', 'value', function ($item) {
+            NoInput::make('Текст', 'value', function ($item) {
                 return optional($item->value)->text;
             })->hideOnCreate()
                 ->hideOnIndex(),
             BazaarUserNotificationsHasOne::make('Уведомление', 'value')->fields([
-                    ID::make()->sortable(),
-                    Text::make('Заголовок', 'title'),
-                    TextArea::make('Текст', 'text'),
-                ])->fullPage()->hideOnIndex()->hideOnDetail(),
+                ID::make()->sortable(),
+                Text::make('Заголовок', 'title'),
+                TextArea::make('Текст', 'text'),
+            ])->fullPage()->hideOnIndex()->hideOnDetail(),
+            Date::make('Дата', 'created_at')
+                ->readonly()
+                ->withTime()
+            ->hideOnForm(),
         ];
     }
 

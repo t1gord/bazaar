@@ -23,9 +23,11 @@ class MoySkladProductService extends MoySkladService
      * @param int $offset
      * @param int $limit
      * @param bool $withImages
+     * @param bool $calculate
+     * @return mixed
      * @throws RequestException
      */
-    public function products(int $offset = 0, int $limit = 1000, bool $withImages = true, $test = false)
+    public function products(int $offset = 0, int $limit = 1000, bool $withImages = true, bool $calculate = false)
     {
         $query = $this->moySklad->query()
             ->entity()
@@ -43,23 +45,21 @@ class MoySkladProductService extends MoySkladService
 
         $result = $query->get();
 
-        // TODO: удалить условие
-        if ($test)
-            return $result;
 
-        Product::query()->update(['active' => false]);
+        if (!$calculate) {
+            foreach ($result->rows as $product) {
+                $this->syncProduct(product: $product, withImages: $withImages);
+            }
 
-        foreach ($result->rows as $product) {
-            $this->syncProduct(product: $product, withImages: $withImages);
+            return null;
         }
 
+        // Возврат необработанного результата запроса от МойСклад.
+        // Для формирования очереди задач на выгрузку
         return $result;
     }
 
 
-    // TODO: не выгружаются
-    // Получать их отдельным запросом через ссылку href, а не через готовые ссылки downloadHref.
-    // Дело в том что ссылки на картинки приходят в ответе при limit <= 100
     /**
      * @param string $url
      * @return array|string
