@@ -40,7 +40,14 @@ class AttributeResource extends Resource
                 ->hideOnCreate(),
             SwitchBoolean::make('Показать на странице товара', 'active')
                 ->autoUpdate(false)
-                ->hideOnIndex(),
+                ->hideOnIndex()
+                ->hideOnDetail(),
+            NoInput::make('Показать на странице товара', 'active', function ($item) {
+                echo $item->active ? 'Да' : 'Нет';
+            })
+                ->hideOnIndex()
+                ->hideOnUpdate()
+                ->hideOnCreate(),
             Select::make('Тип фильтра', 'filter_type')
                 ->options([
                     'radio' => 'radio',
