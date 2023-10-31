@@ -24,7 +24,19 @@ class OrderResource extends Resource
         return [
             Tabs::make([
                 Tab::make('Основные данные', [
-                    ID::make()->sortable(),
+                    ID::make()->sortable()
+                        ->hideOnIndex()
+                        ->hideOnDetail(),
+                    NoInput::make('ID', 'id', function ($item) {
+                        $prefix = config('moonshine.route.prefix');
+                        return '<a href="/' . $prefix . '/resource/order-resource/'
+                            . $item->id . '">' . $item->id . '</a>';
+                    })
+                        ->hideOnUpdate()
+                        ->hideOnCreate()
+                        ->hideOnForm()
+                        ->sortable()
+                        ->badge('purple'),
                     NoInput::make('Перейти к заказу')->link(function ($item) {
                         if (!$item->id) {
                             return null;

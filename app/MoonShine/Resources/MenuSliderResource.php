@@ -8,6 +8,7 @@ use MoonShine\Actions\FiltersAction;
 use MoonShine\Fields\BelongsTo;
 use MoonShine\Fields\ID;
 use MoonShine\Fields\Image;
+use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Text;
 use MoonShine\Resources\Resource;
 
@@ -28,7 +29,17 @@ class MenuSliderResource extends Resource
         return [
             ID::make()->sortable(),
             Text::make('Заголовок', 'header')
-                ->required(),
+                ->required()
+                ->hideOnIndex()
+                ->hideOnDetail(),
+            NoInput::make('Заголовок', 'header', function ($item) {
+                $prefix = config('moonshine.route.prefix');
+                return '<a href="/' . $prefix . '/resource/menu-slider-resource/'
+                    . $item->id . '/edit">' . $item->header . '</a>';
+            })
+                ->hideOnUpdate()
+                ->hideOnCreate()
+                ->hideOnForm(),
             Text::make('Тег', 'subheader'),
             Image::make('Слайд', 'image')
                 ->dir('/images/catalog')

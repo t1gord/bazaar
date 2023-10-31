@@ -9,6 +9,7 @@ use MoonShine\Fields\Date;
 use MoonShine\Fields\Email;
 use MoonShine\Fields\ID;
 use MoonShine\Fields\Image;
+use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Password;
 use MoonShine\Fields\PasswordRepeat;
 use MoonShine\Fields\Text;
@@ -36,7 +37,17 @@ class BazaarMoonShineUserResource extends MoonShineUserResource
                             )
                                 ->required()
                                 ->useOnImport()
-                                ->showOnExport(),
+                                ->showOnExport()
+                                ->hideOnIndex()
+                                ->hideOnDetail(),
+                            NoInput::make( 'Имя','name', function ($item) {
+                                $prefix = config('moonshine.route.prefix');
+                                return '<a href="/' . $prefix . '/resource/bazaar-moon-shine-user-resource/'
+                                    . $item->id . '/edit">' . $item->name . '</a>';
+                            })
+                                ->hideOnUpdate()
+                                ->hideOnCreate()
+                                ->hideOnForm(),
 
                             Image::make(
                                 trans('moonshine::ui.resource.avatar'),

@@ -6,6 +6,7 @@ use App\Models\MainSlider;
 use Illuminate\Database\Eloquent\Model;
 use MoonShine\Fields\BelongsTo;
 use MoonShine\Fields\Image;
+use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Text;
 use MoonShine\Resources\Resource;
 use MoonShine\Fields\ID;
@@ -29,7 +30,17 @@ class MainSliderResource extends Resource
             ID::make()
                 ->sortable(),
             Text::make('Заголовок', 'header')
-                ->required(),
+                ->required()
+                ->hideOnIndex()
+                ->hideOnDetail(),
+            NoInput::make('Заголовок', 'header', function ($item) {
+                $prefix = config('moonshine.route.prefix');
+                return '<a href="/' . $prefix . '/resource/main-slider-resource/'
+                    . $item->id . '/edit">' . $item->header . '</a>';
+            })
+                ->hideOnUpdate()
+                ->hideOnCreate()
+                ->hideOnForm(),
             Text::make('Тег', 'subheader'),
             Image::make('Слайд для десктопа', 'image')
                 ->dir('/images/catalog')
