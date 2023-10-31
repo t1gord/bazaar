@@ -30,7 +30,14 @@ class AttributeResource extends Resource
                     . $item->id . '/edit">' . $item->name . '</a>';
             }),
             SwitchBoolean::make('Показывать в фильтре', 'filterable')
-                ->autoUpdate(false),
+                ->autoUpdate(false)
+                ->hideOnIndex()
+                ->hideOnDetail(),
+            NoInput::make('Показывать в фильтре', 'filterable', function ($item) {
+                echo $item->filterable ? 'Да' : 'Нет';
+            })
+                ->hideOnUpdate()
+                ->hideOnCreate(),
             SwitchBoolean::make('Показать на странице товара', 'active')
                 ->autoUpdate(false)
                 ->hideOnIndex(),
@@ -41,7 +48,7 @@ class AttributeResource extends Resource
                     'range' => 'range',
                     'switch' => 'switch',
                 ])
-            ->nullable()
+                ->nullable()
         ];
     }
 
