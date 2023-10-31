@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Jobs\SyncCategories;
-use App\Jobs\SyncOneProduct;
 use App\Jobs\SyncProducts;
 use App\Services\MoySklad\MoySkladCategoryService;
 use App\Services\MoySklad\MoySkladProductService;
@@ -11,19 +10,37 @@ use Evgeek\Moysklad\Exceptions\RequestException;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Bus;
 use stdClass;
 
 class MyskladController extends ApiController
 {
 
     /**
-     * @return true
+     * @throws \Throwable
+     * @throws RequestException
      */
-    public function dispatchSyncProducts(): true
+    public function dispatchSyncProducts(MoySkladProductService $productService)
     {
-        SyncProducts::dispatch();
+        $batches = [];
+        $i = 1;
 
-        return true;
+        do {
+            $limit = $i * 100;
+            $offset = ($i - 1) * 100;
+
+            $result = $productService->products($offset, $limit, false, true);
+
+            $batches[] = new SyncProducts(offset: $offset, limit: $limit, withImages: true);
+
+            $i++;
+
+            $next = !empty($result->rows);
+        } while ($next);
+
+        $batch = Bus::batch($batches)->dispatch();
+
+        return $batch->id;
     }
 
 
@@ -73,9 +90,6 @@ class MyskladController extends ApiController
     public function getProducts(MoySkladProductService $productService)
     {
 //        return $productService->products(0, 99, test: true);
-
-        // TODO: Настроить пакетную обработку выгрузки по 100 товаров
-
         try {
             $i = 1;
 
