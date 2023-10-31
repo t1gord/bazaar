@@ -21,6 +21,8 @@ class SubscriptionResource extends Resource
 
     public string $titleField = 'name';
 
+    public static array $activeActions = ['create', 'show', 'edit'];
+
     public function fields(): array
     {
         return [

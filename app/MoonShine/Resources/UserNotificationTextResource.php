@@ -31,9 +31,8 @@ class UserNotificationTextResource extends Resource
     {
         return [
             ID::make()->sortable(),
-/*            NoInput::make('')
-                ->customView('admin.fields.notification_text_instruction'),*/
-
+            NoInput::make('')
+                ->customView('admin.fields.notification_text_instruction'),
             Text::make('Заголовок', 'title')
                 ->hideOnIndex()
                 ->hideOnDetail(),

@@ -8,6 +8,7 @@ use MoonShine\Actions\FiltersAction;
 use MoonShine\Decorations\Tab;
 use MoonShine\Decorations\Tabs;
 use MoonShine\Fields\ID;
+use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\TinyMce;
@@ -26,7 +27,17 @@ class StaticPageResource extends Resource
                 Tab::make('Основные данные', [
                     ID::make()->sortable(),
                     Text::make('Заголовок', 'title')
-                        ->required(),
+                        ->required()
+                        ->hideOnIndex()
+                        ->hideOnDetail(),
+                    NoInput::make('Заголовок', 'title', function ($item) {
+                        $prefix = config('moonshine.route.prefix');
+                        return '<a href="/' . $prefix . '/resource/static-page-resource/'
+                            . $item->id . '/edit">' . $item->title . '</a>';
+                    })
+                        ->hideOnUpdate()
+                        ->hideOnCreate()
+                        ->hideOnForm(),
                     Slug::make('Псевдоним для url', 'code')
                         ->from('title')
                         ->separator('_')
