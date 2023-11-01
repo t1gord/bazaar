@@ -27,7 +27,7 @@ class MoySkladProductService extends MoySkladService
      * @return mixed
      * @throws RequestException
      */
-    public function products(int $offset = 0, int $limit = 1000, bool $withImages = true, bool $calculate = false)
+    public function products(int $offset = 0, int $limit = 1000, bool $withImages = true, bool $calculate = false): mixed
     {
         $query = $this->moySklad->query()
             ->entity()

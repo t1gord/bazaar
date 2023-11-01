@@ -13,17 +13,18 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // $schedule->command('inspire')->hourly();
+
         // TODO: протестировать
+        // Полная синхронизация с МойСклад (с картинками)
         $schedule->call(function () {
 
-            // TODO: (?) перенести в начало пакета задач
-            Product::query()->update(['active' => false]);
-
+            \Artisan::call('products:deactivate');
             \Artisan::call('moysklad:sync-full');
 
-        })
-            ->dailyAt('1:00');
+        })->dailyAt('1:00');
+
+        // Не полная синхронизация с МойСклад (без картинок)
+        $schedule->command('moysklad:sync')->everySixHours();
     }
 
     /**

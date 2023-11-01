@@ -42,23 +42,5 @@ class SyncProducts implements ShouldQueue
         } catch (Exception $e) {
             Log::error($e->getMessage());
         }
-/*
-        try {
-            $i = 1;
-
-            do {
-                $limit = $i * 100;
-                $offset = ($i - 1) * 100;
-
-                $result = $productService->products($offset, $limit, $this->withImages);
-
-                $i++;
-
-                $next = !empty($result->rows);
-            } while ($next);
-
-        } catch (Exception $e) {
-            Log::error($e->getTraceAsString());
-        }*/
     }
 }
