@@ -78,6 +78,7 @@ class MoySkladProductService extends MoySkladService
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.11 (KHTML, like Gecko) Chrome/23.0.1271.1 Safari/537.11');
+        //TODO: не выгружаются картинки (415 Unsupported Media Type)
         $res = curl_exec($ch);
         $rescode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
@@ -165,11 +166,15 @@ class MoySkladProductService extends MoySkladService
      */
     public function syncProduct(string $id = null, stdClass $product = null, bool $withImages = true): bool
     {
-        $product = $product ?? $this->moySklad->query()
+        $productQuery = $this->moySklad->query()
             ->entity()
             ->product()
-            ->byId($id)
-            ->get();
+            ->byId($id);
+
+        if ($withImages)
+            $productQuery = $productQuery->expand(['images']);
+
+        $product = $product ?? $productQuery->get();
 
 
         // добавляем mysklad_uuid, name и seo_url в массив $upsert для обновления/создания
@@ -318,8 +323,8 @@ class MoySkladProductService extends MoySkladService
              * Изображения товара
              */
             if ($withImages && isset($product->images->rows)) {
-
                 foreach ($product->images->rows as $img) {
+
                     $contents = $this->productsImg($img->meta->downloadHref);
 
                     if (!isset($contents['done'])) {
