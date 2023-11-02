@@ -170,15 +170,17 @@ class MoySkladProductService extends MoySkladService
      */
     public function syncProduct(string $id = null, stdClass $product = null, bool $withImages = true): bool
     {
-        $productQuery = $this->moySklad->query()
-            ->entity()
-            ->product()
-            ->byId($id);
+        if ($product === null && $id !== null) {
+            $productQuery = $this->moySklad->query()
+                ->entity()
+                ->product()
+                ->byId($id);
 
-        if ($withImages)
-            $productQuery = $productQuery->expand(['images']);
+            if ($withImages)
+                $productQuery = $productQuery->expand(['images']);
 
-        $product = $product ?? $productQuery->get();
+            $product = $productQuery->get();
+        }
 
 
         // добавляем mysklad_uuid, name и seo_url в массив $upsert для обновления/создания
