@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\CreateBatchSyncProductsAction;
 use App\Jobs\SyncCategories;
 use App\Jobs\SyncProducts;
 use App\Services\MoySklad\MoySkladCategoryService;
@@ -12,57 +13,52 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;
 use stdClass;
+use Throwable;
 
 class MyskladController extends ApiController
 {
 
     /**
-     * @throws \Throwable
-     * @throws RequestException
+     * @param MoySkladProductService $productService
+     * @param CreateBatchSyncProductsAction $createBatch
+     * @return string
+     * @throws Throwable
      */
-    public function dispatchSyncProducts(MoySkladProductService $productService)
+    public function dispatchSyncProducts(
+        MoySkladProductService        $productService,
+        CreateBatchSyncProductsAction $createBatch
+    ): string
     {
-        $batches = [];
-        $i = 1;
-
-        do {
-            $limit = $i * 100;
-            $offset = ($i - 1) * 100;
-
-            $result = $productService->products($offset, $limit, false, true);
-
-            $batches[] = new SyncProducts(offset: $offset, limit: $limit, withImages: true);
-
-            $i++;
-
-            $next = !empty($result->rows);
-        } while ($next);
-
-        $batch = Bus::batch($batches)->dispatch();
+        $batch = Bus::batch($createBatch->handle($productService))->dispatch();
 
         return $batch->id;
     }
 
 
-    /**
-     * @return true
-     */
-    public function dispatchSyncCategories(): true
+    public function dispatchSyncCategories()
     {
         SyncCategories::dispatch();
 
-        return true;
+        return response()->json(true);
     }
 
 
     /**
-     * @return true
+     * @param MoySkladProductService $productService
+     * @param CreateBatchSyncProductsAction $createBatch
+     * @return string
+     * @throws RequestException
+     * @throws Throwable
      */
-    public function dispatchSyncProductsWithoutImages(): true
+    public function dispatchSyncProductsWithoutImages(
+        MoySkladProductService        $productService,
+        CreateBatchSyncProductsAction $createBatch
+    ): string
     {
-        SyncProducts::dispatch(withImages: false);
+        // TODO: сделать отдельный метод в MoySkladProductService для синхронизации без Картинок
+        $batch = Bus::batch($createBatch->handle($productService, 500, false))->dispatch();
 
-        return true;
+        return $batch->id;
     }
 
 
@@ -82,14 +78,28 @@ class MyskladController extends ApiController
 
 
     /**
+     * Выгрузка из МойСклад 1 товара. Ручной запуск или вебхуком.
+     *
+     * @param Request $request
+     * @param MoySkladProductService $productService
+     * @return JsonResponse
+     * @throws RequestException
+     */
+    public function syncProduct(Request $request, MoySkladProductService $productService): JsonResponse
+    {
+        return response()->json($productService->syncProduct($request->input('id')));
+    }
+
+
+    /**
      * Ручная выгрузка товаров из Мой Склад
      * Для тестов
      *
      * @param MoySkladProductService $productService
+     * @return JsonResponse
      */
-    public function getProducts(MoySkladProductService $productService)
+    public function getProducts(MoySkladProductService $productService): JsonResponse
     {
-//        return $productService->products(0, 99, test: true);
         try {
             $i = 1;
 
@@ -109,19 +119,5 @@ class MyskladController extends ApiController
         } catch (Exception $e) {
             return response()->json($e->getTraceAsString());
         }
-    }
-
-
-    /**
-     * Ручная выгрузка 1 товара
-     *
-     * @param Request $request
-     * @param MoySkladProductService $productService
-     * @return JsonResponse
-     * @throws RequestException
-     */
-    public function syncProduct(Request $request, MoySkladProductService $productService): JsonResponse
-    {
-        return response()->json($productService->syncProduct($request->input('id')));
     }
 }

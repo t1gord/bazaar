@@ -27,7 +27,7 @@ class MoySkladProductService extends MoySkladService
      * @return mixed
      * @throws RequestException
      */
-    public function products(int $offset = 0, int $limit = 1000, bool $withImages = true, bool $calculate = false)
+    public function products(int $offset = 0, int $limit = 1000, bool $withImages = true, bool $calculate = false): mixed
     {
         $query = $this->moySklad->query()
             ->entity()
@@ -37,14 +37,14 @@ class MoySkladProductService extends MoySkladService
                 ['type', '=', 'product'],
                 ['https://api.moysklad.ru/api/remap/1.2/entity/product/metadata/attributes/68ddda36-8115-11ed-0a80-039900242d33', false]
             ])
+            ->expand(['images'])
             ->limit($limit)
             ->offset($offset);
 
-        if ($withImages)
-            $query = $query->expand(['images']);
+//        if ($withImages !== false)
+//            $query = $query;
 
         $result = $query->get();
-
 
         if (!$calculate) {
             foreach ($result->rows as $product) {
@@ -74,11 +74,17 @@ class MoySkladProductService extends MoySkladService
             array(
                 'Authorization: Basic ' . base64_encode(config('services.mysklad.login') . ':' . config('services.mysklad.password'))
             ));
+        curl_setopt($ch, CURLOPT_ENCODING, 'gzip,deflate');
         curl_setopt($ch, CURLOPT_HEADER, true);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.11 (KHTML, like Gecko) Chrome/23.0.1271.1 Safari/537.11');
+        //TODO: не выгружаются картинки (415 Unsupported Media Type)
+        // Решение: Сервер апи поддерживает только кодировку gzip.
+        // Запросы без этого заголовка, а также запросы с заголовком, но иной кодировкой сжатия не будут обработаны.
+        // Сервер ответит с кодом 415 без тела ответа.
         $res = curl_exec($ch);
+
         $rescode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
         $explode = explode(PHP_EOL, $res);
@@ -92,8 +98,8 @@ class MoySkladProductService extends MoySkladService
                 curl_setopt($ch, CURLOPT_HEADER, false);
                 $html = curl_exec($ch);
                 curl_close($ch);
-                return $html;
 
+                return $html;
             }
         }
 
@@ -165,11 +171,17 @@ class MoySkladProductService extends MoySkladService
      */
     public function syncProduct(string $id = null, stdClass $product = null, bool $withImages = true): bool
     {
-        $product = $product ?? $this->moySklad->query()
-            ->entity()
-            ->product()
-            ->byId($id)
-            ->get();
+        if ($product === null && $id !== null) {
+            $productQuery = $this->moySklad->query()
+                ->entity()
+                ->product()
+                ->byId($id);
+
+            if ($withImages)
+                $productQuery = $productQuery->expand(['images']);
+
+            $product = $productQuery->get();
+        }
 
 
         // добавляем mysklad_uuid, name и seo_url в массив $upsert для обновления/создания
@@ -318,18 +330,15 @@ class MoySkladProductService extends MoySkladService
              * Изображения товара
              */
             if ($withImages && isset($product->images->rows)) {
-
                 foreach ($product->images->rows as $img) {
-                    $contents = $this->productsImg($img->meta->downloadHref);
 
+                    $contents = $this->productsImg($img->meta->downloadHref);
                     if (!isset($contents['done'])) {
                         Storage::disk('public')->put('/' . config('services.mysklad.productImgPath') . $img->filename, $contents);
-
                         $image = Media::firstOrCreate([
                             'file_name' => $img->filename,
                             'path' => config('services.mysklad.productImgPath'),
                         ]);
-
                         ProductsMedia::firstOrCreate(['media_id' => $image->id, 'product_id' => $productModel->id]);
                     }
                 }

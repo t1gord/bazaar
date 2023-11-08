@@ -15,7 +15,11 @@ class UserNotificationsApiController extends ApiController
     {
         $user = User::find($request->input('query.userId'));
 
-        return $this->sendResponse(UserNotificationResource::collection($user->notifications()->with('value')->get()), 200);
+        return $this->sendResponse(
+            UserNotificationResource::collection(
+                $user->notifications()->with('value')->get()
+            )
+        );
     }
 
 
