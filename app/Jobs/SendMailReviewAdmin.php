@@ -2,7 +2,8 @@
 
 namespace App\Jobs;
 
-use App\Mail\SendMailReviewToMail;
+use App\Mail\SendMailReviewToAdminMail;
+use App\Models\MoonshineUser;
 use App\Models\Review;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -12,7 +13,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Mail;
 
-class SendMailReview implements ShouldQueue
+class SendMailReviewAdmin implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
@@ -30,6 +31,9 @@ class SendMailReview implements ShouldQueue
      */
     public function handle(): void
     {
-        Mail::to($this->review->email)->send(new SendMailReviewToMail($this->review));
-    }
+        $admins = MoonshineUser::where('moonshine_user_role_id', 1)->get();
+        foreach ($admins as $admin) {
+            Mail::to($admin->email)
+                ->send(new SendMailReviewToAdminMail($this->review));
+        }    }
 }

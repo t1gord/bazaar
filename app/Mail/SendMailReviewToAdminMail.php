@@ -2,22 +2,24 @@
 
 namespace App\Mail;
 
+use App\Actions\ReviewShortcodeReplaceAction;
+use App\Enums\NotificationPatternAdminEnum;
 use App\Models\Review;
+use App\Models\UserNotificationText;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-class SendMailReviewToMail extends Mailable
+class SendMailReviewToAdminMail extends Mailable
 {
     use Queueable, SerializesModels;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(public Review $review)
+    public function __construct(protected Review $review)
     {
         //
     }
@@ -28,7 +30,7 @@ class SendMailReviewToMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Send Mail Review',
+            subject: 'Новый отзыв из формы на сайте ' . config('app.name'),
         );
     }
 
@@ -37,11 +39,15 @@ class SendMailReviewToMail extends Mailable
      */
     public function content(): Content
     {
+        $title = UserNotificationText::where('id', NotificationPatternAdminEnum::REVIEW_PATTERN->id())->first()->title;
+        $text = UserNotificationText::where('id', NotificationPatternAdminEnum::REVIEW_PATTERN->id())->first()->text;
 
         return new Content(
-            view: 'mail.review.review_to_mail',
+            view: 'mail.review.review_to_admin_mail',
             with: [
-                'userName'=> $this->review->user_name
+                'title' => ReviewShortcodeReplaceAction::handle($this->review, $title),
+                'text' => ReviewShortcodeReplaceAction::handle($this->review, $text),
+
             ]
         );
     }

@@ -2,6 +2,8 @@
 
 namespace App\Helpers\Notification;
 
+use App\Enums\NotificationPatternAdminEnum;
+use App\Jobs\SendMailNewOrderAdmin;
 use App\Models\Order;
 use App\Models\UserNotification;
 
@@ -24,6 +26,7 @@ class ChangeOrderStatus
             $userNotification->user_id = $order->user_id;
             $userNotification->text_id = $textId;
             $userNotification->for_all = false;
+            $userNotification->order_id = $order->id;
             $userNotification->save();
         } else {
             \Log::error(
@@ -31,5 +34,18 @@ class ChangeOrderStatus
             У статуса заказа id:{$order->status_id} нет шаблона для уведомления"
             );
         }
+    }
+
+    public static function createNotificationAdmin(Order $order): void
+    {
+        $notificationData = [
+            'text_id' => NotificationPatternAdminEnum::ORDER_PATTERN->id(),
+            'for_all' => false,
+            'order_id' => $order->id,
+        ];
+
+        UserNotification::create($notificationData);
+
+        SendMailNewOrderAdmin::dispatch($order);
     }
 }

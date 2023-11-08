@@ -9,5 +9,5 @@ return [
         'price_title' => 'цена, ₽/м',
         'price_name' => 'basePrice',
     ],
-
+    'order_url' => 'https://example.com/orders/',
 ];

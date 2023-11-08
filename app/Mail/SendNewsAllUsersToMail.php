@@ -46,7 +46,7 @@ class SendNewsAllUsersToMail extends Mailable
             ->first();
 
         return new Content(
-            view: 'mail.news.news_all_users_mail',
+            markdown: 'mail.news.news_mail',
             with: [
                 'title' => $userNotification->value?->title,
                 'text' => $userNotification->value?->text,
@@ -54,7 +54,7 @@ class SendNewsAllUsersToMail extends Mailable
         );
     }
 
-    
+
     /**
      * Get the attachments for the message.
      *
