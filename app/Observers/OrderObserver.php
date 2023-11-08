@@ -19,6 +19,7 @@ class OrderObserver
             dispatch(new SendMailChangeOrderStatus($order));
 
             ChangeOrderStatus::createNotification($order);
+            ChangeOrderStatus::createNotificationAdmin($order);
         }
     }
 

@@ -2,7 +2,8 @@
 
 namespace App\Observers;
 
-use App\Jobs\SendMailReview;
+use App\Jobs\SendMailReviewAdmin;
+use App\Jobs\SendMailReviewUser;
 use App\Models\Review;
 use App\Models\UserNotificationText;
 
@@ -13,7 +14,8 @@ class ReviewObserver
      */
     public function created(Review $review): void
     {
-        dispatch(new SendMailReview($review));
+        dispatch(new SendMailReviewUser($review));
+        dispatch(new SendMailReviewAdmin($review));
     }
 
     /**

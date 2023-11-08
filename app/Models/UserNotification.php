@@ -33,6 +33,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @method static \Illuminate\Database\Eloquent\Builder|UserNotification whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|UserNotification whereUserId($value)
  * @property-read \App\Models\UserNotificationText $text
+ * @property int|null $order_id
+ * @method static \Illuminate\Database\Eloquent\Builder|UserNotification whereOrderId($value)
+ * @property-read \App\Models\Order|null $order
  * @mixin \Eloquent
  */
 class UserNotification extends Model
@@ -81,6 +84,14 @@ class UserNotification extends Model
         return $this->belongsToMany(User::class, 'user_read_notifications');
     }
 
+    /**
+     * Ордер к которому относится уведомление
+     * @return BelongsTo
+     */
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class, 'order_id');
+    }
 
     /**
      * Прочитано уведомление или нет (true/false)

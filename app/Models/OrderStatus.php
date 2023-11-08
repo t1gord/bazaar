@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int|null $text_id
  * @property-read \App\Models\UserNotificationText|null $notificationText
  * @method static \Illuminate\Database\Eloquent\Builder|OrderStatus whereTextId($value)
+ * @property-read \App\Models\UserNotificationText|null $text
  * @mixin \Eloquent
  */
 class OrderStatus extends Model
@@ -40,5 +42,9 @@ class OrderStatus extends Model
     public function notificationText(): HasOne
     {
         return $this->hasOne(UserNotificationText::class, 'id','text_id');
+    }
+    public function text(): BelongsTo
+    {
+        return $this->belongsTo(UserNotificationText::class, 'text_id');
     }
 }
