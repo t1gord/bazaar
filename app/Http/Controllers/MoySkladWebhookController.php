@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SyncCustomerOrder;
 use App\Jobs\SyncOneProduct;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,20 +13,24 @@ class MoySkladWebhookController extends Controller
      * @param Request $request
      * @return JsonResponse
      */
-    public function handle(Request $request)
+    public function handle(Request $request): JsonResponse
     {
-//        $payload = $request->all();
+//        $json = '{"meta":{"type":"customerorder","href":"https:\/\/api.moysklad.ru\/api\/remap\/1.2\/entity\/customerorder\/45dd2bc9-6cbd-11ee-0a80-097f00172141"},"action":"UPDATE","accountId":"a993e68e-4127-11e8-9109-f8fc00004ee3"}';
+//        $event = json_decode($json);
 
         $event = $request->input('events')[0];
 
-        if ($event->meta->type === 'product') {
-            $href = explode('/', $event->meta->href);
-            $productId = array_pop($href);
 
-            SyncOneProduct::dispatch($productId);
+        if ($event->meta->type !== null) {
+            switch ($event->meta->type) {
+                case 'customerorder':
+                    SyncCustomerOrder::dispatch($event->meta->href);
+                    break;
+                case 'product':
+                    SyncOneProduct::dispatch($event->meta->href);
+                    break;
+            }
         }
-
-        //        \Log::info(Carbon::now() . '::: MoySklad webhook data:', $payload);
 
         return response()->json(true);
     }

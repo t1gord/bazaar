@@ -35,6 +35,9 @@ class MyskladController extends ApiController
     }
 
 
+    /**
+     * @return JsonResponse
+     */
     public function dispatchSyncCategories()
     {
         SyncCategories::dispatch();
@@ -55,7 +58,6 @@ class MyskladController extends ApiController
         CreateBatchSyncProductsAction $createBatch
     ): string
     {
-        // TODO: сделать отдельный метод в MoySkladProductService для синхронизации без Картинок
         $batch = Bus::batch($createBatch->handle($productService, 500, false))->dispatch();
 
         return $batch->id;
