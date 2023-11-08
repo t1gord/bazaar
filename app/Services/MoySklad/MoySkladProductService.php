@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\ProductsMedia;
 use Evgeek\Moysklad\Exceptions\RequestException;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use stdClass;
@@ -22,14 +23,12 @@ class MoySkladProductService extends MoySkladService
      * Выгрузка товаров
      * @param int $offset
      * @param int $limit
-     * @param bool $withImages
-     * @param bool $calculate
-     * @return mixed
+     * @return null
      * @throws RequestException
      */
-    public function products(int $offset = 0, int $limit = 1000, bool $withImages = true, bool $calculate = false): mixed
+    public function products(int $offset = 0, int $limit = 1000): null
     {
-        $query = $this->moySklad->query()
+        $result = $this->moySklad->query()
             ->entity()
             ->assortment()
             ->filter([
@@ -39,16 +38,43 @@ class MoySkladProductService extends MoySkladService
             ])
             ->expand(['images'])
             ->limit($limit)
-            ->offset($offset);
+            ->offset($offset)
+            ->get();
 
-//        if ($withImages !== false)
-//            $query = $query;
 
-        $result = $query->get();
+        foreach ($result->rows as $product) {
+            $this->syncProduct(product: $product);
+        }
+
+        return null;
+
+    }
+
+
+    /**
+     * @param int $offset
+     * @param int $limit
+     * @param bool $calculate
+     * @return mixed
+     * @throws RequestException
+     */
+    public function productsWithoutImages(int $offset = 0, int $limit = 1000, bool $calculate = false): mixed
+    {
+        $result = $this->moySklad->query()
+            ->entity()
+            ->assortment()
+            ->filter([
+                ['pathname', '!=', ''],
+                ['type', '=', 'product'],
+                ['https://api.moysklad.ru/api/remap/1.2/entity/product/metadata/attributes/68ddda36-8115-11ed-0a80-039900242d33', false]
+            ])
+            ->limit($limit)
+            ->offset($offset)
+            ->get();
 
         if (!$calculate) {
             foreach ($result->rows as $product) {
-                $this->syncProduct(product: $product, withImages: $withImages);
+                $this->syncProduct(product: $product, withImages: false);
             }
 
             return null;
@@ -163,19 +189,22 @@ class MoySkladProductService extends MoySkladService
 
 
     /**
-     * @param string|null $id
+     * @param string|null $href
      * @param stdClass|null $product
      * @param bool $withImages
      * @return bool
      * @throws RequestException
      */
-    public function syncProduct(string $id = null, stdClass $product = null, bool $withImages = true): bool
+    public function syncProduct(string $href = null, stdClass $product = null, bool $withImages = true): bool
     {
-        if ($product === null && $id !== null) {
+        if ($product === null && $href !== null) {
+            $explodedHref = explode('/', $href);
+            $uuid = array_pop($explodedHref);
+
             $productQuery = $this->moySklad->query()
                 ->entity()
                 ->product()
-                ->byId($id);
+                ->byId($uuid);
 
             if ($withImages)
                 $productQuery = $productQuery->expand(['images']);
@@ -331,15 +360,19 @@ class MoySkladProductService extends MoySkladService
              */
             if ($withImages && isset($product->images->rows)) {
                 foreach ($product->images->rows as $img) {
-
                     $contents = $this->productsImg($img->meta->downloadHref);
                     if (!isset($contents['done'])) {
                         Storage::disk('public')->put('/' . config('services.mysklad.productImgPath') . $img->filename, $contents);
+
                         $image = Media::firstOrCreate([
                             'file_name' => $img->filename,
                             'path' => config('services.mysklad.productImgPath'),
                         ]);
-                        ProductsMedia::firstOrCreate(['media_id' => $image->id, 'product_id' => $productModel->id]);
+
+                        ProductsMedia::firstOrCreate([
+                            'media_id' => $image->id,
+                            'product_id' => $productModel->id
+                        ]);
                     }
                 }
             }

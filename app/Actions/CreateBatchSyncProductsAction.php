@@ -22,10 +22,10 @@ class CreateBatchSyncProductsAction
         $step = $step ?? 100;
 
         do {
-            $limit = $i * $step;
+            $limit = $step;
             $offset = ($i - 1) * $step;
 
-            $result = $productService->products($offset, $limit, false, true);
+            $result = $productService->productsWithoutImages($offset, $limit, true);
 
             $batches[] = new SyncProducts(offset: $offset, limit: $limit, withImages: $withImages);
 
