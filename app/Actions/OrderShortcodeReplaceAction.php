@@ -36,7 +36,7 @@ class OrderShortcodeReplaceAction
 
             $shortcodeReplacements = $shortcodeReplacements->merge([
                 '#PRODUCTS#' => $productsInfo->implode(', '),
-                '#TOTAL_PRICE#' => $order->TotalSum->basePrice ?? 'N/A',
+                '#TOTAL_PRICE#' => $order->TotalSum->basePrice,
                 '#PAYMENT_METHOD#' => optional($order->paymentMethod)->name,
                 '#DELIVERY_METHOD#' => optional($order->deliveryMethod->delivery)->name,
             ]);
