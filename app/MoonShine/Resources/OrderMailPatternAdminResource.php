@@ -5,7 +5,6 @@ namespace App\MoonShine\Resources;
 use App\Enums\NotificationPatternAdminEnum;
 use App\Models\UserNotificationText;
 use Illuminate\Database\Eloquent\Model;
-use MoonShine\Actions\FiltersAction;
 use MoonShine\Fields\ID;
 use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Text;
@@ -41,22 +40,5 @@ class OrderMailPatternAdminResource extends SingletonResource
 	public function rules(Model $item): array
 	{
 	    return [];
-    }
-
-    public function search(): array
-    {
-        return ['id'];
-    }
-
-    public function filters(): array
-    {
-        return [];
-    }
-
-    public function actions(): array
-    {
-        return [
-            FiltersAction::make(trans('moonshine::ui.filters')),
-        ];
     }
 }
