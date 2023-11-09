@@ -15,22 +15,27 @@ class MoySkladWebhookController extends Controller
      */
     public function handle(Request $request): JsonResponse
     {
-        $json = '{"meta":{"type":"customerorder","href":"https:\/\/api.moysklad.ru\/api\/remap\/1.2\/entity\/customerorder\/45dd2bc9-6cbd-11ee-0a80-097f00172141"},"action":"UPDATE","accountId":"a993e68e-4127-11e8-9109-f8fc00004ee3"}';
-        $event = json_decode($json);
+//        $json = '{"meta":{"type":"customerorder","href":"https:\/\/api.moysklad.ru\/api\/remap\/1.2\/entity\/customerorder\/45dd2bc9-6cbd-11ee-0a80-097f00172141"},"action":"UPDATE","accountId":"a993e68e-4127-11e8-9109-f8fc00004ee3"}';
+//        $event = json_decode($json);
 
-//        $event = $request->input('events')[0];
+        $data = request()->json()->all();
+
+        $event = $data['events'][0] ?? [];
 
 
-        if ($event->meta->type !== null) {
-            switch ($event->meta->type) {
+        if (isset($event['meta']['type']) && isset($event['meta']['href'])) {
+            \Log::debug('Webhook: Type:' . $event['meta']['type'] . ', Action: ' . ($event['action'] ?? '') . ', Href:' . $event['meta']['href']);
+            switch ($event['meta']['type']) {
                 case 'customerorder':
-                    SyncCustomerOrder::dispatch($event->meta->href);
+                    SyncCustomerOrder::dispatch($event['meta']['href']);
                     break;
                 case 'product':
                     SyncOneProduct::dispatch($event->meta->href);
                     break;
             }
         }
+
+        unset($event);
 
         return response()->json(true);
     }

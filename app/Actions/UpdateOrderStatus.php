@@ -17,13 +17,15 @@ class UpdateOrderStatus
                     MoyskladOrderStatus::PICKED => OrderStatus::PICKED->id(),
                     MoyskladOrderStatus::SHIPPED => OrderStatus::SHIPPED->id(),
                     MoyskladOrderStatus::DELIVERED => OrderStatus::DELIVERED->id(),
+                    default => false
                 };
 
                 $order = Order::where('uuid', $customerOrder->id)->first();
-                $order->update(['status_id' => $status]);
+
+                if ($status !== false)
+                    optional($order)->update(['status_id' => $status]);
             }
-        } catch (\Exception $e)
-        {
+        } catch (\Exception $e) {
             \Log::error($e->getMessage());
         }
     }
