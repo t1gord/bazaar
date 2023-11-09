@@ -189,4 +189,21 @@ class Order extends Model
            $query->where('cart_id', $this->cart_id);
         })->get();
     }
+
+
+    /**
+     * @return HasMany
+     */
+    public function userNotifications(): HasMany
+    {
+        return $this->hasMany(UserNotification::class);
+    }
+
+
+    public function delete(): ?bool
+    {
+        $this->userNotifications()->delete();
+
+        return parent::delete();
+    }
 }

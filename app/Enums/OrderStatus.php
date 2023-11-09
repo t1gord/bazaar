@@ -28,8 +28,8 @@ enum OrderStatus
             self::NEW => 1,
             self::CONFIRMED => 2,
             self::PICKED => 3,
-            self::SHIPPED => 4,
-            self::DELIVERED => 5,
+            self::SHIPPED => 5,
+            self::DELIVERED => 4,
             self::RECEIVED => 6,
         };
     }

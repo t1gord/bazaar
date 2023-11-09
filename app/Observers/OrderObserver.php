@@ -16,7 +16,7 @@ class OrderObserver
     public function created(Order $order): void
     {
         if ($order->status_id == OrderStatus::NEW->id()) {
-            dispatch(new SendMailChangeOrderStatus($order));
+//            dispatch(new SendMailChangeOrderStatus($order));
 
             ChangeOrderStatus::createNotification($order);
             ChangeOrderStatus::createNotificationAdmin($order);
@@ -29,8 +29,10 @@ class OrderObserver
      */
     public function updated(Order $order): void
     {
-        if ($order->getOriginal('status_id') !== $order->status_id) {
-            dispatch(new SendMailChangeOrderStatus($order));
+        \Log::debug('OrderObserver отследил update заказа');
+
+        if ($order->wasChanged('status_id')) {
+//            dispatch(new SendMailChangeOrderStatus($order));
 
             ChangeOrderStatus::createNotification($order);
         }

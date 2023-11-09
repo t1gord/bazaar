@@ -15,10 +15,10 @@ class MoySkladWebhookController extends Controller
      */
     public function handle(Request $request): JsonResponse
     {
-//        $json = '{"meta":{"type":"customerorder","href":"https:\/\/api.moysklad.ru\/api\/remap\/1.2\/entity\/customerorder\/45dd2bc9-6cbd-11ee-0a80-097f00172141"},"action":"UPDATE","accountId":"a993e68e-4127-11e8-9109-f8fc00004ee3"}';
-//        $event = json_decode($json);
+        $json = '{"meta":{"type":"customerorder","href":"https:\/\/api.moysklad.ru\/api\/remap\/1.2\/entity\/customerorder\/45dd2bc9-6cbd-11ee-0a80-097f00172141"},"action":"UPDATE","accountId":"a993e68e-4127-11e8-9109-f8fc00004ee3"}';
+        $event = json_decode($json);
 
-        $event = $request->input('events')[0];
+//        $event = $request->input('events')[0];
 
 
         if ($event->meta->type !== null) {
