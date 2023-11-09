@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * App\Models\UserNotificationText
@@ -25,6 +26,7 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|UserNotificationText whereText($value)
  * @method static \Illuminate\Database\Eloquent\Builder|UserNotificationText whereTitle($value)
  * @method static \Illuminate\Database\Eloquent\Builder|UserNotificationText whereUpdatedAt($value)
+ * @property-read \App\Models\OrderStatus|null $orderStatus
  * @mixin \Eloquent
  */
 class UserNotificationText extends Model
@@ -32,5 +34,8 @@ class UserNotificationText extends Model
     use HasFactory;
 
     protected $guarded = [];
-
+    public function orderStatus(): BelongsTo
+    {
+        return $this->belongsTo(OrderStatus::class, 'id');
+    }
 }

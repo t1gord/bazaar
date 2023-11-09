@@ -3,9 +3,8 @@
 namespace App\MoonShine\Resources;
 
 use App\Enums\OrderStatus as EnumStatus;
-use App\Models\OrderStatus;
 
-use App\MoonShine\Fields\BazaarUserNotificationsHasOne;
+use App\Models\UserNotificationText;
 use Illuminate\Database\Eloquent\Model;
 use MoonShine\Fields\NoInput;
 use MoonShine\Fields\Text;
@@ -15,7 +14,7 @@ use MoonShine\Fields\ID;
 
 class NewOrderResource extends SingletonResource
 {
-	public static string $model = OrderStatus::class;
+	public static string $model = UserNotificationText::class;
 
 	public static string $title = 'Заказ принят';
 
@@ -30,11 +29,9 @@ class NewOrderResource extends SingletonResource
             ID::make()->sortable(),
             NoInput::make('')
                 ->customView('admin.fields.order_status_instruction'),
-            NoInput::make('Статус заказа', 'name')->badge('red'),
-            BazaarUserNotificationsHasOne::make('Шаблон', 'notificationText')->fields([
-                Text::make('Заголовок', 'title'),
-                TextArea::make('Текст', 'text'),
-            ])->fullPage()->hideOnIndex()
+            NoInput::make('Статус заказа', 'orderStatus', fn($item) => $item->orderStatus->name)->badge('red'),
+           Text::make('Заголовок', 'title'),
+           Textarea::make('Текст', 'text'),
         ];
 	}
 

@@ -14,8 +14,8 @@ enum NotificationPatternAdminEnum
     public function id(): int
     {
         return match ($this) {
-            self::ORDER_PATTERN => 86,
-            self::REVIEW_PATTERN => 111,
+            self::ORDER_PATTERN => 6,
+            self::REVIEW_PATTERN => 7,
 
         };
     }
