@@ -26,6 +26,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property-read \App\Models\UserNotificationText|null $notificationText
  * @method static \Illuminate\Database\Eloquent\Builder|OrderStatus whereTextId($value)
  * @property-read \App\Models\UserNotificationText|null $text
+ * @property int|null $mail_text_id
+ * @property-read \App\Models\UserNotificationText|null $mailText
+ * @method static \Illuminate\Database\Eloquent\Builder|OrderStatus whereMailTextId($value)
  * @mixin \Eloquent
  */
 class OrderStatus extends Model
@@ -47,7 +50,7 @@ class OrderStatus extends Model
     {
         return $this->belongsTo(UserNotificationText::class, 'text_id');
     }
-    public function mailText()
+    public function mailText(): HasOne
     {
         return $this->hasOne(UserNotificationText::class, 'id','mail_text_id');
     }
