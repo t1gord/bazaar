@@ -52,6 +52,6 @@ class OrderStatus extends Model
     }
     public function mailText(): HasOne
     {
-        return $this->hasOne(UserNotificationText::class, 'id','mail_text_id');
+        return $this->hasOne(MailTemplate::class, 'id','mail_text_id');
     }
 }

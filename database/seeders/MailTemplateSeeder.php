@@ -7,16 +7,16 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
-class EmailTemplateSeeder extends Seeder
+class MailTemplateSeeder extends Seeder
 {
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
-        DB::table('user_notification_texts')->insert([
+        DB::table('mail_templates')->insert([
             [
-                'title' => 'Ваш заказ №#ORDER_ID#  принят - #SITE_NAME#',
+                'title' => 'Ваш заказ № #ORDER_ID#  принят - #SITE_NAME#',
                 'text' => '#USER_NAME#, ваш заказ № #ORDER_ID# принят.
 Состав заказа:
 #PRODUCTS#
