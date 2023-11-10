@@ -137,9 +137,8 @@ class MoySkladProductService extends MoySkladService
      * Записывает свойства товара в БД
      * @param array $attributes
      * @param int $product_id
-     * @return void
      */
-    private function setAttribute(array $attributes, int $product_id): void
+    private function setAttribute(array $attributes, int $product_id)
     {
         $attr = Attribute::firstOrCreate([
             'mysklad_uuid' => $attributes['id'],
@@ -159,6 +158,26 @@ class MoySkladProductService extends MoySkladService
                 'value_id' => $value->id
             ]);
         }
+
+        return $attr->id;
+    }
+
+
+    /**
+     * @param array $updatedAttributes
+     * @param Product $product
+     * @return void
+     */
+    private function syncProductAttributes(array $updatedAttributes, Product $product): void
+    {
+        $requiredAttributes = [AttributeEnum::ARTICLE->id(), AttributeEnum::MEASURE->id()];
+
+        $productAttributes = $product->attributes()->get()->pluck('id')->toArray();
+
+        $excludedAttributes = array_diff($productAttributes, $updatedAttributes, $requiredAttributes);
+
+        if (!empty($excludedAttributes))
+            $product->productAttributes()->whereIn('attribute_id', $excludedAttributes)->delete();
     }
 
 
@@ -296,6 +315,8 @@ class MoySkladProductService extends MoySkladService
                 '52fc69fb-81d6-11ed-0a80-0140000b7b1e',
             ];
 
+            $attributeList = [];
+
             foreach ($product->attributes as $attribute) {
                 if (!empty($attribute->value) and !in_array($attribute->id, $skipAttributes)) {
                     if ($attribute->id == 'ddb10c6d-81d6-11ed-0a80-04de000a9b04') {
@@ -308,10 +329,14 @@ class MoySkladProductService extends MoySkladService
                             'value' => $attribute->value
                         );
 
-                        $this->setAttribute($attr, $productModel->id);
+                        $attributeList[] = $this->setAttribute($attr, $productModel->id);
                     }
                 }
             }
+
+            Log::debug('attributeList: ' . json_encode($attributeList));
+
+            $this->syncProductAttributes($attributeList, $productModel);
 
             // добавляем артикул товара в attributes
             if (isset($product->article)) {
@@ -322,7 +347,7 @@ class MoySkladProductService extends MoySkladService
                 $attributeValue = AttributeValue::firstOrCreate(['value' => $product->article]);
 
                 // проверяем есть ли у товара свойство Артикул и если нет, то добавляем
-                $productModel->attributes()
+                $productModel->productAttributes()
                     ->updateOrCreate(['attribute_id' => $articleAttribute->id], ['value_id' => $attributeValue->id]);
             }
 
@@ -349,7 +374,7 @@ class MoySkladProductService extends MoySkladService
                     $uomValue = AttributeValue::firstOrCreate(['value' => $uom->name]);
 
                     // проверяем есть ли у товара свойство Единицы измерения и если нет, то добавляем
-                    $productModel->attributes()
+                    $productModel->productAttributes()
                         ->updateOrCreate(['attribute_id' => $uomAttribute->id], ['value_id' => $uomValue->id]);
                 }
             }

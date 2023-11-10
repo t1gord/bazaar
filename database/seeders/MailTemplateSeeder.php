@@ -72,7 +72,7 @@ Email: #USER_EMAIL#
                 'updated_at' => Carbon::now(),
             ],
             [
-                'title' => 'Новый сообщение из формы на сайте #SITE_NAME#',
+                'title' => 'Новое сообщение из формы на сайте #SITE_NAME#',
                 'text' => 'Отзыв: #REVIEW_TEXT#
 Предложение: #OFFER_TEXT#
 Данные отправителя:

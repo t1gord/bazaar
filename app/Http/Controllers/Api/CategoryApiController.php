@@ -100,7 +100,7 @@ class CategoryApiController extends ApiController
 
 
         if (CheckPick::resource('products', $pick,  $invertPick)) {
-            $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $request->input('additional'));
+            $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $request->input('additional', []));
 
             if ($productsFilter)
                 $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
@@ -145,7 +145,7 @@ class CategoryApiController extends ApiController
         $productsQuery = CatalogHelper::getCategoryProductsQuery(
             category: Category::where('id', $categoryId)->where('active', true)->first(),
             pick: $request->input('pick'),
-            additional: $request->input('additional')
+            additional: $request->input('additional', [])
         );
 
         $productsIds = $productsQuery
