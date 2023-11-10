@@ -41,10 +41,14 @@ class OrderStatus extends Model
      */
     public function notificationText(): HasOne
     {
-        return $this->hasOne(UserNotificationText::class, 'id','mail_text_id');
+        return $this->hasOne(UserNotificationText::class, 'id','text_id');
     }
     public function text(): BelongsTo
     {
         return $this->belongsTo(UserNotificationText::class, 'text_id');
+    }
+    public function mailText()
+    {
+        return $this->hasOne(UserNotificationText::class, 'id','mail_text_id');
     }
 }

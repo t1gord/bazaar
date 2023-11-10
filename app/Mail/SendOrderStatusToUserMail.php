@@ -45,8 +45,8 @@ class SendOrderStatusToUserMail extends Mailable implements ShouldQueue
         return new Content(
             view: 'mail.order.order_status_mail',
             with: [
-                'title' => OrderShortcodeReplaceAction::handle($this->order, $this->order->user, $this->order->status->notificationText->title),
-                'text' => OrderShortcodeReplaceAction::handle($this->order, $this->order->user, $this->order->status->notificationText->text),
+                'title' => OrderShortcodeReplaceAction::handle($this->order, $this->order->user, $this->order->status->mailText->title),
+                'text' => OrderShortcodeReplaceAction::handle($this->order, $this->order->user, $this->order->status->mailText->text),
             ]
         );
     }
