@@ -10,16 +10,23 @@ class UpdateOrderStatus
 {
     public function handle(\stdClass $customerOrder)
     {
-        if (isset($customerOrder->state->name)) {
-            $status = match ($customerOrder->state->name) {
-                MoyskladOrderStatus::NEW => OrderStatus::NEW->id(),
-                MoyskladOrderStatus::CONFIRMED => OrderStatus::CONFIRMED->id(),
-                MoyskladOrderStatus::PICKED => OrderStatus::PICKED->id(),
-                MoyskladOrderStatus::SHIPPED => OrderStatus::SHIPPED->id(),
-                MoyskladOrderStatus::DELIVERED => OrderStatus::DELIVERED->id(),
-            };
+        try {
+            if (isset($customerOrder->state->name)) {
+                $status = match ($customerOrder->state->name) {
+                    MoyskladOrderStatus::CONFIRMED => OrderStatus::CONFIRMED->id(),
+                    MoyskladOrderStatus::PICKED => OrderStatus::PICKED->id(),
+                    MoyskladOrderStatus::SHIPPED => OrderStatus::SHIPPED->id(),
+                    MoyskladOrderStatus::DELIVERED => OrderStatus::DELIVERED->id(),
+                    default => false
+                };
 
-            Order::where('uuid', $customerOrder->id)->update(['status_id' => $status]);
+                $order = Order::where('uuid', $customerOrder->id)->first();
+
+                if ($status !== false)
+                    optional($order)->update(['status_id' => $status]);
+            }
+        } catch (\Exception $e) {
+            \Log::error($e->getMessage());
         }
     }
 }

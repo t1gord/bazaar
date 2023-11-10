@@ -4,8 +4,8 @@ namespace App\Mail;
 
 use App\Actions\OrderShortcodeReplaceAction;
 use App\Enums\NotificationPatternAdminEnum;
+use App\Models\MailTemplate;
 use App\Models\Order;
-use App\Models\UserNotificationText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -43,8 +43,8 @@ class SendOrderStatusToAdminMail extends Mailable implements ShouldQueue
      */
     public function content(): Content
     {
-        $title = UserNotificationText::where('id', NotificationPatternAdminEnum::ORDER_PATTERN->id())->first()->title;
-        $text = UserNotificationText::where('id', NotificationPatternAdminEnum::ORDER_PATTERN->id())->first()->text;
+        $title = MailTemplate::where('id', NotificationPatternAdminEnum::ORDER_PATTERN->id())->first()->title;
+        $text = MailTemplate::where('id', NotificationPatternAdminEnum::ORDER_PATTERN->id())->first()->text;
         return new Content(
             markdown: 'mail.order.order_status_mail',
             with: [

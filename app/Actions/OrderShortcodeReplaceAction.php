@@ -6,7 +6,6 @@ namespace App\Actions;
 class OrderShortcodeReplaceAction
 {
     /**
-     * * Замена шорткодов на реальные данные
      * @param $order
      * @param $user
      * @param string|null $title
@@ -14,38 +13,82 @@ class OrderShortcodeReplaceAction
      * @return string|null
      */
 
-    public static function handle($order,  $user, string $title = null, string $text = null): ?string
+    public static function handle($order, $user, string $title = null, string $text = null): ?string
     {
-        $productNames = $order->products()->pluck('name');
-        $quantities = $order->carts->pluck('quantity');
-        $price = $order->products()->pluck('base_price');
-        $productList = [];
-        for ($i = 0; $i < count($productNames); $i++) {
-            $productList[] = $productNames[$i] . ' - в количестве ' . $quantities[$i] . ' ед' . ' Цена за единицу' . ' - ' . $price[$i] . ' р ';
-        }
-
-        $products = implode(', ', $productList);
-
-        $shortcodeReplacements = [
-            '#USER_NAME#' => $user->name,
-            '#USER_PHONE#' => $user->phone_number,
-            '#USER_EMAIL#' => $user->email,
-            '#ORDER_ID#' => $order->id,
-            '#ORDER_URL#' => config('constants.order_url') . $order->id,
-            '#SITE_NAME#' => config('app.name'),
-            '#ORDER_STATUS#' => $order->status->name,
-            '#PRODUCTS#' => $products,
-            '#TOTAL_PRICE#' => $order->TotalSum->basePrice,
-            '#PAYMENT_METHOD#' => $order->paymentMethod->name,
-            '#DELIVERY_METHOD#' => $order->deliveryMethod->delivery->name,
-        ];
-
         $content = $title ?? $text;
 
-        foreach ($shortcodeReplacements as $shortcode => $replacement) {
-            $content = str_replace($shortcode, $replacement, $content);
+        if ($content === null) {
+            return $content;
         }
-        return $content;
 
+        $shortcodes = [
+            '#USER_NAME#',
+            '#USER_PHONE#',
+            '#USER_EMAIL#',
+            '#ORDER_ID#',
+            '#ORDER_URL#',
+            '#SITE_NAME#',
+            '#ORDER_STATUS#',
+            '#PRODUCTS#',
+            '#TOTAL_PRICE#',
+            '#PAYMENT_METHOD#',
+            '#DELIVERY_METHOD#',
+        ];
+
+        foreach ($shortcodes as $shortcode) {
+            if (str_contains($content, $shortcode)) {
+                switch ($shortcode) {
+                    case '#USER_NAME#':
+                        $replacement = $user->name;
+                        break;
+                    case '#USER_PHONE#':
+                        $replacement = $user->phone_number;
+                        break;
+                    case '#USER_EMAIL#':
+                        $replacement = $user->email;
+                        break;
+                    case '#ORDER_ID#':
+                        $replacement = $order->id;
+                        break;
+                    case '#ORDER_URL#':
+                        $replacement = config('constants.order_url') . $order->id;
+                        break;
+                    case '#SITE_NAME#':
+                        $replacement = config('app.name');
+                        break;
+                    case '#ORDER_STATUS#':
+                        $replacement = $order->status->name;
+                        break;
+                    case '#PRODUCTS#':
+                        $productNames = $order->products()->pluck('name');
+                        $quantities = $order->carts->pluck('quantity');
+                        $price = $order->products()->pluck('base_price');
+                        $productList = [];
+                        for ($i = 0; $i < count($productNames); $i++) {
+                            $productList[] = $productNames[$i] . ' - в количестве ' . $quantities[$i] . ' ед. Цена за единицу - ' . $price[$i] . ' р ';
+                        }
+                        $replacement = implode(', ', $productList);
+
+                        break;
+                    case '#TOTAL_PRICE#':
+                        $replacement = $order->TotalSum->basePrice;
+                        break;
+                    case '#PAYMENT_METHOD#':
+                        $replacement = $order->paymentMethod->name;
+                        break;
+                    case '#DELIVERY_METHOD#':
+                        $replacement = $order->deliveryMethod->delivery->name;
+                        break;
+                    default:
+
+                        break;
+                }
+
+                $content = str_replace($shortcode, $replacement, $content);
+            }
+        }
+
+        return $content;
     }
+
 }

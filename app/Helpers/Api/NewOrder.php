@@ -50,8 +50,12 @@ class NewOrder
 
         $order->save();
 
-        if ($order->id !== null && config('services.mysklad.createOrder') === true)
-            self::createMoyskladOrder($userId, $order, $moySkladEntity);
+        if ($order->id !== null && config('services.mysklad.createOrder') === true) {
+            $myskladOrder = self::createMoyskladOrder($userId, $order, $moySkladEntity);
+
+            $order->update(['uuid' => $myskladOrder->id]);
+        }
+
 
         return $order;
     }
@@ -62,10 +66,10 @@ class NewOrder
      *
      * @param int $userId
      * @param Order $order
-     * @param $moySkladEntity
-     * @return void
+     * @param MoySkladEntityService $moySkladEntity
+     * @return \stdClass|string
      */
-    private static function createMoyskladOrder(int $userId, Order $order, $moySkladEntity): void
+    private static function createMoyskladOrder(int $userId, Order $order, MoySkladEntityService $moySkladEntity)
     {
         $user = User::find($userId);
         $counterpartyId = $user->moysklad_id;
@@ -103,6 +107,6 @@ class NewOrder
         /**
          * Создаем заказ
          */
-        $moySkladEntity->createCustomerOrder($organization, $counterparty, $order);
+        return $moySkladEntity->createCustomerOrder($organization, $counterparty, $order);
     }
 }

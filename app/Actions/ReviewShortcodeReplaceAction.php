@@ -13,22 +13,48 @@ class ReviewShortcodeReplaceAction
      */
     public static function handle($review, string $title = null, string $text = null): ?string
     {
+        $content = $title ?? $text;
+        if ($content === null) {
+            return $content;
+        }
 
-        $shortcodeReplacements = [
-            '#USER_NAME#' => $review->user_name,
-            '#USER_PHONE#' => $review->phone,
-            '#USER_EMAIL#' => $review->email,
-            '#SITE_NAME#' => config('app.name'),
-            '#REVIEW_TEXT#' => $review->review,
-            '#OFFER_TEXT#' => $review->offer
+        $shortcodes = [
+            '#USER_NAME#',
+            '#USER_PHONE#',
+            '#USER_EMAIL#',
+            '#SITE_NAME#',
+            '#REVIEW_TEXT#',
+            '#OFFER_TEXT#'
         ];
 
-        $content = $title ?? $text;
+        foreach ($shortcodes as $shortcode) {
+            if (str_contains($content, $shortcode)) {
+                switch ($shortcode) {
+                    case '#USER_NAME#':
+                        $replacement = $review->user_name;
+                        break;
+                    case '#USER_PHONE#':
+                        $replacement = $review->phone;
+                        break;
+                    case '#USER_EMAIL#':
+                        $replacement = $review->email;
+                        break;
+                    case '#SITE_NAME#':
+                        $replacement = config('app.name');
+                        break;
+                    case '#REVIEW_TEXT#':
+                        $replacement = $review->review;
+                        break;
+                    case '#OFFER_TEXT#':
+                        $replacement = $review->offer;
+                        break;
+                    default:
+                        break;
+                }
 
-        foreach ($shortcodeReplacements as $shortcode => $replacement) {
-            $content = str_replace($shortcode, $replacement, $content);
+                $content = str_replace($shortcode, $replacement, $content);
+            }
         }
         return $content;
-
     }
 }
