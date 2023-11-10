@@ -65,16 +65,13 @@ class MoonShineServiceProvider extends ServiceProvider
                 MenuItem::make('Шаблоны уведомлений', new UserNotificationTextResource())
                     ->translatable()
                     ->icon('heroicons.cog-6-tooth'),
+                MenuItem::make('Шаблоны писем', new MailTemplateResource())
+                    ->translatable()
+                    ->icon('heroicons.at-symbol'),
                 MenuItem::make('Отзывы', new ReviewResource())
                     ->translatable()
                     ->icon('heroicons.chat-bubble-left-ellipsis'),
             ])->translatable(),
-            MenuGroup::make('Шаблоны писем', [
-                MenuItem::make('Шаблоны', new MailTemplateResource())
-                    ->translatable()
-                    ->icon('heroicons.at-symbol'),
-
-            ]),
             MenuGroup::make('Информационные блоки', [
                 MenuItem::make('Статичные страницы', new StaticPageResource())
                     ->translatable()
