@@ -17,6 +17,8 @@ class MailTemplateResource extends Resource
 
 	public static string $title = 'Шаблоны писем';
 
+    public static array $activeActions = ['show', 'edit'];
+
 	public function fields(): array
 	{
 		return [
