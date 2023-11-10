@@ -4,8 +4,8 @@ namespace App\Mail;
 
 use App\Actions\ReviewShortcodeReplaceAction;
 use App\Enums\NotificationPatternAdminEnum;
+use App\Models\MailTemplate;
 use App\Models\Review;
-use App\Models\UserNotificationText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -39,8 +39,8 @@ class SendMailReviewToAdminMail extends Mailable
      */
     public function content(): Content
     {
-        $title = UserNotificationText::where('id', NotificationPatternAdminEnum::REVIEW_PATTERN->id())->first()->title;
-        $text = UserNotificationText::where('id', NotificationPatternAdminEnum::REVIEW_PATTERN->id())->first()->text;
+        $title = MailTemplate::where('id', NotificationPatternAdminEnum::REVIEW_PATTERN->id())->first()->title;
+        $text = MailTemplate::where('id', NotificationPatternAdminEnum::REVIEW_PATTERN->id())->first()->text;
 
         return new Content(
             view: 'mail.review.review_to_admin_mail',

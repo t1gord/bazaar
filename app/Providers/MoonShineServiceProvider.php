@@ -8,27 +8,20 @@ use App\MoonShine\Resources\BazaarMoonShineUserResource;
 use App\MoonShine\Resources\CategoryResource;
 use App\MoonShine\Resources\CityResource;
 use App\MoonShine\Resources\ConditionReturnResource;
-use App\MoonShine\Resources\ConfirmedOrderResource;
-use App\MoonShine\Resources\DeliveredOrderResource;
 use App\MoonShine\Resources\DeliveryResource;
+use App\MoonShine\Resources\MailTemplateResource;
 use App\MoonShine\Resources\MainPromoBlockResource;
 use App\MoonShine\Resources\MainSliderResource;
 use App\MoonShine\Resources\MenuPromoBlockResource;
 use App\MoonShine\Resources\MenuSeoFilterCategoryResource;
 use App\MoonShine\Resources\MenuSliderResource;
-use App\MoonShine\Resources\NewOrderResource;
-use App\MoonShine\Resources\OrderMailPatternAdminResource;
 use App\MoonShine\Resources\OrderResource;
-use App\MoonShine\Resources\OrderStatusMailResource;
 use App\MoonShine\Resources\PaymentMethodResource;
 use App\MoonShine\Resources\PaymentTermResource;
-use App\MoonShine\Resources\PickedOrderResource;
 use App\MoonShine\Resources\ProductResource;
 use App\MoonShine\Resources\RequisiteResource;
-use App\MoonShine\Resources\ReviewMailPatternAdminResource;
 use App\MoonShine\Resources\ReviewResource;
 use App\MoonShine\Resources\SeoFilterCategoryResource;
-use App\MoonShine\Resources\ShippedOrderResource;
 use App\MoonShine\Resources\SiteSettingsResource;
 use App\MoonShine\Resources\StaticBlockResource;
 use App\MoonShine\Resources\StaticPageResource;
@@ -77,27 +70,10 @@ class MoonShineServiceProvider extends ServiceProvider
                     ->icon('heroicons.chat-bubble-left-ellipsis'),
             ])->translatable(),
             MenuGroup::make('Шаблоны писем', [
-                MenuItem::make('Заказ принят', new NewOrderResource())
+                MenuItem::make('Шаблоны', new MailTemplateResource())
                     ->translatable()
                     ->icon('heroicons.at-symbol'),
-                MenuItem::make('Заказ подтвержден', new ConfirmedOrderResource())
-                    ->translatable()
-                    ->icon('heroicons.at-symbol'),
-                MenuItem::make('Заказ собран', new PickedOrderResource())
-                    ->translatable()
-                    ->icon('heroicons.at-symbol'),
-                MenuItem::make('Заказ отгружен', new ShippedOrderResource())
-                    ->translatable()
-                    ->icon('heroicons.at-symbol'),
-                MenuItem::make('Заказ доставлен', new DeliveredOrderResource())
-                    ->translatable()
-                    ->icon('heroicons.at-symbol'),
-                MenuItem::make('Получение нового заказа', new OrderMailPatternAdminResource())
-                    ->translatable()
-                    ->icon('heroicons.at-symbol'),
-                MenuItem::make('Получение отзыва', new ReviewMailPatternAdminResource())
-                    ->translatable()
-                    ->icon('heroicons.at-symbol'),
+
             ]),
             MenuGroup::make('Информационные блоки', [
                 MenuItem::make('Статичные страницы', new StaticPageResource())
