@@ -88,7 +88,7 @@ use Laravel\Scout\Searchable;
 class Product extends Model
 {
     use HasFactory;
-//    use Searchable;
+    use Searchable;
 
     public int $quantity;
 
@@ -387,9 +387,12 @@ class Product extends Model
     }
 
 
+    /**
+     * @return bool|null
+     */
     public function delete(): ?bool
     {
-        $this->images()->delete();
+        $this->media()->delete();
         $this->productAttributes()->delete();
         $this->categories_id()->delete();
         $this->discountPrices()->delete();

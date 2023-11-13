@@ -116,9 +116,9 @@ class Category extends Model
 {
     use HasFactory;
     use NodeTrait;
-//    use Searchable {
-//        Searchable::usesSoftDelete insteadof NodeTrait;
-//    }
+    use Searchable {
+        Searchable::usesSoftDelete insteadof NodeTrait;
+    }
 
     /**
      * Таблица БД, ассоциированная с моделью.

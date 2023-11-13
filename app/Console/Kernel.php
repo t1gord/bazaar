@@ -2,7 +2,8 @@
 
 namespace App\Console;
 
-use App\Models\Product;
+use App\Actions\DeleteAloneMedias;
+use App\Actions\DeleteNotActiveProducts;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -13,13 +14,14 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-
-        // TODO: протестировать
         // Полная синхронизация с МойСклад (с картинками)
         $schedule->call(function () {
 
             \Artisan::call('products:deactivate');
             \Artisan::call('moysklad:sync-full');
+
+            DeleteNotActiveProducts::handle();
+            DeleteAloneMedias::handle();
 
         })->dailyAt('1:00');
 

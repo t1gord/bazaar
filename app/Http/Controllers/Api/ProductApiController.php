@@ -32,7 +32,7 @@ class ProductApiController extends ApiController
         $chainUrl = $request->input('query.chainUrl');
 
         $pick = $request->input('pick');
-        $additional = $request->input('additional');
+        $additional = $request->input('additional', []);
 
         if (!$productId) {
             $productId = CatalogHelper::getIdByUrl($chainUrl);
@@ -60,7 +60,7 @@ class ProductApiController extends ApiController
         $q = Product::query()->with('url')->whereIn('id', $request->input('query.listId'));
 
         return $this->sendResponse(
-            $this->setResponse($request->input('additional'), $q, $request->input('pick'))
+            $this->setResponse($request->input('additional', []), $q, $request->input('pick'))
         );
     }
 
