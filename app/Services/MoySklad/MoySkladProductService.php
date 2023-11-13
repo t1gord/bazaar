@@ -11,7 +11,6 @@ use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\ProductsMedia;
 use Evgeek\Moysklad\Exceptions\RequestException;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use stdClass;
