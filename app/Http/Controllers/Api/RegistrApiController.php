@@ -38,7 +38,7 @@ class RegistrApiController extends ApiController
                 ['code' => $smsCode]
             );
 
-            if (!$smsRuService->send($phone, $smsCode)) {
+            if (!$smsRuService->send($phone, config('services.sms.message') . $smsCode)) {
                 return $this->sendError('SMS code failed to send', ErrorCode::Unexpected);
             }
 
