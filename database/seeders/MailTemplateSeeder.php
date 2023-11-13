@@ -72,7 +72,7 @@ Email: #USER_EMAIL#
                 'updated_at' => Carbon::now(),
             ],
             [
-                'title' => 'Новый сообщение из формы на сайте #SITE_NAME#',
+                'title' => 'Новое сообщение из формы на сайте #SITE_NAME#',
                 'text' => 'Отзыв: #REVIEW_TEXT#
 Предложение: #OFFER_TEXT#
 Данные отправителя:
@@ -82,6 +82,16 @@ Email: #USER_EMAIL#',
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now(),
             ],
+            [
+                'title' => 'Регистрация на сайте - #SITE_NAME#',
+                'text' => 'Вы зарегистрировались на сайте #SITE_NAME#.
+Ваши данные для входа в личный кабинет:
+логин - телефон указанный при регистрации или этот почтовый ящик
+пароль - #PASSWORD#',
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now(),
+            ],
+
         ]);
     }
 }

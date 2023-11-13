@@ -48,7 +48,7 @@ final class Attributes extends HasMany
                     $newAttribute->value = $requestValues[$attribute->id];
                     $newAttribute->save();
 
-                    $item->attributes()->attach($newAttribute);
+                    $item->productAttributes()->attach($newAttribute);
                 }
             }
         }
