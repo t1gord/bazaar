@@ -39,7 +39,7 @@ class CatalogHelper
             ->descendants()
             ->where('active', true)
             ->pluck('id')
-            ->push($category->id);
+            ->push($category->id)->unique();
 
         return CheckPick::product(
             Product::query()->where('active', true)
