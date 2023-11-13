@@ -97,13 +97,20 @@ class ProductResource extends Resource
                     ])->hideOnIndex(),
                     Textarea::make('Описание', 'description')
                         ->hideOnIndex(),
-                    Attributes::make('Свойства товара', 'activeAttributes')
-                        ->fields([
-                            ID::make(),
-                            NoInput::make('Свойство', 'attribute_name_display')->readonly(),
-                            Text::make('Значение', 'attribute_value_display')
-                        ])
-                        ->canSave(false)
+                    NoInput::make('Свойства товара', 'activeAttributes', function ($item) {
+                        echo "<table>
+<thead style='border: 1px lightgray dotted'>
+<td><b> Свойство</b></td>
+<td><b> Значение</b></td>";
+
+                        foreach ($item->activeAttributes as $attribute) {
+
+                            echo "<tr style='border:1px lightgray dotted'>
+<td> {$attribute->attribute->name}</td>
+<td> {$attribute->attributeValue->value}</td>";
+                        }
+                        echo "</table>";
+                    })
                         ->hideOnIndex(),
                 ]),
                 Tab::make('Категория', [
