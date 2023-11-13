@@ -22,7 +22,6 @@ class Kernel extends ConsoleKernel
 
             DeleteNotActiveProducts::handle();
             DeleteAloneMedias::handle();
-
         })->dailyAt('1:00');
 
         // Не полная синхронизация с МойСклад (без картинок)

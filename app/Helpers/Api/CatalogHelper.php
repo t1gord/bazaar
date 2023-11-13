@@ -42,9 +42,10 @@ class CatalogHelper
             ->push($category->id);
 
         return CheckPick::product(
-            Product::whereHas('categories', function ($query) use ($productCategoryIds) {
-                $query->whereIn('id', $productCategoryIds);
-            }),
+            Product::query()->where('active', true)
+                ->whereHas('categories', function ($query) use ($productCategoryIds) {
+                    $query->whereIn('id', $productCategoryIds);
+                }),
             $productPick,
             $invertPick
         );
