@@ -6,6 +6,7 @@ use App\Helpers\Constants\ErrorCode;
 use App\Helpers\Auth\GenerateJwt;
 use App\Http\Requests\RegistrationRequest;
 use App\Http\Resources\User\AuthUserResource;
+use App\Jobs\SendNewUserPasswordEmailJob;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -83,11 +84,12 @@ class RegistrApiController extends ApiController
         $inn = $query['inn'] ?? '';
 
         try {
+            $password = $phone;
             $newUser = User::create([
                 'name' => $name,
                 'email' => $email,
                 'phone_number' => $phone,
-                'password' => password_hash($phone, null), // TODO: генерировать пароль и отправлять его на почту
+                'password' => password_hash($password, null), // TODO: генерировать пароль и отправлять его на почту
                 'type' => $type,
 
             ]);
@@ -95,6 +97,7 @@ class RegistrApiController extends ApiController
             if ($inn)
                 $newUser->properties()->create(['name' => 'ИНН', 'value' => $inn]);
 
+            SendNewUserPasswordEmailJob::dispatch($newUser, $password);
 
             return $newUser;
 
