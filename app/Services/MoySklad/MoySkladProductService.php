@@ -137,8 +137,9 @@ class MoySkladProductService extends MoySkladService
      * Записывает свойства товара в БД
      * @param array $attributes
      * @param int $product_id
+     * @return int|mixed
      */
-    private function setAttribute(array $attributes, int $product_id)
+    private function setAttribute(array $attributes, int $product_id): mixed
     {
         $attr = Attribute::firstOrCreate([
             'mysklad_uuid' => $attributes['id'],
@@ -152,11 +153,10 @@ class MoySkladProductService extends MoySkladService
                 'value' => $valueName,
             ]);
 
-            ProductAttribute::firstOrCreate([
-                'product_id' => $product_id,
-                'attribute_id' => $attr->id,
-                'value_id' => $value->id
-            ]);
+            ProductAttribute::updateOrCreate(
+                ['product_id' => $product_id, 'attribute_id' => $attr->id],
+                ['value_id' => $value->id]
+            );
         }
 
         return $attr->id;
@@ -164,6 +164,7 @@ class MoySkladProductService extends MoySkladService
 
 
     /**
+     * Удаляет из базы неактуальные свойства товара
      * @param array $updatedAttributes
      * @param Product $product
      * @return void
@@ -333,8 +334,6 @@ class MoySkladProductService extends MoySkladService
                     }
                 }
             }
-
-            Log::debug('attributeList: ' . json_encode($attributeList));
 
             $this->syncProductAttributes($attributeList, $productModel);
 

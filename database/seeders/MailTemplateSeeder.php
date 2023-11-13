@@ -15,7 +15,7 @@ class MailTemplateSeeder extends Seeder
     public function run(): void
     {
         DB::table('mail_templates')->insert([
-            [
+           /* [
                 'title' => 'Ваш заказ № #ORDER_ID#  принят - #SITE_NAME#',
                 'text' => '#USER_NAME#, ваш заказ № #ORDER_ID# принят.
 Состав заказа:
@@ -81,7 +81,7 @@ Email: #USER_EMAIL#
 Email: #USER_EMAIL#',
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now(),
-            ],
+            ],*/
             [
                 'title' => 'Регистрация на сайте - #SITE_NAME#',
                 'text' => 'Вы зарегистрировались на сайте #SITE_NAME#.
