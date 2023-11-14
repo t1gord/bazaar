@@ -18,6 +18,7 @@ use stdClass;
  * @property int $payment_method_id
  * @property int $delivery_method_id
  * @property int $id
+ * @property string $uuid
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property string|null $deleted_at
@@ -56,6 +57,7 @@ class Order extends Model
         'status_id',
         'payment_method_id',
         'delivery_method_id',
+        'uuid'
     ];
 
 
@@ -186,5 +188,22 @@ class Order extends Model
         return Product::whereHas('orderedCarts', function ($query) {
            $query->where('cart_id', $this->cart_id);
         })->get();
+    }
+
+
+    /**
+     * @return HasMany
+     */
+    public function userNotifications(): HasMany
+    {
+        return $this->hasMany(UserNotification::class);
+    }
+
+
+    public function delete(): ?bool
+    {
+        $this->userNotifications()->delete();
+
+        return parent::delete();
     }
 }

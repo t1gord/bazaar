@@ -17,10 +17,10 @@ class OrderObserver
     public function created(Order $order): void
     {
         if ($order->status_id == OrderStatus::NEW->id()) {
-            dispatch(new SendMailChangeOrderStatus($order));
+//            dispatch(new SendMailChangeOrderStatus($order));
 
             ChangeOrderStatus::createNotification($order);
-            ChangeOrderStatus::createNotificationAdmin($order);
+//            ChangeOrderStatus::createNotificationAdmin($order);
         }
     }
 
@@ -30,8 +30,9 @@ class OrderObserver
      */
     public function updated(Order $order): void
     {
-        if ($order->getOriginal('status_id') !== $order->status_id) {
-            if ($order->status_id == OrderStatus::RECEIVED->id()) {
+
+        if ($order->wasChanged('status_id')) {
+          if ($order->status_id == OrderStatus::RECEIVED->id()) {
                 SendDelayedTaskForReceivedStatus::dispatch($order)->delay(now()->addHours(24));
             }else {
                 SendMailChangeOrderStatus::dispatch($order);

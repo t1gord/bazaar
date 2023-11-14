@@ -24,6 +24,12 @@ class MoySkladCategoryService extends MoySkladService
         $categories = $this->moySklad->query()
             ->entity()
             ->method('productfolder')
+            ->filter([
+                ['id', '!=', 'f0c58ab8-9b48-11ea-0a80-03b90005a1d4'],
+                ['id', '!=', 'af507386-4498-11e8-9ff4-34e80008f7fd'],
+                ['id', '!=', '14846128-e06d-11ea-0a80-09f6002fda60'],
+                ['pathName', '!=', "ГОТОВЫЕ ИЗДЕЛИЯ"],
+            ])
             ->limit($limit)
             ->get();
 

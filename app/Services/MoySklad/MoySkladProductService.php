@@ -22,14 +22,44 @@ class MoySkladProductService extends MoySkladService
      * Выгрузка товаров
      * @param int $offset
      * @param int $limit
-     * @param bool $withImages
+     * @return null
+     * @throws RequestException
+     */
+    public function products(int $offset = 0, int $limit = 1000): null
+    {
+        $result = $this->moySklad->query()
+            ->entity()
+            ->assortment()
+            ->filter([
+                ['pathname', '!=', ''],
+                ['type', '=', 'product'],
+                ['https://api.moysklad.ru/api/remap/1.2/entity/product/metadata/attributes/68ddda36-8115-11ed-0a80-039900242d33', false]
+            ])
+            ->expand(['images'])
+            ->limit($limit)
+            ->offset($offset)
+            ->get();
+
+
+        foreach ($result->rows as $product) {
+            $this->syncProduct(product: $product);
+        }
+
+        return null;
+
+    }
+
+
+    /**
+     * @param int $offset
+     * @param int $limit
      * @param bool $calculate
      * @return mixed
      * @throws RequestException
      */
-    public function products(int $offset = 0, int $limit = 1000, bool $withImages = true, bool $calculate = false)
+    public function productsWithoutImages(int $offset = 0, int $limit = 1000, bool $calculate = false): mixed
     {
-        $query = $this->moySklad->query()
+        $result = $this->moySklad->query()
             ->entity()
             ->assortment()
             ->filter([
@@ -38,17 +68,12 @@ class MoySkladProductService extends MoySkladService
                 ['https://api.moysklad.ru/api/remap/1.2/entity/product/metadata/attributes/68ddda36-8115-11ed-0a80-039900242d33', false]
             ])
             ->limit($limit)
-            ->offset($offset);
-
-        if ($withImages)
-            $query = $query->expand(['images']);
-
-        $result = $query->get();
-
+            ->offset($offset)
+            ->get();
 
         if (!$calculate) {
             foreach ($result->rows as $product) {
-                $this->syncProduct(product: $product, withImages: $withImages);
+                $this->syncProduct(product: $product, withImages: false);
             }
 
             return null;
@@ -74,11 +99,13 @@ class MoySkladProductService extends MoySkladService
             array(
                 'Authorization: Basic ' . base64_encode(config('services.mysklad.login') . ':' . config('services.mysklad.password'))
             ));
+        curl_setopt($ch, CURLOPT_ENCODING, 'gzip,deflate');
         curl_setopt($ch, CURLOPT_HEADER, true);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.11 (KHTML, like Gecko) Chrome/23.0.1271.1 Safari/537.11');
         $res = curl_exec($ch);
+
         $rescode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
         $explode = explode(PHP_EOL, $res);
@@ -92,8 +119,8 @@ class MoySkladProductService extends MoySkladService
                 curl_setopt($ch, CURLOPT_HEADER, false);
                 $html = curl_exec($ch);
                 curl_close($ch);
-                return $html;
 
+                return $html;
             }
         }
 
@@ -105,9 +132,9 @@ class MoySkladProductService extends MoySkladService
      * Записывает свойства товара в БД
      * @param array $attributes
      * @param int $product_id
-     * @return void
+     * @return int|mixed
      */
-    private function setAttribute(array $attributes, int $product_id): void
+    private function setAttribute(array $attributes, int $product_id): mixed
     {
         $attr = Attribute::firstOrCreate([
             'mysklad_uuid' => $attributes['id'],
@@ -121,12 +148,32 @@ class MoySkladProductService extends MoySkladService
                 'value' => $valueName,
             ]);
 
-            ProductAttribute::firstOrCreate([
-                'product_id' => $product_id,
-                'attribute_id' => $attr->id,
-                'value_id' => $value->id
-            ]);
+            ProductAttribute::updateOrCreate(
+                ['product_id' => $product_id, 'attribute_id' => $attr->id],
+                ['value_id' => $value->id]
+            );
         }
+
+        return $attr->id;
+    }
+
+
+    /**
+     * Удаляет из базы неактуальные свойства товара
+     * @param array $updatedAttributes
+     * @param Product $product
+     * @return void
+     */
+    private function syncProductAttributes(array $updatedAttributes, Product $product): void
+    {
+        $requiredAttributes = [AttributeEnum::ARTICLE->id(), AttributeEnum::MEASURE->id()];
+
+        $productAttributes = $product->attributes()->get()->pluck('id')->toArray();
+
+        $excludedAttributes = array_diff($productAttributes, $updatedAttributes, $requiredAttributes);
+
+        if (!empty($excludedAttributes))
+            $product->productAttributes()->whereIn('attribute_id', $excludedAttributes)->delete();
     }
 
 
@@ -157,19 +204,28 @@ class MoySkladProductService extends MoySkladService
 
 
     /**
-     * @param string|null $id
+     * @param string|null $href
      * @param stdClass|null $product
      * @param bool $withImages
      * @return bool
      * @throws RequestException
      */
-    public function syncProduct(string $id = null, stdClass $product = null, bool $withImages = true): bool
+    public function syncProduct(string $href = null, stdClass $product = null, bool $withImages = true): bool
     {
-        $product = $product ?? $this->moySklad->query()
-            ->entity()
-            ->product()
-            ->byId($id)
-            ->get();
+        if ($product === null && $href !== null) {
+            $explodedHref = explode('/', $href);
+            $uuid = array_pop($explodedHref);
+
+            $productQuery = $this->moySklad->query()
+                ->entity()
+                ->product()
+                ->byId($uuid);
+
+            if ($withImages)
+                $productQuery = $productQuery->expand(['images']);
+
+            $product = $productQuery->get();
+        }
 
 
         // добавляем mysklad_uuid, name и seo_url в массив $upsert для обновления/создания
@@ -255,6 +311,8 @@ class MoySkladProductService extends MoySkladService
                 '52fc69fb-81d6-11ed-0a80-0140000b7b1e',
             ];
 
+            $attributeList = [];
+
             foreach ($product->attributes as $attribute) {
                 if (!empty($attribute->value) and !in_array($attribute->id, $skipAttributes)) {
                     if ($attribute->id == 'ddb10c6d-81d6-11ed-0a80-04de000a9b04') {
@@ -267,10 +325,12 @@ class MoySkladProductService extends MoySkladService
                             'value' => $attribute->value
                         );
 
-                        $this->setAttribute($attr, $productModel->id);
+                        $attributeList[] = $this->setAttribute($attr, $productModel->id);
                     }
                 }
             }
+
+            $this->syncProductAttributes($attributeList, $productModel);
 
             // добавляем артикул товара в attributes
             if (isset($product->article)) {
@@ -281,7 +341,7 @@ class MoySkladProductService extends MoySkladService
                 $attributeValue = AttributeValue::firstOrCreate(['value' => $product->article]);
 
                 // проверяем есть ли у товара свойство Артикул и если нет, то добавляем
-                $productModel->attributes()
+                $productModel->productAttributes()
                     ->updateOrCreate(['attribute_id' => $articleAttribute->id], ['value_id' => $attributeValue->id]);
             }
 
@@ -308,7 +368,7 @@ class MoySkladProductService extends MoySkladService
                     $uomValue = AttributeValue::firstOrCreate(['value' => $uom->name]);
 
                     // проверяем есть ли у товара свойство Единицы измерения и если нет, то добавляем
-                    $productModel->attributes()
+                    $productModel->productAttributes()
                         ->updateOrCreate(['attribute_id' => $uomAttribute->id], ['value_id' => $uomValue->id]);
                 }
             }
@@ -318,10 +378,8 @@ class MoySkladProductService extends MoySkladService
              * Изображения товара
              */
             if ($withImages && isset($product->images->rows)) {
-
                 foreach ($product->images->rows as $img) {
                     $contents = $this->productsImg($img->meta->downloadHref);
-
                     if (!isset($contents['done'])) {
                         Storage::disk('public')->put('/' . config('services.mysklad.productImgPath') . $img->filename, $contents);
 
@@ -330,7 +388,10 @@ class MoySkladProductService extends MoySkladService
                             'path' => config('services.mysklad.productImgPath'),
                         ]);
 
-                        ProductsMedia::firstOrCreate(['media_id' => $image->id, 'product_id' => $productModel->id]);
+                        ProductsMedia::firstOrCreate([
+                            'media_id' => $image->id,
+                            'product_id' => $productModel->id
+                        ]);
                     }
                 }
             }

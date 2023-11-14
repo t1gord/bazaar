@@ -17,7 +17,7 @@ class UserNotificationsApiController extends ApiController
 
         return $this->sendResponse(
             UserNotificationResource::collection(
-                $user->notifications()->with('value')->get()
+                $user->notifications()->with('value')->orderByDesc('updated_at')->get()
             )
         );
     }

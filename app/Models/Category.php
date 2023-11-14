@@ -220,6 +220,12 @@ class Category extends Model
     }
 
 
+    public function allAttributes(): BelongsToMany
+    {
+        return $this->belongsToMany(Attribute::class, 'category_attributes', 'category_id', 'attribute_id');
+    }
+
+
     public function discounts(): HasMany
     {
         return $this->hasMany(CategoryDiscount::class, 'category_id');
@@ -235,8 +241,8 @@ class Category extends Model
     public function delete(): ?bool
     {
         $this->products()->delete();
-        $this->images()->delete();
-        $this->attributes()->delete();
+        $this->images()->detach();
+        $this->allAttributes()->detach();
         $this->discounts()->delete();
         $this->url()->delete();
 

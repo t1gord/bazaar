@@ -20,6 +20,7 @@ class SyncProducts implements ShouldQueue
     protected bool $withImages;
     protected int $offset;
     protected int $limit;
+    public int $timeout = 300;
 
     /**
      * Create a new job instance.
@@ -38,27 +39,14 @@ class SyncProducts implements ShouldQueue
     public function handle(MoySkladProductService $productService): void
     {
         try {
-            $productService->products($this->offset, $this->limit, $this->withImages);
+            if ($this->withImages) {
+                $productService->products($this->offset, $this->limit);
+            } else {
+                $productService->productsWithoutImages($this->offset, $this->limit);
+            }
+
         } catch (Exception $e) {
             Log::error($e->getMessage());
         }
-/*
-        try {
-            $i = 1;
-
-            do {
-                $limit = $i * 100;
-                $offset = ($i - 1) * 100;
-
-                $result = $productService->products($offset, $limit, $this->withImages);
-
-                $i++;
-
-                $next = !empty($result->rows);
-            } while ($next);
-
-        } catch (Exception $e) {
-            Log::error($e->getTraceAsString());
-        }*/
     }
 }

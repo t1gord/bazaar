@@ -116,6 +116,20 @@ class MoySkladEntityService extends MoySkladService
     }
 
 
+    public function getCustomerOrderById(string $href)
+    {
+        $explodedHref = explode('/', $href);
+        $uuid = array_pop($explodedHref);
+
+        return $this->moySklad->query()
+            ->entity()
+            ->customerorder()
+            ->byId($uuid)
+            ->expand('state')
+            ->get();
+    }
+
+
     /**
      * @param $order
      * @return string

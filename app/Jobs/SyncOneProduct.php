@@ -14,17 +14,17 @@ class SyncOneProduct implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public string $productId;
+    public string $productHref;
 
     /**
      * Create a new job instance.
      */
-    public function __construct($productId)
+    public function __construct($productHref)
     {
-        $this->productId = $productId;
+        $this->productHref = $productHref;
     }
 
-    
+
     /**
      * Execute the job.
      * @param MoySkladProductService $productService
@@ -32,6 +32,6 @@ class SyncOneProduct implements ShouldQueue
      */
     public function handle(MoySkladProductService $productService): void
     {
-        $productService->syncProduct(id: $this->productId);
+        $productService->syncProduct(href: $this->productHref);
     }
 }

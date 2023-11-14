@@ -75,11 +75,28 @@ class Media extends Model
     }
 
 
+    public function user()
+    {
+        return $this->belongsToMany(User::class, 'user_media', 'media_id', 'user_id');
+    }
+
+
     /**
      * Get full path of image
      */
     public function getImagePathAttribute(): string
     {
         return "/storage/{$this->path}{$this->file_name}";
+    }
+
+
+    /**
+     * @return bool|null
+     */
+    public function delete(): ?bool
+    {
+        $this->product()->delete();
+
+        return parent::delete();
     }
 }
