@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Helpers\Constants\ErrorCode;
 use App\Helpers\Auth\GenerateJwt;
+use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\RegistrationRequest;
 use App\Http\Resources\User\AuthUserResource;
 use App\Jobs\SendNewUserPasswordEmailJob;
@@ -11,9 +11,7 @@ use App\Models\SmsCode;
 use App\Models\User;
 use App\Services\SmsRu\SmsRuService;
 use App\Utilities\RandomNumberString;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class RegistrApiController extends ApiController
 {

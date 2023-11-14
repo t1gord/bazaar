@@ -88,9 +88,15 @@ class SeoFilterCategory extends Model
     {
         return $this->morphOne(Url::class, 'urlable');
     }
+
+
+    /**
+     * @return bool|null
+     */
     public function delete(): ?bool
     {
         $this->url()->delete();
+
         return parent::delete();
     }
 }
