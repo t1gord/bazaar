@@ -5,15 +5,12 @@ namespace App\Actions;
 class ReviewShortcodeReplaceAction
 {
     /**
-     * * Замена шорткодов на реальные данные
      * @param $review
-     * @param string|null $title
-     * @param string|null $text
+     * @param string|null $content
      * @return string|null
      */
-    public static function handle($review, string $title = null, string $text = null): ?string
+    public static function handle($review, string $content = null): ?string
     {
-        $content = $title ?? $text;
         if ($content === null) {
             return $content;
         }

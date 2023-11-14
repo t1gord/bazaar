@@ -9,15 +9,12 @@ class ShortcodeReplaceAction
      * @param $order
      * @param $user
      * @param string|null $password
-     * @param string|null $title
-     * @param string|null $text
+     * @param string|null $content
      * @return string|null
      */
 
-    public static function handle($order = null, $user = null, string $password = null , string $title = null, string $text = null): ?string
+    public static function handle($order = null, $user = null, string $password = null , string $content = null): ?string
     {
-        $content = $title ?? $text;
-
         if ($content === null) {
             return $content;
         }
