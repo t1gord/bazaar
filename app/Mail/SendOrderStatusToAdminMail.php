@@ -45,11 +45,11 @@ class SendOrderStatusToAdminMail extends Mailable implements ShouldQueue
     {
         $title = MailTemplate::where('id', NotificationTemplateAdminEnum::ORDER_ADMIN_MAIL_TEMPLATE->id())->first()->title;
         $text = MailTemplate::where('id', NotificationTemplateAdminEnum::ORDER_ADMIN_MAIL_TEMPLATE->id())->first()->text;
+        $content = $title . " \n " . $text;
         return new Content(
             markdown: 'mail.order.order_status_mail',
             with: [
-                'title' => ShortcodeReplaceAction::handle($this->order, $this->order->user, null, $title),
-                'text' => ShortcodeReplaceAction::handle($this->order, $this->order->user, null, $text),
+                'text' => ShortcodeReplaceAction::handle(order: $this->order, user: $this->order->user,content: $content),
 
             ],
 

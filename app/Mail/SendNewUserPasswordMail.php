@@ -41,11 +41,11 @@ class SendNewUserPasswordMail extends Mailable
     {
         $title = MailTemplate::where('id', NotificationTemplateAdminEnum::NEW_USER_MAIL_TEMPLATE->id())->first()->title;
         $text = MailTemplate::where('id', NotificationTemplateAdminEnum::NEW_USER_MAIL_TEMPLATE->id())->first()->text;
+        $content = $title . " \n " . $text;
         return new Content(
             view: 'mail.registration.user_registration',
             with: [
-                'title' => ShortcodeReplaceAction::handle(null, null, $this->password, $title),
-                'text' => ShortcodeReplaceAction::handle(null, null, $this->password, $text),
+                'text' => ShortcodeReplaceAction::handle(password: $this->password, content: $content),
             ],
         );
     }
