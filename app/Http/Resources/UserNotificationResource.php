@@ -22,8 +22,8 @@ class UserNotificationResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'title' => ShortcodeReplaceAction::handle($this->order, $this->user, $this->value->title),
-            'text' => ShortcodeReplaceAction::handle($this->order, $this->user, $this->value->text),
+            'title' => ShortcodeReplaceAction::handle(order: $this->order, user: $this->user, content: $this->value->title),
+            'text' => ShortcodeReplaceAction::handle(order: $this->order, user: $this->user, content: $this->value->text),
             'isRead' => $this->isRead($request->input('query.userId')),
             'date' => $this->created_at->translatedFormat('d M Y H:i')
         ];

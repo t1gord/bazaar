@@ -41,12 +41,12 @@ class SendMailReviewToAdminMail extends Mailable
     {
         $title = MailTemplate::where('id', NotificationTemplateAdminEnum::REVIEW_ADMIN_MAIL_TEMPLATE->id())->first()->title;
         $text = MailTemplate::where('id', NotificationTemplateAdminEnum::REVIEW_ADMIN_MAIL_TEMPLATE->id())->first()->text;
+        $content = $title . " \n" . $text;
 
         return new Content(
             view: 'mail.review.review_to_admin_mail',
             with: [
-                'title' => ReviewShortcodeReplaceAction::handle($this->review, $title),
-                'text' => ReviewShortcodeReplaceAction::handle($this->review, $text),
+                'text' => ReviewShortcodeReplaceAction::handle( review: $this->review, content: $content),
 
             ]
         );

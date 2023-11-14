@@ -42,11 +42,11 @@ class SendUserRestoredPasswordMail extends Mailable
     {
         $title = MailTemplate::where('id', NotificationTemplateAdminEnum::RESTORE_PASSWORD_MAIL_TEMPLATE->id())->first()->title;
         $text = MailTemplate::where('id', NotificationTemplateAdminEnum::RESTORE_PASSWORD_MAIL_TEMPLATE->id())->first()->text;
+        $content = $title . " \n " . $text;
         return new Content(
             view: 'mail.registration.user_restore_password',
             with: [
-                'title' => ShortcodeReplaceAction::handle(null, null, $this->newPassword, $title),
-                'text' => ShortcodeReplaceAction::handle(null, null, $this->newPassword, $text),
+                'text' => ShortcodeReplaceAction::handle(password: $this->newPassword, content: $content),
             ],
         );
     }
