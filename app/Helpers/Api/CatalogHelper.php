@@ -39,12 +39,13 @@ class CatalogHelper
             ->descendants()
             ->where('active', true)
             ->pluck('id')
-            ->push($category->id);
+            ->push($category->id)->unique();
 
         return CheckPick::product(
-            Product::whereHas('categories', function ($query) use ($productCategoryIds) {
-                $query->whereIn('id', $productCategoryIds);
-            }),
+            Product::query()->where('active', true)
+                ->whereHas('categories', function ($query) use ($productCategoryIds) {
+                    $query->whereIn('id', $productCategoryIds);
+                }),
             $productPick,
             $invertPick
         );
@@ -294,8 +295,8 @@ class CatalogHelper
                     foreach ($filterItem as $propertyName => $propertyValue) {
                         $productsQuery = $productsQuery->where(function ($query) use ($propertyName, $propertyValue) {
                             $query
-                                ->whereRelation('attributes.attribute', 'name', $propertyName)
-                                ->whereRelation('attributes.attributeValue', 'value', $propertyValue);
+                                ->whereRelation('productAttributes.attribute', 'name', $propertyName)
+                                ->whereRelation('productAttributes.attributeValue', 'value', $propertyValue);
                         });
                     }
                     break;
@@ -306,8 +307,8 @@ class CatalogHelper
                                 $query
                                     ->orWhere(function ($query) use ($propertyName, $propertyValue) {
                                         $query
-                                            ->whereRelation('attributes.attribute', 'name', $propertyName)
-                                            ->whereRelation('attributes.attributeValue', 'value', $propertyValue);
+                                            ->whereRelation('productAttributes.attribute', 'name', $propertyName)
+                                            ->whereRelation('productAttributes.attributeValue', 'value', $propertyValue);
                                     }
                                     );
                             }
@@ -327,9 +328,9 @@ class CatalogHelper
                             $productsQuery = $productsQuery
                                 ->where(function ($query) use ($propertyName, $propertyValues) {
                                     $query
-                                        ->whereRelation('attributes.attribute', 'name', $propertyName)
-                                        ->whereRelation('attributes.attributeValue', 'value', '>', $propertyValues[0])
-                                        ->whereRelation('attributes.attributeValue', 'value', '<', $propertyValues[1]);
+                                        ->whereRelation('productAttributes.attribute', 'name', $propertyName)
+                                        ->whereRelation('productAttributes.attributeValue', 'value', '>', $propertyValues[0])
+                                        ->whereRelation('productAttributes.attributeValue', 'value', '<', $propertyValues[1]);
                                 });
                         }
                     }

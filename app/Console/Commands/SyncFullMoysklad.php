@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\CreateBatchSyncProductsAction;
 use App\Http\Controllers\Api\MyskladController;
 use App\Services\MoySklad\MoySkladProductService;
 use Evgeek\Moysklad\Exceptions\RequestException;
@@ -26,11 +27,13 @@ class SyncFullMoysklad extends Command
     /**
      * Execute the console command.
      * @param MoySkladProductService $productService
+     * @param CreateBatchSyncProductsAction $createBatch
      */
-    public function handle(MoySkladProductService $productService): void
+    public function handle(MoySkladProductService $productService, CreateBatchSyncProductsAction $createBatch): void
     {
         try {
-            (new MyskladController())->dispatchSyncProducts($productService);
+            (new MyskladController())->dispatchSyncCategories();
+            (new MyskladController())->dispatchSyncProducts($productService, $createBatch);
         } catch (RequestException|\Throwable $e) {
         }
     }

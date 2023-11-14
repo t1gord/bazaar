@@ -77,6 +77,12 @@ use Laravel\Scout\Searchable;
  * @method static \Illuminate\Database\Eloquent\Builder|Product whereActive($value)
  * @property-read Collection<int, Cart> $orderedCarts
  * @property-read int|null $ordered_carts_count
+ * @property-read string|null $article
+ * @property-read mixed $new
+ * @property-read \App\Models\ProductAttribute|null $isHit
+ * @property-read \App\Models\ProductAttribute|null $isNew
+ * @property-read Collection<int, \App\Models\ProductAttribute> $productAttributes
+ * @property-read int|null $product_attributes_count
  * @mixin Eloquent
  */
 class Product extends Model
@@ -165,11 +171,17 @@ class Product extends Model
     }
 
 
+    public function attributes()
+    {
+        return $this->belongsToMany(Attribute::class, 'product_attributes');
+    }
+
+
     /**
      * Атрибуты товара
      * @return HasMany
      */
-    public function attributes(): HasMany
+    public function productAttributes(): HasMany
     {
         return $this->hasMany(ProductAttribute::class, 'product_id', 'id');
     }
@@ -256,7 +268,7 @@ class Product extends Model
 
     public function getIsSaleAttribute()
     {
-        $attribute = $this->attributes()->where('attribute_id', AttributeEnum::SALE->id())->first();
+        $attribute = $this->productAttributes()->where('attribute_id', AttributeEnum::SALE->id())->first();
 
         if (!$attribute) {
             return null;
@@ -272,13 +284,13 @@ class Product extends Model
             $this->save();
         }
 
-        $attribute = $this->attributes()->where('attribute_id', AttributeEnum::SALE->id())->first();
+        $attribute = $this->productAttributes()->where('attribute_id', AttributeEnum::SALE->id())->first();
 
         if ($value === CoreValue::Yes) {
             $attributeValue = AttributeValue::firstOrCreate(['value' => CoreValue::Yes]);
 
             if (!$attribute) {
-                $this->attributes()->create([
+                $this->productAttributes()->create([
                     'attribute_id' => AttributeEnum::SALE->id(),
                     'value_id' => $attributeValue->id
                 ]);
@@ -375,10 +387,13 @@ class Product extends Model
     }
 
 
+    /**
+     * @return bool|null
+     */
     public function delete(): ?bool
     {
-        $this->images()->delete();
-        $this->attributes()->delete();
+        $this->media()->delete();
+        $this->productAttributes()->delete();
         $this->categories_id()->delete();
         $this->discountPrices()->delete();
         $this->optPrice()->delete();

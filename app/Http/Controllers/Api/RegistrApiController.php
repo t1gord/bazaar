@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Helpers\Constants\ErrorCode;
 use App\Helpers\Auth\GenerateJwt;
+use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\RegistrationRequest;
 use App\Http\Resources\User\AuthUserResource;
 use App\Jobs\SendNewUserPasswordEmailJob;
+use App\Models\SmsCode;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
+use App\Services\SmsRu\SmsRuService;
+use App\Utilities\RandomNumberString;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class RegistrApiController extends ApiController
 {
@@ -18,28 +19,33 @@ class RegistrApiController extends ApiController
      * Регистрация пользователя
      *
      * @param RegistrationRequest $request
+     * @param SmsRuService $smsRuService
      * @return JsonResponse
+     * @throws \Exception
      */
-    public function registration(RegistrationRequest $request): JsonResponse
+    public function registration(RegistrationRequest $request, SmsRuService $smsRuService): JsonResponse
     {
         $phone = $request->input('query.phone');
         $smsCode = $request->input('query.smsCode');
 
-        /**
-         * Заглушка SMS сервиса
-         * TODO: сделать отправку и проверку SMS кода
-         */
         if (!$smsCode) {
-            $smsCode = (rand(0,20) === 0) ? \Arr::random([true, false]) : true;
+            $smsCode = RandomNumberString::generate(4);
 
-            if (!$smsCode) {
-                return $this->sendError('SMS code not sent');
+            SmsCode::updateOrCreate(
+                ['phone' => $phone],
+                ['code' => $smsCode]
+            );
+
+            if (!$smsRuService->send($phone, config('services.sms.message') . $smsCode)) {
+                return $this->sendError('SMS code failed to send', ErrorCode::Unexpected);
             }
 
-            return $this->sendResponse('SMS code sent');
+            return $this->sendResponse('SMS code has been sent');
         }
 
-        if ($smsCode !== 1234) {
+        $sendingSmsCode = SmsCode::where('phone', $phone)->first();
+
+        if ($smsCode !== $sendingSmsCode->code) {
             return $this->sendError('smsCode is wrong, try again', ErrorCode::Wrong, 401);
         }
 
