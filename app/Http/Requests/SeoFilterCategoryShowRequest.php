@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Helpers\Constants\ErrorCode;
+use App\Models\SeoFilterCategory;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Validation\Rule;
 
 class SeoFilterCategoryShowRequest extends ApiRequest
 {
@@ -19,7 +21,13 @@ class SeoFilterCategoryShowRequest extends ApiRequest
             [
                 'query.categoryId' => 'numeric|exists:categories_categories,id',
                 'query.seoFilter' => 'required_without:query.url|string|exists:seo_filter_categories,seo_url',
-                'query.url' => 'required_without:query.seoFilter|string|exists:urls,url',
+                'query.url' => [
+                    'required_without:query.seoFilter',
+                    'string',
+                    Rule::exists('urls', 'url')->where(function ($query) {
+                        return $query->where('urlable_type', SeoFilterCategory::class);
+                    }),
+                ],
                 'additional' => 'array',
                 'additional.limit' => 'numeric',
                 'additional.page' => 'numeric',

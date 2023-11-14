@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Helpers\Constants\ErrorCode;
+use App\Models\Category;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Validation\Rule;
 
 class CategoryRequest extends ApiRequest
 {
@@ -18,7 +20,13 @@ class CategoryRequest extends ApiRequest
             parent::rules(),
             [
                 'query.id' => 'required_without:query.chainUrl|numeric|exists:categories_categories,id',
-                'query.chainUrl' => 'required_without:query.id|string',
+                'query.chainUrl' => [
+                    'required_without:query.id',
+                    'string',
+                    Rule::exists('urls', 'url')->where(function ($query) {
+                        return $query->where('urlable_type', Category::class);
+                    })
+                ],
                 'additional.orderBy' => 'string',
                 'additional.invertPick' => 'boolean',
                 'query.productsFilter' => 'array:radio,checkbox,range,switch',
