@@ -3,7 +3,7 @@
 namespace App\Mail;
 
 use App\Actions\ReviewShortcodeReplaceAction;
-use App\Enums\NotificationPatternAdminEnum;
+use App\Enums\NotificationTemplateAdminEnum;
 use App\Models\MailTemplate;
 use App\Models\Review;
 use Illuminate\Bus\Queueable;
@@ -39,8 +39,8 @@ class SendMailReviewToAdminMail extends Mailable
      */
     public function content(): Content
     {
-        $title = MailTemplate::where('id', NotificationPatternAdminEnum::REVIEW_PATTERN->id())->first()->title;
-        $text = MailTemplate::where('id', NotificationPatternAdminEnum::REVIEW_PATTERN->id())->first()->text;
+        $title = MailTemplate::where('id', NotificationTemplateAdminEnum::REVIEW_ADMIN_MAIL_TEMPLATE->id())->first()->title;
+        $text = MailTemplate::where('id', NotificationTemplateAdminEnum::REVIEW_ADMIN_MAIL_TEMPLATE->id())->first()->text;
 
         return new Content(
             view: 'mail.review.review_to_admin_mail',

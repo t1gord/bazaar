@@ -2,9 +2,8 @@
 
 namespace App\Mail;
 
-use App\Actions\OrderShortcodeReplaceAction;
+use App\Actions\ShortcodeReplaceAction;
 use App\Models\Order;
-use App\Models\Product;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -45,8 +44,8 @@ class SendOrderStatusToUserMail extends Mailable implements ShouldQueue
         return new Content(
             view: 'mail.order.order_status_mail',
             with: [
-                'title' => OrderShortcodeReplaceAction::handle($this->order, $this->order->user, $this->order->status->mailText->title),
-                'text' => OrderShortcodeReplaceAction::handle($this->order, $this->order->user, $this->order->status->mailText->text),
+                'title' => ShortcodeReplaceAction::handle($this->order, $this->order->user, null, $this->order->status->mailText->title),
+                'text' => ShortcodeReplaceAction::handle($this->order, $this->order->user, null, $this->order->status->mailText->text),
             ]
         );
     }

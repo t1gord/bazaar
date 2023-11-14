@@ -2,8 +2,8 @@
 
 namespace App\Mail;
 
-use App\Actions\OrderShortcodeReplaceAction;
-use App\Enums\NotificationPatternAdminEnum;
+use App\Actions\ShortcodeReplaceAction;
+use App\Enums\NotificationTemplateAdminEnum;
 use App\Models\MailTemplate;
 use App\Models\Order;
 use Illuminate\Bus\Queueable;
@@ -43,13 +43,13 @@ class SendOrderStatusToAdminMail extends Mailable implements ShouldQueue
      */
     public function content(): Content
     {
-        $title = MailTemplate::where('id', NotificationPatternAdminEnum::ORDER_PATTERN->id())->first()->title;
-        $text = MailTemplate::where('id', NotificationPatternAdminEnum::ORDER_PATTERN->id())->first()->text;
+        $title = MailTemplate::where('id', NotificationTemplateAdminEnum::ORDER_ADMIN_MAIL_TEMPLATE->id())->first()->title;
+        $text = MailTemplate::where('id', NotificationTemplateAdminEnum::ORDER_ADMIN_MAIL_TEMPLATE->id())->first()->text;
         return new Content(
             markdown: 'mail.order.order_status_mail',
             with: [
-                'title' => OrderShortcodeReplaceAction::handle($this->order, $this->order->user, $title),
-                'text' => OrderShortcodeReplaceAction::handle($this->order, $this->order->user, $text),
+                'title' => ShortcodeReplaceAction::handle($this->order, $this->order->user, null, $title),
+                'text' => ShortcodeReplaceAction::handle($this->order, $this->order->user, null, $text),
 
             ],
 

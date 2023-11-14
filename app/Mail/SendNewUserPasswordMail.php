@@ -2,11 +2,10 @@
 
 namespace App\Mail;
 
-use App\Actions\NewUserShortcodeReplaceAction;
-use App\Enums\NotificationPatternAdminEnum;
+use App\Actions\ShortcodeReplaceAction;
+use App\Enums\NotificationTemplateAdminEnum;
 use App\Models\MailTemplate;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -19,11 +18,10 @@ class SendNewUserPasswordMail extends Mailable
     /**
      * @var
      */
-    protected $password;
 
-    public function __construct($password)
+    public function __construct(protected string $password)
     {
-        $this->password = $password;
+        //
     }
 
     /**
@@ -41,13 +39,13 @@ class SendNewUserPasswordMail extends Mailable
      */
     public function content(): Content
     {
-        $title = MailTemplate::where('id', NotificationPatternAdminEnum::NEW_USER_PATTERN->id())->first()->title;
-        $text = MailTemplate::where('id', NotificationPatternAdminEnum::NEW_USER_PATTERN->id())->first()->text;
+        $title = MailTemplate::where('id', NotificationTemplateAdminEnum::NEW_USER_MAIL_TEMPLATE->id())->first()->title;
+        $text = MailTemplate::where('id', NotificationTemplateAdminEnum::NEW_USER_MAIL_TEMPLATE->id())->first()->text;
         return new Content(
             view: 'mail.registration.user_registration',
             with: [
-                'title' => NewUserShortcodeReplaceAction::handle($this->password, $title),
-                'text' => NewUserShortcodeReplaceAction::handle($this->password, $text),
+                'title' => ShortcodeReplaceAction::handle(null, null, $this->password, $title),
+                'text' => ShortcodeReplaceAction::handle(null, null, $this->password, $text),
             ],
         );
     }

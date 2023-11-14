@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Enums\OrderStatus;
 use App\Helpers\Notification\ChangeOrderStatus;
+use App\Jobs\SendDelayedTaskForReceivedStatus;
 use App\Jobs\SendMailChangeOrderStatus;
 use App\Models\Order;
 
@@ -30,9 +31,12 @@ class OrderObserver
     public function updated(Order $order): void
     {
         if ($order->getOriginal('status_id') !== $order->status_id) {
-            dispatch(new SendMailChangeOrderStatus($order));
-
-            ChangeOrderStatus::createNotification($order);
+            if ($order->status_id == OrderStatus::RECEIVED->id()) {
+                SendDelayedTaskForReceivedStatus::dispatch($order)->delay(now()->addHours(24));
+            }else {
+                SendMailChangeOrderStatus::dispatch($order);
+                ChangeOrderStatus::createNotification($order);
+            }
         }
     }
 

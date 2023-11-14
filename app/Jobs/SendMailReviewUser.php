@@ -18,10 +18,9 @@ class SendMailReviewUser implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    protected Review $review;
-    public function __construct(Review $review)
+    public function __construct(protected Review $review)
     {
-        $this->review = $review;
+        //
     }
 
     /**
