@@ -104,10 +104,6 @@ class MoySkladProductService extends MoySkladService
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.11 (KHTML, like Gecko) Chrome/23.0.1271.1 Safari/537.11');
-        //TODO: не выгружаются картинки (415 Unsupported Media Type)
-        // Решение: Сервер апи поддерживает только кодировку gzip.
-        // Запросы без этого заголовка, а также запросы с заголовком, но иной кодировкой сжатия не будут обработаны.
-        // Сервер ответит с кодом 415 без тела ответа.
         $res = curl_exec($ch);
 
         $rescode = curl_getinfo($ch, CURLINFO_HTTP_CODE);

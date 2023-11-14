@@ -59,6 +59,7 @@ return [
 
     'sms' => [
         'apiId' => env('SMS_API_ID'),
+        'message' => env('SMS_MESSAGE'),
     ],
 
 ];

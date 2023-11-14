@@ -39,12 +39,13 @@ class CatalogHelper
             ->descendants()
             ->where('active', true)
             ->pluck('id')
-            ->push($category->id);
+            ->push($category->id)->unique();
 
         return CheckPick::product(
-            Product::whereHas('categories', function ($query) use ($productCategoryIds) {
-                $query->whereIn('id', $productCategoryIds);
-            }),
+            Product::query()->where('active', true)
+                ->whereHas('categories', function ($query) use ($productCategoryIds) {
+                    $query->whereIn('id', $productCategoryIds);
+                }),
             $productPick,
             $invertPick
         );

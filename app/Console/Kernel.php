@@ -9,6 +9,16 @@ use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
 class Kernel extends ConsoleKernel
 {
+
+    protected $commands = [
+
+        Commands\SyncFullMoysklad::class,
+        Commands\DeactivateProducts::class,
+        Commands\ImportCities::class,
+        Commands\SyncMoysklad::class,
+
+    ];
+
     /**
      * Define the application's command schedule.
      */
@@ -19,15 +29,20 @@ class Kernel extends ConsoleKernel
 
             \Artisan::call('products:deactivate');
             \Artisan::call('moysklad:sync-full');
+        })->dailyAt('1:00');
 
+
+        // удаление неактивных товаров и бесхозных картинок
+        $schedule->call(function () {
             DeleteNotActiveProducts::handle();
             DeleteAloneMedias::handle();
+        })->dailyAt('3:00');
 
-        })->dailyAt('1:00');
 
         // Не полная синхронизация с МойСклад (без картинок)
         $schedule->command('moysklad:sync')->everySixHours();
     }
+
 
     /**
      * Register the commands for the application.
