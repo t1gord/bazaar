@@ -19,13 +19,10 @@ class SendNewUserPasswordEmailJob implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    protected $user;
-    protected $password;
 
-    public function __construct(User $user, $password)
+    public function __construct(protected User $user, protected string $password)
     {
-        $this->user = $user;
-        $this->password = $password;
+        //
     }
 
     /**

@@ -56,6 +56,13 @@ class MailTemplateSeeder extends Seeder
                 'updated_at' => Carbon::now(),
             ],
             [
+                'title' => 'Оцените работу магазина - #SITE_NAME#',
+                'text' => 'Вам понравился уровень обслуживания в магазине #SITE_NAME#?
+Оставить отзыв или предложение по работе магазина можно на сайте по ссылке #REVIEW_URL#',
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now(),
+            ],
+            [
                 'title' => 'Новый заказ на сайте #SITE_NAME#',
                 'text' => 'Вам поступил новый заказ № #ORDER_ID#
 Контактные данные заказчика:
@@ -91,6 +98,14 @@ Email: #USER_EMAIL#',
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now(),
             ],
+            [
+                'title' => 'Запрос на восстановление пароля на сайте #SITE_NAME#',
+                'text' => ' На вашу почту был сделан запрос на восстановление пароля.
+Ваш новый пароль #PASSWORD#',
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now(),
+            ],
+
 
         ]);
     }

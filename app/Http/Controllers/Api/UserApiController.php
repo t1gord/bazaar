@@ -10,6 +10,7 @@ use App\Http\Requests\UserChangePassRequest;
 use App\Http\Requests\UserRequest;
 use App\Http\Requests\UserRestorePassRequest;
 use App\Http\Resources\User\UserResource;
+use App\Jobs\RestoreUserPasswordToEmailJob;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -159,6 +160,10 @@ class UserApiController extends ApiController
             $user->save();
 
             // TODO: настроить отправку нового пароля на почту или телефон
+            //если у пользователя есть емейл то он получит письмо с паролем
+            if ($user->email){
+                RestoreUserPasswordToEmailJob::dispatch($user, $newPass);
+            }
             return $this->sendResponse(
                'Пароль изменен и отправлен на ваш телефон и e-mail',
                200,
