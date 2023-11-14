@@ -57,7 +57,12 @@ class ProductApiController extends ApiController
      */
     public function getProductsList(ProductsListRequest $request): JsonResponse
     {
+        $productsFilter = $request->input('query.productsFilter');
+
         $q = Product::query()->with('url')->whereIn('id', $request->input('query.listId'));
+
+        if ($productsFilter)
+            $q = CatalogHelper::filter($q, $productsFilter);
 
         return $this->sendResponse(
             $this->setResponse($request->input('additional', []), $q, $request->input('pick'))

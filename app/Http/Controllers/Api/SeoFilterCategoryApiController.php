@@ -86,7 +86,6 @@ class SeoFilterCategoryApiController extends ApiController
                 });
             }
 
-
             foreach ($filter as $attribute => $value) {
                 $productsQuery->whereHas('attributes', function ($query) use ($attribute, $value) {
                     if (is_array($value)) {
@@ -105,6 +104,7 @@ class SeoFilterCategoryApiController extends ApiController
             }
         }
 
+
         if ($filterBlock)
             return $productsQuery ?? null;
 
@@ -118,8 +118,11 @@ class SeoFilterCategoryApiController extends ApiController
             if ($productsFilter)
                 $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
 
-            if ($orderBy)
+            if ($orderBy) {
                 $productsQuery = CatalogHelper::setOrderBy($productsQuery, $orderBy);
+            } else {
+                $productsQuery = $productsQuery->orderBy('id');
+            }
 
 
             $response->data->productsCount = $productsQuery->count();
@@ -130,7 +133,7 @@ class SeoFilterCategoryApiController extends ApiController
 
                 $response->products = new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage));
             } else {
-                $response['products'] = CategoryProductResource::collection($productsQuery->get());
+                $response->products = CategoryProductResource::collection($productsQuery->get());
             }
         }
 
