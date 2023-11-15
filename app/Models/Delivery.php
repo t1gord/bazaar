@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Storage;
  * @method static \Illuminate\Database\Eloquent\Builder|Delivery whereLogo($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Delivery whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Delivery whereType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Delivery whereInfo($value)
  * @mixin Eloquent
  */
 class Delivery extends Model

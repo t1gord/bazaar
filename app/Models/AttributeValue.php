@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @method static \Illuminate\Database\Eloquent\Builder|AttributeValue whereValue($value)
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Attribute> $filterAttributes
  * @property-read int|null $filter_attributes_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product> $products
+ * @property-read int|null $products_count
  * @mixin \Eloquent
  */
 

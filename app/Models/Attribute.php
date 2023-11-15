@@ -34,6 +34,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\AttributeValue> $values
  * @property-read int|null $values_count
  * @method static \Illuminate\Database\Eloquent\Builder|Attribute whereMyskladUuid($value)
+ * @property string|null $filter_type
+ * @property-read \Kalnoy\Nestedset\Collection<int, \App\Models\Category> $categories
+ * @property-read int|null $categories_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductAttribute> $productAttributes
+ * @property-read int|null $product_attributes_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Attribute whereFilterType($value)
  * @mixin \Eloquent
  */
 

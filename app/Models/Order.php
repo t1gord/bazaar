@@ -45,6 +45,9 @@ use stdClass;
  * @property string|null $delivery_date
  * @property-read mixed $total_sum
  * @method static \Illuminate\Database\Eloquent\Builder|Order whereDeliveryDate($value)
+ * @property-read Collection<int, \App\Models\UserNotification> $userNotifications
+ * @property-read int|null $user_notifications_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Order whereUuid($value)
  * @mixin \Eloquent
  */
 class Order extends Model

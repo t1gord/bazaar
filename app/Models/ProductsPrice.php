@@ -47,7 +47,6 @@ class ProductsPrice extends Model
 	];
 
 	protected $fillable = [
-        'id',
 		'product_id',
 		'opt_price',
 		'discount',

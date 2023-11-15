@@ -2,6 +2,7 @@
 
 namespace App\MoonShine\Resources;
 
+use Illuminate\Validation\Rule;
 use MoonShine\Decorations\Block;
 use MoonShine\Decorations\Column;
 use MoonShine\Decorations\Grid;
@@ -124,6 +125,26 @@ class BazaarMoonShineUserResource extends MoonShineUserResource
     {
         return [
 
+        ];
+    }
+
+    /**
+     * @return array{name: string, moonshine_user_role_id: string, email: array, password: string}
+     */
+    public function rules($item): array
+    {
+        return [
+            'name' => 'required',
+            'email' => [
+                'sometimes',
+                'bail',
+                'required',
+                'email',
+                Rule::unique('moonshine_users')->ignoreModel($item),
+            ],
+            'password' => $item->exists
+                ? 'sometimes|nullable|min:6|required_with:password_repeat|same:password_repeat'
+                : 'required|min:6|required_with:password_repeat|same:password_repeat',
         ];
     }
 }

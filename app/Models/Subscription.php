@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @method static \Illuminate\Database\Eloquent\Builder|Subscription query()
  * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereName($value)
+ * @property bool $active
+ * @method static \Illuminate\Database\Eloquent\Builder|Subscription whereActive($value)
  * @mixin \Eloquent
  */
 class Subscription extends Model
