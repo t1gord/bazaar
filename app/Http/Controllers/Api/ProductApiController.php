@@ -70,6 +70,16 @@ class ProductApiController extends ApiController
     }
 
 
+    public function getFilters(ProductsListRequest $request)
+    {
+        return $this->sendResponse(
+            CatalogHelper::getCategoryFilters(
+                Product::query()->whereIn('id', $request->input('query.listId'))->get(), $request
+            )
+        );
+    }
+
+
     /**
      * Получить количество товара в корзине
      *
