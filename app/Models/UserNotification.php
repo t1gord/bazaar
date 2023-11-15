@@ -44,6 +44,10 @@ class UserNotification extends Model
 
     protected $guarded = ['id'];
 
+    protected $casts = [
+        'for_all' => 'boolean',
+    ];
+
 
     /**
      * Пользователь к которому относится уведомление

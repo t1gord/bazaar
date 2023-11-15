@@ -36,7 +36,7 @@ class RegistrApiController extends ApiController
                 ['code' => $smsCode]
             );
 
-            if (!$smsRuService->send($phone, config('services.sms.message') . $smsCode)) {
+            if (!$smsRuService->send($phone, config('services.sms.codeMessage') . $smsCode)) {
                 return $this->sendError('SMS code failed to send', ErrorCode::Unexpected);
             }
 
@@ -50,10 +50,14 @@ class RegistrApiController extends ApiController
         }
 
         try {
+            $password = \Str::password(8);
+
             $newUser = User::create([
                 'phone_number' => $phone,
-                'password' => password_hash($phone, null),
+                'password' => $password,
             ]);
+
+            $smsRuService->send($phone, config('services.sms.passwordMessage') . $password);
 
             $jwt = GenerateJwt::primary($newUser->id);
 
@@ -90,12 +94,12 @@ class RegistrApiController extends ApiController
         $inn = $query['inn'] ?? '';
 
         try {
-            $password = $phone;
+            $password = \Str::password(8);
             $newUser = User::create([
                 'name' => $name,
                 'email' => $email,
                 'phone_number' => $phone,
-                'password' => password_hash($password, null), // TODO: генерировать пароль и отправлять его на почту
+                'password' => $password,
                 'type' => $type,
 
             ]);

@@ -169,9 +169,7 @@ class UserApiController extends ApiController
 
 
             return $this->sendResponse(
-                'Пароль изменен и отправлен на ваш телефон и e-mail',
-                200,
-                'Эмуляция сообщения с новым паролем. Новый пароль: ' . $newPass
+                'Пароль изменен и отправлен на ваш телефон и e-mail'
             );
 
         } catch (\Exception $e) {

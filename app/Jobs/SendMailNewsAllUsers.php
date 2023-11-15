@@ -20,10 +20,11 @@ class SendMailNewsAllUsers implements ShouldQueue
      * Create a new job instance.
      */
 
-    public function __construct(protected UserNotification $userNotification, protected User $user)
-    {
-        //
-    }
+    public function __construct(
+        protected UserNotification $userNotification,
+        protected User $user
+    )
+    {}
 
     /**
      * Execute the job.

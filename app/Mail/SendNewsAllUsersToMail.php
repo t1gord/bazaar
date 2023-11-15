@@ -17,10 +17,10 @@ class SendNewsAllUsersToMail extends Mailable
      * Create a new message instance.
      * @param UserNotification $userNotification
      */
-    public function __construct(public UserNotification $userNotification)
-    {
-        //
-    }
+    public function __construct(
+        protected UserNotification $userNotification
+    )
+    {}
 
     /**
      * Get the message envelope.
