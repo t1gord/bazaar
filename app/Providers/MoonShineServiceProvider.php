@@ -34,6 +34,7 @@ use MoonShine\Menu\MenuGroup;
 use MoonShine\Menu\MenuItem;
 use MoonShine\MoonShine;
 use MoonShine\Resources\MoonShineUserRoleResource;
+use MoonShine\Utilities\AssetManager;
 
 class MoonShineServiceProvider extends ServiceProvider
 {
@@ -130,6 +131,9 @@ class MoonShineServiceProvider extends ServiceProvider
                     ->icon('heroicons.list-bullet'),
             ]),
 
+        ]);
+        app(AssetManager::class)->add([
+            '/js/bazaarCustomSwitchIsSale.js',
         ]);
     }
 }
