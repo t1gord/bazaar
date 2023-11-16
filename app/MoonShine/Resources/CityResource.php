@@ -61,6 +61,11 @@ class CityResource extends Resource
                     ->default(false)
                     ->sortable(),
                 Text::make('Режим работы', 'work_mode'),
+                Block::make('Координаты для карты', [
+                    Text::make('Долгота', 'longitude'),
+                    Text::make('Широта', 'latitude'),
+                ]),
+
                 Number::make('Приоритетность', 'priority')
                     ->sortable()
                     ->hint('Только число')

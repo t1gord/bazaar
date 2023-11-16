@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\StaticPageApiController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\Api\UserNotificationsApiController;
 use App\Http\Controllers\Api\UserSubscriptionsApiController;
+use App\Http\Controllers\CdekWebhookController;
 use App\Http\Controllers\MoySkladWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -179,3 +180,4 @@ Route::post('getSiteSettings', [SiteSettingsController::class, 'getSiteSettings'
 
 // Обработчик вебхуков
 Route::post('moysklad/webhook', [MoySkladWebhookController::class, 'handle']);
+Route::post('cdek/webhook', [CdekWebhookController::class, 'handle']);

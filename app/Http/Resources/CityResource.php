@@ -31,6 +31,9 @@ class CityResource extends JsonResource
             $data['phone'] = $this->phone;
             $data['email'] = $this->email;
             $data['address'] = $this->address;
+            $data['workMode'] = $this->work_mode;
+            $data['longitude'] = $this->longitude;
+            $data['latitude'] = $this->latitude;
         }
 
         return $data;
