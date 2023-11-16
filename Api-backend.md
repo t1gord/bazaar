@@ -1331,7 +1331,7 @@ interface Request {
 
 Получить контент для статичных блоков
 
-`POST:/api/getStaticPage`
+`POST:/api/getStaticBlock`
 
 **Структура запроса:**
 
