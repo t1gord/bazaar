@@ -146,12 +146,10 @@ class ProductApiController extends ApiController
             } else {
                 $response = $q->paginate($additional['limit']);
             }
-
-            return new ProductCollection($response);
         } else {
             $response = $q->get();
-
-            return ProductResource::collection($response);
         }
+
+        return ProductResource::collection($response);
     }
 }
