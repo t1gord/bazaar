@@ -111,4 +111,17 @@ class UserNotification extends Model
 
         return $read->isNotEmpty();
     }
+
+    /**
+     * Удаление связанного текства с уведомлением for_all
+     * @return void
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function ($notification) {
+            if ($notification->for_all && $notification->text) {
+                $notification->text->delete();
+            }
+        });
+    }
 }
