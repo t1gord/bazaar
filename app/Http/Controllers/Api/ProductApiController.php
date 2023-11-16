@@ -57,10 +57,25 @@ class ProductApiController extends ApiController
      */
     public function getProductsList(ProductsListRequest $request): JsonResponse
     {
+        $productsFilter = $request->input('query.productsFilter');
+
         $q = Product::query()->with('url')->whereIn('id', $request->input('query.listId'));
+
+        if ($productsFilter)
+            $q = CatalogHelper::filter($q, $productsFilter);
 
         return $this->sendResponse(
             $this->setResponse($request->input('additional', []), $q, $request->input('pick'))
+        );
+    }
+
+
+    public function getFilters(ProductsListRequest $request)
+    {
+        return $this->sendResponse(
+            CatalogHelper::getCategoryFilters(
+                Product::query()->whereIn('id', $request->input('query.listId'))->get(), $request
+            )
         );
     }
 
@@ -131,12 +146,10 @@ class ProductApiController extends ApiController
             } else {
                 $response = $q->paginate($additional['limit']);
             }
-
-            return new ProductCollection($response);
         } else {
             $response = $q->get();
-
-            return ProductResource::collection($response);
         }
+
+        return ProductResource::collection($response);
     }
 }

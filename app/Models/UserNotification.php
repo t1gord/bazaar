@@ -44,6 +44,10 @@ class UserNotification extends Model
 
     protected $guarded = ['id'];
 
+    protected $casts = [
+        'for_all' => 'boolean',
+    ];
+
 
     /**
      * Пользователь к которому относится уведомление
@@ -106,5 +110,18 @@ class UserNotification extends Model
             ->get();
 
         return $read->isNotEmpty();
+    }
+
+    /**
+     * Удаление связанного текста для уведомлений for_all
+     * @return void
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function ($notification) {
+            if ($notification->for_all && $notification->text) {
+                $notification->text->delete();
+            }
+        });
     }
 }

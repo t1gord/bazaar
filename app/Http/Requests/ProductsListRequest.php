@@ -21,6 +21,7 @@ class ProductsListRequest extends ApiRequest
                 'query.*.listId' => [
                     Rule::exists('products_products')
                 ],
+                'query.productsFilter' => 'array:radio,checkbox,range,switch',
             ]
         );
     }

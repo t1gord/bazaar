@@ -23,6 +23,7 @@ class BazaarUserNotificationsHasOne extends HasOne
 
         $userNotificationText = UserNotificationText::create($newTextData);
 
+        $item->for_all = true;
         $item->text()->associate($userNotificationText);
     }
 

@@ -59,7 +59,8 @@ return [
 
     'sms' => [
         'apiId' => env('SMS_API_ID'),
-        'message' => env('SMS_MESSAGE'),
+        'codeMessage' => "Код для регистрации на сайте: ",
+        'passwordMessage' => "Ваш пароль для входа на сайт: ",
     ],
 
 ];

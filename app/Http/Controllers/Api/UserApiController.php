@@ -10,7 +10,9 @@ use App\Http\Requests\UserChangePassRequest;
 use App\Http\Requests\UserRequest;
 use App\Http\Requests\UserRestorePassRequest;
 use App\Http\Resources\User\UserResource;
+use App\Jobs\RestoreUserPasswordToEmailJob;
 use App\Models\User;
+use App\Services\SmsRu\SmsRuService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -141,7 +143,7 @@ class UserApiController extends ApiController
      * @param UserRestorePassRequest $request
      * @return JsonResponse
      */
-    public function restorePass(UserRestorePassRequest $request): JsonResponse
+    public function restorePass(UserRestorePassRequest $request, SmsRuService $smsRuService): JsonResponse
     {
         $login = $request->input('query.login');
 
@@ -158,12 +160,18 @@ class UserApiController extends ApiController
             $user->password = password_hash($newPass, null);
             $user->save();
 
-            // TODO: настроить отправку нового пароля на почту или телефон
+
+            if ($user->email) {
+                RestoreUserPasswordToEmailJob::dispatch($user, $newPass);
+            } else {
+                $smsRuService->send($user->phone_number, 'Новый пароль: ' . $newPass);
+            }
+
+
             return $this->sendResponse(
-               'Пароль изменен и отправлен на ваш телефон и e-mail',
-               200,
-                'Эмуляция сообщения с новым паролем. Новый пароль: ' . $newPass
+                'Пароль изменен и отправлен на ваш телефон и e-mail'
             );
+
         } catch (\Exception $e) {
             return $this->sendError($e->getMessage(), code: $e->getCode());
         }

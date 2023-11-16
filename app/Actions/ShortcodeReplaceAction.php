@@ -3,20 +3,18 @@
 namespace App\Actions;
 
 
-class OrderShortcodeReplaceAction
+class ShortcodeReplaceAction
 {
     /**
      * @param $order
      * @param $user
-     * @param string|null $title
-     * @param string|null $text
+     * @param string|null $password
+     * @param string|null $content
      * @return string|null
      */
 
-    public static function handle($order, $user, string $title = null, string $text = null): ?string
+    public static function handle($order = null, $user = null, string $password = null , string $content = null): ?string
     {
-        $content = $title ?? $text;
-
         if ($content === null) {
             return $content;
         }
@@ -33,6 +31,8 @@ class OrderShortcodeReplaceAction
             '#TOTAL_PRICE#',
             '#PAYMENT_METHOD#',
             '#DELIVERY_METHOD#',
+            '#REVIEW_URL#',
+            '#PASSWORD#'
         ];
 
         foreach ($shortcodes as $shortcode) {
@@ -78,6 +78,12 @@ class OrderShortcodeReplaceAction
                         break;
                     case '#DELIVERY_METHOD#':
                         $replacement = $order->deliveryMethod->delivery->name;
+                        break;
+                    case '#REVIEW_URL#':
+                        $replacement = config('constants.review_url');
+                        break;
+                    case '#PASSWORD#':
+                        $replacement = $password;
                         break;
                     default:
 

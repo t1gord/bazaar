@@ -23,6 +23,7 @@ class FilterLinksCategoryResource extends JsonResource
             'title' => $this->name,
             'code' => $this->seo_url,
             'menuIcon' => $this->menu_icon,
+            'url' => optional($this->url)->url
         ];
     }
 }

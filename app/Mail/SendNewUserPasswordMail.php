@@ -2,11 +2,10 @@
 
 namespace App\Mail;
 
-use App\Actions\NewUserShortcodeReplaceAction;
-use App\Enums\NotificationPatternAdminEnum;
+use App\Actions\ShortcodeReplaceAction;
+use App\Enums\NotificationTemplateAdminEnum;
 use App\Models\MailTemplate;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -17,13 +16,19 @@ class SendNewUserPasswordMail extends Mailable
     use Queueable, SerializesModels;
 
     /**
-     * @var
+     * @var string|\Illuminate\Database\Eloquent\HigherOrderBuilderProxy|mixed
      */
-    protected $password;
 
-    public function __construct($password)
+    protected string $title;
+    protected string $text;
+
+    public function __construct(protected string $password)
     {
-        $this->password = $password;
+        $mailTemplate = MailTemplate::where('id',
+            NotificationTemplateAdminEnum::NEW_USER_MAIL_TEMPLATE->id())
+            ->first();
+        $this->title = $mailTemplate->title;
+        $this->text = $mailTemplate->text;
     }
 
     /**
@@ -32,7 +37,8 @@ class SendNewUserPasswordMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Данные нового пользователя',
+            subject: ShortcodeReplaceAction::handle(
+                content: $this->title)
         );
     }
 
@@ -41,13 +47,14 @@ class SendNewUserPasswordMail extends Mailable
      */
     public function content(): Content
     {
-        $title = MailTemplate::where('id', NotificationPatternAdminEnum::NEW_USER_PATTERN->id())->first()->title;
-        $text = MailTemplate::where('id', NotificationPatternAdminEnum::NEW_USER_PATTERN->id())->first()->text;
+        $content = $this->title . " \n " . $this->text;
+
         return new Content(
             view: 'mail.registration.user_registration',
             with: [
-                'title' => NewUserShortcodeReplaceAction::handle($this->password, $title),
-                'text' => NewUserShortcodeReplaceAction::handle($this->password, $text),
+                'text' => ShortcodeReplaceAction::handle(
+                    password: $this->password,
+                    content: $content),
             ],
         );
     }

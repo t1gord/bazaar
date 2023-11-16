@@ -42,6 +42,7 @@ Route::post('getProduct', [ProductApiController::class, 'getProduct']); //doc
 Route::post('getProductsList', [ProductApiController::class, 'getProductsList']); //doc
 Route::post('getProductsUrl', [ProductApiController::class, 'getProductsUrl']); //doc
 Route::post('getProductsCartCount', [ProductApiController::class, 'cartCount']); //doc
+Route::post('getProductFilters', [ProductApiController::class, 'getFilters']); //doc
 
 // - Seo-фильтры
 Route::post('getSeoFilters', [SeoFilterCategoryApiController::class, 'index']); //doc
@@ -62,6 +63,7 @@ Route::get('getPaymentTerms', [PaymentTermController::class, 'getTerms']); //doc
 Route::get('getConditionReturns', [ConditionReturnController::class, 'getReturns']); //doc
 // - Статичные страницы
 Route::post('getStaticPage', [StaticPageApiController::class, 'show']); //doc
+Route::get('staticPages', [StaticPageApiController::class, 'index']);
 // - Статичные блоки
 Route::post('getStaticBlock', [StaticBlockApiController::class, 'show']); //doc
 // - Реквизиты
@@ -162,18 +164,18 @@ Route::post('newUserOrder', [OrderApiController::class, 'newUserStore']); //doc
 Route::post('search', [SearchApiController::class, 'search']);
 
 
-// МойСклад
-Route::get('mysklad/dispatchSyncProducts', [MyskladController::class, 'dispatchSyncProducts']);
-Route::get('mysklad/dispatchSyncCategories', [MyskladController::class, 'dispatchSyncCategories']);
-Route::get('mysklad/dispatchSyncProductsWithoutImages', [MyskladController::class, 'dispatchSyncProductsWithoutImages']);
+/** TODO: удалить после завершения тестирования ================== */
 // тест МойСклад
 Route::get('mysklad/testProducts', [MyskladController::class, 'getProducts']);
 Route::post('mysklad/testSyncProduct', [MyskladController::class, 'syncProduct']);
 Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']);
+/** ============================================================== */
+
 
 // Отзывы
 Route::post('sendReview', [ReviewApiController::class, 'store']);
 // Настройка сайта
 Route::post('getSiteSettings', [SiteSettingsController::class, 'getSiteSettings']);
 
+// Обработчик вебхуков
 Route::post('moysklad/webhook', [MoySkladWebhookController::class, 'handle']);

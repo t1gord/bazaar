@@ -15,6 +15,14 @@ use Illuminate\Database\Eloquent\Model;
  * @property int|null $condition
  * @property CategoryDiscount $categoryDiscount
  * @package App\Models
+ * @method static \Illuminate\Database\Eloquent\Builder|CategoryDiscount newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|CategoryDiscount newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|CategoryDiscount query()
+ * @method static \Illuminate\Database\Eloquent\Builder|CategoryDiscount whereCategoryId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|CategoryDiscount whereCondition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|CategoryDiscount whereDiscount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|CategoryDiscount whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|CategoryDiscount wherePercents($value)
  * @mixin \Eloquent
  */
 

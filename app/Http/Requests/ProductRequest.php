@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Helpers\Constants\ErrorCode;
+use App\Models\Product;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Validation\Rule;
 
 class ProductRequest extends ApiRequest
 {
@@ -18,7 +20,13 @@ class ProductRequest extends ApiRequest
             parent::rules(),
             [
                 'query.id' => 'required_without:query.chainUrl|numeric|exists:products_products,id',
-                'query.chainUrl' => 'required_without:query.id|string|exists:urls,url',
+                'query.chainUrl' => [
+                    'required_without:query.id',
+                    'string',
+                    Rule::exists('urls', 'url')->where(function ($query) {
+                        return $query->where('urlable_type', Product::class);
+                    })
+                ],
             ]
         );
     }

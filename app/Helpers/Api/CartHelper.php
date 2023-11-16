@@ -96,7 +96,7 @@ class CartHelper
     public static function add(int $productId, int $quantity, int $userId, int $cartId = null): Model|Cart
     {
 
-        if ($cartId === null)
+        if ($cartId === 0)
             $cartId = self::getCartId($userId);
 
 

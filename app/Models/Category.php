@@ -110,6 +110,8 @@ use Laravel\Scout\Searchable;
  * @property-read int|null $attributes_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\CategoryDiscount> $discounts
  * @property-read int|null $discounts_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Attribute> $allAttributes
+ * @property-read int|null $all_attributes_count
  * @mixin \Eloquent
  */
 class Category extends Model

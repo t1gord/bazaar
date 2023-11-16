@@ -10,4 +10,5 @@ return [
         'price_name' => 'basePrice',
     ],
     'order_url' => 'https://example.com/orders/',
+    'review_url' => 'https://example.com/reviews',
 ];

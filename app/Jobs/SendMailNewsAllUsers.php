@@ -19,14 +19,12 @@ class SendMailNewsAllUsers implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    protected UserNotification $userNotification;
-    protected User $user;
 
-    public function __construct(UserNotification $userNotification, User $user)
-    {
-        $this->userNotification = $userNotification;
-        $this->user = $user;
-    }
+    public function __construct(
+        protected UserNotification $userNotification,
+        protected User $user
+    )
+    {}
 
     /**
      * Execute the job.

@@ -2,8 +2,8 @@
 
 namespace App\Mail;
 
-use App\Actions\OrderShortcodeReplaceAction;
-use App\Enums\NotificationPatternAdminEnum;
+use App\Actions\ShortcodeReplaceAction;
+use App\Enums\NotificationTemplateAdminEnum;
 use App\Models\MailTemplate;
 use App\Models\Order;
 use Illuminate\Bus\Queueable;
@@ -21,9 +21,15 @@ class SendOrderStatusToAdminMail extends Mailable implements ShouldQueue
     /**
      * @param Order $order
      */
+    protected string $title;
+    protected string $text;
     public function __construct(protected Order $order)
     {
-        //
+        $mailTemplate = MailTemplate::where('id',
+            NotificationTemplateAdminEnum::ORDER_ADMIN_MAIL_TEMPLATE->id())
+            ->first();
+        $this->title = $mailTemplate->title;
+        $this->text = $mailTemplate->text;
     }
 
     /**
@@ -33,7 +39,10 @@ class SendOrderStatusToAdminMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Новый заказ на сайте' . config('app.name'),
+            subject: ShortcodeReplaceAction::handle(
+                order: $this->order,
+                user: $this->order->user,
+                content: $this->title),
         );
     }
 
@@ -43,14 +52,15 @@ class SendOrderStatusToAdminMail extends Mailable implements ShouldQueue
      */
     public function content(): Content
     {
-        $title = MailTemplate::where('id', NotificationPatternAdminEnum::ORDER_PATTERN->id())->first()->title;
-        $text = MailTemplate::where('id', NotificationPatternAdminEnum::ORDER_PATTERN->id())->first()->text;
+        $content = $this->title . " \n " . $this->text;
+
         return new Content(
             markdown: 'mail.order.order_status_mail',
             with: [
-                'title' => OrderShortcodeReplaceAction::handle($this->order, $this->order->user, $title),
-                'text' => OrderShortcodeReplaceAction::handle($this->order, $this->order->user, $text),
-
+                'text' => ShortcodeReplaceAction::handle(
+                    order: $this->order,
+                    user: $this->order->user,
+                    content: $content),
             ],
 
         );

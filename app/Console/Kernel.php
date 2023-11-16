@@ -40,7 +40,7 @@ class Kernel extends ConsoleKernel
 
 
         // Не полная синхронизация с МойСклад (без картинок)
-        $schedule->command('moysklad:sync')->everySixHours();
+//        $schedule->command('moysklad:sync')->everySixHours();
     }
 
 

@@ -50,6 +50,8 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
  * @property string|null $menu_icon
  * @property-read \App\Models\Url|null $url
  * @method static \Illuminate\Database\Eloquent\Builder|SeoFilterCategory whereMenuIcon($value)
+ * @property-read \Kalnoy\Nestedset\Collection<int, \App\Models\Category> $categories
+ * @property-read int|null $categories_count
  * @mixin \Eloquent
  */
 class SeoFilterCategory extends Model

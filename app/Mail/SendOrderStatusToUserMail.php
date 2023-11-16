@@ -2,9 +2,8 @@
 
 namespace App\Mail;
 
-use App\Actions\OrderShortcodeReplaceAction;
+use App\Actions\ShortcodeReplaceAction;
 use App\Models\Order;
-use App\Models\Product;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -31,8 +30,12 @@ class SendOrderStatusToUserMail extends Mailable implements ShouldQueue
      */
     public function envelope(): Envelope
     {
+        $title = ShortcodeReplaceAction::handle(
+            order: $this->order,
+            user: $this->order->user,
+            content: $this->order->status->mailText->title);
         return new Envelope(
-            subject: 'Статус заказа на сайте' . config('app.name'),
+            subject: $title,
         );
     }
 
@@ -45,8 +48,11 @@ class SendOrderStatusToUserMail extends Mailable implements ShouldQueue
         return new Content(
             view: 'mail.order.order_status_mail',
             with: [
-                'title' => OrderShortcodeReplaceAction::handle($this->order, $this->order->user, $this->order->status->mailText->title),
-                'text' => OrderShortcodeReplaceAction::handle($this->order, $this->order->user, $this->order->status->mailText->text),
+                'text' => ShortcodeReplaceAction::handle(
+                    order: $this->order,
+                    user: $this->order->user,
+                    content: $this->order->status->mailText->title
+                    . " \n " . $this->order->status->mailText->text),
             ]
         );
     }
