@@ -113,7 +113,7 @@ class UserNotification extends Model
     }
 
     /**
-     * Удаление связанного текства с уведомлением for_all
+     * Удаление связанного текста для уведомлений for_all
      * @return void
      */
     protected static function booted(): void

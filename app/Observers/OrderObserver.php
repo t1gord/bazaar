@@ -32,9 +32,9 @@ class OrderObserver
     {
 
         if ($order->wasChanged('status_id')) {
-          if ($order->status_id == OrderStatus::RECEIVED->id()) {
+            if ($order->status_id == OrderStatus::RECEIVED->id()) {
                 SendDelayedTaskForReceivedStatus::dispatch($order)->delay(now()->addHours(24));
-            }else {
+            } else {
                 SendMailChangeOrderStatus::dispatch($order);
                 ChangeOrderStatus::createNotification($order);
             }
