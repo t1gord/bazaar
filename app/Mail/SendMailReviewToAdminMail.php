@@ -19,9 +19,15 @@ class SendMailReviewToAdminMail extends Mailable
     /**
      * Create a new message instance.
      */
+    protected string $title;
+    protected string $text;
     public function __construct(protected Review $review)
     {
-        //
+        $mailTemplate = MailTemplate::where('id',
+            NotificationTemplateAdminEnum::REVIEW_ADMIN_MAIL_TEMPLATE->id())
+            ->first();
+        $this->title = $mailTemplate->title;
+        $this->text = $mailTemplate->text;
     }
 
     /**
@@ -30,7 +36,8 @@ class SendMailReviewToAdminMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Новый отзыв из формы на сайте ' . config('app.name'),
+            subject: ReviewShortcodeReplaceAction::handle(
+                content: $this->title)
         );
     }
 
@@ -39,14 +46,14 @@ class SendMailReviewToAdminMail extends Mailable
      */
     public function content(): Content
     {
-        $title = MailTemplate::where('id', NotificationTemplateAdminEnum::REVIEW_ADMIN_MAIL_TEMPLATE->id())->first()->title;
-        $text = MailTemplate::where('id', NotificationTemplateAdminEnum::REVIEW_ADMIN_MAIL_TEMPLATE->id())->first()->text;
-        $content = $title . " \n" . $text;
+        $content = $this->title . " \n" . $this->text;
 
         return new Content(
             view: 'mail.review.review_to_admin_mail',
             with: [
-                'text' => ReviewShortcodeReplaceAction::handle( review: $this->review, content: $content),
+                'text' => ReviewShortcodeReplaceAction::handle(
+                    review: $this->review,
+                    content: $content),
 
             ]
         );

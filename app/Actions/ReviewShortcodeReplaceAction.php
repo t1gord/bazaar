@@ -9,7 +9,7 @@ class ReviewShortcodeReplaceAction
      * @param string|null $content
      * @return string|null
      */
-    public static function handle($review, string $content = null): ?string
+    public static function handle($review = null, string $content = null): ?string
     {
         if ($content === null) {
             return $content;

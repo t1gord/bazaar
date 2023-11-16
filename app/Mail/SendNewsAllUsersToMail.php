@@ -17,10 +17,16 @@ class SendNewsAllUsersToMail extends Mailable
      * Create a new message instance.
      * @param UserNotification $userNotification
      */
+    protected string $title;
+    protected string $text;
+
     public function __construct(
         protected UserNotification $userNotification
     )
-    {}
+    {
+        $this->title = $userNotification->value?->title;
+        $this->text = $userNotification->value?->text;
+    }
 
     /**
      * Get the message envelope.
@@ -29,7 +35,7 @@ class SendNewsAllUsersToMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Новости сайта',
+            subject: $this->title,
         );
     }
 
@@ -39,17 +45,11 @@ class SendNewsAllUsersToMail extends Mailable
      */
     public function content(): Content
     {
-
-        $userNotification = UserNotification::query()
-            ->where('for_all', true)
-            ->latest()
-            ->first();
-
         return new Content(
             markdown: 'mail.news.news_mail',
             with: [
-                'title' => $userNotification->value?->title,
-                'text' => $userNotification->value?->text,
+                'title' => $this->title,
+                'text' => $this->text,
             ]
         );
     }
