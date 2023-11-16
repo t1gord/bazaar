@@ -2,7 +2,6 @@
 
 namespace App\Helpers\Notification;
 
-use App\Enums\NotificationTemplateAdminEnum;
 use App\Jobs\SendMailNewOrderAdmin;
 use App\Models\Order;
 use App\Models\UserNotification;
@@ -39,7 +38,7 @@ class ChangeOrderStatus
     public static function createNotificationAdmin(Order $order): void
     {
         $notificationData = [
-            'text_id' => NotificationTemplateAdminEnum::ORDER_ADMIN_MAIL_TEMPLATE->id(),
+            'text_id' => $order->status?->notificationText?->id,
             'for_all' => false,
             'order_id' => $order->id,
         ];

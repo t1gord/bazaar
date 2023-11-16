@@ -16,12 +16,19 @@ class SendNewUserPasswordMail extends Mailable
     use Queueable, SerializesModels;
 
     /**
-     * @var
+     * @var string|\Illuminate\Database\Eloquent\HigherOrderBuilderProxy|mixed
      */
+
+    protected string $title;
+    protected string $text;
 
     public function __construct(protected string $password)
     {
-        //
+        $mailTemplate = MailTemplate::where('id',
+            NotificationTemplateAdminEnum::NEW_USER_MAIL_TEMPLATE->id())
+            ->first();
+        $this->title = $mailTemplate->title;
+        $this->text = $mailTemplate->text;
     }
 
     /**
@@ -30,7 +37,8 @@ class SendNewUserPasswordMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Данные нового пользователя',
+            subject: ShortcodeReplaceAction::handle(
+                content: $this->title)
         );
     }
 
@@ -39,13 +47,14 @@ class SendNewUserPasswordMail extends Mailable
      */
     public function content(): Content
     {
-        $title = MailTemplate::where('id', NotificationTemplateAdminEnum::NEW_USER_MAIL_TEMPLATE->id())->first()->title;
-        $text = MailTemplate::where('id', NotificationTemplateAdminEnum::NEW_USER_MAIL_TEMPLATE->id())->first()->text;
-        $content = $title . " \n " . $text;
+        $content = $this->title . " \n " . $this->text;
+
         return new Content(
             view: 'mail.registration.user_registration',
             with: [
-                'text' => ShortcodeReplaceAction::handle(password: $this->password, content: $content),
+                'text' => ShortcodeReplaceAction::handle(
+                    password: $this->password,
+                    content: $content),
             ],
         );
     }
