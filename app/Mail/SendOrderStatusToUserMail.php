@@ -41,8 +41,6 @@ class SendOrderStatusToUserMail extends Mailable implements ShouldQueue
      */
     public function content(): Content
     {
-        \Log::debug($this->order->status);
-
         return new Content(
             view: 'mail.order.order_status_mail',
             with: [
