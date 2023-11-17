@@ -28,7 +28,7 @@ class OrderResource extends JsonResource
 
         foreach ($this->carts()->with('product')->get() as $cart) {
             $product = $cart->product()->with('images')->first();
-            $product->quantity = $cart->quantity;
+            $product->quantity = $cart?->quantity;
             $products[] = $product;
         }
 

@@ -60,7 +60,7 @@ class ShortcodeReplaceAction
                         $replacement = config('app.name');
                         break;
                     case '#ORDER_STATUS#':
-                        $replacement = $order->status->name;
+                        $replacement = $order->status?->name;
                         break;
                     case '#PRODUCTS#':
                         $productNames = $order->products()->pluck('name');
@@ -77,10 +77,10 @@ class ShortcodeReplaceAction
                         $replacement = $order->TotalSum->basePrice;
                         break;
                     case '#PAYMENT_METHOD#':
-                        $replacement = $order->paymentMethod->name;
+                        $replacement = $order->paymentMethod?->name;
                         break;
                     case '#DELIVERY_METHOD#':
-                        $replacement = $order->deliveryMethod->delivery->name;
+                        $replacement = $order->deliveryMethod?->delivery?->name;
                         break;
                     case '#REVIEW_URL#':
                         $replacement = config('constants.review_url');

@@ -48,13 +48,21 @@ class CategoryApiController extends ApiController
 
         $parent = Category::where('id', $parentId)
             ->where('active', true)
-            ->with('descendants')
-            ->withCount('productsWithColor')
+            ->with([
+                'url',
+                'children',
+                'children.url',
+            ])
+            ->withCount('products')
             ->first();
 
         $subcategories = $parent->children()
             ->where('active', true)
-            ->withCount(['products', 'productsWithColor']);
+            ->with('descendants')
+            ->withCount([
+                'products',
+                'productsWithColor'
+            ]);
 
         $perPage = $request->input('additional.limit');
 
@@ -89,17 +97,24 @@ class CategoryApiController extends ApiController
         $additionalToResource = ['ok' => true];
 
         // Начало построения запроса получения этой категории
-        $categoryQuery = Category::where('id', $categoryId)->where('active', true);
+        $categoryQuery = Category::where('id', $categoryId)->where('active', true)
+            ->with([
+                'images',
+                'url',
+                'productsWithColor',
+                'products',
+            ])
+            ->withCount('products');
 
         // настраиваем "отложенную" загрузку связанных отношений
-        $categoryQuery = CheckPick::category($categoryQuery, $pick, $invertPick);
+//        $categoryQuery = CheckPick::category($categoryQuery, $pick, $invertPick);
 
         $category = $categoryQuery->get();
 
         $response = CategoryResource::collection($category);
 
 
-        if (CheckPick::resource('products', $pick,  $invertPick)) {
+        if (CheckPick::resource('products', $pick, $invertPick)) {
             $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $request->input('additional', []))
                 ->orderBy('id');
 

@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Enums\NotificationTemplateAdminEnum;
 use App\Enums\OrderStatus;
 use App\Models\OrderStatus as OrderStatusModel;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +17,7 @@ class MailTemplateSeeder extends Seeder
     public function run(): void
     {
         DB::table('mail_templates')->insert([
-/*           [
+           [
                 'id' => NotificationTemplateAdminEnum::ORDER_NEW_MAIL->id(),
                 'title' => 'Ваш заказ № #ORDER_ID#  принят - #SITE_NAME#',
                 'text' => '#USER_NAME#, ваш заказ № #ORDER_ID# принят.
@@ -99,7 +98,7 @@ Email: #USER_EMAIL#
 Email: #USER_EMAIL#',
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now(),
-            ],*/
+            ],
             [
                 'id' => NotificationTemplateAdminEnum::NEW_USER_MAIL_TEMPLATE->id(),
                 'title' => 'Регистрация на сайте - #SITE_NAME#',
@@ -122,49 +121,46 @@ Email: #USER_EMAIL#',
 
         ]);
 
-/*        $statuses = [
-            ['name' => 'Заказ принят', 'text_id' => 1],
-            ['name' => 'Заказ подтвержден', 'text_id' => 2],
-            ['name' => 'Заказ собран', 'text_id' => 3],
-            ['name' => 'Заказ отгружен', 'text_id' => 4],
-            ['name' => 'Заказ доставлен', 'text_id' => 5],
-            ['name' => 'Заказ получен', 'text_id' => 6]
-        ];
+//        $statuses = [
+//            ['name' => 'Заказ принят', 'text_id' => 1],
+//            ['name' => 'Заказ подтвержден', 'text_id' => 2],
+//            ['name' => 'Заказ собран', 'text_id' => 3],
+//            ['name' => 'Заказ отгружен', 'text_id' => 4],
+//            ['name' => 'Заказ доставлен', 'text_id' => 5],
+//            ['name' => 'Заказ получен', 'text_id' => 6]
+//        ];
+//
+//        foreach ($statuses as $status) {
+//            DB::table('order_statuses')->insert([
+//                'name' => $status['name'],
+//                'text_id' => $status['text_id']
+//            ]);
+//        }
 
-        foreach ($statuses as $status) {
-            DB::table('order_statuses')->insert([
-                'name' => $status['name'],
-                'text_id' => $status['text_id']
-            ]);
-        } */
-
+        /**
+         * @var OrderStatusModel $statuses
+         */
         $statuses = OrderStatusModel::all();
 
         foreach ($statuses as $status) {
             switch ($status->name) {
                 case OrderStatus::NEW->name():
-                    $status->mail_text_id =
-                        NotificationTemplateAdminEnum::ORDER_NEW_MAIL->id();
+                    $status->mail_text_id = NotificationTemplateAdminEnum::ORDER_NEW_MAIL->id();
                     break;
                 case OrderStatus::CONFIRMED->name():
-                    $status->mail_text_id =
-                        NotificationTemplateAdminEnum::ORDER_CONFIRMED_MAIL->id();
+                    $status->mail_text_id = NotificationTemplateAdminEnum::ORDER_CONFIRMED_MAIL->id();
                     break;
                 case OrderStatus::PICKED->name():
-                    $status->mail_text_id =
-                        NotificationTemplateAdminEnum::ORDER_PICKED_MAIL->id();
+                    $status->mail_text_id = NotificationTemplateAdminEnum::ORDER_PICKED_MAIL->id();
                     break;
                 case OrderStatus::SHIPPED->name():
-                    $status->mail_text_id =
-                        NotificationTemplateAdminEnum::ORDER_SHIPPED_MAIL->id();
+                    $status->mail_text_id = NotificationTemplateAdminEnum::ORDER_SHIPPED_MAIL->id();
                     break;
                 case OrderStatus::DELIVERED->name():
-                    $status->mail_text_id =
-                        NotificationTemplateAdminEnum::ORDER_DELIVERED_MAIL->id();
+                    $status->mail_text_id = NotificationTemplateAdminEnum::ORDER_DELIVERED_MAIL->id();
                     break;
                 case OrderStatus::RECEIVED->name():
-                    $status->mail_text_id =
-                        NotificationTemplateAdminEnum::ORDER_RECEIVED_MAIL->id();
+                    $status->mail_text_id = NotificationTemplateAdminEnum::ORDER_RECEIVED_MAIL->id();
                     break;
                 default:
                     break;

@@ -41,14 +41,31 @@ class CatalogHelper
             ->pluck('id')
             ->push($category->id)->unique();
 
-        return CheckPick::product(
-            Product::query()->where('active', true)
-                ->whereHas('categories', function ($query) use ($productCategoryIds) {
-                    $query->whereIn('id', $productCategoryIds);
-                }),
-            $productPick,
-            $invertPick
-        );
+//        return CheckPick::product(
+//            Product::query()->where('active', true)
+//                ->whereHas('categories', function ($query) use ($productCategoryIds) {
+//                    $query->whereIn('id', $productCategoryIds);
+//                }),
+//            $productPick,
+//            $invertPick
+//        );
+
+        return Product::query()->where('active', true)
+            ->whereHas('categories', function ($query) use ($productCategoryIds) {
+                $query->whereIn('id', $productCategoryIds);
+            })
+            ->with([
+                'categories',
+                'isNew',
+                'isHit',
+                'favoriteForUsers',
+                'color',
+                'color.attributeValue',
+                'discountPrices',
+                'salePrice',
+                'images',
+                'url'
+            ]);
     }
 
 
@@ -150,7 +167,8 @@ class CatalogHelper
 
         if (!empty($productPrices)) {
             $basePriceValues = [
-                'maxValue' => max($productPrices)
+                'maxValue' => max($productPrices),
+                'minValue' => min($productPrices),
             ];
 
             if (isset($productsFilter[FilterType::RANGE][config('constants.filter.price_name')])) {
