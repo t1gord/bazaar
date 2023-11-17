@@ -67,6 +67,7 @@ Route::post('getStaticPage', [StaticPageApiController::class, 'show']); //doc
 Route::get('staticPages', [StaticPageApiController::class, 'index']);
 // - Статичные блоки
 Route::post('getStaticBlock', [StaticBlockApiController::class, 'show']); //doc
+Route::get('staticBlocks', [StaticBlockApiController::class, 'index']); //doc
 // - Реквизиты
 Route::get('getRequisite', [RequisiteApiController::class, 'getRequisite']); //doc
 

@@ -53,16 +53,4 @@ class MainSlider extends Model
     {
         return $this->BelongsTo(MainPromoBlock::class);
     }
-
-
-    public function getImageAttribute($value): string
-    {
-        return Storage::url($value);
-    }
-
-
-    public function getImageMobileAttribute($value): string
-    {
-        return Storage::url($value);
-    }
 }

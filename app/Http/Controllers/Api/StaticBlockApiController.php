@@ -10,6 +10,14 @@ use Illuminate\Http\JsonResponse;
 class StaticBlockApiController extends ApiController
 {
 
+    public function index()
+    {
+        return $this->sendResponse(
+            StaticBlock::all()->makeHidden(['data', 'created_at', 'updated_at'])
+        );
+    }
+
+
     public function show(StaticBlockShowRequest $request): JsonResponse
     {
         if ($request->input('query.id')) {
@@ -17,7 +25,7 @@ class StaticBlockApiController extends ApiController
         } else {
             $staticBlock = StaticBlock::where('code', $request->input('query.code'))->first();
         }
-        
+
         return $this->sendResponse(new StaticBlockResource($staticBlock));
     }
 }

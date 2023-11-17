@@ -54,10 +54,4 @@ class MenuSlider extends Model
     {
         return $this->BelongsTo(MenuPromoBlock::class);
     }
-
-
-    public function getImageAttribute($value): string
-    {
-        return Storage::url($value);
-    }
 }

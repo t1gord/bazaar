@@ -14,6 +14,7 @@ use MoonShine\Fields\Phone;
 use MoonShine\Fields\Slug;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
+use MoonShine\Fields\Textarea;
 use MoonShine\Filters\TextFilter;
 use MoonShine\QueryTags\QueryTag;
 use MoonShine\Resources\Resource;
@@ -56,15 +57,19 @@ class CityResource extends Resource
                     ->mask('7 999 999-99-99')
                     ->hint('Телефон в формате (7 999 999-99-99)'),
                 Email::make('E-mail', 'email'),
-                Text::make('Адрес', 'address'),
+                Textarea::make('Адрес', 'address'),
+                Textarea::make('Режим работы', 'work_mode')
+                    ->hideOnIndex(),
+                Block::make('Координаты для карты', [
+                    Text::make('Широта', 'latitude')
+                        ->hideOnIndex(),
+                    Text::make('Долгота', 'longitude')
+                        ->hideOnIndex(),
+                ]),
+
                 SwitchBoolean::make('Склад', 'sklad')
                     ->default(false)
                     ->sortable(),
-                Text::make('Режим работы', 'work_mode'),
-                Block::make('Координаты для карты', [
-                    Text::make('Долгота', 'longitude'),
-                    Text::make('Широта', 'latitude'),
-                ]),
 
                 Number::make('Приоритетность', 'priority')
                     ->sortable()
