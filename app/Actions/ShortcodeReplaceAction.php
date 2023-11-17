@@ -3,17 +3,20 @@
 namespace App\Actions;
 
 
+use App\Models\Order;
+use App\Models\User;
+
 class ShortcodeReplaceAction
 {
     /**
-     * @param $order
-     * @param $user
+     * @param Order|null $order
+     * @param User|null $user
      * @param string|null $password
      * @param string|null $content
      * @return string|null
      */
 
-    public static function handle($order = null, $user = null, string $password = null , string $content = null): ?string
+    public static function handle(Order $order = null, User $user = null, string $password = null , string $content = null): ?string
     {
         if ($content === null) {
             return $content;

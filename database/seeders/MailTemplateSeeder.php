@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\NotificationTemplateAdminEnum;
 use App\Enums\OrderStatus;
+use App\Models\OrderStatus as OrderStatusModel;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -17,8 +18,8 @@ class MailTemplateSeeder extends Seeder
     public function run(): void
     {
         DB::table('mail_templates')->insert([
-          /* [
-                'id' => OrderStatus::NEW->id(),
+/*           [
+                'id' => NotificationTemplateAdminEnum::ORDER_NEW_MAIL->id(),
                 'title' => 'Ваш заказ № #ORDER_ID#  принят - #SITE_NAME#',
                 'text' => '#USER_NAME#, ваш заказ № #ORDER_ID# принят.
 Состав заказа:
@@ -31,7 +32,7 @@ class MailTemplateSeeder extends Seeder
                 'updated_at' => Carbon::now(),
             ],
             [
-                'id' => OrderStatus::CONFIRMED->id(),
+                'id' => NotificationTemplateAdminEnum::ORDER_CONFIRMED_MAIL->id(),
                 'title' => 'Ваш заказ № #ORDER_ID#  подтвержден - #SITE_NAME#',
                 'text' => '#USER_NAME#, ваш заказ № #ORDER_ID# подтвержден.
 Отслеживать статус заказа можно в личном кабинете на сайте #ORDER_URL#',
@@ -39,7 +40,7 @@ class MailTemplateSeeder extends Seeder
                 'updated_at' => Carbon::now(),
             ],
             [
-                'id' => OrderStatus::PICKED->id(),
+                'id' => NotificationTemplateAdminEnum::ORDER_PICKED_MAIL->id(),
                 'title' => 'Ваш заказ № #ORDER_ID#  собран - #SITE_NAME#',
                 'text' => '#USER_NAME#, ваш заказ № #ORDER_ID# собран.
 Отслеживать статус заказа можно в личном кабинете на сайте #ORDER_URL#',
@@ -47,7 +48,7 @@ class MailTemplateSeeder extends Seeder
                 'updated_at' => Carbon::now(),
             ],
             [
-                'id' => OrderStatus::SHIPPED->id(),
+                'id' => NotificationTemplateAdminEnum::ORDER_SHIPPED_MAIL->id(),
                 'title' => 'Ваш заказ № #ORDER_ID#  отгружен - #SITE_NAME#',
                 'text' => '#USER_NAME#, ваш заказ № #ORDER_ID# отгружен.
 Отслеживать статус заказа можно в личном кабинете на сайте #ORDER_URL#',
@@ -55,7 +56,7 @@ class MailTemplateSeeder extends Seeder
                 'updated_at' => Carbon::now(),
             ],
             [
-                'id' => OrderStatus::DELIVERED->id(),
+                'id' => NotificationTemplateAdminEnum::ORDER_DELIVERED_MAIL->id(),
                 'title' => 'Статус заказа #ORDER_ID#  доставлен - #SITE_NAME#',
                 'text' => '#USER_NAME#, ваш заказ № #ORDER_ID# доставлен.
 Отслеживать статус заказа можно в личном кабинете на сайте #ORDER_URL#',
@@ -63,7 +64,7 @@ class MailTemplateSeeder extends Seeder
                 'updated_at' => Carbon::now(),
             ],
             [
-                'id' => OrderStatus::RECEIVED->id(),
+                'id' => NotificationTemplateAdminEnum::ORDER_RECEIVED_MAIL->id(),
                 'title' => 'Оцените работу магазина - #SITE_NAME#',
                 'text' => 'Вам понравился уровень обслуживания в магазине #SITE_NAME#?
 Оставить отзыв или предложение по работе магазина можно на сайте по ссылке #REVIEW_URL#',
@@ -98,7 +99,7 @@ Email: #USER_EMAIL#
 Email: #USER_EMAIL#',
                 'created_at' => Carbon::now(),
                 'updated_at' => Carbon::now(),
-            ], */
+            ],*/
             [
                 'id' => NotificationTemplateAdminEnum::NEW_USER_MAIL_TEMPLATE->id(),
                 'title' => 'Регистрация на сайте - #SITE_NAME#',
@@ -120,5 +121,55 @@ Email: #USER_EMAIL#',
 
 
         ]);
+
+/*        $statuses = [
+            ['name' => 'Заказ принят', 'text_id' => 1],
+            ['name' => 'Заказ подтвержден', 'text_id' => 2],
+            ['name' => 'Заказ собран', 'text_id' => 3],
+            ['name' => 'Заказ отгружен', 'text_id' => 4],
+            ['name' => 'Заказ доставлен', 'text_id' => 5],
+            ['name' => 'Заказ получен', 'text_id' => 6]
+        ];
+
+        foreach ($statuses as $status) {
+            DB::table('order_statuses')->insert([
+                'name' => $status['name'],
+                'text_id' => $status['text_id']
+            ]);
+        } */
+
+        $statuses = OrderStatusModel::all();
+
+        foreach ($statuses as $status) {
+            switch ($status->name) {
+                case OrderStatus::NEW->name():
+                    $status->mail_text_id =
+                        NotificationTemplateAdminEnum::ORDER_NEW_MAIL->id();
+                    break;
+                case OrderStatus::CONFIRMED->name():
+                    $status->mail_text_id =
+                        NotificationTemplateAdminEnum::ORDER_CONFIRMED_MAIL->id();
+                    break;
+                case OrderStatus::PICKED->name():
+                    $status->mail_text_id =
+                        NotificationTemplateAdminEnum::ORDER_PICKED_MAIL->id();
+                    break;
+                case OrderStatus::SHIPPED->name():
+                    $status->mail_text_id =
+                        NotificationTemplateAdminEnum::ORDER_SHIPPED_MAIL->id();
+                    break;
+                case OrderStatus::DELIVERED->name():
+                    $status->mail_text_id =
+                        NotificationTemplateAdminEnum::ORDER_DELIVERED_MAIL->id();
+                    break;
+                case OrderStatus::RECEIVED->name():
+                    $status->mail_text_id =
+                        NotificationTemplateAdminEnum::ORDER_RECEIVED_MAIL->id();
+                    break;
+                default:
+                    break;
+            }
+            $status->save();
+        }
     }
 }
