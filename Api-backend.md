@@ -1274,7 +1274,7 @@ interface PromoSlide {
 
 interface PromoBlock {
     title: string
-    sliders: PromoSlider[]
+    sliders: PromoSlide[]
 }
 ```
 
