@@ -1267,9 +1267,9 @@ interface Request {
 interface PromoSlide {
     image: string
     imageMobile: string
-    link?: string
+    link: string | null
     title: string
-    tag?: string
+    tag: string | null
 }
 
 interface PromoBlock {
