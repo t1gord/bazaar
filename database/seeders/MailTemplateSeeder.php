@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\NotificationTemplateAdminEnum;
 use App\Enums\OrderStatus;
+use App\Models\OrderStatus as OrderStatusModel;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -120,5 +121,49 @@ Email: #USER_EMAIL#',
 
 
         ]);
+
+/*        $statuses = [
+            ['name' => 'Заказ принят', 'text_id' => 1],
+            ['name' => 'Заказ подтвержден', 'text_id' => 2],
+            ['name' => 'Заказ собран', 'text_id' => 3],
+            ['name' => 'Заказ отгружен', 'text_id' => 4],
+            ['name' => 'Заказ доставлен', 'text_id' => 5],
+            ['name' => 'Заказ получен', 'text_id' => 6]
+        ];
+
+        foreach ($statuses as $status) {
+            DB::table('order_statuses')->insert([
+                'name' => $status['name'],
+                'text_id' => $status['text_id']
+            ]);
+        } */
+
+        $statuses = OrderStatusModel::all();
+
+        foreach ($statuses as $status) {
+            switch ($status->name) {
+                case OrderStatus::NEW->name():
+                    $status->mail_text_id = OrderStatus::NEW->id();
+                    break;
+                case OrderStatus::CONFIRMED->name():
+                    $status->mail_text_id = OrderStatus::CONFIRMED->id();
+                    break;
+                case OrderStatus::PICKED->name():
+                    $status->mail_text_id = OrderStatus::PICKED->id();
+                    break;
+                case OrderStatus::SHIPPED->name():
+                    $status->mail_text_id = OrderStatus::SHIPPED->id();
+                    break;
+                case OrderStatus::DELIVERED->name():
+                    $status->mail_text_id = OrderStatus::DELIVERED->id();
+                    break;
+                case OrderStatus::RECEIVED->name():
+                    $status->mail_text_id = OrderStatus::RECEIVED->id();
+                    break;
+                default:
+                    break;
+            }
+            $status->save();
+        }
     }
 }
