@@ -70,7 +70,11 @@ class ProductApiController extends ApiController
     }
 
 
-    public function getFilters(ProductsListRequest $request)
+    /**
+     * @param ProductsListRequest $request
+     * @return JsonResponse
+     */
+    public function getFilters(ProductsListRequest $request): JsonResponse
     {
         return $this->sendResponse(
             CatalogHelper::getCategoryFilters(
@@ -151,5 +155,16 @@ class ProductApiController extends ApiController
         }
 
         return ProductResource::collection($response);
+    }
+
+
+    /**
+     * @return JsonResponse
+     */
+    public function countAll(): JsonResponse
+    {
+        return $this->sendResponse(
+            Product::where('active', true)->count()
+        );
     }
 }

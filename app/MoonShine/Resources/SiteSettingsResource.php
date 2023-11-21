@@ -4,6 +4,7 @@ namespace App\MoonShine\Resources;
 
 use App\Models\SiteSettings;
 use Illuminate\Database\Eloquent\Model;
+use MoonShine\Decorations\Block;
 use MoonShine\Fields\BelongsTo;
 use MoonShine\Fields\HasMany;
 use MoonShine\Fields\ID;
@@ -64,9 +65,13 @@ class SiteSettingsResource extends SingletonResource
                 ->removable()
                 ->fullPage()
                 ->hideOnIndex(),
-            Text::make('Минимальная стоимость доставки', 'min_delivery_price'),
-            Text::make('Минимальная возможность покупки', 'min_count_buy'),
-            Text::make('Максимальное время отправки', 'max_shipping_time'),
+
+            Block::make('Настройки интернет-магазина', [
+                Text::make('Минимальная стоимость доставки', 'min_delivery_price'),
+                Text::make('Минимальная возможность покупки', 'min_count_buy'),
+                Text::make('Максимальное время отправки', 'max_shipping_time'),
+            ]),
+
         ];
     }
 

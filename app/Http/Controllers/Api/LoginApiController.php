@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Helpers\Api\CartHelper;
-use App\Helpers\Constants\ErrorCode;
 use App\Helpers\Auth\GenerateJwt;
+use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\AuthRequest;
 use App\Http\Requests\CheckAuthRequest;
-use App\Http\Resources\User\AuthUserResource;
 use App\Http\Resources\User\UserResource;
 use App\Models\User;
 use App\Models\UsersJwtToken;
@@ -56,7 +55,7 @@ class LoginApiController extends ApiController
         $return->jwtPrimaryExp = 1;
         $return->jwtRefresh = $refreshJwt;
         $return->jwtRefreshExp = 30;
-        $return->user = new AuthUserResource($user);
+        $return->user = new UserResource($user);
 
         return $this->sendResponse($return);
     }

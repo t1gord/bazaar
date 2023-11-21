@@ -9,4 +9,5 @@ class MoyskladOrderStatus
     const PICKED = 'Собран';
     const SHIPPED = 'Отгружен';
     const DELIVERED = 'Доставлен';
+    const RECEIVED = 'Получено Адресатом';
 }

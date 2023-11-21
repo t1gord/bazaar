@@ -44,6 +44,7 @@ Route::post('getProductsList', [ProductApiController::class, 'getProductsList'])
 Route::post('getProductsUrl', [ProductApiController::class, 'getProductsUrl']); //doc
 Route::post('getProductsCartCount', [ProductApiController::class, 'cartCount']); //doc
 Route::post('getProductFilters', [ProductApiController::class, 'getFilters']); //doc
+Route::get('allProductsCount', [ProductApiController::class, 'countAll']); //doc
 
 // - Seo-фильтры
 Route::post('getSeoFilters', [SeoFilterCategoryApiController::class, 'index']); //doc
@@ -53,7 +54,7 @@ Route::post('getSeoFiltersFilter', [SeoFilterCategoryApiController::class, 'getF
 
 // Статичные элементы
 // Настройки сайта
-Route::post('siteSettings', [SiteSettingsController::class, 'getSiteSettings']);
+Route::post('getSiteSettings', [SiteSettingsController::class, 'getSiteSettings']);
 // - Промо-слайдеры на главной
 Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']); //doc
 // - Города
@@ -165,19 +166,8 @@ Route::post('newUserOrder', [OrderApiController::class, 'newUserStore']); //doc
 // Поиск
 Route::post('search', [SearchApiController::class, 'search']);
 
-
-/** TODO: удалить после завершения тестирования ================== */
-// тест МойСклад
-Route::get('mysklad/testProducts', [MyskladController::class, 'getProducts']);
-Route::post('mysklad/testSyncProduct', [MyskladController::class, 'syncProduct']);
-Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']);
-/** ============================================================== */
-
-
 // Отзывы
 Route::post('sendReview', [ReviewApiController::class, 'store']);
-// Настройка сайта
-Route::post('getSiteSettings', [SiteSettingsController::class, 'getSiteSettings']);
 
 // Обработчик вебхуков
 Route::post('moysklad/webhook', [MoySkladWebhookController::class, 'handle']);
