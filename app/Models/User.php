@@ -160,4 +160,13 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(UserNotification::class, 'user_read_notifications');
     }
+
+
+    public function forceDelete()
+    {
+        $this->notifications()->delete();
+        $this->orders()->delete();
+
+        return parent::forceDelete();
+    }
 }

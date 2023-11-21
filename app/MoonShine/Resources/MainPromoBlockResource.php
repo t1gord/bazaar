@@ -14,9 +14,9 @@ use MoonShine\Actions\FiltersAction;
 
 class MainPromoBlockResource extends Resource
 {
-	public static string $model = MainPromoBlock::class;
+    public static string $model = MainPromoBlock::class;
 
-	public static string $title = 'Промо-блоки для главной';
+    public static string $title = 'Промо-блоки для главной';
 
     public string $titleField = 'title';
 
@@ -24,10 +24,10 @@ class MainPromoBlockResource extends Resource
 
     protected string $routeAfterSave = 'edit';
 
-	public function fields(): array
-	{
-		return [
-		    ID::make()->sortable(),
+    public function fields(): array
+    {
+        return [
+            ID::make()->sortable(),
             Text::make('Заголовок', 'title')
                 ->required()
                 ->hideOnIndex()
@@ -44,12 +44,13 @@ class MainPromoBlockResource extends Resource
                 ->default(true),
             HasMany::make('Слайдеры', 'sliders', new MainSliderResource())
                 ->resourceMode()
+                ->hideOnIndex()
         ];
-	}
+    }
 
-	public function rules(Model $item): array
-	{
-	    return [];
+    public function rules(Model $item): array
+    {
+        return [];
     }
 
     public function search(): array

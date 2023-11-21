@@ -2,14 +2,17 @@
 
 namespace App\Actions;
 
+use App\Models\Review;
+use Reliese\Database\Eloquent\Model;
+
 class ReviewShortcodeReplaceAction
 {
     /**
-     * @param $review
+     * @param Review|null $review
      * @param string|null $content
      * @return string|null
      */
-    public static function handle($review = null, string $content = null): ?string
+    public static function handle(Review $review = null, string $content = null): ?string
     {
         if ($content === null) {
             return $content;

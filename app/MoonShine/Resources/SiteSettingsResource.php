@@ -63,7 +63,10 @@ class SiteSettingsResource extends SingletonResource
                 ])
                 ->removable()
                 ->fullPage()
-                ->hideOnIndex()
+                ->hideOnIndex(),
+            Text::make('Минимальная стоимость доставки', 'min_delivery_price'),
+            Text::make('Минимальная возможность покупки', 'min_count_buy'),
+            Text::make('Максимальное время отправки', 'max_shipping_time'),
         ];
     }
 

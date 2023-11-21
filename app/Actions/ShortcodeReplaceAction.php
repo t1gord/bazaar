@@ -3,17 +3,20 @@
 namespace App\Actions;
 
 
+use App\Models\Order;
+use App\Models\User;
+
 class ShortcodeReplaceAction
 {
     /**
-     * @param $order
-     * @param $user
+     * @param Order|null $order
+     * @param User|null $user
      * @param string|null $password
      * @param string|null $content
      * @return string|null
      */
 
-    public static function handle($order = null, $user = null, string $password = null , string $content = null): ?string
+    public static function handle(Order $order = null, User $user = null, string $password = null , string $content = null): ?string
     {
         if ($content === null) {
             return $content;
@@ -57,7 +60,7 @@ class ShortcodeReplaceAction
                         $replacement = config('app.name');
                         break;
                     case '#ORDER_STATUS#':
-                        $replacement = $order->status->name;
+                        $replacement = $order->status?->name;
                         break;
                     case '#PRODUCTS#':
                         $productNames = $order->products()->pluck('name');
@@ -74,10 +77,10 @@ class ShortcodeReplaceAction
                         $replacement = $order->TotalSum->basePrice;
                         break;
                     case '#PAYMENT_METHOD#':
-                        $replacement = $order->paymentMethod->name;
+                        $replacement = $order->paymentMethod?->name;
                         break;
                     case '#DELIVERY_METHOD#':
-                        $replacement = $order->deliveryMethod->delivery->name;
+                        $replacement = $order->deliveryMethod?->delivery?->name;
                         break;
                     case '#REVIEW_URL#':
                         $replacement = config('constants.review_url');

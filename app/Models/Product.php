@@ -249,6 +249,12 @@ class Product extends Model
     }
 
 
+    public function prices(): hasMany
+    {
+        return $this->hasMany(ProductsPrice::class, 'product_id');
+    }
+
+
     public function discountPrices(): hasMany
     {
         return $this->hasMany(ProductsPrice::class, 'product_id')->whereNotNull(['discount', 'condition']);
@@ -348,7 +354,11 @@ class Product extends Model
         $discountPrices = $this->discountPrices()->get();
 
         if ($discountPrices->isEmpty()) {
-            $discountPrices = $this->categories()->first()->discounts;
+            $discountPrices = $this->categories()->first()?->discounts;
+
+            if (!$discountPrices) {
+                return $return;
+            }
         }
 
         if (!$discountPrices->isEmpty()) {
@@ -393,12 +403,10 @@ class Product extends Model
     public function delete(): ?bool
     {
         $this->media()->delete();
-        $this->productAttributes()->delete();
+        $this->attributes()->detach();
         $this->categories_id()->delete();
-        $this->discountPrices()->delete();
-        $this->optPrice()->delete();
-        $this->salePrice()->delete();
-        $this->favoriteForUsers()->delete();
+        $this->prices()->delete();
+        $this->favoriteForUsers()->detach();
         $this->url()->delete();
 
         return parent::delete();

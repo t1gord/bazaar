@@ -21,6 +21,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $logo
  * @property string|null $favicon
  * @property string|null $copyright
+ * @property string|null $min_delivery_price
+ * @property string|null $min_count_buy
+ * @property string|null $max_shipping_time
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Social> $socials
  * @property-read int|null $socials_count
  * @method static \Illuminate\Database\Eloquent\Builder|SiteSettings newModelQuery()
@@ -38,6 +41,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @method static \Illuminate\Database\Eloquent\Builder|SiteSettings whereSlogan($value)
  * @method static \Illuminate\Database\Eloquent\Builder|SiteSettings whereTitle($value)
  * @method static \Illuminate\Database\Eloquent\Builder|SiteSettings whereWorkTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|SiteSettings whereMaxShippingTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|SiteSettings whereMinCountBuy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|SiteSettings whereMinDeliveryPrice($value)
  * @mixin \Eloquent
  */
 class SiteSettings extends Model

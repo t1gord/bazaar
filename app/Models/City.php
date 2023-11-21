@@ -33,6 +33,10 @@ use Illuminate\Database\Eloquent\Model;
  * @method static \Illuminate\Database\Eloquent\Builder|City whereSklad($value)
  * @property string|null $work_mode
  * @method static \Illuminate\Database\Eloquent\Builder|City whereWorkMode($value)
+ * @property string|null $longitude
+ * @property string|null $latitude
+ * @method static \Illuminate\Database\Eloquent\Builder|City whereLatitude($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|City whereLongitude($value)
  * @mixin \Eloquent
  */
 class City extends Model

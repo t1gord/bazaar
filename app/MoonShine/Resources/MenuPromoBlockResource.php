@@ -43,7 +43,8 @@ class MenuPromoBlockResource extends Resource
             SwitchBoolean::make('Активность', 'active')
                 ->default(true),
             HasMany::make('Слайдеры', 'sliders', new MenuSliderResource())
-                ->resourceMode(),
+                ->resourceMode()
+                ->hideOnIndex(),
         ];
 	}
 

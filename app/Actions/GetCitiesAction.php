@@ -43,8 +43,8 @@ class GetCitiesAction
 
         if ($all === true) {
             $response->put('prioritized', CityResource::collection($repository->getPrioritizedCities()));
-            $response->put('others', $repository->getCitiesWithStore());
-            $response->put('citiesWithSklad', $repository->getOtherCities($limit, $page));
+            $response->put('citiesWithSklad', $repository->getCitiesWithStore());
+            $response->put('others', $repository->getOtherCities($limit, $page));
         }
 
         return $response;

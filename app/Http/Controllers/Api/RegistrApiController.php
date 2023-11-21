@@ -54,7 +54,7 @@ class RegistrApiController extends ApiController
 
             $newUser = User::create([
                 'phone_number' => $phone,
-                'password' => $password,
+                'password' => password_hash($password, null),
             ]);
 
             $smsRuService->send($phone, config('services.sms.passwordMessage') . $password);
@@ -99,7 +99,7 @@ class RegistrApiController extends ApiController
                 'name' => $name,
                 'email' => $email,
                 'phone_number' => $phone,
-                'password' => $password,
+                'password' => password_hash($password, null),
                 'type' => $type,
 
             ]);

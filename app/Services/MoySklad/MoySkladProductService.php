@@ -203,6 +203,18 @@ class MoySkladProductService extends MoySkladService
     }
 
 
+    /** Удаляет существующий товар
+     * @param array $upsert
+     * @return void
+     */
+    private function deleteProduct(array $upsert): void
+    {
+        $product = Product::where('mysklad_uuid', $upsert['mysklad_uuid'])->first();
+        $product->attributes()->detach();
+        $product->delete();
+    }
+
+
     /**
      * @param string|null $href
      * @param stdClass|null $product
@@ -258,9 +270,12 @@ class MoySkladProductService extends MoySkladService
         // Обновляем поля или создаем новый товар с данными из $upsert
         foreach ($product->attributes as $attribute) {
             if ($attribute->id == '68ddda36-8115-11ed-0a80-039900242d33') {
-                if (!$attribute->value) {
+                if ($attribute->value === false) {
                     $this->upsertProduct($upsert);
                     break;
+                } else {
+                    $this->deleteProduct($upsert);
+                    return true;
                 }
             }
         }

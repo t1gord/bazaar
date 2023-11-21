@@ -23,9 +23,9 @@ class MainPageApiController extends ApiController
         $type = $request->input('query.type');
 
         if ($type === 'main') {
-            $promoBlock = MainPromoBlock::where('active', true)->first();
+            $promoBlock = MainPromoBlock::where('active', true)->with('sliders')->first();
         } elseif ($type === 'menu') {
-            $promoBlock = MenuPromoBlock::where('active', true)->first();
+            $promoBlock = MenuPromoBlock::where('active', true)->with('sliders')->first();
         } else {
             return $this->sendError('Promo Block was not found', ErrorCode::Exists, 404);
         }
