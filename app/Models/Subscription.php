@@ -41,6 +41,6 @@ class Subscription extends Model
 
     public function isSigned($userId): bool
     {
-        return $this->users()->where('id', $userId)->get()->isEmpty();
+        return $this->users()->where('id', $userId)->get()->isNotEmpty();
     }
 }
