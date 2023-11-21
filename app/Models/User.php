@@ -70,6 +70,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property-read Collection<int, \App\Models\Cart> $orderedCarts
  * @property-read int|null $ordered_carts_count
  * @method static \Illuminate\Database\Eloquent\Builder|User whereMoyskladId($value)
+ * @property string|null $email_verification_code
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereEmailVerificationCode($value)
  * @mixin Eloquent
  */
 class User extends Authenticatable

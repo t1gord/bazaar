@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\CityApiController;
 use App\Http\Controllers\Api\ConditionReturnController;
 use App\Http\Controllers\Api\DeliveryController;
 use App\Http\Controllers\Api\DeliveryMethodApiController;
+use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\FavoriteApiController;
 use App\Http\Controllers\Api\LoginApiController;
 use App\Http\Controllers\Api\MainPageApiController;
@@ -101,6 +102,9 @@ Route::middleware('jwt.user')->group(function () {
     // проверка аутентификации по jwt
     Route::post('authenticate', [LoginApiController::class, 'checkAuth']); //doc
 
+    // подтверждение почты
+    Route::post('emailVerification/send', [EmailVerificationController::class, 'createCode']);
+    Route::post('emailVerification/check', [EmailVerificationController::class, 'checkCode']);
 
     // Избранное
     Route::post('user/getFavorite', [FavoriteApiController::class, 'get']); //doc
