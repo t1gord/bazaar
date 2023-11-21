@@ -12,12 +12,23 @@ use MoonShine\Fields\BelongsTo;
 use MoonShine\Fields\ID;
 use MoonShine\Fields\NoInput;
 use MoonShine\Resources\Resource;
+use Illuminate\Contracts\Database\Eloquent\Builder;
+
 
 class OrderResource extends Resource
 {
     public static string $model = Order::class;
 
     public static string $title = 'Заказы';
+
+    public function query(): Builder
+    {
+        return parent::query()
+            ->with(['user' => function ($query) {
+                $query->withTrashed();
+            }]);
+
+    }
 
     public function fields(): array
     {
@@ -50,7 +61,18 @@ class OrderResource extends Resource
                     BelongsTo::make(
                         'Пользователь',
                         'user_id',
-                        fn($item) => "$item->id. $item->name $item->last_name $item->surname"
+                        function ($item) {
+                            if (!$item) {
+                                return "Пользователь перемещен в удаленные";
+                            }
+                            $message = "";
+                            if ($item->trashed()) {
+                                $message = "Удален";
+                            }
+                            return $item->id . ". " . $item->name
+                                . "<br>" .  $item->last_name . "<br>" . $item->surname
+                                . "<br><span style='color:red'>{$message}</span><br>" ;
+                        }
                     )
                         ->disabled(),
                     Block::make('', [
