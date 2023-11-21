@@ -24,6 +24,7 @@ use MoonShine\Fields\Password;
 use MoonShine\Fields\PasswordRepeat;
 use MoonShine\Fields\Phone;
 use MoonShine\Fields\Text;
+use MoonShine\ItemActions\ItemAction;
 use MoonShine\QueryTags\QueryTag;
 use MoonShine\Resources\Resource;
 
@@ -34,6 +35,8 @@ class UserResource extends Resource
     public static string $title = 'Пользователи';
 
     public string $titleField = 'name';
+
+    public static array $activeActions = ['create', 'show', 'edit'];
 
     public function fields(): array
     {
@@ -229,6 +232,35 @@ class UserResource extends Resource
                 'Удаленные',
                 fn(Builder $query) => $query->onlyTrashed()
             ),
+        ];
+    }
+
+    public function itemActions(): array
+    {
+        return [
+            ItemAction::make('Востановить', function (Model $item) {
+                $item->restore();
+            }, 'Пользователь востановлен')
+                ->icon('app')
+                ->canSee(fn(Model $item) => $item->trashed())
+                ->withConfirm()
+                ->showInLine(),
+
+            ItemAction::make('Удалить навсегда', function (Model $item) {
+                $item->forceDelete();
+            }, 'Удален навсегда')
+                ->icon('delete')
+                ->canSee(fn(Model $item) => $item->trashed())
+                ->withConfirm()
+                ->showInLine(),
+
+            ItemAction::make('', function (Model $item) {
+                $item->delete();
+            }, 'Пользователь перемещен в удаленные')
+                ->icon('delete')
+                ->canSee(fn(Model $item) => !$item->trashed())
+                ->withConfirm()
+                ->showInLine(),
         ];
     }
 }

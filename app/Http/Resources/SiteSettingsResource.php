@@ -31,6 +31,9 @@ class SiteSettingsResource extends JsonResource
             'logo' => $this->logo,
             'favicon' => $this->favicon,
             'copyright' => $this->copyright,
+            'minDeliveryPrice' => $this->min_delivery_price,
+            'minCountBuy' => $this->min_count_buy,
+            'maxShippingTime' => $this->max_shipping_time,
         ];
     }
 }
