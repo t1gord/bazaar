@@ -156,13 +156,32 @@ class User extends Authenticatable
     }
 
 
+    /**
+     * @return int
+     */
+    public function countNoReadNotifications(): int
+    {
+        return $this->notifications()
+            ->doesntHave('readByUsers')
+            ->union(
+                UserNotification::where('for_all', true)
+                    ->whereDoesntHave('readByUsers', function ($query) {
+                        $query->where('user_id', $this->id);
+                    })
+            )
+            ->count();
+    }
+
+
     public function readNotifications(): BelongsToMany
     {
         return $this->belongsToMany(UserNotification::class, 'user_read_notifications');
     }
 
-
-    public function forceDelete()
+    /**
+     * @return bool|null
+     */
+    public function forceDelete(): ?bool
     {
         $this->notifications()->delete();
         $this->orders()->delete();

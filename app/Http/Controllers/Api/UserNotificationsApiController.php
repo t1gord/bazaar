@@ -6,6 +6,7 @@ use App\Http\Requests\ReadUserNotificationRequest;
 use App\Http\Requests\UserRequest;
 use App\Http\Resources\UserNotificationResource;
 use App\Models\User;
+use App\Models\UserNotification;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 
@@ -15,9 +16,13 @@ class UserNotificationsApiController extends ApiController
     {
         $user = User::find($request->input('query.userId'));
 
+        $userNotificationsQuery = $user->notifications()->with('value');
+
+        $forAllUserNotifications = UserNotification::where('for_all', true);
+
         return $this->sendResponse(
             UserNotificationResource::collection(
-                $user->notifications()->with('value')->orderByDesc('updated_at')->get()
+                $userNotificationsQuery->union($forAllUserNotifications)->orderByDesc('updated_at')->get()
             )
         );
     }
