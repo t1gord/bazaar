@@ -28,12 +28,8 @@ class UserApiController extends ApiController
     {
         $user = User::find($request->input('query.userId'));
 
-
-        $authorizedUser = GetAuthorizedUser::handle($request);
-
-        if ($authorizedUser->cannot('view', $user)) {
+        if (!$this->checkAccess($request, $user))
             return $this->sendError('Access denied', ErrorCode::Access, 403);
-        }
 
 
         return $this->sendResponse(
@@ -55,13 +51,8 @@ class UserApiController extends ApiController
 
         $user = User::find($userId);
 
-
-        $authorizedUser = GetAuthorizedUser::handle($request);
-
-        if ($authorizedUser->cannot('update', $user)) {
+        if (!$this->checkAccess($request, $user))
             return $this->sendError('Access denied', ErrorCode::Access, 403);
-        }
-
 
         // удалить аватарку
         $deleteAvatar = $request->input('query.deleteAvatar');
@@ -110,13 +101,8 @@ class UserApiController extends ApiController
 
         $user = User::find($userId);
 
-
-        $authorizedUser = GetAuthorizedUser::handle($request);
-
-        if ($authorizedUser->cannot('update', $user)) {
+        if (!$this->checkAccess($request, $user))
             return $this->sendError('Access denied', ErrorCode::Access, 403);
-        }
-        
 
         // удаляем старую картинку если она есть
         $oldAvatar = $user->avatar;
@@ -149,8 +135,12 @@ class UserApiController extends ApiController
      */
     public function changePass(UserChangePassRequest $request): JsonResponse
     {
+        $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
         try {
-            $user = User::find($request->input('query.userId'));
             $user->password = password_hash($request->input('query.password'), null);
             $user->save();
         } catch (\Exception $e) {
@@ -165,6 +155,7 @@ class UserApiController extends ApiController
      * Восстановление пароля
      *
      * @param UserRestorePassRequest $request
+     * @param SmsRuService $smsRuService
      * @return JsonResponse
      */
     public function restorePass(UserRestorePassRequest $request, SmsRuService $smsRuService): JsonResponse
@@ -178,6 +169,9 @@ class UserApiController extends ApiController
 
         if (!$user)
             return $this->sendError('User with this login was not found', ErrorCode::Exists);
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
 
         try {
             $newPass = \Str::password(8, true, true, false);
@@ -213,6 +207,9 @@ class UserApiController extends ApiController
     {
         $user = User::find($request->input('query.userId'));
 
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
         try {
             $user->forceDelete();
 
@@ -221,5 +218,22 @@ class UserApiController extends ApiController
             return $this->sendError($e->getMessage(), code: $e->getCode());
         }
 
+    }
+
+
+    /**
+     * @param $request
+     * @param $user
+     * @return bool
+     */
+    public function checkAccess($request, $user): bool
+    {
+        $authorizedUser = GetAuthorizedUser::handle($request);
+
+        if ($authorizedUser->cannot('delete', $user)) {
+            return false;
+        }
+
+        return true;
     }
 }

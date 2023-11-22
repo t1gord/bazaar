@@ -176,7 +176,10 @@ class CategoryApiController extends ApiController
     }
 
 
-    public function getPopular()
+    /**
+     * @return JsonResponse
+     */
+    public function getPopular(): JsonResponse
     {
         return $this->sendResponse(
             PopularCategoryResource::collection(
