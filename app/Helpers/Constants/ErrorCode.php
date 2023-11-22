@@ -16,4 +16,5 @@ class ErrorCode
     const Unexpected = 'unexpected';
     const Wrong = 'wrong';
     const Empty = 'empty';
+    const Access = 'access';
 }

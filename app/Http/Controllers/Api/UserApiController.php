@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\GetAuthorizedUser;
 use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
 use App\Helpers\Constants\ErrorCode;
@@ -14,7 +15,6 @@ use App\Jobs\RestoreUserPasswordToEmailJob;
 use App\Models\User;
 use App\Services\SmsRu\SmsRuService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class UserApiController extends ApiController
 {
@@ -26,8 +26,18 @@ class UserApiController extends ApiController
      */
     public function show(UserRequest $request): JsonResponse
     {
+        $user = User::find($request->input('query.userId'));
+
+
+        $authorizedUser = GetAuthorizedUser::handle($request);
+
+        if ($authorizedUser->cannot('view', $user)) {
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+        }
+
+
         return $this->sendResponse(
-            new UserResource(User::find($request->input('query.userId')))
+            new UserResource($user)
         );
     }
 
@@ -44,6 +54,13 @@ class UserApiController extends ApiController
         $data = $request->input('query.data');
 
         $user = User::find($userId);
+
+
+        $authorizedUser = GetAuthorizedUser::handle($request);
+
+        if ($authorizedUser->cannot('update', $user)) {
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+        }
 
 
         // удалить аватарку
@@ -93,6 +110,13 @@ class UserApiController extends ApiController
 
         $user = User::find($userId);
 
+
+        $authorizedUser = GetAuthorizedUser::handle($request);
+
+        if ($authorizedUser->cannot('update', $user)) {
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+        }
+        
 
         // удаляем старую картинку если она есть
         $oldAvatar = $user->avatar;
@@ -190,7 +214,7 @@ class UserApiController extends ApiController
         $user = User::find($request->input('query.userId'));
 
         try {
-            $user->delete();
+            $user->forceDelete();
 
             return $this->sendResponse("user ID:{$request->input('query.userId')} successfully deleted");
         } catch (\Exception $e) {

@@ -6,7 +6,6 @@ use App\Http\Requests\ReviewStoreRequest;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class ReviewApiController extends ApiController
 {
@@ -20,17 +19,16 @@ class ReviewApiController extends ApiController
             if ($request->input('query.userId') !== null) {
                 $user = User::find($request->input('query.userId'));
             }
-        
 
             Review::create([
-                'review' => $data['review'],
-                'offer' => $data['offer'],
+                'review' => $data['review'] ?? null,
+                'offer' => $data['offer'] ?? null,
                 'user_name' => $data['userName'] ?? $user->name,
                 'phone' => $data['phone'] ?? $user->phone_number,
                 'email' => $data['email'] ?? $user->email,
                 'user_id' => $request->input('query.userId'),
             ]);
-        
+
             return $this->sendResponse('Отзыв успешно отправлен');
     }
 }
