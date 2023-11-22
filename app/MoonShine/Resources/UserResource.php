@@ -114,7 +114,7 @@ class UserResource extends Resource
                         )
                         ->nullable()->hideOnIndex()->hideOnDetail()
                 ]),
-                Tab::make('Заказы', [
+                /*Tab::make('Заказы', [
                     HasMany::make('Заказы', 'orders')->fields([
 
                         Text::make('cart-id', 'cart_id')
@@ -157,7 +157,7 @@ class UserResource extends Resource
                             ->hideOnIndex()
                             ->readonly(),
 
-                        NoInput::make('Тоавары', 'orders', function ($item) {
+                        NoInput::make('Товары', 'orders', function ($item) {
                             foreach ($item->carts as $cart) {
                                 $quantity = $cart->quantity;
                                 $prefix = config('moonshine.route.prefix');
@@ -197,7 +197,7 @@ class UserResource extends Resource
                         ->hideOnIndex()
                         ->hideOnCreate()
                         ->hideOnUpdate(),
-                ]),
+                ]),*/
 
             ])
         ];

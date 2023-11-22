@@ -2,33 +2,58 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
+use App\Actions\CheckEmailVerification;
+use App\Actions\CreateEmailVerificationCode;
+use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\EmailVerificationRequest;
-use App\Mail\EmailVerification;
+use App\Mail\EmailVerificationMail;
 use App\Models\User;
-use Illuminate\Http\Request;
-use function Laravel\Prompts\password;
+use Illuminate\Http\JsonResponse;
 
 class EmailVerificationController extends ApiController
 {
-    public function createCode(EmailVerificationRequest $request)
+    /**
+     * @param EmailVerificationRequest $request
+     * @param CreateEmailVerificationCode $createEmailVerificationCode
+     * @return JsonResponse
+     */
+    public function createCode(
+        EmailVerificationRequest    $request,
+        CreateEmailVerificationCode $createEmailVerificationCode
+    ): JsonResponse
     {
-        $user = User::find($request->input('query.id'));
-        $email = $request->input('query.email');
+        $user = User::find($request->input('query.userId'));
 
-        $code = \Str::random(40);
+        $code = $createEmailVerificationCode->handle($user);
 
-        $user->email_verification_code = $code;
-        $user->save();
+        try {
+            \Mail::to($user->email)->send(new EmailVerificationMail($code, $user->email));
 
-        \Mail::to($email)->send(new EmailVerification($code));
-
-        return $user->email_verification_code;
+            return $this->sendResponse('Код отправлен на почту');
+        } catch (\Exception $e) {
+            return $this->sendError($e->getMessage(), ErrorCode::Unexpected);
+        }
     }
 
 
-    public function checkCode(EmailVerificationRequest $request)
+    /**
+     * @param EmailVerificationRequest $request
+     * @param CheckEmailVerification $checkEmailVerification
+     * @return JsonResponse
+     */
+    public function checkCode(
+        EmailVerificationRequest $request,
+        CheckEmailVerification   $checkEmailVerification
+    ): JsonResponse
     {
-        //
+        $code = (string)$request->input('query.code');
+        $email = $request->input('query.email');
+
+        if ($checkEmailVerification->handle($code, $email)) {
+            return $this->sendResponse('Email подтвержден');
+        } else {
+            return $this->sendError('Не удалось подтвердить', ErrorCode::Wrong);
+        }
+
     }
 }

@@ -188,9 +188,11 @@ class UserApiController extends ApiController
     public function delete(UserRequest $request): JsonResponse
     {
         $user = User::find($request->input('query.userId'));
+
         try {
             $user->delete();
-            return $this->sendResponse("user ID:{$request->input('query.userId')} successfully deleted", 200);
+
+            return $this->sendResponse("user ID:{$request->input('query.userId')} successfully deleted");
         } catch (\Exception $e) {
             return $this->sendError($e->getMessage(), code: $e->getCode());
         }

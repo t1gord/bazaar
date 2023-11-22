@@ -14,7 +14,8 @@ class EmailVerificationRequest extends ApiRequest
     public function rules(): array
     {
         return [
-            //
+            'query.userId' => 'required_without:query.code|numeric|exists:users,id',
+            'query.code' => 'required_without:query.userId|string',
         ];
     }
 }

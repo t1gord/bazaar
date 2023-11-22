@@ -14,7 +14,6 @@ class UpdateOrderStatus
      */
     public function handle(\stdClass $customerOrder): void
     {
-        \Log::debug($customerOrder->state->name);
         try {
             if (isset($customerOrder->state->name)) {
                 $status = match ($customerOrder->state->name) {

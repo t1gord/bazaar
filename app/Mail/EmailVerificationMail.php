@@ -8,7 +8,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-class EmailVerification extends Mailable
+class EmailVerificationMail extends Mailable
 {
     use Queueable, SerializesModels;
 
@@ -16,7 +16,8 @@ class EmailVerification extends Mailable
      * Create a new message instance.
      */
     public function __construct(
-        protected string $verifyCode
+        protected string $verifyCode,
+        protected string $verifyEmail
     )
     {}
 
@@ -26,7 +27,7 @@ class EmailVerification extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Email Verification',
+            subject: 'Подтверждение почтового адреса на сайте ' . config('app.name')
         );
     }
 
@@ -38,8 +39,9 @@ class EmailVerification extends Mailable
         return new Content(
             view: 'mail.email_verification',
             with: [
-                'host' => config('app.url'),
-                'code' => $this->verifyCode
+                'link' =>
+                    config('constants.email_verify_path') .
+                    "?code=$this->verifyCode&email=$this->verifyEmail"
             ],
         );
     }

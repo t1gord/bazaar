@@ -11,7 +11,6 @@ use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\FavoriteApiController;
 use App\Http\Controllers\Api\LoginApiController;
 use App\Http\Controllers\Api\MainPageApiController;
-use App\Http\Controllers\Api\MyskladController;
 use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\Api\PaymentTermController;
 use App\Http\Controllers\Api\ProductApiController;
@@ -27,7 +26,6 @@ use App\Http\Controllers\Api\StaticPageApiController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\Api\UserNotificationsApiController;
 use App\Http\Controllers\Api\UserSubscriptionsApiController;
-use App\Http\Controllers\CdekWebhookController;
 use App\Http\Controllers\MoySkladWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -98,13 +96,13 @@ Route::post('post/getStatus', [RussianPostController::class, 'getStatus']);
 Route::post('post/getCost', [RussianPostController::class, 'getCost']);
 Route::post('post/getPeriod', [RussianPostController::class, 'getPeriod']);
 
+// подтверждение почты
+Route::post('emailVerification/send', [EmailVerificationController::class, 'createCode']);
+Route::post('emailVerification/check', [EmailVerificationController::class, 'checkCode']);
+
 Route::middleware('jwt.user')->group(function () {
     // проверка аутентификации по jwt
     Route::post('authenticate', [LoginApiController::class, 'checkAuth']); //doc
-
-    // подтверждение почты
-    Route::post('emailVerification/send', [EmailVerificationController::class, 'createCode']);
-    Route::post('emailVerification/check', [EmailVerificationController::class, 'checkCode']);
 
     // Избранное
     Route::post('user/getFavorite', [FavoriteApiController::class, 'get']); //doc
@@ -175,4 +173,3 @@ Route::post('sendReview', [ReviewApiController::class, 'store']);
 
 // Обработчик вебхуков
 Route::post('moysklad/webhook', [MoySkladWebhookController::class, 'handle']);
-Route::post('cdek/webhook', [CdekWebhookController::class, 'handle']);

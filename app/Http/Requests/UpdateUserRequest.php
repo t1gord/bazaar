@@ -23,7 +23,7 @@ class UpdateUserRequest extends ApiRequest
                 'query.data' => 'required|array',
                 'query.data.name' => 'string|max:255',
                 'query.data.phone' => 'required|digits:11|unique:users,phone_number',
-                'query.data.email' => 'email|string',
+                'query.data.email' => 'email|string|unique:users,email',
                 'query.data.inn' => 'string|size:10',
                 'query.data.type' => [
                     'string',
