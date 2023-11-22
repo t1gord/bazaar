@@ -238,12 +238,12 @@ class UserResource extends Resource
     public function itemActions(): array
     {
         return [
-            ItemAction::make('Востановить', function (Model $item) {
+            ItemAction::make('Восстановить', function (Model $item) {
                 $item->restore();
-            }, 'Пользователь востановлен')
+            }, 'Пользователь восстановлен')
                 ->icon('app')
                 ->canSee(fn(Model $item) => $item->trashed())
-                ->withConfirm('Востановить', 'Востановить пользователя?')
+                ->withConfirm('Восстановить', 'Восстановить пользователя?')
                 ->showInLine(),
 
             ItemAction::make('Удалить навсегда', function (Model $item) {
