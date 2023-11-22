@@ -243,7 +243,7 @@ class UserResource extends Resource
             }, 'Пользователь востановлен')
                 ->icon('app')
                 ->canSee(fn(Model $item) => $item->trashed())
-                ->withConfirm()
+                ->withConfirm('Востановить', 'Востановить пользователя?')
                 ->showInLine(),
 
             ItemAction::make('Удалить навсегда', function (Model $item) {
