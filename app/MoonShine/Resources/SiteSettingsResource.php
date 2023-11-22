@@ -9,6 +9,7 @@ use MoonShine\Fields\BelongsTo;
 use MoonShine\Fields\HasMany;
 use MoonShine\Fields\ID;
 use MoonShine\Fields\Image;
+use MoonShine\Fields\Number;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
@@ -67,9 +68,12 @@ class SiteSettingsResource extends SingletonResource
                 ->hideOnIndex(),
 
             Block::make('Настройки интернет-магазина', [
-                Text::make('Минимальная стоимость доставки', 'min_delivery_price'),
-                Text::make('Минимальная возможность покупки', 'min_count_buy'),
-                Text::make('Максимальное время отправки', 'max_shipping_time'),
+                Number::make('Минимальная стоимость доставки', 'min_delivery_price')
+                    ->hint('в рублях'),
+                Number::make('Минимальная возможность покупки', 'min_count_buy')
+                    ->hint('в метрах'),
+                Number::make('Максимальное время отправки', 'max_shipping_time')
+                    ->hint('в днях'),
             ]),
 
         ];
