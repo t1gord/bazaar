@@ -30,7 +30,8 @@ class CategoryRepository extends CoreRepository
         return $this->startConditions()
             ->query()
             ->where('popular', true)
-            ->with('url')->limit($limit)
+            ->with('url')
+            ->limit($limit)
             ->get();
     }
 }
