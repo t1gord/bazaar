@@ -118,7 +118,7 @@ class UserResource extends Resource
                         )
                         ->nullable()->hideOnIndex()->hideOnDetail()->canSave(false)
                 ]),
-                /*Tab::make('Заказы', [
+                Tab::make('Заказы', [
                     HasMany::make('Заказы', 'orders')->fields([
                         NoInput::make('Статус', 'status', function ($item) {
                             $itemId = optional($item)->id;
@@ -161,13 +161,14 @@ class UserResource extends Resource
                             ->readonly(),
 
                         NoInput::make('Товары', 'orders', function ($item) {
-                            foreach ($item->carts as $cart) {
+                            $prefix = config('moonshine.route.prefix');
+                            $products = $item->carts->map(function ($cart) use ($prefix) {
+                                $product = $cart->product;
                                 $quantity = $cart->quantity;
-                                $prefix = config('moonshine.route.prefix');
-                                return $item->products()->map(fn(Product $product) =>
-                                "<a href='/{$prefix}/resource/product-resource/{$product->id}'>
-{$product->name} x {$quantity}</a>")->implode(' <br> ');
-                            }
+                                return "<a href='/{$prefix}/resource/product-resource/{$product->id}'>
+{$product->name} x {$quantity}</a>";
+                            });
+                            return $products->implode(' <br> ');
                         })->hideOnDetail(),
                     ])
                         ->hideOnIndex()
@@ -203,7 +204,7 @@ class UserResource extends Resource
                         ->hideOnIndex()
                         ->hideOnCreate()
                         ->hideOnUpdate(),
-                ]),*/
+                ]),
 
             ])
         ];
