@@ -131,46 +131,49 @@ class Order extends Model
 
                 $product = $cart->product()->with(['salePrice', 'discountPrices'])->first();
 
-                $basePrice = optional($product)->base_price; // базовая цена
+                if ($product !== null) {
 
-                $currentPrice = $basePrice; // текущая цена
+                    $basePrice = optional($product)->base_price; // базовая цена
 
-                $baseSum += $basePrice * $quantity; // добавляем в сумму базовых цен
+                    $currentPrice = $basePrice; // текущая цена
 
-                // распродажная
-                $salePrice = optional($product->salePrice)->discount;
+                    $baseSum += $basePrice * $quantity; // добавляем в сумму базовых цен
 
-                if ($salePrice) {
-                    $currentPrice = $salePrice;
-                }
+                    // распродажная
+                    $salePrice = optional($product->salePrice)->discount;
 
-
-                // скидки за объем
-                $discountPrices = $product->discountPrices;
-
-                if ($discountPrices->isEmpty())
-                    $discountPrices = $product->categories()->first()->discounts;
+                    if ($salePrice) {
+                        $currentPrice = $salePrice;
+                    }
 
 
-                $discountValue = 0;
-                if (!$discountPrices->isEmpty()) {
-                    $discountPrices = $discountPrices->sortByDesc('condition');
+                    // скидки за объем
+                    $discountPrices = $product->discountPrices;
 
-                    foreach ($discountPrices as $discountPrice) {
-                        // если количество удовлетворяет условию
-                        if ($quantity >= $discountPrice->condition) {
-                            $discountValue = ($discountPrice->percents) ? (($currentPrice / 100) * $discountPrice->discount) : $discountPrice->discount;
-                            $currentPrice = ($discountPrice->percents) ? $currentPrice - (($currentPrice / 100) * $discountPrice->discount) : $currentPrice - $discountPrice->discount;
-                            break;
+                    if ($discountPrices->isEmpty())
+                        $discountPrices = $product->categories()->first()->discounts;
+
+
+                    $discountValue = 0;
+                    if (!$discountPrices->isEmpty()) {
+                        $discountPrices = $discountPrices->sortByDesc('condition');
+
+                        foreach ($discountPrices as $discountPrice) {
+                            // если количество удовлетворяет условию
+                            if ($quantity >= $discountPrice->condition) {
+                                $discountValue = ($discountPrice->percents) ? (($currentPrice / 100) * $discountPrice->discount) : $discountPrice->discount;
+                                $currentPrice = ($discountPrice->percents) ? $currentPrice - (($currentPrice / 100) * $discountPrice->discount) : $currentPrice - $discountPrice->discount;
+                                break;
+                            }
                         }
                     }
+
+                    // суммарная цена со скидками
+                    $discountPriceSum += $currentPrice * $quantity;
+
+                    // сумма скидок
+                    $discountSum += $discountValue * $quantity;
                 }
-
-                // суммарная цена со скидками
-                $discountPriceSum += $currentPrice * $quantity;
-
-                // сумма скидок
-                $discountSum += $discountValue * $quantity;
             }
 
             $return = new stdClass();
@@ -189,8 +192,8 @@ class Order extends Model
     public function products(): Collection|array
     {
         return Product::whereHas('orderedCarts', function ($query) {
-           $query->where('cart_id', $this->cart_id);
-        })->with('orderedCarts', function ($q){
+            $query->where('cart_id', $this->cart_id);
+        })->with('orderedCarts', function ($q) {
             $q->where('cart_id', $this->cart_id);
         })->get();
     }
