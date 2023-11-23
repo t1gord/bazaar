@@ -160,14 +160,15 @@ class UserResource extends Resource
                             ->hideOnIndex()
                             ->readonly(),
 
-                        NoInput::make('Тоавары', 'orders', function ($item) {
-                            foreach ($item->carts as $cart) {
+                        NoInput::make('Товары', 'orders', function ($item) {
+                            $prefix = config('moonshine.route.prefix');
+                            $products = $item->carts->map(function ($cart) use ($prefix) {
+                                $product = $cart->product;
                                 $quantity = $cart->quantity;
-                                $prefix = config('moonshine.route.prefix');
-                                return $item->products()->map(fn(Product $product) =>
-                                "<a href='/{$prefix}/resource/product-resource/{$product->id}'>
-{$product->name} x {$quantity}</a>")->implode(' <br> ');
-                            }
+                                return "<a href='/{$prefix}/resource/product-resource/{$product->id}'>
+{$product->name} x {$quantity}</a>";
+                            });
+                            return $products->implode(' <br> ');
                         })->hideOnDetail(),
                     ])
                         ->hideOnIndex()
