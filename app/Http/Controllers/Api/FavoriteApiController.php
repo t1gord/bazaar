@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\Favorite;
+use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\FavoriteGetRequest;
 use App\Http\Requests\FavoriteRequest;
 use App\Http\Requests\ImportFavoriteRequest;
@@ -22,12 +23,25 @@ class FavoriteApiController extends ApiController
      */
     public function get(FavoriteGetRequest $request): JsonResponse
     {
+        $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
+
         $productsFilter = $request->input('query.productsFilter');
         $orderBy = $request->input('additional.orderBy');
 
-        $productsQuery = User::find($request->input('query.userId'))
-            ->favorite()
-            ->with('images');
+        $productsQuery = $user->favorite()->with([
+            'images',
+            'url',
+            'categories',
+            'isNew',
+            'isHit',
+            'favoriteForUsers',
+            'color',
+            'salePrice',
+        ]);
 
         if ($productsFilter)
             $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
@@ -51,10 +65,16 @@ class FavoriteApiController extends ApiController
      */
     public function add(FavoriteRequest $request): JsonResponse
     {
+        $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
+
         try {
             UserFavoriteProduct::firstOrCreate(
                 [
-                    'user_id' => $request->input('query.userId'),
+                    'user_id' => $user->id,
                     'product_id' => $request->input('query.productId')
                 ]
             );
@@ -75,9 +95,15 @@ class FavoriteApiController extends ApiController
      */
     public function delete(FavoriteRequest $request): JsonResponse
     {
+        $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
+
         try {
             UserFavoriteProduct::where([
-                'user_id' => $request->input('query.userId'),
+                'user_id' => $user->id,
                 'product_id' => $request->input('query.productId')
             ])->delete();
 
@@ -97,7 +123,13 @@ class FavoriteApiController extends ApiController
      */
     public function importFavoriteFromCookies(ImportFavoriteRequest $request): JsonResponse
     {
-        $return = Favorite::importFromCookie($request->input('query'));
+        $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
+
+        $return = Favorite::importFromCookie($request->input('query'), $user->id);
 
         if ($return !== true) {
             return $this->sendError($return->getMessage(), $return->getCode());

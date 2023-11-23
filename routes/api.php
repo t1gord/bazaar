@@ -12,6 +12,8 @@ use App\Http\Controllers\Api\FavoriteApiController;
 use App\Http\Controllers\Api\LoginApiController;
 use App\Http\Controllers\Api\MainPageApiController;
 use App\Http\Controllers\Api\OrderApiController;
+use App\Http\Controllers\Api\OrderStatusController;
+use App\Http\Controllers\Api\PaymentMethodController;
 use App\Http\Controllers\Api\PaymentTermController;
 use App\Http\Controllers\Api\ProductApiController;
 use App\Http\Controllers\Api\RegistrApiController;
@@ -72,9 +74,9 @@ Route::get('staticBlocks', [StaticBlockApiController::class, 'index']); //doc
 Route::get('getRequisite', [RequisiteApiController::class, 'getRequisite']); //doc
 
 // - Списки данных
-Route::get('getOrderStatuses', [OrderApiController::class, 'statuses']); // статусы заказа //doc
+Route::get('getOrderStatuses', [OrderStatusController::class, 'index']); // статусы заказа //doc
 Route::get('getDeliveries', [DeliveryController::class, 'deliveries']); // доступные типы доставок //doc
-Route::get('getPayments', [OrderApiController::class, 'payments']); // доступные способы оплаты //doc
+Route::get('getPayments', [PaymentMethodController::class, 'index']); // доступные способы оплаты //doc
 
 // Авторизация / Регистрация
 Route::post('auth', [LoginApiController::class, 'auth']); //doc
@@ -158,8 +160,6 @@ Route::middleware('jwt.user')->group(function () {
     Route::post('user/getOrder', [OrderApiController::class, 'show']); //doc
     // - Добавить заказ
     Route::post('user/addOrder', [OrderApiController::class, 'store']); //doc
-    // - Обновить данные заказа
-    Route::post('user/updateOrder', [OrderApiController::class, 'update']); //doc
 });
 
 // Оформления заказа с регистрацией
