@@ -11,6 +11,7 @@ use App\Http\Requests\DeliveryMethodStoreRequest;
 use App\Http\Requests\DeliveryMethodUpdateRequest;
 use App\Http\Resources\DeliveryMethodResource;
 use App\Models\DeliveryMethod;
+use App\Models\User;
 use Exception;
 use Illuminate\Http\JsonResponse;
 
@@ -25,16 +26,22 @@ class DeliveryMethodApiController extends ApiController
      */
     public function index(DeliveryMethodRequest $request): JsonResponse
     {
-        $DeliveryMethods = DeliveryMethod::where('user_id', $request->input('query.userId'))
+        $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
+
+        $DeliveryMethods = DeliveryMethod::where('user_id', $user->id)
             ->orderBy('id')
             ->get();
 
         if (!$DeliveryMethods->contains('default', true)) {
-            DeliveryMethodDefault::set($request->input('query.userId'));
+            DeliveryMethodDefault::set($user->id);
 
             return $this->sendResponse(
                 DeliveryMethodResource::collection(
-                    DeliveryMethod::where('user_id', $request->input('query.userId'))
+                    DeliveryMethod::where('user_id', $user->id)
                         ->orderBy('id')
                         ->get()
                 ),
@@ -54,6 +61,12 @@ class DeliveryMethodApiController extends ApiController
      */
     public function show(DeliveryMethodShowRequest $request): JsonResponse
     {
+        $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
+
         return $this->sendResponse(
             new DeliveryMethodResource(
                 DeliveryMethod::find($request->input('query.id'))),
@@ -70,6 +83,12 @@ class DeliveryMethodApiController extends ApiController
      */
     public function new(DeliveryMethodStoreRequest $request): JsonResponse
     {
+        $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
+
         return $this->create($request);
     }
 
@@ -129,6 +148,11 @@ class DeliveryMethodApiController extends ApiController
      */
     public function update(DeliveryMethodUpdateRequest $request): JsonResponse
     {
+        $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
 
         $data = $request->input('query.deliveryData');
         $newData = self::setNewData($data);
@@ -139,7 +163,7 @@ class DeliveryMethodApiController extends ApiController
             $default = $newData['default'] ?? false;
 
             if ($default)
-                DeliveryMethodDefault::reset($request->input('query.userId'));
+                DeliveryMethodDefault::reset($user->id);
 
             $deliveryMethod->update($newData);
 
@@ -204,13 +228,19 @@ class DeliveryMethodApiController extends ApiController
      */
     public function delete(DeliveryMethodShowRequest $request): JsonResponse
     {
+        $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
+
         try {
             $deliveryMethod = DeliveryMethod::find($request->input('query.id'));
 
             if ($deliveryMethod->default) {
                 $deliveryMethod->delete();
 
-                DeliveryMethodDefault::set($request->input('query.userId'));
+                DeliveryMethodDefault::set($user->id);
             } else {
                 $deliveryMethod->delete();
             }
