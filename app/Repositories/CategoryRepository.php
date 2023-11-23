@@ -25,7 +25,7 @@ class CategoryRepository extends CoreRepository
      * @param int $limit
      * @return Collection|null
      */
-    public function listForSearch(int $limit = 5): ?Collection
+    public function listForPopularInSearch(int $limit = 5): ?Collection
     {
         return $this->startConditions()
             ->query()
