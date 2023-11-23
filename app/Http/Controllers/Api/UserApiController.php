@@ -217,23 +217,22 @@ class UserApiController extends ApiController
         } catch (\Exception $e) {
             return $this->sendError($e->getMessage(), code: $e->getCode());
         }
-
     }
 
 
-    /**
-     * @param $request
-     * @param $user
-     * @return bool
-     */
-    public function checkAccess($request, $user): bool
-    {
-        $authorizedUser = GetAuthorizedUser::handle($request);
-
-        if ($authorizedUser->cannot('delete', $user)) {
-            return false;
-        }
-
-        return true;
-    }
+//    /**
+//     * @param $request
+//     * @param $user
+//     * @return bool
+//     */
+//    public function checkAccess($request, $user): bool
+//    {
+//        $authorizedUser = GetAuthorizedUser::handle($request);
+//
+//        if ($authorizedUser->cannot('delete', $user)) {
+//            return false;
+//        }
+//
+//        return true;
+//    }
 }

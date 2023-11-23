@@ -171,7 +171,10 @@ class Product extends Model
     }
 
 
-    public function attributes()
+    /**
+     * @return BelongsToMany
+     */
+    public function attributes(): BelongsToMany
     {
         return $this->belongsToMany(Attribute::class, 'product_attributes');
     }
@@ -322,8 +325,10 @@ class Product extends Model
             ->where('attribute_id', Attribute::where('id', AttributeEnum::NEW->id())->pluck('id'));
     }
 
-
-    public function getNewAttribute()
+    /**
+     * @return bool
+     */
+    public function getNewAttribute(): bool
     {
         return $this->isNew()->first() !== null;
     }
@@ -394,6 +399,12 @@ class Product extends Model
     public function orderedCarts(): HasMany
     {
         return $this->hasMany(Cart::class)->where('ordered', true);
+    }
+
+
+    public function cartQuantity()
+    {
+        return $this->orderedCarts()->where('cart_id', $this->id)->first();
     }
 
 

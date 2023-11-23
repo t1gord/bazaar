@@ -20,6 +20,7 @@ class OrderProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+
         return [
             "id" => $this->id,
             "code" => $this->seo_url,
@@ -30,7 +31,7 @@ class OrderProductResource extends JsonResource
             'basePrice' => $this->base_price,
             'prices' => $this->volume_discount_prices,
             'salePrice' => optional($this->salePrice)->discount,
-            'quantity' => $this->quantity,
+            'quantity' => $this->orderedCarts?->first()?->quantity,
         ];
     }
 }

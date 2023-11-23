@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\GetAuthorizedUser;
 use App\Helpers\Api\CartHelper;
 use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\CartShowRequest;
 use App\Http\Requests\CartStoreRequest;
 use App\Http\Resources\Cart\CartResource;
 use App\Models\Cart;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class CartApiController extends ApiController
 {
@@ -21,12 +22,17 @@ class CartApiController extends ApiController
      */
     public function store(CartStoreRequest $request): JsonResponse
     {
-        $cart = CartHelper::add(
-            productId: $request->input('query.productId'),
-            quantity: $request->input('query.quantity'),
-            userId: $request->input('query.userId'),
-            cartId: $request->input('query.cartId')
-        );
+        $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
+            CartHelper::add(
+                productId: $request->input('query.productId'),
+                quantity: $request->input('query.quantity'),
+                userId: $user->id,
+                cartId: $request->input('query.cartId')
+            );
 
         return $this->sendResponse(
             CartHelper::getCard($request->input('query.userId'), $request->input('query.cartId'))
@@ -42,8 +48,13 @@ class CartApiController extends ApiController
      */
     public function show(CartShowRequest $request): JsonResponse
     {
-        $userId = $request->input('query.userId');
+        $user = User::find($request->input('query.userId'));
         $cartId = $request->input('query.cartId');
+
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
 
         $cookieCart = $request->cookie('cart') ?? $request->input('cookieCart');
 
@@ -53,7 +64,7 @@ class CartApiController extends ApiController
             ]);
         }
 
-        return $this->sendResponse(CartHelper::getCard($userId, $cartId));
+        return $this->sendResponse(CartHelper::getCard($user->id, $cartId));
     }
 
 
@@ -65,15 +76,20 @@ class CartApiController extends ApiController
      */
     public function change(CartStoreRequest $request): JsonResponse
     {
+        $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
+
         $productId = $request->input('query.productId');
         $cartId = $request->input('query.cartId');
         $quantity = $request->input('query.quantity');
-        $userId = $request->input('query.userId');
 
 
         $cartItem = CartHelper::recordExists(
             $productId,
-            $userId,
+            $user->id,
             $cartId
         );
 
@@ -85,7 +101,7 @@ class CartApiController extends ApiController
                 $cartItem->save();
             }
 
-            return $this->sendResponse(CartHelper::getCard($userId, $cartItem->cart_id));
+            return $this->sendResponse(CartHelper::getCard($user->id, $cartItem->cart_id));
         } else {
             return $this->sendError('There is no such item in cart', code: ErrorCode::Exists);
         }
@@ -102,11 +118,15 @@ class CartApiController extends ApiController
      */
     public function clear(CartShowRequest $request): JsonResponse
     {
+        $user = User::find($request->input('query.userId'));
 
-        $userId = $request->input('query.userId');
-        $cartId = $request->input('query.cartId') ?? CartHelper::getCartId($userId);
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+        
 
-        $cartRecords = CartHelper::getCard($userId, $cartId, true);
+        $cartId = $request->input('query.cartId') ?? CartHelper::getCartId($user->id);
+
+        $cartRecords = CartHelper::getCard($user->id, $cartId, true);
 
         if (!empty($cartRecords)) {
             try {
@@ -117,5 +137,22 @@ class CartApiController extends ApiController
         }
 
         return $this->sendResponse('successful cleared');
+    }
+
+
+    /**
+     * @param $request
+     * @param User $user
+     * @return bool
+     */
+    public function checkAccess($request, User $user): bool
+    {
+        $authorizedUser = GetAuthorizedUser::handle($request);
+
+        if ($authorizedUser->id !== $user->id) {
+            return false;
+        }
+
+        return true;
     }
 }

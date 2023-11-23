@@ -190,6 +190,8 @@ class Order extends Model
     {
         return Product::whereHas('orderedCarts', function ($query) {
            $query->where('cart_id', $this->cart_id);
+        })->with('orderedCarts', function ($q){
+            $q->where('cart_id', $this->cart_id);
         })->get();
     }
 

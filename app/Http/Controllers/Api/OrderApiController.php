@@ -32,11 +32,15 @@ class OrderApiController extends ApiController
      */
     public function list(UserRequest $request): JsonResponse
     {
-        $userId = $request->input('query.userId', false);
+        $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
 
         $additional = $request->input('additional');
 
-        $orders = Order::where('user_id', $userId)
+        $orders = Order::where('user_id', $user->id)
             ->with('status', 'carts')
             ->withCount('carts');
 
@@ -69,6 +73,11 @@ class OrderApiController extends ApiController
                 ->withCount('carts')
                 ->first();
         }
+
+
+        if (!$this->checkAccess($request, $order->user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
 
         return $this->sendResponse(new OrderResource($order));
     }
