@@ -131,7 +131,7 @@ class Order extends Model
 
                 $product = $cart->product()->with(['salePrice', 'discountPrices'])->first();
 
-                $basePrice = $product->base_price; // базовая цена
+                $basePrice = optional($product)->base_price; // базовая цена
 
                 $currentPrice = $basePrice; // текущая цена
 

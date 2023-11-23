@@ -1,4 +1,9 @@
 document.addEventListener('DOMContentLoaded', function() {
+
+    const uniqueElement = document.getElementById('sale_price_discount');
+
+    if (!uniqueElement) return;
+
     const saveButton = document.querySelector('.btn-primary.form_submit_button');
     const isSaleCheckbox = document.getElementById('is_sale');
     const errorContainer = document.querySelector('.precognition_errors');
