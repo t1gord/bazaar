@@ -131,7 +131,7 @@ class Order extends Model
 
                 $product = $cart->product()->with(['salePrice', 'discountPrices'])->first();
 
-                $basePrice = $product->base_price; // базовая цена
+                $basePrice = optional($product)->base_price; // базовая цена
 
                 $currentPrice = $basePrice; // текущая цена
 
@@ -190,6 +190,8 @@ class Order extends Model
     {
         return Product::whereHas('orderedCarts', function ($query) {
            $query->where('cart_id', $this->cart_id);
+        })->with('orderedCarts', function ($q){
+            $q->where('cart_id', $this->cart_id);
         })->get();
     }
 

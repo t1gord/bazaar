@@ -94,13 +94,17 @@ class UserResource extends Resource
                         Text::make('id', 'cart_id')
                             ->readonly()
                             ->hideOnIndex(),
-                        BelongsTo::make('Товары', 'product', 'name')->readonly(),
 
-                        Number::make('Кол-во', 'quantity')
+                        NoInput::make('Товары', 'product', function ($item) {
+                            return optional($item->product)->name;
+                        }),
+
+                        NoInput::make('Кол-во', 'quantity')
                     ])
                         ->hideOnIndex()
                         ->removable()
-                        ->customView('admin.fields.has_many_cart'),
+                        ->customView('admin.fields.has_many_cart')
+                        ->canSave(false),
                 ]),
                 Tab::make('Избранное', [
                     BelongsToMany::make('Избранное', 'favorite', function ($item) {
@@ -112,21 +116,20 @@ class UserResource extends Resource
                                 fn(Builder $query) => $query->where('id', $this->getItem()->id)
                             )
                         )
-                        ->nullable()->hideOnIndex()->hideOnDetail()
+                        ->nullable()->hideOnIndex()->hideOnDetail()->canSave(false)
                 ]),
                 Tab::make('Заказы', [
                     HasMany::make('Заказы', 'orders')->fields([
+                        NoInput::make('Статус', 'status', function ($item) {
+                            $itemId = optional($item)->id;
+                            $status = optional($item->status);
+                            $prefix = config('moonshine.route.prefix');
 
-                        Text::make('cart-id', 'cart_id')
-                            ->hideOnIndex()
-                            ->readonly(),
-                        NoInput::make('ID Заказа', 'inner_id')
-                            ->hideOnIndex()
-                            ->readonly(),
-                        Text::make('deliveryMethod-id', 'delivery_method_id')
-                            ->hideOnIndex()
-                            ->readonly(),
-                        BelongsTo::make('Статус', 'status', 'name'),
+                            return "<a href='/{$prefix}/resource/order-resource/
+{$itemId}'>{$status->name}</a>";
+
+                        }),
+
                         NoInput::make('Тип доставки', 'xyz', function ($item) {
 
                             if ($item->delivery_method_id) {
@@ -142,11 +145,11 @@ class UserResource extends Resource
                         NoInput::make('Адрес', 'city', function ($item) {
                             return
                                 optional($item->deliveryMethod)->city . "<br>"
-                                . optional($item->deliveryMethod)->street . "<br>" . optional($item->deliveryMethod)->house;
+                                . optional($item->deliveryMethod)->street . "<br>" .
+                                optional($item->deliveryMethod)->house;
                         })
                             ->hideOnIndex()
                             ->readonly(),
-
 
                         NoInput::make('Контактные данные', 'user_phone', function ($item) {
                             return
@@ -157,18 +160,22 @@ class UserResource extends Resource
                             ->hideOnIndex()
                             ->readonly(),
 
-                        NoInput::make('Тоавары', 'orders', function ($item) {
-                            foreach ($item->carts as $cart) {
+                        NoInput::make('Товары', 'orders', function ($item) {
+                            $prefix = config('moonshine.route.prefix');
+                            $products = $item->carts->map(function ($cart) use ($prefix) {
+                                $product = $cart->product;
                                 $quantity = $cart->quantity;
-                                $prefix = config('moonshine.route.prefix');
-                                return $item->products()->map(fn(Product $product) => "<a href='/{$prefix}/resource/product-resource/{$product->id}'>{$product->name} x {$quantity}</a>")->implode(' <br> ');
-                            }
+                                return "<a href='/{$prefix}/resource/product-resource/{$product->id}'>
+{$product->name} x {$quantity}</a>";
+                            });
+                            return $products->implode(' <br> ');
                         })->hideOnDetail(),
                     ])
                         ->hideOnIndex()
                         ->removable()
                         ->hideOnDetail()
-                        ->customView('admin.fields.has_many_cart'),
+                        ->customView('admin.fields.has_many_cart')
+                        ->canSave(false),
 
                     NoInput::make('Заказы', 'orders', function ($item) {
                         echo "<table>
@@ -238,12 +245,12 @@ class UserResource extends Resource
     public function itemActions(): array
     {
         return [
-            ItemAction::make('Востановить', function (Model $item) {
+            ItemAction::make('Восстановить', function (Model $item) {
                 $item->restore();
-            }, 'Пользователь востановлен')
+            }, 'Пользователь восстановлен')
                 ->icon('app')
                 ->canSee(fn(Model $item) => $item->trashed())
-                ->withConfirm()
+                ->withConfirm('Восстановить', 'Восстановить пользователя?')
                 ->showInLine(),
 
             ItemAction::make('Удалить навсегда', function (Model $item) {

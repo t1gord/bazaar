@@ -31,6 +31,7 @@ class SiteSettingsResource extends JsonResource
             'logo' => $this->logo,
             'favicon' => $this->favicon,
             'copyright' => $this->copyright,
+            'currency' => config('constants.currency'),
             'minDeliveryPrice' => $this->min_delivery_price,
             'minCountBuy' => $this->min_count_buy,
             'maxShippingTime' => $this->max_shipping_time,

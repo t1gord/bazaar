@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\UserSubscriptionsRequest;
 use App\Http\Resources\User\UserSubscriptionsResource;
 use App\Models\Subscription;
@@ -18,6 +19,12 @@ class UserSubscriptionsApiController extends ApiController
      */
     public function subscriptions(UserSubscriptionsRequest $request): JsonResponse
     {
+        $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
+
         return $this->sendResponse(
             UserSubscriptionsResource::collection(
                 Subscription::where('active', true)
@@ -36,9 +43,13 @@ class UserSubscriptionsApiController extends ApiController
      */
     public function setSubscriptions(UserSubscriptionsRequest $request): JsonResponse
     {
-        $subscriptions = $request->input('query.subscriptions');
-
         $user = User::find($request->input('query.userId'));
+
+        if (!$this->checkAccess($request, $user))
+            return $this->sendError('Access denied', ErrorCode::Access, 403);
+
+
+        $subscriptions = $request->input('query.subscriptions');
 
         if ($subscriptions !== null) {
             $user->subscriptions()->sync($subscriptions);

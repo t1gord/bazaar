@@ -42,7 +42,7 @@ enum OrderStatus
     public function name(): string
     {
         return match ($this) {
-            self::NEW => 'новый',
+            self::NEW => 'принят',
             self::CONFIRMED => 'подтвержден',
             self::PICKED => 'собран',
             self::SHIPPED => 'отгружен',

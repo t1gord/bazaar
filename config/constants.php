@@ -11,4 +11,5 @@ return [
     ],
     'order_url' => 'https://example.com/orders/',
     'review_url' => 'https://example.com/reviews',
+    'email_verify_path' => 'http://bazar.dev-all.ru/confirm-email',
 ];

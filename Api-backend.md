@@ -789,26 +789,6 @@ interface Request {
 | `deliveryData.pickupPointId?` |  `string`  | id пункта выдачи CDEK, **обязательный когда в deliveryData.deliveryId передан id CDEK**       |
 | `deliveryData.postalCode`     |  `string`  | почтовый индекс адреса получения                                                              |
 
-#### 14. Обновить данные заказа ####
-
-`POST:/api/user/updateOrder`
-
-**Структура запроса:**
-
-```ts
-interface Request {
-    query: Query
-}
-```
-
-***query:***
-
-| Property      |   Type   | Description                                                         |
-|---------------|:--------:|---------------------------------------------------------------------|
-| `cartId`      | `number` | id корзины                                                          |
-| `statusId`    | `number` | id статуса заказа                                                   |
-| `paymentId?`  | `number` | id способа оплаты, **необязательный**                               |
-| `deliveryId?` | `number` | id способа доставки, сохраненный у пользователя, **необязательный** |
 
 #### 15. Получить данные пользователя ####
 

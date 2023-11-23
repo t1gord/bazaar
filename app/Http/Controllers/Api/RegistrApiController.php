@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Helpers\Auth\GenerateJwt;
 use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\RegistrationRequest;
-use App\Http\Resources\User\AuthUserResource;
+use App\Http\Resources\User\UserResource;
 use App\Jobs\SendNewUserPasswordEmailJob;
 use App\Models\SmsCode;
 use App\Models\User;
@@ -68,7 +68,7 @@ class RegistrApiController extends ApiController
             $return->jwtPrimaryExp = 1;
             $return->jwtRefresh = $refreshJwt;
             $return->jwtRefreshExp = 30;
-            $return->user = new AuthUserResource($newUser);
+            $return->user = new UserResource($newUser);
 
             return $this->sendResponse($return);
         } catch (\Exception $e) {

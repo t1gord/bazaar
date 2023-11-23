@@ -80,6 +80,7 @@ class CategoryResource extends Resource
                         ->disk('public')
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp', 'svg'])
                         ->removable(),
+                    SwitchBoolean::make('Показывать в Популярном Поиска', 'popular'),
                 ]),
 
                 Tab::make('Свойства категории', [

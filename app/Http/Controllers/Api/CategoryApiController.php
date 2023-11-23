@@ -8,6 +8,7 @@ use App\Http\Requests\CategoryRequest;
 use App\Http\Resources\Category\CategoryCategoryCollection;
 use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Category\SubCategoryCategoryResource;
+use App\Http\Resources\PopularCategoryResource;
 use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Models\Category;
@@ -174,4 +175,19 @@ class CategoryApiController extends ApiController
         );
     }
 
+
+    /**
+     * @return JsonResponse
+     */
+    public function getPopular(): JsonResponse
+    {
+        return $this->sendResponse(
+            PopularCategoryResource::collection(
+                Category::where('popular', true)
+                    ->with('url')
+                    ->limit(5)
+                    ->get()
+            )
+        );
+    }
 }

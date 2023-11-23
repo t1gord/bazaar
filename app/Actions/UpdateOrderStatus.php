@@ -8,7 +8,11 @@ use App\Models\Order;
 
 class UpdateOrderStatus
 {
-    public function handle(\stdClass $customerOrder)
+    /**
+     * @param \stdClass $customerOrder
+     * @return void
+     */
+    public function handle(\stdClass $customerOrder): void
     {
         try {
             if (isset($customerOrder->state->name)) {
@@ -17,6 +21,7 @@ class UpdateOrderStatus
                     MoyskladOrderStatus::PICKED => OrderStatus::PICKED->id(),
                     MoyskladOrderStatus::SHIPPED => OrderStatus::SHIPPED->id(),
                     MoyskladOrderStatus::DELIVERED => OrderStatus::DELIVERED->id(),
+                    MoyskladOrderStatus::RECEIVED => OrderStatus::RECEIVED->id(),
                     default => false
                 };
 

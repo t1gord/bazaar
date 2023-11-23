@@ -70,6 +70,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property-read Collection<int, \App\Models\Cart> $orderedCarts
  * @property-read int|null $ordered_carts_count
  * @method static \Illuminate\Database\Eloquent\Builder|User whereMoyskladId($value)
+ * @property string|null $email_verification_code
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereEmailVerificationCode($value)
  * @mixin Eloquent
  */
 class User extends Authenticatable
@@ -156,17 +158,26 @@ class User extends Authenticatable
     }
 
 
+    /**
+     * @return int
+     */
+    public function countNoReadNotifications(): int
+    {
+        return $this->notifications()
+            ->doesntHave('readByUsers')
+            ->union(
+                UserNotification::where('for_all', true)
+                    ->whereDoesntHave('readByUsers', function ($query) {
+                        $query->where('user_id', $this->id);
+                    })
+            )
+            ->count();
+    }
+
+
     public function readNotifications(): BelongsToMany
     {
         return $this->belongsToMany(UserNotification::class, 'user_read_notifications');
     }
 
-
-    public function forceDelete()
-    {
-        $this->notifications()->delete();
-        $this->orders()->delete();
-
-        return parent::forceDelete();
-    }
 }

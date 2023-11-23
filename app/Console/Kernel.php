@@ -29,18 +29,25 @@ class Kernel extends ConsoleKernel
 
             \Artisan::call('products:deactivate');
             \Artisan::call('moysklad:sync-full');
-        })->dailyAt('1:00');
+        })
+            ->dailyAt('1:00');
 
 
         // удаление неактивных товаров и бесхозных картинок
         $schedule->call(function () {
             DeleteNotActiveProducts::handle();
             DeleteAloneMedias::handle();
-        })->dailyAt('3:00');
+        })
+            ->dailyAt('3:00');
 
 
-        // Не полная синхронизация с МойСклад (без картинок)
-//        $schedule->command('moysklad:sync')->everySixHours();
+        // Пересоздание индекса для поиска
+        $schedule->call('scout:import "App\Models\Product"')
+            ->weekly()
+            ->mondays();
+        $schedule->call('scout:import "App\Models\Category"')
+            ->weekly()
+            ->mondays();
     }
 
 

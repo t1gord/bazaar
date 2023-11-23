@@ -7,11 +7,13 @@ use App\Http\Controllers\Api\CityApiController;
 use App\Http\Controllers\Api\ConditionReturnController;
 use App\Http\Controllers\Api\DeliveryController;
 use App\Http\Controllers\Api\DeliveryMethodApiController;
+use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\FavoriteApiController;
 use App\Http\Controllers\Api\LoginApiController;
 use App\Http\Controllers\Api\MainPageApiController;
-use App\Http\Controllers\Api\MyskladController;
 use App\Http\Controllers\Api\OrderApiController;
+use App\Http\Controllers\Api\OrderStatusController;
+use App\Http\Controllers\Api\PaymentMethodController;
 use App\Http\Controllers\Api\PaymentTermController;
 use App\Http\Controllers\Api\ProductApiController;
 use App\Http\Controllers\Api\RegistrApiController;
@@ -26,7 +28,6 @@ use App\Http\Controllers\Api\StaticPageApiController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\Api\UserNotificationsApiController;
 use App\Http\Controllers\Api\UserSubscriptionsApiController;
-use App\Http\Controllers\CdekWebhookController;
 use App\Http\Controllers\MoySkladWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -44,6 +45,7 @@ Route::post('getProductsList', [ProductApiController::class, 'getProductsList'])
 Route::post('getProductsUrl', [ProductApiController::class, 'getProductsUrl']); //doc
 Route::post('getProductsCartCount', [ProductApiController::class, 'cartCount']); //doc
 Route::post('getProductFilters', [ProductApiController::class, 'getFilters']); //doc
+Route::get('allProductsCount', [ProductApiController::class, 'countAll']); //doc
 
 // - Seo-фильтры
 Route::post('getSeoFilters', [SeoFilterCategoryApiController::class, 'index']); //doc
@@ -53,7 +55,7 @@ Route::post('getSeoFiltersFilter', [SeoFilterCategoryApiController::class, 'getF
 
 // Статичные элементы
 // Настройки сайта
-Route::post('siteSettings', [SiteSettingsController::class, 'getSiteSettings']);
+Route::post('getSiteSettings', [SiteSettingsController::class, 'getSiteSettings']);
 // - Промо-слайдеры на главной
 Route::post('getPromoblock', [MainPageApiController::class, 'getPromoBlock']); //doc
 // - Города
@@ -72,9 +74,9 @@ Route::get('staticBlocks', [StaticBlockApiController::class, 'index']); //doc
 Route::get('getRequisite', [RequisiteApiController::class, 'getRequisite']); //doc
 
 // - Списки данных
-Route::get('getOrderStatuses', [OrderApiController::class, 'statuses']); // статусы заказа //doc
+Route::get('getOrderStatuses', [OrderStatusController::class, 'index']); // статусы заказа //doc
 Route::get('getDeliveries', [DeliveryController::class, 'deliveries']); // доступные типы доставок //doc
-Route::get('getPayments', [OrderApiController::class, 'payments']); // доступные способы оплаты //doc
+Route::get('getPayments', [PaymentMethodController::class, 'index']); // доступные способы оплаты //doc
 
 // Авторизация / Регистрация
 Route::post('auth', [LoginApiController::class, 'auth']); //doc
@@ -96,10 +98,13 @@ Route::post('post/getStatus', [RussianPostController::class, 'getStatus']);
 Route::post('post/getCost', [RussianPostController::class, 'getCost']);
 Route::post('post/getPeriod', [RussianPostController::class, 'getPeriod']);
 
+// подтверждение почты
+Route::post('emailVerification/send', [EmailVerificationController::class, 'createCode']);
+Route::post('emailVerification/check', [EmailVerificationController::class, 'checkCode']);
+
 Route::middleware('jwt.user')->group(function () {
     // проверка аутентификации по jwt
     Route::post('authenticate', [LoginApiController::class, 'checkAuth']); //doc
-
 
     // Избранное
     Route::post('user/getFavorite', [FavoriteApiController::class, 'get']); //doc
@@ -155,8 +160,6 @@ Route::middleware('jwt.user')->group(function () {
     Route::post('user/getOrder', [OrderApiController::class, 'show']); //doc
     // - Добавить заказ
     Route::post('user/addOrder', [OrderApiController::class, 'store']); //doc
-    // - Обновить данные заказа
-    Route::post('user/updateOrder', [OrderApiController::class, 'update']); //doc
 });
 
 // Оформления заказа с регистрацией
@@ -164,21 +167,10 @@ Route::post('newUserOrder', [OrderApiController::class, 'newUserStore']); //doc
 
 // Поиск
 Route::post('search', [SearchApiController::class, 'search']);
-
-
-/** TODO: удалить после завершения тестирования ================== */
-// тест МойСклад
-Route::get('mysklad/testProducts', [MyskladController::class, 'getProducts']);
-Route::post('mysklad/testSyncProduct', [MyskladController::class, 'syncProduct']);
-Route::get('mysklad/testCategories', [MyskladController::class, 'getCategories']);
-/** ============================================================== */
-
+Route::get('popularCategories', [CategoryApiController::class, 'getPopular']);
 
 // Отзывы
 Route::post('sendReview', [ReviewApiController::class, 'store']);
-// Настройка сайта
-Route::post('getSiteSettings', [SiteSettingsController::class, 'getSiteSettings']);
 
 // Обработчик вебхуков
 Route::post('moysklad/webhook', [MoySkladWebhookController::class, 'handle']);
-Route::post('cdek/webhook', [CdekWebhookController::class, 'handle']);

@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\UserType;
 use App\Helpers\Constants\ErrorCode;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class UpdateUserRequest extends ApiRequest
@@ -16,14 +17,25 @@ class UpdateUserRequest extends ApiRequest
      */
     public function rules(): array
     {
+        $request = $this->request->all();
+        $userId = $request['query']['userId'] ?? null;
+
         return array_merge(
             parent::rules(),
             [
                 'query.userId' => 'required|numeric|exists:users,id',
                 'query.data' => 'required|array',
                 'query.data.name' => 'string|max:255',
-                'query.data.phone' => 'required|digits:11|unique:users,phone_number',
-                'query.data.email' => 'email|string',
+                'query.data.phone' => [
+                    'required',
+                    'digits:11',
+                    Rule::unique('users', 'phone_number')->ignore($userId)
+                ],
+                'query.data.email' => [
+                    'email',
+                    'string',
+                    Rule::unique('users', 'email')->ignore($userId),
+                ],
                 'query.data.inn' => 'string|size:10',
                 'query.data.type' => [
                     'string',
