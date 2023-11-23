@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Actions\AddCitySettings;
+use App\Actions\AddCitySettingsAction;
 use App\Http\Requests\SiteSettingRequest;
 use App\Http\Resources\RequisiteResource;
 use App\Http\Resources\SiteSettingsResource;
@@ -17,16 +17,16 @@ class SiteSettingsController extends ApiController
 {
     /**
      * @param SiteSettingRequest $request
-     * @param AddCitySettings $addCitySettings
+     * @param AddCitySettingsAction $addCitySettings
      * @param CityRepository $cityRepository
      * @param SocialRepository $socialRepository
      * @return JsonResponse
      */
     public function getSiteSettings(
-        SiteSettingRequest $request,
-        AddCitySettings    $addCitySettings,
-        CityRepository     $cityRepository,
-        SocialRepository $socialRepository
+        SiteSettingRequest    $request,
+        AddCitySettingsAction $addCitySettings,
+        CityRepository        $cityRepository,
+        SocialRepository      $socialRepository
     ): JsonResponse
     {
         $selectedCity = $request->input('query.id');

@@ -6,9 +6,13 @@ use App\Models\User;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 
-class GetAuthorizedUser
+class GetAuthorizedUserAction
 {
-    public static function handle($request)
+    /**
+     * @param $request
+     * @return User|null
+     */
+    public static function handle($request): ?User
     {
         $decodedToken = JWT::decode($request->input('jwt.primary'), new Key(config('services.jwt.key'), 'HS256'));
 

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Actions\GetAuthorizedUser;
+use App\Actions\GetAuthorizedUserAction;
 use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
 use App\Helpers\Constants\ErrorCode;
@@ -227,7 +227,7 @@ class UserApiController extends ApiController
 //     */
 //    public function checkAccess($request, $user): bool
 //    {
-//        $authorizedUser = GetAuthorizedUser::handle($request);
+//        $authorizedUser = GetAuthorizedUserAction::handle($request);
 //
 //        if ($authorizedUser->cannot('delete', $user)) {
 //            return false;

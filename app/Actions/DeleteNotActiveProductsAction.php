@@ -4,7 +4,7 @@ namespace App\Actions;
 
 use App\Models\Product;
 
-class DeleteNotActiveProducts
+class DeleteNotActiveProductsAction
 {
     public static function handle()
     {

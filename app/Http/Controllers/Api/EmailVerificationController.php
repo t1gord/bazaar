@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Actions\CheckEmailVerification;
-use App\Actions\CreateEmailVerificationCode;
+use App\Actions\CheckEmailVerificationAction;
+use App\Actions\CreateEmailVerificationCodeAction;
 use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\EmailVerificationRequest;
 use App\Mail\EmailVerificationMail;
@@ -14,12 +14,12 @@ class EmailVerificationController extends ApiController
 {
     /**
      * @param EmailVerificationRequest $request
-     * @param CreateEmailVerificationCode $createEmailVerificationCode
+     * @param CreateEmailVerificationCodeAction $createEmailVerificationCode
      * @return JsonResponse
      */
     public function createCode(
         EmailVerificationRequest    $request,
-        CreateEmailVerificationCode $createEmailVerificationCode
+        CreateEmailVerificationCodeAction $createEmailVerificationCode
     ): JsonResponse
     {
         $user = User::find($request->input('query.userId'));
@@ -38,12 +38,12 @@ class EmailVerificationController extends ApiController
 
     /**
      * @param EmailVerificationRequest $request
-     * @param CheckEmailVerification $checkEmailVerification
+     * @param CheckEmailVerificationAction $checkEmailVerification
      * @return JsonResponse
      */
     public function checkCode(
         EmailVerificationRequest $request,
-        CheckEmailVerification   $checkEmailVerification
+        CheckEmailVerificationAction $checkEmailVerification
     ): JsonResponse
     {
         $code = (string)$request->input('query.code');

@@ -4,7 +4,7 @@ namespace App\Actions;
 
 use App\Models\User;
 
-class CheckEmailVerification
+class CheckEmailVerificationAction
 {
     /**
      * @param string $code
