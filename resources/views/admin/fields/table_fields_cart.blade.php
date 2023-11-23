@@ -17,9 +17,9 @@
                 <th{{ strpos(($subField->label()), 'id') !== false ? ' hidden' : '' }}>{{ $subField->label() }}</th>
             @endforeach
 
-            @if($element->isRemovable())
-                <th width="5%" class="text-center"></th>
-            @endif
+{{--            @if($element->isRemovable())--}}
+{{--                <th width="5%" class="text-center"></th>--}}
+{{--            @endif--}}
         @endif
     </x-slot:thead>
 
@@ -40,11 +40,11 @@
                         </td>
                     @endforeach
 
-                    @if($element->isRemovable())
-                        <td>
-                            <button type="button" @click.prevent="remove(index{{ $level }})" class="badge badge-red">&times;</button>
-                        </td>
-                    @endif
+{{--                    @if($element->isRemovable())--}}
+{{--                        <td>--}}
+{{--                            <button type="button" @click.prevent="remove(index{{ $level }})" class="badge badge-red">&times;</button>--}}
+{{--                        </td>--}}
+{{--                    @endif--}}
                 @else
                     @if(!$toOne)
                         <th width="5%" class="text-center" x-text="index{{ $level }} + 1"></th>
