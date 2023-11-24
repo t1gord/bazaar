@@ -396,7 +396,7 @@ class MoySkladProductService extends MoySkladService
                 foreach ($product->images->rows as $img) {
                     $contents = $this->productsImg($img->meta->downloadHref);
                     if (!isset($contents['done'])) {
-                        Storage::disk('public')->put('/' . config('services.mysklad.productImgPath') . $img->filename, $contents);
+                        Storage::disk(config('app.imagesDisk'))->put('/' . config('services.mysklad.productImgPath') . $img->filename, $contents);
 
                         $image = Media::firstOrCreate([
                             'file_name' => $img->filename,

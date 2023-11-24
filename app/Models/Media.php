@@ -88,7 +88,7 @@ class Media extends Model
      */
     public function getImagePathAttribute(): string
     {
-        return "/storage/{$this->path}{$this->file_name}";
+        return \Storage::url($this->path . $this->file_name);
     }
 
 

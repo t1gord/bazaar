@@ -43,13 +43,13 @@ class MainSliderResource extends Resource
                 ->hideOnForm(),
             Text::make('Тег', 'subheader'),
             Image::make('Слайд для десктопа', 'image')
-                ->dir('/images/catalog')
-                ->disk('public')
+                ->dir('/images/slider')
+                ->disk(config('app.imagesDisk'))
                 ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
                 ->removable(),
             Image::make('Слайд для мобильной версии', 'image_mobile')
-                ->dir('/images/catalog')
-                ->disk('public')
+                ->dir('/images/slider')
+                ->disk(config('app.imagesDisk'))
                 ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
                 ->removable(),
             Text::make('Ссылка', 'link'),

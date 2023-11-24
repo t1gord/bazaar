@@ -65,7 +65,7 @@ class UserResource extends Resource
                         ->hideOnIndex(),
                     BazaarImage::make('Аватар', 'avatar')
                         ->dir('/images/user')
-                        ->disk('public')
+                        ->disk(config('app.imagesDisk'))
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
                         ->removable(),
                     Date::make('Создан', 'created_at')

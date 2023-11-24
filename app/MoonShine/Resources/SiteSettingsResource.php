@@ -38,12 +38,12 @@ class SiteSettingsResource extends SingletonResource
             Textarea::make('Режим работы', 'work_time'),
             Image::make('Логотип', 'logo')
                 ->dir('/images/logos')
-                ->disk('public')
+                ->disk(config('app.imagesDisk'))
                 ->allowedExtensions(['jpg', 'gif', 'png', 'webp', 'svg'])
                 ->removable(),
             Image::make('Фавикон', 'favicon')
                 ->dir('/images/icons')
-                ->disk('public')
+                ->disk(config('app.imagesDisk'))
                 ->allowedExtensions(['png', 'webp', 'svg', 'ico'])
                 ->removable(),
             Text::make('Заголовок окна браузера /title/', 'title'),
@@ -57,7 +57,7 @@ class SiteSettingsResource extends SingletonResource
                     Image::make('Иконка', 'logo')
                         ->removable()
                         ->dir('/images/icons')
-                        ->disk('public')
+                        ->disk(config('app.imagesDisk'))
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp', 'svg']),
                     Text::make('Ссылка', 'link')
                         ->required(),

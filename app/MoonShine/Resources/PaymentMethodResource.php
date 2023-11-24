@@ -42,7 +42,7 @@ class PaymentMethodResource extends Resource
                 ->hideOnIndex(),
             Image::make('Логотип', 'logo')
                 ->dir('/images/logos')
-                ->disk('public')
+                ->disk(config('app.imagesDisk'))
                 ->allowedExtensions(['jpg', 'gif', 'png', 'webp', 'svg'])
                 ->removable(),
         ];

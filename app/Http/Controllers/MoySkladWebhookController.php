@@ -15,7 +15,7 @@ class MoySkladWebhookController extends Controller
     {
         if (!app()->isProduction()) {
 
-            $json = '{"meta":{"type":"customerorder","href":"https://api.moysklad.ru/api/remap/1.2/entity/customerorder/349f9bba-854d-11ee-0a80-0b2100245e14"},"action":"UPDATE","accountId":"a993e68e-4127-11e8-9109-f8fc00004ee3"}';
+            $json = '{"meta":{"type":"product","href":"https://api.moysklad.ru/api/remap/1.2/entity/product/745b0d0a-d8a1-11ea-0a80-01fd000863db"},"action":"UPDATE","accountId":"a993e68e-4127-11e8-9109-f8fc00004ee3"}';
             $event = json_decode($json, true);
 
         } else {

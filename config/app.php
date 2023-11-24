@@ -185,4 +185,6 @@ return [
     'aliases' => Facade::defaultAliases()->merge([
         // 'Example' => App\Facades\Example::class,
     ])->toArray(),
+
+    'imagesDisk' => env('FILESYSTEM_DISK', 'public'),
 ];
