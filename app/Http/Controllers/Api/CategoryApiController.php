@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
 use App\Http\Requests\CategoryRequest;
+use App\Http\Resources\Category\BreadcrumbsCategoryResource;
 use App\Http\Resources\Category\CategoryCategoryCollection;
+use App\Http\Resources\Category\CategoryCategoryResource;
 use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Category\SubCategoryCategoryResource;
 use App\Http\Resources\PopularCategoryResource;
@@ -99,21 +101,30 @@ class CategoryApiController extends ApiController
         $additionalToResource = ['ok' => true];
 
         // Начало построения запроса получения этой категории
-        $categoryQuery = Category::where('id', $categoryId)->where('active', true)
-            ->with([
-                'images',
-                'url',
-                'productsWithColor',
-                'products',
-            ])
-            ->withCount('products');
+        if ($productsFilter) {
+            $categoryQuery = Category::where('id', $categoryId)
+                ->where('active', true)
+                ->with(['products', 'productsWithColor'])
+                ->withCount('products');
 
-        // настраиваем "отложенную" загрузку связанных отношений
-//        $categoryQuery = CheckPick::category($categoryQuery, $pick, $invertPick);
+            $category = $categoryQuery->get();
 
-        $category = $categoryQuery->get();
+            $response = BreadcrumbsCategoryResource::collection($category);
+        } else {
+            $categoryQuery = Category::where('id', $categoryId)
+                ->where('active', true)
+                ->with([
+                    'images',
+                    'url',
+                    'productsWithColor',
+                    'products',
+                ])
+                ->withCount('products');
 
-        $response = CategoryResource::collection($category);
+            $category = $categoryQuery->get();
+
+            $response = CategoryResource::collection($category);
+        }
 
 
         if (CheckPick::resource('products', $pick, $invertPick)) {

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\CartApiController;
 use App\Http\Controllers\Api\CategoryApiController;
 use App\Http\Controllers\Api\CdekApiController;
 use App\Http\Controllers\Api\CityApiController;
+use App\Http\Controllers\Api\ColorsController;
 use App\Http\Controllers\Api\ConditionReturnController;
 use App\Http\Controllers\Api\DeliveryController;
 use App\Http\Controllers\Api\DeliveryMethodApiController;
@@ -28,7 +29,6 @@ use App\Http\Controllers\Api\StaticPageApiController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\Api\UserNotificationsApiController;
 use App\Http\Controllers\Api\UserSubscriptionsApiController;
-use App\Http\Controllers\ColorsController;
 use App\Http\Controllers\MoySkladWebhookController;
 use Illuminate\Support\Facades\Route;
 
