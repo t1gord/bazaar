@@ -22,7 +22,7 @@ class FilterLinksCategoryResource extends JsonResource
             'id' => $this->id,
             'title' => $this->name,
             'code' => $this->seo_url,
-            'menuIcon' => $this->menu_icon,
+            'menuIcon' => $this->menu_icon ? \Storage::url($this->menu_icon) : null,
             'url' => optional($this->url)->url
         ];
     }

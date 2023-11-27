@@ -6,6 +6,7 @@ use App\Actions\AddCitySettingsAction;
 use App\Http\Requests\SiteSettingRequest;
 use App\Http\Resources\RequisiteResource;
 use App\Http\Resources\SiteSettingsResource;
+use App\Http\Resources\SocialResource;
 use App\Models\Requisite;
 use App\Models\SiteSettings;
 use App\Models\Social;
@@ -37,7 +38,7 @@ class SiteSettingsController extends ApiController
             'settings' => new SiteSettingsResource(
                 $addCitySettings->handle($siteSettings, $cityRepository, $selectedCity)
             ),
-            'social' => $socialRepository->getAllActive(),
+            'social' => SocialResource::collection($socialRepository->getAllActive()),
             'requisites' => new RequisiteResource(Requisite::first()),
         ];
 

@@ -50,7 +50,7 @@ class RegistrApiController extends ApiController
         }
 
         try {
-            $password = \Str::password(8);
+            $password = \Str::password(8, true, true, false);
 
             $newUser = User::create([
                 'phone_number' => $phone,
@@ -94,7 +94,7 @@ class RegistrApiController extends ApiController
         $inn = $query['inn'] ?? '';
 
         try {
-            $password = \Str::password(8);
+            $password = \Str::password(8, true, true, false);
             $newUser = User::create([
                 'name' => $name,
                 'email' => $email,

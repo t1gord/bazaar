@@ -2,25 +2,21 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Models\OrderStatus;
 use App\Helpers\Api\CartHelper;
 use App\Helpers\Api\NewOrder;
 use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\OrderShowRequest;
 use App\Http\Requests\OrderStoreRequest;
 use App\Http\Requests\UserRequest;
-use App\Http\Resources\PaymentMethodResource;
-use App\Http\Resources\User\OrderListResource;
-use App\Http\Resources\User\OrderResource;
+use App\Http\Resources\Order\OrderListResource;
+use App\Http\Resources\Order\OrderResource;
 use App\Models\Cart;
 use App\Models\DeliveryMethod;
 use App\Models\Order;
-use App\Models\PaymentMethod;
 use App\Models\User;
 use App\Services\MoySklad\MoySkladEntityService;
 use Exception;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class OrderApiController extends ApiController
 {

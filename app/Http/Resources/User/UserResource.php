@@ -29,7 +29,6 @@ class UserResource extends JsonResource
             'cartCount' => $this->carts->count(),
             'favoriteCount' => $this->favorite->count(),
             'activeOrders' => $this->orders()->where('status_id', 4)->count(),
-//            'notifications' => $this->notifications()->doesntHave('readByUsers')->count(),
             'notifications' => $this->countNoReadNotifications(),
             'emailVerified' => !is_null($this->email_verified_at)
         ];

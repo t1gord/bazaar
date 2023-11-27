@@ -206,7 +206,6 @@ class UserApiController extends ApiController
             return $this->sendError('Access denied', ErrorCode::Access, 403);
 
         try {
-            $user->delete();
             $user->forceDelete();
 
             return $this->sendResponse("user ID:{$request->input('query.userId')} successfully deleted");

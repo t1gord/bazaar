@@ -42,10 +42,10 @@ class Kernel extends ConsoleKernel
 
 
         // Пересоздание индекса для поиска
-        $schedule->call('scout:import "App\Models\Product"')
-            ->weekly()
-            ->mondays();
-        $schedule->call('scout:import "App\Models\Category"')
+        $schedule->call(function () {
+            \Artisan::call('scout:import "App\Models\Product"');
+            \Artisan::call('scout:import "App\Models\Category"');
+        })
             ->weekly()
             ->mondays();
     }

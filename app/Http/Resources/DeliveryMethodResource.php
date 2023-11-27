@@ -24,7 +24,7 @@ class DeliveryMethodResource extends JsonResource
             'delivery' => [
                 'id' => $this->delivery->id,
                 'type' => $this->delivery->type,
-                'logo' => 'storage/' . $this->delivery->logo,
+                'logo' => $this->delivery?->logo ? \Storage::url($this->delivery->logo) : null,
                 'title' => $this->delivery->name
             ],
             'city' => $this->city,
