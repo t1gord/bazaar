@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\StaticPageApiController;
 use App\Http\Controllers\Api\UserApiController;
 use App\Http\Controllers\Api\UserNotificationsApiController;
 use App\Http\Controllers\Api\UserSubscriptionsApiController;
+use App\Http\Controllers\ColorsController;
 use App\Http\Controllers\MoySkladWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -77,6 +78,7 @@ Route::get('getRequisite', [RequisiteApiController::class, 'getRequisite']); //d
 Route::get('getOrderStatuses', [OrderStatusController::class, 'index']); // статусы заказа //doc
 Route::get('getDeliveries', [DeliveryController::class, 'deliveries']); // доступные типы доставок //doc
 Route::get('getPayments', [PaymentMethodController::class, 'index']); // доступные способы оплаты //doc
+Route::get('colors', [ColorsController::class, 'index']);
 
 // Авторизация / Регистрация
 Route::post('auth', [LoginApiController::class, 'auth']); //doc
