@@ -23,7 +23,7 @@ class SearchApiController extends ApiController
     {
         $response = new \stdClass();
         $response->products = $searchProductRepository->getFoundProducts($request);
-        $response->categories = $searchCategoryRepository->getFoundCategories($request->input('query.q'));
+        $response->categories = $searchCategoryRepository->getFoundCategories($request);
 
         return $this->sendResponse($response);
     }
