@@ -3,7 +3,9 @@
 namespace App\Repositories;
 
 use App\Http\Resources\Category\FilterLinksCategoryResource;
+use App\Http\Resources\Category\SearchCategoryCollection;
 use App\Models\Category as Model;
+use http\Env\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
@@ -24,11 +26,21 @@ class SearchCategoryRepository extends CoreRepository
 
 
     /**
-     * @param string $queryString
-     * @return AnonymousResourceCollection
+     * @param $request
+     * @return SearchCategoryCollection|AnonymousResourceCollection
      */
-    public function getFoundCategories(string $queryString): AnonymousResourceCollection
+    public function getFoundCategories($request)
     {
-        return FilterLinksCategoryResource::collection($this->startConditions()->search($queryString)->get());
+        $queryString = $request->input('query.q');
+        $limit = $request->input('additional.limit');
+        $page = $request->input('additional.page', 1);
+
+        if ($limit) {
+            return new SearchCategoryCollection(
+                $this->startConditions()->search($queryString)->paginate(perPage: $limit, page: $page)
+            );
+        }
+
+        return SearchCategoryCollection::collection($this->startConditions()->search($queryString)->get());
     }
 }
