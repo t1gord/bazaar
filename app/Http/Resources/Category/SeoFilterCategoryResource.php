@@ -32,7 +32,7 @@ use stdClass;
             'seoKeywords' => $this->seo_keywords,
             'seoDescription' => $this->seo_description,
             'description' => $this->description,
-            'menuIcon' => ($this->menu_icon) ? '/storage/' . $this->menu_icon : null,
+            'menuIcon' => $this->menu_icon ? \Storage::url($this->menu_icon) : null,
             'breadcrumbs' => CatalogHelper::breadcrumbs($this->id, $url, true),
             'productsCount' => $this->productsCount
         ];

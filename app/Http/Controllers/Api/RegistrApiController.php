@@ -37,10 +37,10 @@ class RegistrApiController extends ApiController
             );
 
             if (!$smsRuService->send($phone, config('services.sms.codeMessage') . $smsCode)) {
-                return $this->sendError('SMS code failed to send', ErrorCode::Unexpected);
+                return $this->sendError('SMS code failed to send', ErrorCode::Failed);
             }
 
-            return $this->sendResponse('SMS code has been sent');
+            return $this->sendResponse('SMS code has been sent', 200, 'sms');
         }
 
         $sendingSmsCode = SmsCode::where('phone', $phone)->first();
@@ -50,7 +50,7 @@ class RegistrApiController extends ApiController
         }
 
         try {
-            $password = \Str::password(8);
+            $password = \Str::password(8, true, true, false);
 
             $newUser = User::create([
                 'phone_number' => $phone,
@@ -70,9 +70,9 @@ class RegistrApiController extends ApiController
             $return->jwtRefreshExp = 30;
             $return->user = new UserResource($newUser);
 
-            return $this->sendResponse($return);
+            return $this->sendResponse($return, 200, 'reg');
         } catch (\Exception $e) {
-            return $this->sendError($e->getMessage());
+            return $this->sendError($e->getMessage(), $e->getCode());
         }
     }
 
@@ -94,7 +94,7 @@ class RegistrApiController extends ApiController
         $inn = $query['inn'] ?? '';
 
         try {
-            $password = \Str::password(8);
+            $password = \Str::password(8, true, true, false);
             $newUser = User::create([
                 'name' => $name,
                 'email' => $email,

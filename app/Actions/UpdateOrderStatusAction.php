@@ -6,7 +6,7 @@ use App\Enums\OrderStatus;
 use App\Helpers\Constants\MoyskladOrderStatus;
 use App\Models\Order;
 
-class UpdateOrderStatus
+class UpdateOrderStatusAction
 {
     /**
      * @param \stdClass $customerOrder

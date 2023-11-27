@@ -44,6 +44,16 @@ return [
             'throw' => false,
         ],
 
+        'yandexcloud' => [
+            'driver' => 's3',
+            'key' => env('YACLOUD_ACCESS_KEY'),
+            'secret' => env('YACLOUD_SECRET_ACCESS_KEY'),
+            'endpoint' => 'https://storage.yandexcloud.net/',
+            'region' => env('YACLOUD_DEFAULT_REGION'),
+            'bucket' => env('YACLOUD_BUCKET'),
+            'url' => 'https://storage.yandexcloud.net/' . env('YACLOUD_BUCKET'),
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

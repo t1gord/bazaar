@@ -85,10 +85,15 @@ class Media extends Model
 
     /**
      * Get full path of image
+     * @return string|null
      */
-    public function getImagePathAttribute(): string
+    public function getImagePathAttribute(): ?string
     {
-        return "/storage/{$this->path}{$this->file_name}";
+        if ($this->path && $this->file_name) {
+            return \Storage::url($this->path . $this->file_name);
+        }
+
+        return null;
     }
 
 

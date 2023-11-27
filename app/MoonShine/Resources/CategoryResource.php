@@ -61,7 +61,7 @@ class CategoryResource extends Resource
                         ->sortable(),
                     BazaarImage::make('Картинка', 'images')
                         ->dir('/images/catalog')
-                        ->disk('public')
+                        ->disk(config('app.imagesDisk'))
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
                         ->removable()
                         ->multiple()
@@ -77,7 +77,7 @@ class CategoryResource extends Resource
                         ->searchable(),
                     Image::make('Иконка в меню', 'menu_icon')
                         ->dir('/images/catalog')
-                        ->disk('public')
+                        ->disk(config('app.imagesDisk'))
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp', 'svg'])
                         ->removable(),
                     SwitchBoolean::make('Показывать в Популярном Поиска', 'popular'),

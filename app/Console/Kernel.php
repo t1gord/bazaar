@@ -2,8 +2,8 @@
 
 namespace App\Console;
 
-use App\Actions\DeleteAloneMedias;
-use App\Actions\DeleteNotActiveProducts;
+use App\Actions\DeleteAloneMediasAction;
+use App\Actions\DeleteNotActiveProductsAction;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -35,17 +35,17 @@ class Kernel extends ConsoleKernel
 
         // удаление неактивных товаров и бесхозных картинок
         $schedule->call(function () {
-            DeleteNotActiveProducts::handle();
-            DeleteAloneMedias::handle();
+            DeleteNotActiveProductsAction::handle();
+            DeleteAloneMediasAction::handle();
         })
             ->dailyAt('3:00');
 
 
         // Пересоздание индекса для поиска
-        $schedule->call('scout:import "App\Models\Product"')
-            ->weekly()
-            ->mondays();
-        $schedule->call('scout:import "App\Models\Category"')
+        $schedule->call(function () {
+            \Artisan::call('scout:import "App\Models\Product"');
+            \Artisan::call('scout:import "App\Models\Category"');
+        })
             ->weekly()
             ->mondays();
     }

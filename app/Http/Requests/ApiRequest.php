@@ -9,7 +9,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 
 class ApiRequest extends FormRequest
 {
-    
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -28,6 +28,13 @@ class ApiRequest extends FormRequest
     {
         return [
             'query' => 'required',
+            'additional.limit' => 'sometimes|numeric',
+            'additional.page' => 'sometimes|numeric',
+            'additional.invertPick' => 'sometimes|boolean',
+            'additional.userId' => 'sometimes|numeric',
+            'additional.orderBy' => 'sometimes|string|in:cheap,expensive,new,popular',
+            'additional.filter.year' => 'sometimes|string',
+            'additional.filter.status' => 'sometimes|numeric',
         ];
     }
 

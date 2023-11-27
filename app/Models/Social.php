@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @method static \Illuminate\Database\Eloquent\Builder|Social whereLogo($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Social whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Social whereSiteSettingId($value)
+ * @property-read string|null $logo_url
  * @mixin \Eloquent
  */
 class Social extends Model
@@ -39,5 +40,14 @@ class Social extends Model
     public function siteSetting(): BelongsTo
     {
         return $this->belongsTo(SiteSettings::class, 'site_setting_id', 'id');
+    }
+
+
+    /**
+     * @return string|null
+     */
+    public function getLogoUrlAttribute(): ?string
+    {
+        return $this->logo ? \Storage::url($this->logo) : null;
     }
 }

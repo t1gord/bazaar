@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources\User;
+namespace App\Http\Resources\Order;
 
 use App\Http\Resources\DeliveryMethodResource;
 use App\Http\Resources\Product\OrderProductResource;

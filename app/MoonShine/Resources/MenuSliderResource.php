@@ -42,8 +42,8 @@ class MenuSliderResource extends Resource
                 ->hideOnForm(),
             Text::make('Тег', 'subheader'),
             Image::make('Слайд', 'image')
-                ->dir('/images/catalog')
-                ->disk('public')
+                ->dir('/images/slider')
+                ->disk(config('app.imagesDisk'))
                 ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
                 ->removable(),
             Text::make('Ссылка', 'link'),

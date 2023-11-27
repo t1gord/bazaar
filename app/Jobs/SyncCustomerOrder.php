@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Actions\UpdateOrderStatus;
+use App\Actions\UpdateOrderStatusAction;
 use App\Services\MoySklad\MoySkladEntityService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -27,7 +27,7 @@ class SyncCustomerOrder implements ShouldQueue
     /**
      * Execute the job.
      */
-    public function handle(MoySkladEntityService $moySkladEntityService, UpdateOrderStatus $updateOrderStatus): void
+    public function handle(MoySkladEntityService $moySkladEntityService, UpdateOrderStatusAction $updateOrderStatus): void
     {
         $updateOrderStatus->handle(
             $moySkladEntityService->getCustomerOrderById($this->href)

@@ -26,11 +26,11 @@ class ImageHelper
     {
         try {
             if ($name === null) {
-                $newPath = Storage::disk('public')->putFile($folder, $file);
-                $newFile = new File(Storage::disk('public')->path($newPath));
+                $newPath = Storage::disk(config('app.imagesDisk'))->putFile($folder, $file);
+                $newFile = new File(Storage::disk(config('app.imagesDisk'))->path($newPath));
                 $image = Media::firstOrCreate(['file_name' => $newFile->getFilename(), 'path' => 'images/' . $folder . '/']);
             } else {
-                Storage::disk('public')->putFileAs($folder, $file, $name);
+                Storage::disk(config('app.imagesDisk'))->putFileAs($folder, $file, $name);
                 $image = Media::firstOrCreate(['file_name' => $name, 'path' => 'images/' . $folder . '/']);
             }
         } catch (\Exception $e) {
@@ -70,7 +70,7 @@ class ImageHelper
             $model->$relation()->detach($fileIds);
 
 
-        Storage::disk('public')->delete($filesPaths);
+        Storage::disk(config('app.imagesDisk'))->delete($filesPaths);
 
         Media::destroy($fileIds);
     }

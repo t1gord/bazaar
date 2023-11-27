@@ -12,6 +12,7 @@ use App\Http\Resources\PopularCategoryResource;
 use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Models\Category;
+use App\Repositories\CategoryRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -177,17 +178,13 @@ class CategoryApiController extends ApiController
 
 
     /**
+     * @param CategoryRepository $categoryRepository
      * @return JsonResponse
      */
-    public function getPopular(): JsonResponse
+    public function getPopular(CategoryRepository $categoryRepository): JsonResponse
     {
         return $this->sendResponse(
-            PopularCategoryResource::collection(
-                Category::where('popular', true)
-                    ->with('url')
-                    ->limit(5)
-                    ->get()
-            )
+            PopularCategoryResource::collection($categoryRepository->listForPopularInSearch())
         );
     }
 }

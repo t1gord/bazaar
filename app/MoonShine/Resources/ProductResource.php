@@ -64,7 +64,7 @@ class ProductResource extends Resource
                         ->sortable(),
                     BazaarImage::make('Картинка', 'images')
                         ->dir('/images/product')
-                        ->disk('public')
+                        ->disk(config('app.imagesDisk'))
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp'])
                         ->removable()
                         ->multiple(),

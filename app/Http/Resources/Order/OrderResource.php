@@ -1,16 +1,14 @@
 <?php
 
-namespace App\Http\Resources\User;
+namespace App\Http\Resources\Order;
 
 use App\Http\Resources\DeliveryMethodResource;
 use App\Http\Resources\Product\OrderProductResource;
 use App\Models\DeliveryMethod;
 use App\Models\Order;
 use App\Models\PaymentMethod;
-use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Collection;
 
 /**
  * @mixin Order
@@ -28,8 +26,10 @@ class OrderResource extends JsonResource
 
         foreach ($this->carts()->with('product')->get() as $cart) {
             $product = $cart->product()->with('images')->first();
-            $product->quantity = $cart?->quantity;
-            $products[] = $product;
+            if ($product !== null) {
+                $product->quantity = $cart?->quantity;
+                $products[] = $product;
+            }
         }
 
 

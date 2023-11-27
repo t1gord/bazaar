@@ -6,6 +6,7 @@ use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
 use App\Http\Resources\Attribute\ProductAttributeResource;
 use App\Http\Resources\Category\ProductCategoryResource;
+use App\Http\Resources\DeliveryResource;
 use App\Http\Resources\MediaResource;
 use App\Models\Attribute;
 use App\Models\Delivery;
@@ -121,7 +122,7 @@ class ProductResource extends JsonResource
             ),
             'deliveryInfo' => $this->when(
                 CheckPick::resource('deliveryInfo', $pick, $invertPick),
-                Delivery::all()
+                DeliveryResource::collection(Delivery::all())
             ),
             'basePrice' => $this->when(
                 CheckPick::resource('basePrice', $pick, $invertPick),

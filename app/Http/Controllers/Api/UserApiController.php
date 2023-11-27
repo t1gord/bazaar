@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Actions\GetAuthorizedUser;
+use App\Actions\GetAuthorizedUserAction;
 use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
 use App\Helpers\Constants\ErrorCode;
@@ -167,11 +167,6 @@ class UserApiController extends ApiController
                 ->orWhere(['phone_number' => $login]);
         })->first();
 
-        if (!$user)
-            return $this->sendError('User with this login was not found', ErrorCode::Exists);
-
-        if (!$this->checkAccess($request, $user))
-            return $this->sendError('Access denied', ErrorCode::Access, 403);
 
         try {
             $newPass = \Str::password(8, true, true, false);
@@ -215,24 +210,7 @@ class UserApiController extends ApiController
 
             return $this->sendResponse("user ID:{$request->input('query.userId')} successfully deleted");
         } catch (\Exception $e) {
-            return $this->sendError($e->getMessage(), code: $e->getCode());
+            return $this->sendError($e->getMessage());
         }
     }
-
-
-//    /**
-//     * @param $request
-//     * @param $user
-//     * @return bool
-//     */
-//    public function checkAccess($request, $user): bool
-//    {
-//        $authorizedUser = GetAuthorizedUser::handle($request);
-//
-//        if ($authorizedUser->cannot('delete', $user)) {
-//            return false;
-//        }
-//
-//        return true;
-//    }
 }

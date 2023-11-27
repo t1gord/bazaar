@@ -24,7 +24,7 @@ class PaymentMethodResource extends JsonResource
             'name' => $this->name,
             'subtitle' => $this->subtitle,
             'description' => $this->description,
-            'logo' => \Storage::url($this->logo),
+            'logo' => $this->logo ? \Storage::url($this->logo) : null,
             'active' => $this->active,
         ];
     }

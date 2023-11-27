@@ -4,7 +4,7 @@ namespace App\Actions;
 
 use App\Models\User;
 
-class CreateEmailVerificationCode
+class CreateEmailVerificationCodeAction
 {
     /**
      * @param User $user

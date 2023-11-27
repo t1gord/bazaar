@@ -76,7 +76,7 @@ class CategoryResource extends JsonResource
             'images' => MediaResource::collection($this->whenLoaded('images')),
             'menuIcon' => $this->when(
                 CheckPick::resource('menuIcon', $pick, $invertPick),
-                $this->menu_icon
+                $this->menu_icon ? \Storage::url($this->menu_icon) : null
             ),
             'breadcrumbs' => $this->when(
                 CheckPick::resource('breadcrumbs', $pick, $invertPick),

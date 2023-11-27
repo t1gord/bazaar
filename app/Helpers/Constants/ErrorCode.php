@@ -17,4 +17,5 @@ class ErrorCode
     const Wrong = 'wrong';
     const Empty = 'empty';
     const Access = 'access';
+    const Failed = 'failed';
 }

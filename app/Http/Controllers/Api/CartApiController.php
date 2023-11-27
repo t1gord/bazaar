@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Actions\GetAuthorizedUser;
+use App\Actions\GetAuthorizedUserAction;
 use App\Helpers\Api\CartHelper;
 use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\CartShowRequest;
@@ -122,7 +122,7 @@ class CartApiController extends ApiController
 
         if (!$this->checkAccess($request, $user))
             return $this->sendError('Access denied', ErrorCode::Access, 403);
-        
+
 
         $cartId = $request->input('query.cartId') ?? CartHelper::getCartId($user->id);
 
@@ -137,22 +137,5 @@ class CartApiController extends ApiController
         }
 
         return $this->sendResponse('successful cleared');
-    }
-
-
-    /**
-     * @param $request
-     * @param User $user
-     * @return bool
-     */
-    public function checkAccess($request, User $user): bool
-    {
-        $authorizedUser = GetAuthorizedUser::handle($request);
-
-        if ($authorizedUser->id !== $user->id) {
-            return false;
-        }
-
-        return true;
     }
 }

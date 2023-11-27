@@ -5,7 +5,7 @@ namespace App\Actions;
 use App\Helpers\Api\ImageHelper;
 use App\Models\Media;
 
-class DeleteAloneMedias
+class DeleteAloneMediasAction
 {
     /**
      * @return void

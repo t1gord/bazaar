@@ -5,7 +5,7 @@ namespace App\Actions;
 use App\Models\SiteSettings;
 use App\Repositories\CityRepository;
 
-class AddCitySettings
+class AddCitySettingsAction
 {
     /**
      * @param SiteSettings $siteSettings

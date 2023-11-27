@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Storage;
  * @method static \Illuminate\Database\Eloquent\Builder|Delivery whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Delivery whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder|Delivery whereInfo($value)
+ * @property-read string|null $logo_url
  * @mixin Eloquent
  */
 class Delivery extends Model
@@ -35,10 +36,6 @@ class Delivery extends Model
 
     protected $guarded = [];
 
-    protected $appends = [
-        'title'
-    ];
-
     protected $hidden = ['name'];
 
 
@@ -48,8 +45,11 @@ class Delivery extends Model
     }
 
 
-    public function getLogoAttribute($value): string
+    /**
+     * @return string|null
+     */
+    public function getLogoUrlAttribute(): ?string
     {
-        return Storage::url($value);
+        return $this->logo ? \Storage::url($this->logo) : null;
     }
 }
