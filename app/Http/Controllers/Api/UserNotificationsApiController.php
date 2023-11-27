@@ -8,26 +8,22 @@ use App\Http\Requests\UserRequest;
 use App\Http\Resources\UserNotificationResource;
 use App\Models\User;
 use App\Models\UserNotification;
+use App\Repositories\UserNotificationRepository;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 
 class UserNotificationsApiController extends ApiController
 {
-    public function notifications(UserRequest $request): JsonResponse
+    public function notifications(UserRequest $request, UserNotificationRepository $userNotificationRepository): JsonResponse
     {
         $user = User::find($request->input('query.userId'));
 
         if (!$this->checkAccess($request, $user))
             return $this->sendError('Access denied', ErrorCode::Access, 403);
 
-
-        $userNotificationsQuery = $user->notifications()->with('value');
-
-        $forAllUserNotifications = UserNotification::where('for_all', true);
-
         return $this->sendResponse(
             UserNotificationResource::collection(
-                $userNotificationsQuery->union($forAllUserNotifications)->orderByDesc('updated_at')->get()
+                $userNotificationRepository->withoutExpiredByRegistrationDate($user)
             )
         );
     }
