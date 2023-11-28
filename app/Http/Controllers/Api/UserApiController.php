@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Actions\GetAuthorizedUserAction;
 use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
+use App\Helpers\Auth\GenerateJwt;
 use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\UserChangePassRequest;
@@ -140,14 +141,28 @@ class UserApiController extends ApiController
         if (!$this->checkAccess($request, $user))
             return $this->sendError('Access denied', ErrorCode::Access, 403);
 
+        if (!password_verify($request->input('query.oldPassword'), $user->password)) {
+            return $this->sendError('Password is wrong', ErrorCode::Wrong, 401);
+        }
+
         try {
-            $user->password = password_hash($request->input('query.password'), null);
+            $user->password = password_hash($request->input('query.newPassword'), null);
             $user->save();
         } catch (\Exception $e) {
             return $this->sendError($e->getMessage(), code: $e->getCode());
         }
 
-        return $this->sendResponse('Password was changed');
+        $user->jwtTokens()->delete();
+
+        $jwt = GenerateJwt::primary($user->id);
+
+        $refreshJwt = GenerateJwt::refresh($user->id, $jwt);
+
+        $return = new \stdClass();
+        $return->jwtPrimary = $jwt;
+        $return->jwtRefresh = $refreshJwt;
+
+        return $this->sendResponse($return, 200, 'Password was changed');
     }
 
 
@@ -167,6 +182,8 @@ class UserApiController extends ApiController
                 ->orWhere(['phone_number' => $login]);
         })->first();
 
+        if ($user === null)
+            return $this->sendError('Пользователь с таким логином не найден', ErrorCode::Exists);
 
         try {
             $newPass = \Str::password(8, true, true, false);
@@ -179,15 +196,15 @@ class UserApiController extends ApiController
             } else {
                 $smsRuService->send($user->phone_number, 'Новый пароль: ' . $newPass);
             }
-
-
-            return $this->sendResponse(
-                'Пароль изменен и отправлен на ваш телефон и e-mail'
-            );
-
         } catch (\Exception $e) {
             return $this->sendError($e->getMessage(), code: $e->getCode());
         }
+
+        $user->jwtTokens()->delete();
+
+        return $this->sendResponse(
+            'Пароль изменен и отправлен на ваш телефон и e-mail'
+        );
 
     }
 

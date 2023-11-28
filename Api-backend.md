@@ -886,11 +886,11 @@ interface Request {
 
 ***query:***
 
-| Property                |   Type   | Description                                |
-|-------------------------|:--------:|--------------------------------------------|
-| `userId`                | `number` | id пользователя                            |
-| `password`              | `string` | новый пароль                               |
-| `password_confirmation` | `string` | повторение нового пароля для подтверждения |
+| Property      |   Type   | Description     |
+|---------------|:--------:|-----------------|
+| `userId`      | `number` | id пользователя |
+| `oldPassword` | `string` | старый пароль   |
+| `newPassword` | `string` | новый пароль    |
 
 #### 20. Способы получения ####
 

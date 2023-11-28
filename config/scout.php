@@ -137,7 +137,7 @@ return [
         'key' => env('MEILISEARCH_KEY'),
         'index-settings' => [
              Product::class => [
-                 'filterableAttributes'=> ['name', 'base_price'],
+                 'filterableAttributes'=> ['name', 'base_price', 'isSale'],
                  'sortableAttributes' => ['name', 'base_price', 'created_at'],
              ],
             Category::class => [

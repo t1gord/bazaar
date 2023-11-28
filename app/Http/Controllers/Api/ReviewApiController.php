@@ -23,9 +23,9 @@ class ReviewApiController extends ApiController
             Review::create([
                 'review' => $data['review'] ?? null,
                 'offer' => $data['offer'] ?? null,
-                'user_name' => $data['userName'] ?? $user->name,
-                'phone' => $data['phone'] ?? $user->phone_number,
-                'email' => $data['email'] ?? $user->email,
+                'user_name' => $data['userName'] ?? ($user->name ?? ''),
+                'phone' => $data['phone'] ?? ($user->phone_number ?? ''),
+                'email' => $data['email'] ?? ($user->email ?? ''),
                 'user_id' => $request->input('query.userId'),
             ]);
 

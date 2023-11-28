@@ -18,8 +18,10 @@ class SearchProductCollection extends ResourceCollection
      */
     public function toArray(Request $request): array
     {
+        $searchResultPage = $request->input('query.detail', false);
+
         $data = [
-            'items' => SearchProductResource::collection($this->collection),
+            'items' => ($searchResultPage) ? CategoryProductResource::collection($this->collection) : SearchProductResource::collection($this->collection),
         ];
 
         if (method_exists($this->resource, 'currentPage')) {

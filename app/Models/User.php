@@ -72,6 +72,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @method static \Illuminate\Database\Eloquent\Builder|User whereMoyskladId($value)
  * @property string|null $email_verification_code
  * @method static \Illuminate\Database\Eloquent\Builder|User whereEmailVerificationCode($value)
+ * @property-read Collection<int, \App\Models\UsersJwtToken> $jwtTokens
+ * @property-read int|null $jwt_tokens_count
  * @mixin Eloquent
  */
 class User extends Authenticatable
@@ -170,6 +172,7 @@ class User extends Authenticatable
                     ->whereDoesntHave('readByUsers', function ($query) {
                         $query->where('user_id', $this->id);
                     })
+                    ->where('created_at', '>',  $this->created_at)
             )
             ->count();
     }
@@ -180,4 +183,12 @@ class User extends Authenticatable
         return $this->belongsToMany(UserNotification::class, 'user_read_notifications');
     }
 
+
+    /**
+     * @return HasMany
+     */
+    public function jwtTokens(): HasMany
+    {
+        return $this->hasMany(UsersJwtToken::class);
+    }
 }

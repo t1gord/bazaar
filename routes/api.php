@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\CartApiController;
 use App\Http\Controllers\Api\CategoryApiController;
 use App\Http\Controllers\Api\CdekApiController;
 use App\Http\Controllers\Api\CityApiController;
+use App\Http\Controllers\Api\ColorsController;
 use App\Http\Controllers\Api\ConditionReturnController;
 use App\Http\Controllers\Api\DeliveryController;
 use App\Http\Controllers\Api\DeliveryMethodApiController;
@@ -77,6 +78,7 @@ Route::get('getRequisite', [RequisiteApiController::class, 'getRequisite']); //d
 Route::get('getOrderStatuses', [OrderStatusController::class, 'index']); // статусы заказа //doc
 Route::get('getDeliveries', [DeliveryController::class, 'deliveries']); // доступные типы доставок //doc
 Route::get('getPayments', [PaymentMethodController::class, 'index']); // доступные способы оплаты //doc
+Route::get('colors', [ColorsController::class, 'index']);
 
 // Авторизация / Регистрация
 Route::post('auth', [LoginApiController::class, 'auth']); //doc
