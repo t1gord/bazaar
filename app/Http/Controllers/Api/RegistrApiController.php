@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\UserPropertyNameEnum;
 use App\Helpers\Auth\GenerateJwt;
 use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\RegistrationRequest;
@@ -105,7 +106,7 @@ class RegistrApiController extends ApiController
             ]);
 
             if ($inn)
-                $newUser->properties()->create(['name' => 'ИНН', 'value' => $inn]);
+                $newUser->properties()->create(['name' => UserPropertyNameEnum::INN, 'value' => $inn]);
 
             SendNewUserPasswordEmailJob::dispatch($newUser, $password);
 

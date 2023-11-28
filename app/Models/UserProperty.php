@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UserPropertyNameEnum;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -28,4 +29,8 @@ class UserProperty extends Model
     public $timestamps = false;
 
     protected $guarded = [];
+
+    protected $casts = [
+        'name' => UserPropertyNameEnum::class,
+    ];
 }

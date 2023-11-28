@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Actions\GetAuthorizedUserAction;
+use App\Enums\UserPropertyNameEnum;
 use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
 use App\Helpers\Auth\GenerateJwt;
@@ -13,6 +14,7 @@ use App\Http\Requests\UserRequest;
 use App\Http\Requests\UserRestorePassRequest;
 use App\Http\Resources\User\UserResource;
 use App\Jobs\RestoreUserPasswordToEmailJob;
+use App\Models\City;
 use App\Models\User;
 use App\Services\SmsRu\SmsRuService;
 use App\Utilities\CheckStringData;
@@ -73,6 +75,13 @@ class UserApiController extends ApiController
         foreach ($data as $name => $value) {
             if ($name == 'phone') {
                 $name = 'phone_number';
+            }
+
+            if ($name == 'city') {
+                $user->properties()->updateOrCreate(
+                    ['name' => UserPropertyNameEnum::CITY],
+                    ['value' => City::find($value)->name],
+                );
             }
 
             if ($name == 'password') {
