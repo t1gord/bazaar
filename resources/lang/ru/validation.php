@@ -134,6 +134,7 @@ return [
         'message' => 'Значение поля :attribute должно быть числом.'
     ],
     'password'             => 'Некорректный пароль.',
+    'newPassword'             => 'Некорректный пароль.',
     'present'              => 'Значение поля :attribute должно присутствовать.',
     'prohibited'           => 'Значение поля :attribute запрещено.',
     'prohibited_if'        => 'Значение поля :attribute запрещено, когда :other равно :value.',

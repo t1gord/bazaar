@@ -15,9 +15,6 @@ class UserChangePassRequest extends ApiRequest
      */
     public function rules(): array
     {
-        $request = $this->request->all();
-        $userId = $request['query']['userId'];
-
         return array_merge(
             parent::rules(),
             [
@@ -28,9 +25,12 @@ class UserChangePassRequest extends ApiRequest
                 ],
                 'query.newPassword' => [
                     'required',
+                    'string',
+//                    'min:8',
                     Password::min(8)
+                        ->letters()
                         ->mixedCase()
-                        ->numbers()
+                        ->numbers(),
                 ],
             ]
         );
