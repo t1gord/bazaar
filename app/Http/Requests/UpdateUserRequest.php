@@ -25,23 +25,26 @@ class UpdateUserRequest extends ApiRequest
             [
                 'query.userId' => 'required|numeric|exists:users,id',
                 'query.data' => 'required|array',
-                'query.data.name' => 'string|max:255',
+                'query.data.name' => 'sometimes|string|max:255',
                 'query.data.phone' => [
-                    'required',
+                    'sometimes',
                     'digits:11',
                     Rule::unique('users', 'phone_number')->ignore($userId)
                 ],
                 'query.data.email' => [
+                    'sometimes',
                     'email',
                     'string',
                     Rule::unique('users', 'email')->ignore($userId),
                 ],
-                'query.data.inn' => 'string|size:10',
+                'query.data.inn' => 'sometimes|string|size:10',
                 'query.data.type' => [
+                    'sometimes',
                     'string',
                     new Enum(UserType::class)
                 ],
-                'query.deleteAvatar' => 'boolean',
+                'query.data.city' => 'sometimes|numeric|exists:cities,id',
+                'query.deleteAvatar' => 'sometimes|boolean',
             ]
         );
     }

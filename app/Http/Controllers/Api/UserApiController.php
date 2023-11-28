@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Actions\GetAuthorizedUserAction;
+use App\Enums\UserPropertyNameEnum;
 use App\Helper\JWToken;
 use App\Helpers\Api\ImageHelper;
 use App\Helpers\Auth\GenerateJwt;
@@ -13,8 +14,10 @@ use App\Http\Requests\UserRequest;
 use App\Http\Requests\UserRestorePassRequest;
 use App\Http\Resources\User\UserResource;
 use App\Jobs\RestoreUserPasswordToEmailJob;
+use App\Models\City;
 use App\Models\User;
 use App\Services\SmsRu\SmsRuService;
+use App\Utilities\CheckStringData;
 use Illuminate\Http\JsonResponse;
 
 class UserApiController extends ApiController
@@ -72,6 +75,13 @@ class UserApiController extends ApiController
         foreach ($data as $name => $value) {
             if ($name == 'phone') {
                 $name = 'phone_number';
+            }
+
+            if ($name == 'city') {
+                $user->properties()->updateOrCreate(
+                    ['name' => UserPropertyNameEnum::CITY],
+                    ['value' => City::find($value)->name],
+                );
             }
 
             if ($name == 'password') {
@@ -185,25 +195,36 @@ class UserApiController extends ApiController
         if ($user === null)
             return $this->sendError('Пользователь с таким логином не найден', ErrorCode::Exists);
 
-        try {
-            $newPass = \Str::password(8, true, true, false);
-            $user->password = password_hash($newPass, null);
-            $user->save();
+        $newPass = \Str::password(8, true, true, false);
 
+        if (CheckStringData::isEmail($login)) {
+            if ($user->email_verified_at === null)
+                return $this->sendError('Почта не подтверждена', ErrorCode::Wrong);
 
-            if ($user->email) {
-                RestoreUserPasswordToEmailJob::dispatch($user, $newPass);
-            } else {
-                $smsRuService->send($user->phone_number, 'Новый пароль: ' . $newPass);
+            try {
+                if ($user->email) {
+                    RestoreUserPasswordToEmailJob::dispatch($user, $newPass);
+                } else {
+                    $smsRuService->send($user->phone_number, 'Новый пароль: ' . $newPass);
+                }
+            } catch (\Exception $e) {
+                return $this->sendError($e->getMessage());
             }
-        } catch (\Exception $e) {
-            return $this->sendError($e->getMessage(), code: $e->getCode());
+        } else {
+            try {
+                $smsRuService->send($user->phone_number, 'Новый пароль: ' . $newPass);
+            } catch (\Exception $e) {
+                return $this->sendError($e->getMessage());
+            }
         }
+
+        $user->password = password_hash($newPass, null);
+        $user->save();
 
         $user->jwtTokens()->delete();
 
         return $this->sendResponse(
-            'Пароль изменен и отправлен на ваш телефон и e-mail'
+            'Пароль изменен и отправлен на ваш телефон/email'
         );
 
     }
