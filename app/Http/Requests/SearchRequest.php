@@ -16,9 +16,7 @@ class SearchRequest extends ApiRequest
         return [
             'query.q' => 'required|string',
             'query.productsFilter' => 'array:radio,checkbox,range,switch',
-            'additional.orderBy' => 'string',
-            'additional.limit' => 'numeric',
-            'additional.page' => 'numeric',
+            'query.detail' => 'sometimes|boolean'
         ];
     }
 }

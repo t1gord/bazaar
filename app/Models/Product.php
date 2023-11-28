@@ -117,6 +117,7 @@ class Product extends Model
 
     protected $appends = [
         'volume_discount_prices',
+        'isSale'
     ];
 
     protected $attributes = [
@@ -131,13 +132,19 @@ class Product extends Model
 
     public function toSearchableArray(): array
     {
-        return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'description' => $this->description,
-            'base_price' => $this->base_price,
-            'code' => $this->seo_url,
-        ];
+        $array = $this->only(['id', 'name', 'description', 'base_price', 'seo_url']) ;
+
+        $array['isSale'] = $this->isSale()->get('attribute_id')->implode('attribute_id', ',');
+
+        return $array;
+
+//        return [
+//            'id' => $this->id,
+//            'name' => $this->name,
+//            'description' => $this->description,
+//            'base_price' => $this->base_price,
+//            'code' => $this->seo_url,
+//        ];
     }
 
 
