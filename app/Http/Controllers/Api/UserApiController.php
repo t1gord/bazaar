@@ -15,6 +15,7 @@ use App\Http\Resources\User\UserResource;
 use App\Jobs\RestoreUserPasswordToEmailJob;
 use App\Models\User;
 use App\Services\SmsRu\SmsRuService;
+use App\Utilities\CheckStringData;
 use Illuminate\Http\JsonResponse;
 
 class UserApiController extends ApiController
@@ -185,25 +186,36 @@ class UserApiController extends ApiController
         if ($user === null)
             return $this->sendError('Пользователь с таким логином не найден', ErrorCode::Exists);
 
-        try {
-            $newPass = \Str::password(8, true, true, false);
-            $user->password = password_hash($newPass, null);
-            $user->save();
+        $newPass = \Str::password(8, true, true, false);
 
+        if (CheckStringData::isEmail($login)) {
+            if ($user->email_verified_at === null)
+                return $this->sendError('Почта не подтверждена', ErrorCode::Wrong);
 
-            if ($user->email) {
-                RestoreUserPasswordToEmailJob::dispatch($user, $newPass);
-            } else {
-                $smsRuService->send($user->phone_number, 'Новый пароль: ' . $newPass);
+            try {
+                if ($user->email) {
+                    RestoreUserPasswordToEmailJob::dispatch($user, $newPass);
+                } else {
+                    $smsRuService->send($user->phone_number, 'Новый пароль: ' . $newPass);
+                }
+            } catch (\Exception $e) {
+                return $this->sendError($e->getMessage());
             }
-        } catch (\Exception $e) {
-            return $this->sendError($e->getMessage(), code: $e->getCode());
+        } else {
+            try {
+                $smsRuService->send($user->phone_number, 'Новый пароль: ' . $newPass);
+            } catch (\Exception $e) {
+                return $this->sendError($e->getMessage());
+            }
         }
+
+        $user->password = password_hash($newPass, null);
+        $user->save();
 
         $user->jwtTokens()->delete();
 
         return $this->sendResponse(
-            'Пароль изменен и отправлен на ваш телефон и e-mail'
+            'Пароль изменен и отправлен на ваш телефон/email'
         );
 
     }
