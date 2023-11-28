@@ -82,9 +82,6 @@ class SearchProductRepository extends CoreRepository
             $searchQuery = $this->startConditions()->search($query['q']);
         }
 
-        if ($exactMatch !== null)
-            $searchQuery = $searchQuery->where($exactMatch, $query['q']);
-
         /*if ($productsFilter !== null) {
 //            $searchQuery = CatalogHelper::filter($searchQuery, $productsFilter);
 
