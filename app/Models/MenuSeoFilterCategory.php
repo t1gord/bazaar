@@ -31,6 +31,10 @@ class MenuSeoFilterCategory extends Model
 
     protected $guarded = [];
 
+
+    /**
+     * @return BelongsTo
+     */
     public function seoFilter(): BelongsTo
     {
         return $this->belongsTo(SeoFilterCategory::class, 'seo_filter_id','id');

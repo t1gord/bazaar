@@ -3,34 +3,33 @@
 namespace App\Http\Controllers\Api;
 
 use App\Helpers\RussianPost;
+use App\Http\Requests\RussianPostRequest;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class RussianPostController extends ApiController
 {
-    public function getPostOffices(Request $request): JsonResponse|\stdClass //TODO: встроить валидацию
+    /**
+     * @param RussianPostRequest $request
+     * @return JsonResponse|\stdClass
+     */
+    public function getPostOffices(RussianPostRequest $request): JsonResponse|\stdClass
     {
-        $query = $request->input('query');
-        if (!$query) {
-            $obj = new self();
-            return $obj->sendError('query');
-        }
-
-
-        $postalCode = $query['postalCode'] ?? false;
-        $address = $query['address'] ?? false;
+        $postalCode = $request->input('query.postalCode', false);
+        $address = $request->input('query.address', false);
 
         return RussianPost::offices($postalCode, $address);
     }
 
-    public function getStatus(Request $request): JsonResponse|array //TODO: встроить валидацию
-    {
-        $query = $request->input('query');
-        if (!$query)
-            return $this->sendError('query');
 
-        $trackId = $query['trackId'] ?? false;
+    /**
+     * @param RussianPostRequest $request
+     * @return JsonResponse|array
+     */
+    public function getStatus(RussianPostRequest $request): JsonResponse|array
+    {
+        $trackId = $request->input('query.trackId', false);
+
         if (!$trackId)
             return $this->sendError('query.trackId');
 
@@ -39,37 +38,42 @@ class RussianPostController extends ApiController
     }
 
 
-    public function getCost(Request $request): JsonResponse //TODO: встроить валидацию
+    /**
+     * @param RussianPostRequest $request
+     * @return JsonResponse
+     */
+    public function getCost(RussianPostRequest $request): JsonResponse
     {
-        $query = $request->input('query');
-        if (!$query)
-            return $this->sendError('query');
+        $from = $request->input('query.from', false);
+        $to = $request->input('query.to', false);
 
-        $from = $query['from'] ?? false;
+
         if (!$from)
             return $this->sendError('query.from');
 
-        $to = $query['to'] ?? false;
         if (!$to)
             return $this->sendError('query.to');
+
 
         return RussianPost::calculateShippingCost($from, $to);
     }
 
 
-    public function getPeriod(Request $request): JsonResponse|Carbon //TODO: встроить валидацию
+    /**
+     * @param RussianPostRequest $request
+     * @return JsonResponse|Carbon
+     */
+    public function getPeriod(RussianPostRequest $request): JsonResponse|Carbon
     {
-        $query = $request->input('query');
-        if (!$query)
-            return $this->sendError('query');
+        $from = $request->input('query.from', false);
+        $to = $request->input('query.to', false);
 
-        $from = $query['from'] ?? false;
         if (!$from)
             return $this->sendError('query.from');
 
-        $to = $query['to'] ?? false;
         if (!$to)
             return $this->sendError('query.to');
+
 
         return RussianPost::period($from, $to);
     }

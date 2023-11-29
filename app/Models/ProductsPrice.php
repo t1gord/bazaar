@@ -55,12 +55,18 @@ class ProductsPrice extends Model
 	];
 
 
+    /**
+     * @return BelongsTo
+     */
 	public function product(): belongsTo
 	{
 		return $this->belongsTo(Product::class, 'product_id');
 	}
 
 
+    /**
+     * @return BelongsTo
+     */
 	public function attribute(): belongsTo
 	{
 		return $this->belongsTo(Attribute::class, 'attribute_id');

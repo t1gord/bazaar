@@ -55,6 +55,7 @@ class UsersJwtToken extends Model
     const TYPE_PRIMARY = "primary";
     const TYPE_REFRESH = "refresh";
 
+    
     /**
      * @return BelongsTo
      */

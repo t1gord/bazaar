@@ -62,6 +62,9 @@ class Media extends Model
     }
 
 
+    /**
+     * @return BelongsToMany
+     */
     public function products(): belongsToMany
     {
         return $this->belongsToMany(Product::class, 'products_media', 'media_id', 'product_id');
@@ -77,7 +80,10 @@ class Media extends Model
     }
 
 
-    public function user()
+    /**
+     * @return BelongsToMany
+     */
+    public function user(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_media', 'media_id', 'user_id');
     }

@@ -47,6 +47,7 @@ class OrderStatus extends Model
         return $this->hasOne(UserNotificationText::class, 'id','text_id');
     }
 
+
     /**
      * @return BelongsTo
      */
@@ -55,6 +56,7 @@ class OrderStatus extends Model
         return $this->belongsTo(UserNotificationText::class, 'text_id');
     }
 
+    
     /**
      * @return BelongsTo
      */

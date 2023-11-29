@@ -33,6 +33,7 @@ class Url extends Model
 
     /**
      * Получить родительскую модель, к которой относится url.
+     * @return MorphTo
      */
     public function urlable(): MorphTo
     {

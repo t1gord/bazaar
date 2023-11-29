@@ -9,6 +9,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Class MoonshineUserRole
@@ -37,8 +38,12 @@ class MoonshineUserRole extends Model
 		'name'
 	];
 
-	public function moonshine_users()
-	{
+
+    /**
+     * @return HasMany
+     */
+	public function moonshine_users(): HasMany
+    {
 		return $this->hasMany(MoonshineUser::class);
 	}
 }

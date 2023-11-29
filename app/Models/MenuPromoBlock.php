@@ -38,6 +38,9 @@ class MenuPromoBlock extends Model
     ];
 
 
+    /**
+     * @return HasMany
+     */
     public function sliders(): HasMany
     {
         return $this->HasMany(MenuSlider::class, 'promo_block_id');

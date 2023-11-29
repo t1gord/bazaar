@@ -65,18 +65,27 @@ class SeoFilterCategory extends Model
     ];
 
 
+    /**
+     * @return BelongsTo
+     */
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'category_id', 'id');
     }
 
 
+    /**
+     * @return BelongsToMany
+     */
     public function categories():BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'category_attributes', 'attribute_id', 'category_id');
     }
 
 
+    /**
+     * @return BelongsTo
+     */
     public function menuAttribute(): BelongsTo
     {
         return $this->belongsTo(Attribute::class, 'filter_type', 'id');

@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Helper\JWToken;
 use App\Helpers\Cdek;
+use App\Http\Requests\CdekRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class CdekApiController extends ApiController
 {
@@ -33,10 +32,10 @@ class CdekApiController extends ApiController
     /**
      * Получить регионы
      *
-     * @param Request $request
+     * @param CdekRequest $request
      * @return array|false[]|JsonResponse
      */
-    public function regions(Request $request): array|JsonResponse //TODO: встроить валидацию
+    public function regions(CdekRequest $request): array|JsonResponse
     {
         $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
 
@@ -52,12 +51,16 @@ class CdekApiController extends ApiController
         }
     }
 
-    public function cities(Request $request): array|JsonResponse  //TODO: встроить валидацию
+
+    /**
+     * @param CdekRequest $request
+     * @return array|JsonResponse
+     */
+    public function cities(CdekRequest $request): array|JsonResponse
     {
-        $query = $request->input('query', false);
-        $regionCode = $query['regionCode'] ?? false;
-        $cityName = $query['cityName'] ?? false;
-        $countryCode = $query['countryCode'] ?? false;
+        $regionCode = $request->input('query.regionCode', false);
+        $cityName = $request->input('query.cityName', false);
+        $countryCode = $request->input('query.countryCode', false);
 
         $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
         if (array_key_exists('jwt', $res)) {
@@ -77,12 +80,16 @@ class CdekApiController extends ApiController
         }
     }
 
-    public function pvzs(Request $request): array|JsonResponse  //TODO: встроить валидацию
+
+    /**
+     * @param CdekRequest $request
+     * @return array|JsonResponse
+     */
+    public function pvzs(CdekRequest $request): array|JsonResponse
     {
-        $query = $request->input('query', []);
-        $cityCodes = $query['cityCodes'] ?? [];
-        $postalCode = $query['postalCode'] ?? false;
-        $pvzCode = $query['pvzCode'] ?? false;
+        $cityCodes = $request->input('query.cityCodes', []);
+        $postalCode = $request->input('query.postalCode', false);
+        $pvzCode = $request->input('query.pvzCode', false);
 
         $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
         if (array_key_exists('jwt', $res)) {
@@ -102,11 +109,15 @@ class CdekApiController extends ApiController
         }
     }
 
-    public function calculateProductShip(Request $request): array|JsonResponse  //TODO: встроить валидацию
+
+    /**
+     * @param CdekRequest $request
+     * @return array|JsonResponse
+     */
+    public function calculateProductShip(CdekRequest $request): array|JsonResponse
     {
-        $query = $request->input('query', false);
-        $fromLocation = $query['fromCityCode'] ?? 44; // 44 - Москва
-        $toLocation = $query['toCityCode'] ?? false;
+        $fromLocation = $request->input('query.fromCityCode', 44); // 44 - Москва
+        $toLocation = $request->input('query.toCityCode', false);
 
         $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
         if (array_key_exists('jwt', $res)) {
@@ -121,10 +132,14 @@ class CdekApiController extends ApiController
         }
     }
 
-    public function orderStatus(Request $request): array|JsonResponse  //TODO: встроить валидацию
+
+    /**
+     * @param CdekRequest $request
+     * @return array|JsonResponse
+     */
+    public function orderStatus(CdekRequest $request): array|JsonResponse
     {
-        $query = $request->input('query', false);
-        $uuid = $query['uuid'] ?? false;
+        $uuid = $request->input('query.uuid', false);
 
         $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
         if (array_key_exists('jwt', $res)) {

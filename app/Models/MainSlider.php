@@ -5,7 +5,6 @@ namespace App\Models;
 use Eloquent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Class MainSlider
@@ -49,6 +48,9 @@ class MainSlider extends Model
     ];
 
 
+    /**
+     * @return BelongsTo
+     */
     public function promoBlock(): BelongsTo
     {
         return $this->BelongsTo(MainPromoBlock::class);

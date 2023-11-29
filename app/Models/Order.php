@@ -189,6 +189,9 @@ class Order extends Model
     }
 
 
+    /**
+     * @return Collection|array
+     */
     public function products(): Collection|array
     {
         return Product::whereHas('orderedCarts', function ($query) {
@@ -208,6 +211,9 @@ class Order extends Model
     }
 
 
+    /**
+     * @return bool|null
+     */
     public function delete(): ?bool
     {
         $this->userNotifications()->delete();
