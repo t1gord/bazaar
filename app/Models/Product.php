@@ -83,6 +83,8 @@ use Laravel\Scout\Searchable;
  * @property-read \App\Models\ProductAttribute|null $isNew
  * @property-read Collection<int, \App\Models\ProductAttribute> $productAttributes
  * @property-read int|null $product_attributes_count
+ * @property-read Collection<int, \App\Models\ProductsPrice> $prices
+ * @property-read int|null $prices_count
  * @mixin Eloquent
  */
 class Product extends Model
@@ -124,12 +126,19 @@ class Product extends Model
         'base_price' => 0.00,
     ];
 
+    
+    /**
+     * @return string
+     */
     public function searchableAs(): string
     {
         return 'product_index';
     }
 
 
+    /**
+     * @return array
+     */
     public function toSearchableArray(): array
     {
         $array = $this->only(['id', 'name', 'description', 'base_price', 'seo_url']) ;
@@ -137,14 +146,6 @@ class Product extends Model
         $array['isSale'] = $this->isSale()->get('attribute_id')->implode('attribute_id', ',');
 
         return $array;
-
-//        return [
-//            'id' => $this->id,
-//            'name' => $this->name,
-//            'description' => $this->description,
-//            'base_price' => $this->base_price,
-//            'code' => $this->seo_url,
-//        ];
     }
 
 
@@ -253,36 +254,55 @@ class Product extends Model
     }
 
 
+    /**
+     * @return HasMany
+     */
     public function categories_id(): HasMany
     {
         return $this->HasMany(ProductsCategory::class, 'product_id');
     }
 
 
+    /**
+     * @return HasMany
+     */
     public function prices(): hasMany
     {
         return $this->hasMany(ProductsPrice::class, 'product_id');
     }
 
 
+    /**
+     * @return HasMany
+     */
     public function discountPrices(): hasMany
     {
         return $this->hasMany(ProductsPrice::class, 'product_id')->whereNotNull(['discount', 'condition']);
     }
 
+
+    /**
+     * @return HasOne
+     */
     public function optPrice(): hasOne
     {
         return $this->hasOne(ProductsPrice::class, 'product_id')->whereNull('discount');
     }
 
 
+    /**
+     * @return HasOne
+     */
     public function salePrice(): hasOne
     {
         return $this->hasOne(ProductsPrice::class, 'product_id')->whereNotNull('discount')->whereNull('condition');
     }
 
 
-    public function getIsSaleAttribute()
+    /**
+     * @return string|null
+     */
+    public function getIsSaleAttribute(): ?string
     {
         $attribute = $this->productAttributes()->where('attribute_id', AttributeEnum::SALE->id())->first();
 
@@ -294,6 +314,10 @@ class Product extends Model
     }
 
 
+    /**
+     * @param $value
+     * @return void
+     */
     public function setIsSaleAttribute($value): void
     {
         if (!$this->exists) {
@@ -319,6 +343,9 @@ class Product extends Model
     }
 
 
+    /**
+     * @return HasOne
+     */
     public function isSale(): hasOne
     {
         return $this->hasOne(ProductAttribute::class)
@@ -326,11 +353,15 @@ class Product extends Model
     }
 
 
+    /**
+     * @return HasOne
+     */
     public function isNew(): hasOne
     {
         return $this->hasOne(ProductAttribute::class)
             ->where('attribute_id', Attribute::where('id', AttributeEnum::NEW->id())->pluck('id'));
     }
+
 
     /**
      * @return bool
@@ -340,6 +371,10 @@ class Product extends Model
         return $this->isNew()->first() !== null;
     }
 
+
+    /**
+     * @return HasOne
+     */
     public function isHit(): hasOne
     {
         return $this->hasOne(ProductAttribute::class)
@@ -397,19 +432,28 @@ class Product extends Model
     }
 
 
+    /**
+     * @return BelongsToMany
+     */
     public function favoriteForUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_favorite_products');
     }
 
 
+    /**
+     * @return HasMany
+     */
     public function orderedCarts(): HasMany
     {
         return $this->hasMany(Cart::class)->where('ordered', true);
     }
 
 
-    public function cartQuantity()
+    /**
+     * @return Model|null
+     */
+    public function cartQuantity(): ?Model
     {
         return $this->orderedCarts()->where('cart_id', $this->id)->first();
     }

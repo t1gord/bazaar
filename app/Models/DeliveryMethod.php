@@ -58,6 +58,9 @@ class DeliveryMethod extends Model
     protected $guarded = ['id'];
 
 
+    /**
+     * @return HasOne
+     */
     public function delivery(): HasOne
     {
         return $this->HasOne(Delivery::class, 'id', 'delivery_id');

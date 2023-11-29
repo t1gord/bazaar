@@ -138,11 +138,11 @@ return [
         'index-settings' => [
              Product::class => [
                  'filterableAttributes'=> ['name', 'base_price', 'isSale'],
-                 'sortableAttributes' => ['name', 'base_price', 'created_at'],
+                 'sortableAttributes' => ['id', 'name', 'base_price', 'created_at'],
              ],
             Category::class => [
                 'filterableAttributes'=> ['name'],
-                'sortableAttributes' => ['name'],
+                'sortableAttributes' => ['id', 'name'],
             ]
         ],
     ],

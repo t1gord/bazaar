@@ -50,18 +50,29 @@ class Cart extends Model
     ];
 
 
+    /**
+     * @return BelongsTo
+     */
     public function order(): BelongsTo
     {
         return $this->BelongsTo(Order::class);
     }
 
 
+    /**
+     * @return HasOne
+     */
     public function product(): HasOne
     {
         return $this->HasOne(Product::class, 'id', 'product_id');
     }
 
-    public function user() {
+    
+    /**
+     * @return BelongsTo
+     */
+    public function user(): BelongsTo
+    {
         return $this->BelongsTo(User::class);
     }
 }

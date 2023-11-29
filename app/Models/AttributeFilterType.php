@@ -28,6 +28,5 @@ class AttributeFilterType extends Model
     public $timestamps = false;
 
     protected $guarded = [];
-
-
+    
 }

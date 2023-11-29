@@ -62,8 +62,10 @@ class Attribute extends Model
         'mysklad_uuid',
     ];
 
+
     /**
      * Получить продукты для аттрибута
+     * @return BelongsToMany
      */
     public function products(): BelongsToMany
     {
@@ -71,18 +73,27 @@ class Attribute extends Model
     }
 
 
+    /**
+     * @return HasOne
+     */
     public function filterType(): HasOne
     {
         return $this->hasOne(AttributeFilterType::class);
     }
 
 
+    /**
+     * @return BelongsToMany
+     */
     public function values(): BelongsToMany
     {
         return $this->belongsToMany(AttributeValue::class, 'product_attributes', 'value_id', 'attribute_id');
     }
 
 
+    /**
+     * @return BelongsToMany
+     */
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'category_attributes', 'attribute_id', 'category_id')
@@ -90,12 +101,18 @@ class Attribute extends Model
     }
 
 
+    /**
+     * @return HasMany
+     */
     public function productAttributes(): HasMany
     {
         return $this->hasMany(ProductAttribute::class);
     }
 
 
+    /**
+     * @return bool|null
+     */
     public function delete(): ?bool
     {
         $this->productAttributes()->delete();

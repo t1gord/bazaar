@@ -36,6 +36,9 @@ class AttributeValue extends Model
     ];
 
 
+    /**
+     * @return BelongsToMany
+     */
     public function filterAttributes(): BelongsToMany
     {
         return $this->belongsToMany(Attribute::class, 'product_attributes', 'value_id', 'attribute_id')
@@ -43,6 +46,9 @@ class AttributeValue extends Model
     }
 
 
+    /**
+     * @return BelongsToMany
+     */
     public function products(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'product_attributes', 'value_id', 'product_id');

@@ -32,23 +32,12 @@ class CatalogHelper
      */
     static public function getCategoryProductsQuery(Category $category, array $pick = null, array $additional = []): Builder
     {
-        $invertPick = $additional['invertPick'] ?? false;
-        $productPick = $pick['products']['pick'] ?? null;
-
         $productCategoryIds = $category
             ->descendants()
             ->where('active', true)
             ->pluck('id')
             ->push($category->id)->unique();
 
-//        return CheckPick::product(
-//            Product::query()->where('active', true)
-//                ->whereHas('categories', function ($query) use ($productCategoryIds) {
-//                    $query->whereIn('id', $productCategoryIds);
-//                }),
-//            $productPick,
-//            $invertPick
-//        );
 
         return Product::query()->where('active', true)
             ->whereHas('categories', function ($query) use ($productCategoryIds) {
@@ -118,13 +107,15 @@ class CatalogHelper
     {
         return match ($orderBy) {
             'new' => $queryBuilder
+                ->select('products_products.*', 'product_attributes.attribute_id AS attr_id')
                 ->leftJoin('product_attributes', function ($join) {
-                    $join->on('product_attributes.product_id', '=', 'products_products.id')
+                    $join->on('products_products.id', '=', 'product_attributes.product_id')
                         ->where('product_attributes.attribute_id', '=', AttributeEnum::NEW->id());
                 })
                 ->orderBy('product_attributes.value_id'),
 
             'popular' => $queryBuilder
+                ->select('products_products.*', 'product_attributes.attribute_id AS attr_id')
                 ->leftJoin('product_attributes', function ($join) {
                     $join->on('product_attributes.product_id', '=', 'products_products.id')
                         ->where('product_attributes.attribute_id', '=', AttributeEnum::HIT->id());
@@ -133,7 +124,7 @@ class CatalogHelper
 
             'cheap' => $queryBuilder->orderBy('base_price'),
 
-            'expensive' => $queryBuilder->orderByDesc('base_price'),
+            'expensive' => $queryBuilder->orderBy('base_price', 'desc'),
 
             default => $queryBuilder,
         };
