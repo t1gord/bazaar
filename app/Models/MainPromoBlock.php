@@ -37,6 +37,10 @@ class MainPromoBlock extends Model
         'active'
     ];
 
+
+    /**
+     * @return HasMany
+     */
     public function sliders(): HasMany
     {
         return $this->hasMany(MainSlider::class, 'promo_block_id');

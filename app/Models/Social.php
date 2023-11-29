@@ -37,6 +37,9 @@ class Social extends Model
     public $timestamps = false;
 
 
+    /**
+     * @return BelongsTo
+     */
     public function siteSetting(): BelongsTo
     {
         return $this->belongsTo(SiteSettings::class, 'site_setting_id', 'id');

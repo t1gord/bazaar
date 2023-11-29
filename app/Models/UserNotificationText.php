@@ -34,6 +34,11 @@ class UserNotificationText extends Model
     use HasFactory;
 
     protected $guarded = [];
+
+
+    /**
+     * @return BelongsTo
+     */
     public function orderStatus(): BelongsTo
     {
         return $this->belongsTo(OrderStatus::class, 'id');

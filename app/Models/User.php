@@ -104,22 +104,36 @@ class User extends Authenticatable
     ];
 
 
+    /**
+     * @return HasMany
+     */
     public function carts(): HasMany
     {
         return $this->hasMany(Cart::class)->where('ordered', false);
     }
 
+
+    /**
+     * @return HasMany
+     */
     public function orderedCarts(): HasMany
     {
         return $this->hasMany(Cart::class)->where('ordered', true);
     }
 
+
+    /**
+     * @return HasMany
+     */
     public function orders(): HasMany
     {
         return $this->HasMany(Order::class);
     }
 
 
+    /**
+     * @return HasMany
+     */
     public function properties(): HasMany
     {
         return $this->HasMany(UserProperty::class);
@@ -136,24 +150,36 @@ class User extends Authenticatable
     }
 
 
+    /**
+     * @return HasMany
+     */
     public function deliveryMethods(): HasMany
     {
         return $this->HasMany(DeliveryMethod::class);
     }
 
 
+    /**
+     * @return BelongsToMany
+     */
     public function favorite(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'user_favorite_products');
     }
 
 
+    /**
+     * @return BelongsToMany
+     */
     public function avatar(): BelongsToMany
     {
         return $this->belongsToMany(Media::class, 'user_media');
     }
 
 
+    /**
+     * @return HasMany
+     */
     public function notifications(): HasMany
     {
         return $this->hasMany(UserNotification::class);
@@ -178,6 +204,9 @@ class User extends Authenticatable
     }
 
 
+    /**
+     * @return BelongsToMany
+     */
     public function readNotifications(): BelongsToMany
     {
         return $this->belongsToMany(UserNotification::class, 'user_read_notifications');

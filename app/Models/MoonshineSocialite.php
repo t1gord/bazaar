@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Class MoonshineSocialite
@@ -41,8 +42,12 @@ class MoonshineSocialite extends Model
 		'identity'
 	];
 
-	public function moonshine_user()
-	{
+
+    /**
+     * @return BelongsTo
+     */
+	public function moonshine_user(): BelongsTo
+    {
 		return $this->belongsTo(MoonshineUser::class);
 	}
 }

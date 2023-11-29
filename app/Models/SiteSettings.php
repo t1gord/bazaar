@@ -55,6 +55,9 @@ class SiteSettings extends Model
     public $timestamps = false;
 
 
+    /**
+     * @return HasMany
+     */
     public function socials(): HasMany
     {
         return $this->hasMany(Social::class, 'site_setting_id', 'id');

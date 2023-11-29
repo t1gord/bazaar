@@ -33,12 +33,19 @@ class Subscription extends Model
     protected $hidden = ['pivot'];
 
 
+    /**
+     * @return BelongsToMany
+     */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class);
     }
 
 
+    /**
+     * @param $userId
+     * @return bool
+     */
     public function isSigned($userId): bool
     {
         return $this->users()->where('id', $userId)->get()->isNotEmpty();

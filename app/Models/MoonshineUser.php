@@ -9,6 +9,8 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Class MoonshineUser
@@ -66,23 +68,39 @@ class MoonshineUser extends Model
 		'remember_token'
 	];
 
-	public function moonshine_user_role()
-	{
+
+    /**
+     * @return BelongsTo
+     */
+	public function moonshine_user_role(): BelongsTo
+    {
 		return $this->belongsTo(MoonshineUserRole::class);
 	}
 
-	public function moonshine_change_logs()
-	{
+
+    /**
+     * @return HasMany
+     */
+	public function moonshine_change_logs(): HasMany
+    {
 		return $this->hasMany(MoonshineChangeLog::class);
 	}
 
-	public function moonshine_user_permissions()
-	{
+
+    /**
+     * @return HasMany
+     */
+	public function moonshine_user_permissions(): HasMany
+    {
 		return $this->hasMany(MoonshineUserPermission::class);
 	}
 
-	public function moonshine_socialites()
-	{
+
+    /**
+     * @return HasMany
+     */
+	public function moonshine_socialites(): HasMany
+    {
 		return $this->hasMany(MoonshineSocialite::class);
 	}
 }

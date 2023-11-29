@@ -28,8 +28,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class UserFavoriteProduct extends Model
 {
 	protected $table = 'user_favorite_products';
-	public $incrementing = false;
-	public $timestamps = false;
+
+    public $incrementing = false;
+
+    public $timestamps = false;
 
 	protected $casts = [
 		'user_id' => 'int',
@@ -41,12 +43,20 @@ class UserFavoriteProduct extends Model
 		'product_id'
 	];
 
+
+    /**
+     * @return BelongsTo
+     */
 	public function user(): BelongsTo
     {
 		return $this->belongsTo(User::class);
 	}
 
-	public function product(): BelongsTo
+    
+    /**
+     * @return BelongsTo
+     */
+    public function product(): BelongsTo
     {
 		return $this->belongsTo(Product::class, 'product_id');
 	}

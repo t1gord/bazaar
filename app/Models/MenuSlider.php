@@ -50,6 +50,9 @@ class MenuSlider extends Model
     ];
 
 
+    /**
+     * @return BelongsTo
+     */
     public function promoBlock(): BelongsTo
     {
         return $this->BelongsTo(MenuPromoBlock::class);

@@ -38,11 +38,19 @@ class ProductsMedia extends Model
         'product_id'
     ];
 
+
+    /**
+     * @return BelongsTo
+     */
     public function media(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'media_id');
     }
 
+    
+    /**
+     * @return BelongsTo
+     */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class, 'product_id');
