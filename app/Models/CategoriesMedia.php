@@ -41,20 +41,18 @@ class CategoriesMedia extends Model
      */
     protected $primaryKey = null;
 
-
-
     protected $fillable = [
         'media_id',
         'category_id'
     ];
 
-
     public $incrementing = false;
-	  public $timestamps = false;
+
+    public $timestamps = false;
 
     protected $casts = [
-      'media_id' => 'int',
-      'category_id' => 'int'
+        'media_id' => 'int',
+        'category_id' => 'int'
     ];
 
 
@@ -73,5 +71,4 @@ class CategoriesMedia extends Model
     {
         return $this->BelongsTo(Media::class);
     }
-
 }

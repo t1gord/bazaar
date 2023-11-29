@@ -39,6 +39,9 @@ class Delivery extends Model
     protected $hidden = ['name'];
 
 
+    /**
+     * @return string
+     */
     public function getTitleAttribute(): string
     {
         return $this->name;

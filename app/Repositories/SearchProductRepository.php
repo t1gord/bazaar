@@ -34,7 +34,6 @@ class SearchProductRepository extends CoreRepository
     {
         $query = $request->input('query');
         $productsFilter = $request->input('query.productsFilter');
-        $exactMatch = $request->input('additional.exactMatch');
         $orderBy = $request->input('additional.orderBy');
 
         if ($productsFilter !== null) {
@@ -82,46 +81,6 @@ class SearchProductRepository extends CoreRepository
             $searchQuery = $this->startConditions()->search($query['q']);
         }
 
-        /*if ($productsFilter !== null) {
-//            $searchQuery = CatalogHelper::filter($searchQuery, $productsFilter);
-
-            $filters = [];
-            foreach ($productsFilter as $filterType => $filterItem) {
-                switch ($filterType) {
-                    case FilterType::RANGE:
-                        foreach ($filterItem as $propertyName => $propertyValues) {
-                            if ($propertyName === config('constants.filter.price_name')) {
-                                $filters[] = "base_price $propertyValues[0] TO $propertyValues[1]";
-                            } else {
-                                $filters[] = "$propertyName $propertyValues[0] TO $propertyValues[1]";
-                            }
-                        }
-                        break;
-
-                    case FilterType::SWITCH:
-                        foreach ($filterItem as $propertyName => $propertyValue) {
-                            if ($propertyValue === true) {
-                                $filters[] = "'isSale' = " . AttributeEnum::SALE->id();
-                            } else {
-                                $filters[] = "'isSale' != " . AttributeEnum::SALE->id();
-                            }
-                        }
-                        break;
-
-                    default:
-                        foreach ($filterItem as $propertyName => $propertyValue) {
-                            $filters[] = "$propertyName = $propertyValue";
-                        }
-                        break;
-                }
-            }
-
-            $filter = implode(' AND ', $filters);
-
-            dd($filter);
-
-        }*/
-
 
         $limit = $request->input('additional.limit');
         $page = $request->input('additional.page', 1);
@@ -155,4 +114,11 @@ class SearchProductRepository extends CoreRepository
 
     }
 
+
+    public function getFoundProductCollection($request)
+    {
+        $query = $request->input('query');
+
+        return $this->startConditions()->search($query['q'])->get();
+    }
 }

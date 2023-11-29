@@ -169,6 +169,7 @@ Route::post('newUserOrder', [OrderApiController::class, 'newUserStore']); //doc
 
 // Поиск
 Route::post('search', [SearchApiController::class, 'search']);
+Route::post('getSearchFilters', [SearchApiController::class, 'filterBlock']);
 Route::get('popularCategories', [CategoryApiController::class, 'getPopular']);
 
 // Отзывы

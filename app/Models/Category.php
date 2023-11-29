@@ -112,6 +112,8 @@ use Laravel\Scout\Searchable;
  * @property-read int|null $discounts_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Attribute> $allAttributes
  * @property-read int|null $all_attributes_count
+ * @property bool $popular
+ * @method static \Kalnoy\Nestedset\QueryBuilder|Category wherePopular($value)
  * @mixin \Eloquent
  */
 class Category extends Model
@@ -179,11 +181,18 @@ class Category extends Model
     }
 
 
+    /**
+     * @return Builder|BelongsToMany
+     */
     public function productsWithColor(): Builder|BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'products_categories')->has('color');
     }
 
+
+    /**
+     * @return HasMany
+     */
     public function seoFilters(): HasMany
     {
         return $this->hasMany(SeoFilterCategory::class);
@@ -199,12 +208,18 @@ class Category extends Model
     }
 
 
+    /**
+     * @return string
+     */
     public function searchableAs(): string
     {
         return 'category_index';
     }
 
 
+    /**
+     * @return array
+     */
     public function toSearchableArray(): array
     {
         return [
@@ -215,6 +230,9 @@ class Category extends Model
     }
 
 
+    /**
+     * @return BelongsToMany
+     */
     public function attributes(): BelongsToMany
     {
         return $this->belongsToMany(Attribute::class, 'category_attributes', 'category_id', 'attribute_id')
@@ -222,24 +240,37 @@ class Category extends Model
     }
 
 
+    /**
+     * @return BelongsToMany
+     */
     public function allAttributes(): BelongsToMany
     {
         return $this->belongsToMany(Attribute::class, 'category_attributes', 'category_id', 'attribute_id');
     }
 
 
+    /**
+     * @return HasMany
+     */
     public function discounts(): HasMany
     {
         return $this->hasMany(CategoryDiscount::class, 'category_id');
     }
 
 
+    /**
+     * @param $value
+     * @return string|null
+     */
     public function getMenuIconAttribute($value): ?string
     {
         return ($value) ? Storage::url($value): null;
     }
 
 
+    /**
+     * @return bool|null
+     */
     public function delete(): ?bool
     {
         $this->products()->delete();

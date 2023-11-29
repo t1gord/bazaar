@@ -128,15 +128,14 @@ class CategoryApiController extends ApiController
 
 
         if (CheckPick::resource('products', $pick, $invertPick)) {
-            $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $request->input('additional', []))
-                ->orderBy('id');
+            $productsQuery = CatalogHelper::getCategoryProductsQuery($category->first(), $request->input('additional', []));
 
             if ($productsFilter)
                 $productsQuery = CatalogHelper::filter($productsQuery, $productsFilter);
 
-            if ($orderBy) {
+            if ($orderBy)
                 $productsQuery = CatalogHelper::setOrderBy($productsQuery, $orderBy);
-            }
+
 
 
             $perPage = $request->input('additional.limit');
@@ -144,9 +143,9 @@ class CategoryApiController extends ApiController
             if ($perPage) {
                 $currentPage = $request->input('additional.page', 1);
 
-                $products = new ProductCollection($productsQuery->paginate(perPage: $perPage, page: $currentPage));
+                $products = new ProductCollection($productsQuery->orderBy('id')->paginate(perPage: $perPage, page: $currentPage));
             } else {
-                $products = CategoryProductResource::collection($productsQuery->get());
+                $products = CategoryProductResource::collection($productsQuery->orderBy('id')->get());
             }
 
             $additionalToResource['products'] = $products;

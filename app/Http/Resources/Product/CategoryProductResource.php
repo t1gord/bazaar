@@ -60,16 +60,10 @@ class CategoryProductResource extends JsonResource
             ),
             'isNew' => $this->when(
                 CheckPick::resource('isNew', $pick, $invertPick),
-//                (bool) ProductAttribute::where('product_id', $this->id)
-//                    ->where('attribute_id', Attribute::where('name', 'Новинка')->where('active', true)->pluck('id')->first())
-//                    ->count()
                 (bool) $this->isNew?->count()
             ),
             'isHit' => $this->when(
                 CheckPick::resource('isHit', $pick, $invertPick),
-//                (bool) ProductAttribute::where('product_id', $this->id)
-//                    ->where('attribute_id', Attribute::where('name', 'Хит')->where('active', true)->pluck('id')->first())
-//                    ->count()
                 (bool) $this->isHit?->count()
             ),
             'isFavorite' => $this->when(
@@ -79,20 +73,6 @@ class CategoryProductResource extends JsonResource
             'color' => $this->when(
                 CheckPick::resource('color', $pick, $invertPick),
                 $this->color
-//                function () {
-//                    $attribute = ProductAttribute::where('product_id', $this->id)
-//                        ->where('attribute_id', Attribute::where('name', 'Цвет')
-//                            ->where('active', true)
-//                            ->pluck('id')
-//                            ->first()
-//                        )
-//                        ->with('attributeValue')
-//                        ->first();
-//                    if ($attribute)
-//                        return $attribute->attributeValue->value;
-//
-//                    return '';
-//                }
             ),
             'measure' => $this->when(
                 CheckPick::resource('measure', $pick, $invertPick),

@@ -52,6 +52,9 @@ class ProductAttribute extends Model
     ];
 
 
+    /**
+     * @return HasOne
+     */
     public function attribute(): HasOne
     {
         return $this->hasOne(Attribute::class, 'id', 'attribute_id');
@@ -67,20 +70,29 @@ class ProductAttribute extends Model
     }
 
 
+    /**
+     * @return HasMany
+     */
     public function products(): HasMany
     {
         return $this->hasMany(Product::class, 'id', 'product_id');
     }
 
 
-    public function getAttributeNameDisplayAttribute()
+    /**
+     * @return string|null
+     */
+    public function getAttributeNameDisplayAttribute(): ?string
     {
         return optional($this->attribute)->name;
     }
 
 
-     public function getAttributeValueDisplayAttribute()
-    {
+    /**
+     * @return string|null
+     */
+     public function getAttributeValueDisplayAttribute(): ?string
+     {
         return optional($this->attributeValue)->value;
     }
 }

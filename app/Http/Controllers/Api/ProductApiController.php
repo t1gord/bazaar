@@ -8,12 +8,15 @@ use App\Helpers\Api\CheckPick;
 use App\Http\Requests\ProductCartCountRequest;
 use App\Http\Requests\ProductRequest;
 use App\Http\Requests\ProductsListRequest;
+use App\Http\Resources\Product\CategoryProductResource;
 use App\Http\Resources\Product\ProductCollection;
 use App\Http\Resources\Product\ProductResource;
 use App\Http\Resources\Product\ProductUrlsResource;
 use App\Http\Resources\Product\ProductUrlsResourceCollection;
 use App\Models\Product;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -45,7 +48,7 @@ class ProductApiController extends ApiController
         $q = Product::query()
             ->where('id', $productId);
 
-        return $this->sendResponse($this->setResponse($additional, $q, $pick));
+        return $this->sendResponse(ProductResource::collection($this->setResponse($additional, $q, $pick)));
     }
 
 
@@ -58,14 +61,34 @@ class ProductApiController extends ApiController
     public function getProductsList(ProductsListRequest $request): JsonResponse
     {
         $productsFilter = $request->input('query.productsFilter');
+        $orderBy = $request->input('additional.orderBy');
 
-        $q = Product::query()->with('url')->whereIn('id', $request->input('query.listId'));
+        $q = Product::query()
+            ->where('active', true)
+            ->whereIn('products_products.id', $request->input('query.listId'))
+            ->with([
+                'categories',
+                'isNew',
+                'isHit',
+                'favoriteForUsers',
+                'color',
+                'color.attributeValue',
+                'discountPrices',
+                'salePrice',
+                'images',
+                'url'
+            ]);
 
         if ($productsFilter)
             $q = CatalogHelper::filter($q, $productsFilter);
 
+        if ($orderBy)
+            $q = CatalogHelper::setOrderBy($q, $orderBy);
+
         return $this->sendResponse(
-            $this->setResponse($request->input('additional', []), $q, $request->input('pick'))
+            CategoryProductResource::collection(
+                $this->setResponse($request->input('additional', []), $q, $request->input('pick'))
+            )
         );
     }
 
@@ -136,9 +159,9 @@ class ProductApiController extends ApiController
      * @param array $additional
      * @param Builder $q
      * @param array|null $pick
-     * @return ProductCollection|AnonymousResourceCollection
+     * @return LengthAwarePaginator|Collection
      */
-    public function setResponse(array $additional, Builder $q, array $pick = null): AnonymousResourceCollection|ProductCollection
+    public function setResponse(array $additional, Builder $q, array $pick = null): Collection|LengthAwarePaginator
     {
         $invertPick = $additional['invertPick'] ?? false;
 
@@ -154,7 +177,7 @@ class ProductApiController extends ApiController
             $response = $q->get();
         }
 
-        return ProductResource::collection($response);
+        return $response;
     }
 
 
