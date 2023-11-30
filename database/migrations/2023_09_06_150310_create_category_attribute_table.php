@@ -12,11 +12,19 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('category_attributes', function (Blueprint $table) {
-            $table->unsignedBigInteger('category_id');
-            $table->unsignedBigInteger('attribute_id');
+            $table->foreignId('category_id');
+            $table->foreign('category_id')
+                ->references('id')
+                ->on('categories_categories')
+                ->cascadeOnDelete()
+                ->cascadeOnUpdate();
 
-            $table->foreign('category_id')->references('id')->on('categories_categories')->onDelete('cascade');
-            $table->foreign('attribute_id')->references('id')->on('attributes_attributes')->onDelete('cascade');
+            $table->foreignId('attribute_id');
+            $table->foreign('attribute_id')
+                ->references('id')
+                ->on('attributes_attributes')
+                ->cascadeOnDelete()
+                ->cascadeOnUpdate();
 
             $table->primary(['category_id', 'attribute_id']);
         });

@@ -159,9 +159,8 @@ class ProductApiController extends ApiController
      * @param array $additional
      * @param Builder $q
      * @param array|null $pick
-     * @return LengthAwarePaginator|Collection
      */
-    public function setResponse(array $additional, Builder $q, array $pick = null): Collection|LengthAwarePaginator
+    public function setResponse(array $additional, Builder $q, array $pick = null)
     {
         $invertPick = $additional['invertPick'] ?? false;
 
