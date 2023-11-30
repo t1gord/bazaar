@@ -2,7 +2,7 @@
 
 namespace App\Observers;
 
-use App\Enums\OrderStatus;
+use App\Enums\OrderStatusEnum;
 use App\Helpers\Notification\ChangeOrderStatus;
 use App\Jobs\SendDelayedTaskForReceivedStatus;
 use App\Jobs\SendMailChangeOrderStatus;
@@ -16,7 +16,7 @@ class OrderObserver
      */
     public function created(Order $order): void
     {
-        if ($order->status_id == OrderStatus::NEW->id()) {
+        if ($order->status_id == OrderStatusEnum::NEW->id()) {
             dispatch(new SendMailChangeOrderStatus($order));
 
             ChangeOrderStatus::createNotification($order);
@@ -32,7 +32,7 @@ class OrderObserver
     {
 
         if ($order->wasChanged('status_id')) {
-            if ($order->status_id == OrderStatus::RECEIVED->id()) {
+            if ($order->status_id == OrderStatusEnum::RECEIVED->id()) {
                 SendDelayedTaskForReceivedStatus::dispatch($order)->delay(now()->addHours(24));
             } else {
                 SendMailChangeOrderStatus::dispatch($order);

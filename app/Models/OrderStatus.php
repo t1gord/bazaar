@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
- * App\Models\OrderStatus
+ * App\Models\OrderStatusEnum
  *
  * @property int $id
  * @property string $name
@@ -56,7 +56,7 @@ class OrderStatus extends Model
         return $this->belongsTo(UserNotificationText::class, 'text_id');
     }
 
-    
+
     /**
      * @return BelongsTo
      */

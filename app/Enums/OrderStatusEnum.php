@@ -3,12 +3,12 @@
 namespace App\Enums;
 
 /**
- * Class OrderStatus
+ * Class OrderStatusEnum
  * Статусы заказа
  *
  * @package App\Enums
  */
-enum OrderStatus
+enum OrderStatusEnum
 {
     case NEW;
     case CONFIRMED;

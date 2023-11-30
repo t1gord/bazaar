@@ -3,7 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Helpers\Constants\ErrorCode;
-use App\Enums\UserType;
+use App\Enums\UserTypeEnum;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rules\Enum;
 

@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\UserType;
+use App\Enums\UserTypeEnum;
 use App\Helpers\Constants\DeliveryType;
 use App\Helpers\Constants\ErrorCode;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -50,7 +50,7 @@ class OrderStoreRequest extends ApiRequest
                 'query.user.inn' => 'required_if:query.user.type,business|string|size:10',
                 'query.user.type' => [
                     'string',
-                    new Enum(UserType::class)
+                    new Enum(UserTypeEnum::class)
                 ],
 
                 'query.cookieCart' => 'required_without:query.userId|array',

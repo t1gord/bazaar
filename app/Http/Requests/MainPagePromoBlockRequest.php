@@ -3,7 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Helpers\Constants\ErrorCode;
-use App\Enums\PromoBlockType;
+use App\Enums\PromoBlockTypeEnum;
 use Illuminate\Validation\Rules\Enum;
 
 class MainPagePromoBlockRequest extends ApiRequest
@@ -20,7 +20,7 @@ class MainPagePromoBlockRequest extends ApiRequest
             [
                 'query.type' => [
                     'required',
-                    new Enum(PromoBlockType::class)
+                    new Enum(PromoBlockTypeEnum::class)
                 ],
             ]
         );

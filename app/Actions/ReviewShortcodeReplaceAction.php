@@ -29,25 +29,33 @@ class ReviewShortcodeReplaceAction
 
         foreach ($shortcodes as $shortcode) {
             if (str_contains($content, $shortcode)) {
+                $replacement = '';
+
                 switch ($shortcode) {
                     case '#USER_NAME#':
-                        $replacement = $review->user_name;
+                        $replacement = $review->user_name ?? '';
                         break;
+
                     case '#USER_PHONE#':
-                        $replacement = $review->phone;
+                        $replacement = $review->phone ?? '';
                         break;
+
                     case '#USER_EMAIL#':
-                        $replacement = $review->email;
+                        $replacement = $review->email ?? '';
                         break;
+
                     case '#SITE_NAME#':
-                        $replacement = config('app.name');
+                        $replacement = config('app.name', '');
                         break;
+
                     case '#REVIEW_TEXT#':
-                        $replacement = $review->review;
+                        $replacement = $review->review ?? '';
                         break;
+
                     case '#OFFER_TEXT#':
-                        $replacement = $review->offer;
+                        $replacement = $review->offer ?? '';
                         break;
+
                     default:
                         break;
                 }
@@ -55,6 +63,7 @@ class ReviewShortcodeReplaceAction
                 $content = str_replace($shortcode, $replacement, $content);
             }
         }
+
         return $content;
     }
 }
