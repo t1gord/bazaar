@@ -31,7 +31,7 @@ class ApiRequest extends FormRequest
             'additional.limit' => 'sometimes|numeric',
             'additional.page' => 'sometimes|numeric',
             'additional.invertPick' => 'sometimes|boolean',
-            'additional.userId' => 'sometimes|numeric',
+            'additional.userId' => 'sometimes|nullable|numeric',
             'additional.orderBy' => 'sometimes|string|in:cheap,expensive,new,popular',
             'additional.filter.year' => 'sometimes|string',
             'additional.filter.status' => 'sometimes|numeric',

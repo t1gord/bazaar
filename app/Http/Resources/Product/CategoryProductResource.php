@@ -4,11 +4,9 @@ namespace App\Http\Resources\Product;
 
 use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
-use App\Http\Resources\Category\ProductCategoryResource;
+use App\Http\Resources\Category\ProductListCategoryResource;
 use App\Http\Resources\MediaResource;
-use App\Models\Attribute;
 use App\Models\Product;
-use App\Models\ProductAttribute;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -52,7 +50,7 @@ class CategoryProductResource extends JsonResource
             ),
             'category' => $this->when(
                 CheckPick::resource('category', $pick, $invertPick),
-                ProductCategoryResource::collection($this->categories()->withCount('productsWithColor')->get())
+                ProductListCategoryResource::collection($this->categories()->withCount('productsWithColor')->get())
             ),
             'title' => $this->when(
                 CheckPick::resource('title', $pick, $invertPick),
