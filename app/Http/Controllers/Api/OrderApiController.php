@@ -10,6 +10,7 @@ use App\Http\Requests\OrderStoreRequest;
 use App\Http\Requests\UserRequest;
 use App\Http\Resources\Order\OrderListResource;
 use App\Http\Resources\Order\OrderResource;
+use App\Jobs\SendNewUserPasswordEmailJob;
 use App\Models\Cart;
 use App\Models\DeliveryMethod;
 use App\Models\Order;
@@ -140,11 +141,17 @@ class OrderApiController extends ApiController
         $response = new \stdClass();
 
         // создаем нового пользователя
-        $user = new RegistrApiController();
-        $user = $user->registrationFromOrder($request);
+        $registerController = new RegistrApiController();
+        $registrationResult = $registerController->registrationFromOrder($request);
 
-        if (!$user instanceof User)
-            return $user;
+        if (!isset($registrationResult['newUser']))
+            return $registrationResult;
+
+        /**
+         * @var User $user
+         */
+        $user = $registrationResult['newUser'];
+        $password = $registrationResult['password'];
 
         $response->user = $user;
 
@@ -153,7 +160,7 @@ class OrderApiController extends ApiController
         $cartId = CartHelper::importFromCookie($request->input('query.cookieCart'), $user->id);
 
         if (!$cartId) {
-            $user->delete();
+            $user->forceDelete();
 
             return $this->sendError(
                 'Не удалось перенести товары из cookies в корзину',
@@ -167,7 +174,7 @@ class OrderApiController extends ApiController
             $favorite = new FavoriteApiController();
             $favorite = $favorite->importFavoriteFromCookiesNewUserOrder($request, $user->id);
             if (isset($favorite->getData()->data->error)) {
-                $user->delete();
+                $user->forceDelete();
 
                 return $this->sendError($favorite, ErrorCode::Wrong);
             }
@@ -177,10 +184,10 @@ class OrderApiController extends ApiController
         // создаем новый заказ
         $deliveryTo = $request->input('query.deliveryData.postalCode');
         $DeliveryMethodApiController = new DeliveryMethodApiController();
-        $deliveryMethodId = $DeliveryMethodApiController->newFromOrder($request);
+        $deliveryMethodId = $DeliveryMethodApiController->newFromOrder($request, $user->id);
 
         if ($deliveryMethodId instanceof Exception) {
-            $user->delete();
+            $user->forceDelete();
 
             return $this->sendError($deliveryMethodId->getMessage(), $deliveryMethodId->getCode());
         }
@@ -195,10 +202,12 @@ class OrderApiController extends ApiController
         );
 
         if ($order->id === null) {
-            $user->delete();
+            $user->forceDelete();
 
             return $this->sendError('The order could not be created', ErrorCode::Wrong);
         }
+
+        SendNewUserPasswordEmailJob::dispatch($user, $password);
 
         $response->order = $order;
 

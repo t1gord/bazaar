@@ -97,11 +97,12 @@ class DeliveryMethodApiController extends ApiController
      * Новый способ получения из заказа
      *
      * @param $request
+     * @param int $userId
      * @return mixed
      */
-    public function newFromOrder($request): mixed
+    public function newFromOrder($request, int $userId): mixed
     {
-        return $this->create($request, true);
+        return $this->create($request, true, $userId);
     }
 
 
@@ -110,16 +111,18 @@ class DeliveryMethodApiController extends ApiController
      *
      * @param $request
      * @param bool $returnId
+     * @param int|null $userId
      * @return mixed
      */
-    private function create($request, bool $returnId = false): mixed
+    private function create($request, bool $returnId = false, int $userId = null): mixed
     {
         $data = $request->input('query.deliveryData');
+        $userId = $userId ?? $request->input('query.userId');
 
-        if ($data['deliveryId'] === DeliveryType::OTHER)
+        if ($data['deliveryId'] === DeliveryType::OTHER OR $userId === null)
             return null;
 
-        $newData = ['user_id' => $request->input('query.userId')];
+        $newData = ['user_id' => $userId];
 
         $newData = self::setNewData($data, $newData);
 
