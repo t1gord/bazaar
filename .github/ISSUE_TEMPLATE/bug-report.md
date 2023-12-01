@@ -9,13 +9,25 @@ assignees: ''
 
 **Метод:** `path`
 **Запрос:**
-```json
-{
+<details><summary>Запрос</summary>
   
-}
-```
+  ```json
+  {
+    
+  }
+  ```
+</details>
+
 **Проблема:**
 Описание или ошибка
-```php
+<details><summary>Ошибка</summary>
+  
+  ```php
+  
+  ```
+</details>
 
-```
+<details><summary>Скрин</summary>
+  
+  
+</details>
