@@ -58,34 +58,41 @@ class OrderStoreRequest extends ApiRequest
                 'query.cookieFavorite' => 'array',
 
                 'query.deliveryData' => 'required_without:query.deliveryMethodId',
-                'query.deliveryData.deliveryId' => 'required_without:query.deliveryMethodId|numeric|exists:deliveries,id',
+                'query.deliveryData.deliveryId' => 'required_without:query.deliveryMethodId|bail|numeric|exists:deliveries,id',
                 'query.deliveryData.userName' => [
-                    "required_unless:query.deliveryData.deliveryId,5",
+                    "required_without:query.deliveryMethodId",
+                    'bail',
                     'string'
                 ],
                 'query.deliveryData.userPhone' => [
-                    "required_unless:query.deliveryData.deliveryId,5",
+                    "required_without:query.deliveryMethodId",
+                    'bail',
                     'string'
                 ],
                 'query.deliveryData.userEmail' => [
-                    "required_unless:query.deliveryData.deliveryId,5",
+                    "required_without:query.deliveryMethodId",
+                    'bail',
                     'string'
                 ],
                 'query.deliveryData.city' => [
-                    "required_unless:query.deliveryData.deliveryId,5",
+                    "required_without:query.deliveryMethodId",
+                    'bail',
                     'string'
                 ],
                 'query.deliveryData.street' => [
-                    "required_unless:query.deliveryData.deliveryId,5",
+                    "required_without:query.deliveryMethodId",
+                    'bail',
                     'string'
                 ],
                 'query.deliveryData.type' => [
-                    "required_unless:query.deliveryData.deliveryId,5",
+                    "required_without:query.deliveryMethodId",
+                    'bail',
                     'string'
                 ],
                 'query.deliveryData.pickupPointId' => 'required_if:query.deliveryData.deliveryId,2|string',
                 'query.deliveryData.postalCode' => [
-                    "required_unless:query.deliveryData.deliveryId,5",
+                    "required_without:query.deliveryMethodId",
+                    'bail',
                     'string',
                     'max:6'
                 ],

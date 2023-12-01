@@ -97,10 +97,10 @@ class DeliveryMethodApiController extends ApiController
      * Новый способ получения из заказа
      *
      * @param $request
-     * @param int $userId
+     * @param int|null $userId
      * @return mixed
      */
-    public function newFromOrder($request, int $userId): mixed
+    public function newFromOrder($request, int $userId = null): mixed
     {
         return $this->create($request, true, $userId);
     }
