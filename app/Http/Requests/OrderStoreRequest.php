@@ -46,7 +46,12 @@ class OrderStoreRequest extends ApiRequest
                 'query.user' => 'required_without:query.userId',
                 'query.user.name' => 'required_without:query.userId|string|max:255',
                 'query.user.phone' => 'required_without:query.userId|digits:11|unique:users,phone_number',
-                'query.user.email' => 'required_without:query.userId|email|string',
+                'query.user.email' => [
+                    'required_without:query.userId',
+                    'email',
+                    'string',
+                    Rule::unique('users', 'email')->whereNotNull('email_verified_at'),
+                ],
                 'query.user.inn' => 'required_if:query.user.type,business|string|size:10',
                 'query.user.type' => [
                     'string',

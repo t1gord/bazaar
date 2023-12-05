@@ -35,7 +35,7 @@ class UpdateUserRequest extends ApiRequest
                     'sometimes',
                     'email',
                     'string',
-                    Rule::unique('users', 'email')->ignore($userId),
+                    Rule::unique('users', 'email')->whereNotNull('email_verified_at')->ignore($userId),
                 ],
                 'query.data.inn' => 'sometimes|string|size:10',
                 'query.data.type' => [
