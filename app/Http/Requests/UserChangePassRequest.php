@@ -26,7 +26,6 @@ class UserChangePassRequest extends ApiRequest
                 'query.newPassword' => [
                     'required',
                     'string',
-//                    'min:8',
                     Password::min(8)
                         ->letters()
                         ->mixedCase()

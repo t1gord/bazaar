@@ -88,6 +88,13 @@ class UserApiController extends ApiController
                 );
             }
 
+            if ($name == 'inn') {
+                $user->properties()->updateOrCreate(
+                    ['name' => UserPropertyNameEnum::INN],
+                    ['value' => $value],
+                );
+            }
+
             if ($name == 'password') {
                 $update[$name] = password_hash($value, null);
             } elseif ($name == 'type') {
