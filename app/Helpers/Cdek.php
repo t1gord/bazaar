@@ -23,6 +23,7 @@ class Cdek
     {
         try {
             $myCurl = curl_init();
+
             curl_setopt_array($myCurl, array(
                 CURLOPT_URL => "https://api.cdek.ru/v2/oauth/token?grant_type=client_credentials&client_id=$clientId&client_secret=$clientSecret",
                 CURLOPT_RETURNTRANSFER => true,
@@ -33,11 +34,13 @@ class Cdek
             $result = curl_exec($myCurl);
 
             curl_close($myCurl);
+
             $result = json_decode($result, true);
 
             if (array_key_exists('access_token', $result)) {
                 return ['jwt' => $result['access_token']];
             }
+
             return ['result' => false];
         } catch (\Exception $e) {
             return ['result' => $e->getMessage()];

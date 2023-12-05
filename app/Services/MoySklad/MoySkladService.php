@@ -13,7 +13,7 @@ class MoySkladService
      */
     public MoySklad $moySklad;
 
-    
+
     public function __construct()
     {
         $this->moySklad = new MoySklad(
@@ -22,5 +22,4 @@ class MoySkladService
             requestSenderFactory: new GuzzleSenderFactory(retries: 3, exceptionTruncateAt: 4000)
         );
     }
-
 }

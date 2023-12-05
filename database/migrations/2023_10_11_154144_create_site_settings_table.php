@@ -25,6 +25,10 @@ return new class extends Migration
             $table->string('favicon')->nullable();
             $table->string('copyright')->nullable();
         });
+
+        DB::table('site_settings')->insert([
+            'name' => config('app.name'),
+        ]);
     }
 
     /**

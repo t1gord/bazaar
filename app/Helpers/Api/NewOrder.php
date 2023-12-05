@@ -2,7 +2,7 @@
 
 namespace App\Helpers\Api;
 
-use App\Enums\OrderStatus;
+use App\Enums\OrderStatusEnum;
 use App\Helpers\Constants\MoyskladCustomerType;
 use App\Helpers\Moysklad\Counterparty;
 use App\Helpers\Moysklad\CustomerOrder;
@@ -41,7 +41,7 @@ class NewOrder
         $order->user_id = $userId;
         $order->payment_method_id = $paymentId;
         $order->delivery_method_id = $deliveryMethodId;
-        $order->status_id = OrderStatus::NEW->id();
+        $order->status_id = OrderStatusEnum::NEW->id();
 
         if ($deliveryTo !== null) {
             $deliveryFrom = 101000; //TODO: убрать в хуки, добавлять дату доставки на этом этапе и получать из Мой Склад, после отправки заказа

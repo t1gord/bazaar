@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\NotificationTemplateAdminEnum;
-use App\Enums\OrderStatus;
+use App\Enums\OrderStatusEnum;
 use App\Models\OrderStatus as OrderStatusModel;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -144,22 +144,22 @@ Email: #USER_EMAIL#',
 
         foreach ($statuses as $status) {
             switch ($status->name) {
-                case OrderStatus::NEW->name():
+                case OrderStatusEnum::NEW->name():
                     $status->mail_text_id = NotificationTemplateAdminEnum::ORDER_NEW_MAIL->id();
                     break;
-                case OrderStatus::CONFIRMED->name():
+                case OrderStatusEnum::CONFIRMED->name():
                     $status->mail_text_id = NotificationTemplateAdminEnum::ORDER_CONFIRMED_MAIL->id();
                     break;
-                case OrderStatus::PICKED->name():
+                case OrderStatusEnum::PICKED->name():
                     $status->mail_text_id = NotificationTemplateAdminEnum::ORDER_PICKED_MAIL->id();
                     break;
-                case OrderStatus::SHIPPED->name():
+                case OrderStatusEnum::SHIPPED->name():
                     $status->mail_text_id = NotificationTemplateAdminEnum::ORDER_SHIPPED_MAIL->id();
                     break;
-                case OrderStatus::DELIVERED->name():
+                case OrderStatusEnum::DELIVERED->name():
                     $status->mail_text_id = NotificationTemplateAdminEnum::ORDER_DELIVERED_MAIL->id();
                     break;
-                case OrderStatus::RECEIVED->name():
+                case OrderStatusEnum::RECEIVED->name():
                     $status->mail_text_id = NotificationTemplateAdminEnum::ORDER_RECEIVED_MAIL->id();
                     break;
                 default:

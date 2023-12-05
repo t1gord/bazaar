@@ -26,8 +26,10 @@ class SyncMoysklad extends Command
 
     /**
      * Execute the console command.
+     * @param MoySkladProductService $productService
+     * @param CreateBatchSyncProductsAction $createBatch
      */
-    public function handle(MoySkladProductService $productService, CreateBatchSyncProductsAction $createBatch)
+    public function handle(MoySkladProductService $productService, CreateBatchSyncProductsAction $createBatch): void
     {
         try {
             (new MyskladController())->dispatchSyncCategories();

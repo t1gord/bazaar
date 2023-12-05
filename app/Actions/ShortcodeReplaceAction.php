@@ -16,7 +16,12 @@ class ShortcodeReplaceAction
      * @return string|null
      */
 
-    public static function handle(Order $order = null, User $user = null, string $password = null , string $content = null): ?string
+    public static function handle(
+        Order  $order = null,
+        User   $user = null,
+        string $password = null,
+        string $content = null
+    ): ?string
     {
         if ($content === null) {
             return $content;
@@ -40,56 +45,73 @@ class ShortcodeReplaceAction
 
         foreach ($shortcodes as $shortcode) {
             if (str_contains($content, $shortcode)) {
+                $replacement = '';
+
                 switch ($shortcode) {
                     case '#USER_NAME#':
-                        $replacement = $user->name;
+                        $replacement = $user->name ?? '';
                         break;
+
                     case '#USER_PHONE#':
-                        $replacement = $user->phone_number;
+                        $replacement = $user->phone_number ?? '';
                         break;
+
                     case '#USER_EMAIL#':
-                        $replacement = $user->email;
+                        $replacement = $user->email ?? '';
                         break;
+
                     case '#ORDER_ID#':
-                        $replacement = $order->id;
+                        $replacement = $order->id ?? '';
                         break;
+
                     case '#ORDER_URL#':
-                        $replacement = config('constants.order_url') . $order->id;
+                        $replacement = config('constants.order_url', '') . ($order->id ?? '');
                         break;
+
                     case '#SITE_NAME#':
-                        $replacement = config('app.name');
+                        $replacement = config('app.name', '');
                         break;
+
                     case '#ORDER_STATUS#':
-                        $replacement = $order->status?->name;
+                        $replacement = $order->status?->name ?? '';
                         break;
+
                     case '#PRODUCTS#':
                         $productNames = $order->products()->pluck('name');
                         $quantities = $order->carts->pluck('quantity');
                         $price = $order->products()->pluck('base_price');
                         $productList = [];
+
                         for ($i = 0; $i < count($productNames); $i++) {
                             $productList[] = $productNames[$i] . ' - в количестве ' . $quantities[$i] . ' ед. Цена за единицу - ' . $price[$i] . ' р ';
                         }
-                        $replacement = implode(', ', $productList);
+
+                        if (!empty($productList))
+                            $replacement = implode(', ', $productList);
 
                         break;
+
                     case '#TOTAL_PRICE#':
-                        $replacement = $order->TotalSum->basePrice;
+                        $replacement = $order->total_sum?->basePrice ?? '';
                         break;
-                    case '#PAYMENT_METHOD#':
-                        $replacement = $order->paymentMethod?->name;
-                        break;
-                    case '#DELIVERY_METHOD#':
-                        $replacement = $order->deliveryMethod?->delivery?->name;
-                        break;
-                    case '#REVIEW_URL#':
-                        $replacement = config('constants.review_url');
-                        break;
-                    case '#PASSWORD#':
-                        $replacement = $password;
-                        break;
-                    default:
 
+                    case '#PAYMENT_METHOD#':
+                        $replacement = $order->paymentMethod?->name ?? '';
+                        break;
+
+                    case '#DELIVERY_METHOD#':
+                        $replacement = $order->deliveryMethod?->delivery?->name ?? '';
+                        break;
+
+                    case '#REVIEW_URL#':
+                        $replacement = config('constants.review_url', '');
+                        break;
+
+                    case '#PASSWORD#':
+                        $replacement = $password ?? '';
+                        break;
+
+                    default:
                         break;
                 }
 

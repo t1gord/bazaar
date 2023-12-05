@@ -82,9 +82,9 @@ class RegistrApiController extends ApiController
      * Регистрация при оформлении заказа
      *
      * @param $request
-     * @return User|JsonResponse
+     * @return array|JsonResponse
      */
-    public function registrationFromOrder($request): User|JsonResponse
+    public function registrationFromOrder($request): JsonResponse|array
     {
         $query = $request->input('query.user');
 
@@ -108,9 +108,7 @@ class RegistrApiController extends ApiController
             if ($inn)
                 $newUser->properties()->create(['name' => UserPropertyNameEnum::INN, 'value' => $inn]);
 
-            SendNewUserPasswordEmailJob::dispatch($newUser, $password);
-
-            return $newUser;
+            return ['newUser' => $newUser, 'password' => $password];
 
         } catch (\Exception $e) {
             return $this->sendError($e->getMessage());

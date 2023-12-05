@@ -36,7 +36,7 @@ class Delivery extends Model
 
     protected $guarded = [];
 
-    protected $hidden = ['name'];
+    protected $appends = ['title'];
 
 
     /**

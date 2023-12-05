@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\UserType;
+use App\Enums\UserTypeEnum;
 use App\Helpers\Constants\DeliveryType;
 use App\Helpers\Constants\ErrorCode;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -46,11 +46,16 @@ class OrderStoreRequest extends ApiRequest
                 'query.user' => 'required_without:query.userId',
                 'query.user.name' => 'required_without:query.userId|string|max:255',
                 'query.user.phone' => 'required_without:query.userId|digits:11|unique:users,phone_number',
-                'query.user.email' => 'required_without:query.userId|email|string',
+                'query.user.email' => [
+                    'required_without:query.userId',
+                    'email',
+                    'string',
+                    Rule::unique('users', 'email')->whereNotNull('email_verified_at'),
+                ],
                 'query.user.inn' => 'required_if:query.user.type,business|string|size:10',
                 'query.user.type' => [
                     'string',
-                    new Enum(UserType::class)
+                    new Enum(UserTypeEnum::class)
                 ],
 
                 'query.cookieCart' => 'required_without:query.userId|array',
@@ -58,34 +63,41 @@ class OrderStoreRequest extends ApiRequest
                 'query.cookieFavorite' => 'array',
 
                 'query.deliveryData' => 'required_without:query.deliveryMethodId',
-                'query.deliveryData.deliveryId' => 'required_without:query.deliveryMethodId|numeric|exists:deliveries,id',
+                'query.deliveryData.deliveryId' => 'required_without:query.deliveryMethodId|bail|numeric|exists:deliveries,id',
                 'query.deliveryData.userName' => [
-                    "required_unless:query.deliveryData.deliveryId,5",
+                    "required_without:query.deliveryMethodId",
+                    'bail',
                     'string'
                 ],
                 'query.deliveryData.userPhone' => [
-                    "required_unless:query.deliveryData.deliveryId,5",
+                    "required_without:query.deliveryMethodId",
+                    'bail',
                     'string'
                 ],
                 'query.deliveryData.userEmail' => [
-                    "required_unless:query.deliveryData.deliveryId,5",
+                    "required_without:query.deliveryMethodId",
+                    'bail',
                     'string'
                 ],
                 'query.deliveryData.city' => [
-                    "required_unless:query.deliveryData.deliveryId,5",
+                    "required_without:query.deliveryMethodId",
+                    'bail',
                     'string'
                 ],
                 'query.deliveryData.street' => [
-                    "required_unless:query.deliveryData.deliveryId,5",
+                    "required_without:query.deliveryMethodId",
+                    'bail',
                     'string'
                 ],
                 'query.deliveryData.type' => [
-                    "required_unless:query.deliveryData.deliveryId,5",
+                    "required_without:query.deliveryMethodId",
+                    'bail',
                     'string'
                 ],
                 'query.deliveryData.pickupPointId' => 'required_if:query.deliveryData.deliveryId,2|string',
                 'query.deliveryData.postalCode' => [
-                    "required_unless:query.deliveryData.deliveryId,5",
+                    "required_without:query.deliveryMethodId",
+                    'bail',
                     'string',
                     'max:6'
                 ],

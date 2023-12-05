@@ -2,7 +2,7 @@
 
 namespace App\Actions;
 
-use App\Enums\OrderStatus;
+use App\Enums\OrderStatusEnum;
 use App\Helpers\Constants\MoyskladOrderStatus;
 use App\Models\Order;
 
@@ -17,11 +17,11 @@ class UpdateOrderStatusAction
         try {
             if (isset($customerOrder->state->name)) {
                 $status = match ($customerOrder->state->name) {
-                    MoyskladOrderStatus::CONFIRMED => OrderStatus::CONFIRMED->id(),
-                    MoyskladOrderStatus::PICKED => OrderStatus::PICKED->id(),
-                    MoyskladOrderStatus::SHIPPED => OrderStatus::SHIPPED->id(),
-                    MoyskladOrderStatus::DELIVERED => OrderStatus::DELIVERED->id(),
-                    MoyskladOrderStatus::RECEIVED => OrderStatus::RECEIVED->id(),
+                    MoyskladOrderStatus::CONFIRMED => OrderStatusEnum::CONFIRMED->id(),
+                    MoyskladOrderStatus::PICKED => OrderStatusEnum::PICKED->id(),
+                    MoyskladOrderStatus::SHIPPED => OrderStatusEnum::SHIPPED->id(),
+                    MoyskladOrderStatus::DELIVERED => OrderStatusEnum::DELIVERED->id(),
+                    MoyskladOrderStatus::RECEIVED => OrderStatusEnum::RECEIVED->id(),
                     default => false
                 };
 

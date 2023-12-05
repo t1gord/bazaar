@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Product;
 
+use App\Enums\AttributeEnum;
 use App\Helpers\Api\CatalogHelper;
 use App\Helpers\Api\CheckPick;
 use App\Http\Resources\Attribute\ProductAttributeResource;
@@ -56,11 +57,11 @@ class ProductResource extends JsonResource
             ),
             'isNew' => $this->when(
                 CheckPick::resource('isNew', $pick, $invertPick),
-                (bool) $this->isNew?->count()
+                (bool)$this->isNew?->count()
             ),
             'isHit' => $this->when(
                 CheckPick::resource('isHit', $pick, $invertPick),
-                (bool) $this->isHit?->count()
+                (bool)$this->isHit?->count()
             ),
             'isFavorite' => $this->when(
                 CheckPick::resource('isFavorite', $pick, $invertPick),
@@ -74,7 +75,7 @@ class ProductResource extends JsonResource
                 CheckPick::resource('color', $pick, $invertPick),
                 function () {
                     $attribute = ProductAttribute::where('product_id', $this->id)
-                        ->where('attribute_id', Attribute::where('name', 'Цвет')
+                        ->where('attribute_id', Attribute::where('name', AttributeEnum::COLOR->name())
                             ->where('active', true)
                             ->pluck('id')
                             ->first()
@@ -90,16 +91,24 @@ class ProductResource extends JsonResource
             'colors' => $this->when(
                 CheckPick::resource('colors', $pick, $invertPick),
                 function () {
-                    $prods = optional($this->categories()->with(['productsWithColor', 'productsWithColor.color', 'productsWithColor.images'])->first())->productsWithColor;
+                    $prods = optional($this->categories()
+                        ->with(['productsWithColor', 'productsWithColor.color', 'productsWithColor.images'])
+                        ->first())
+                        ?->productsWithColor;
+
                     $colors = [];
-                    foreach ($prods as $prod) {
-                        $colors[] = [
-                            'title' => $prod->name,
-                            'color' => $prod->color,
-                            'code' => $prod->seo_url,
-                            'image' => optional($prod->images()->first())->image_path
-                        ];
+
+                    if ($prods) {
+                        foreach ($prods as $prod) {
+                            $colors[] = [
+                                'title' => $prod->name,
+                                'color' => $prod->color,
+                                'code' => $prod->seo_url,
+                                'image' => optional($prod->images()->first())->image_path
+                            ];
+                        }
                     }
+
 
                     return $colors;
                 }

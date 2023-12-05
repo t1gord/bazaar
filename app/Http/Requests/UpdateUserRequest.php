@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\UserType;
+use App\Enums\UserTypeEnum;
 use App\Helpers\Constants\ErrorCode;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
@@ -35,13 +35,13 @@ class UpdateUserRequest extends ApiRequest
                     'sometimes',
                     'email',
                     'string',
-                    Rule::unique('users', 'email')->ignore($userId),
+                    Rule::unique('users', 'email')->whereNotNull('email_verified_at')->ignore($userId),
                 ],
                 'query.data.inn' => 'sometimes|string|size:10',
                 'query.data.type' => [
                     'sometimes',
                     'string',
-                    new Enum(UserType::class)
+                    new Enum(UserTypeEnum::class)
                 ],
                 'query.data.city' => 'sometimes|numeric|exists:cities,id',
                 'query.deleteAvatar' => 'sometimes|boolean',
