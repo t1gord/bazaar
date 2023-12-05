@@ -23,7 +23,7 @@ class CdekRequest extends ApiRequest
                 'query.postalCode' => 'sometimes|numeric',
                 'query.fromCityCode' => 'sometimes|numeric',
                 'query.toCityCode' => 'sometimes|numeric',
-                'query.uuid' => 'sometimes|numeric',
+                'query.uuid' => 'sometimes|string',
                 'query.id' => 'sometimes|numeric',
                 'query.all' => 'sometimes|boolean',
                 'query.code' => 'sometimes|string',

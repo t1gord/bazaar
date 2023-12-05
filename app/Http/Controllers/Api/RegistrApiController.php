@@ -93,6 +93,7 @@ class RegistrApiController extends ApiController
         $name = $query['name'] ?? '';
         $type = ($query['type'] ?? false) == 'business';
         $inn = $query['inn'] ?? '';
+        $city = $query['deliveryData.city'] ?? null;
 
         try {
             $password = \Str::password(8, true, true, false);
@@ -105,8 +106,13 @@ class RegistrApiController extends ApiController
 
             ]);
 
+
             if ($inn)
                 $newUser->properties()->create(['name' => UserPropertyNameEnum::INN, 'value' => $inn]);
+
+            if ($city)
+                $newUser->properties()->create(['name' => UserPropertyNameEnum::CITY, 'value' => $city]);
+
 
             return ['newUser' => $newUser, 'password' => $password];
 

@@ -77,10 +77,14 @@ class UserApiController extends ApiController
                 $name = 'phone_number';
             }
 
+            if ($name == 'email' and $value !== $user->email) {
+                $user->email_verified_at = null;
+            }
+
             if ($name == 'city') {
                 $user->properties()->updateOrCreate(
                     ['name' => UserPropertyNameEnum::CITY],
-                    ['value' => City::find($value)->name],
+                    ['value' => City::find($value)->id],
                 );
             }
 

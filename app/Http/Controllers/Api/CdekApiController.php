@@ -2,155 +2,121 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Helpers\Cdek;
+use App\Helpers\Constants\ErrorCode;
 use App\Http\Requests\CdekRequest;
+use App\Services\Cdek\CdekService;
 use Illuminate\Http\JsonResponse;
 
 class CdekApiController extends ApiController
 {
     /**
-     * Получить список стран
-     *
-     * @return array|JsonResponse
+     * @param CdekService $cdekService
+     * @return array|JsonResponse|string[]
      */
-    public function countries(): array|JsonResponse
+    public function countries(CdekService $cdekService): array|JsonResponse
     {
-        $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
-        if (array_key_exists('jwt', $res)) {
-            $jwt = $res['jwt'];
+        $result = $cdekService->getCountries();
 
-            return Cdek::getCountries($jwt);
-        } else {
+        if (isset($result['error'])) {
             return response()->json([
                 'ok' => false,
-                'error' => 'no authorized by CDEK'
+                'error' => $result['error']
             ]);
         }
-    }
 
-
-    /**
-     * Получить регионы
-     *
-     * @param CdekRequest $request
-     * @return array|false[]|JsonResponse
-     */
-    public function regions(CdekRequest $request): array|JsonResponse
-    {
-        $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
-
-        if (array_key_exists('jwt', $res)) {
-            $jwt = $res['jwt'];
-
-            return Cdek::getRegions($jwt, $request->input('query.countryCode'));
-        } else {
-            return response()->json([
-                'ok' => false,
-                'error' => 'no authorized by CDEK'
-            ]);
-        }
+        return $result;
     }
 
 
     /**
      * @param CdekRequest $request
-     * @return array|JsonResponse
+     * @param CdekService $cdekService
+     * @return array|JsonResponse|string[]
      */
-    public function cities(CdekRequest $request): array|JsonResponse
+    public function regions(CdekRequest $request, CdekService $cdekService): array|JsonResponse
     {
-        $regionCode = $request->input('query.regionCode', false);
-        $cityName = $request->input('query.cityName', false);
-        $countryCode = $request->input('query.countryCode', false);
+        $result = $cdekService->getRegions($request->input('query.countryCode'));
 
-        $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
-        if (array_key_exists('jwt', $res)) {
-            $jwt = $res['jwt'];
-
-            return Cdek::getCities(
-                jwt: $jwt,
-                countryCode: $countryCode,
-                regionCode: $regionCode,
-                city: $cityName
-            );
-        } else {
+        if (isset($result['error'])) {
             return response()->json([
                 'ok' => false,
-                'error' => 'no authorized by CDEK'
+                'error' => $result['error']
             ]);
         }
+
+        return $result;
     }
 
 
     /**
      * @param CdekRequest $request
-     * @return array|JsonResponse
+     * @param CdekService $cdekService
+     * @return array|JsonResponse|string[]
      */
-    public function pvzs(CdekRequest $request): array|JsonResponse
+    public function cities(CdekRequest $request, CdekService $cdekService): array|JsonResponse
     {
-        $cityCodes = $request->input('query.cityCodes', []);
-        $postalCode = $request->input('query.postalCode', false);
-        $pvzCode = $request->input('query.pvzCode', false);
+        $result = $cdekService->getCities(
+            countryCode: $request->input('query.countryCode'),
+            regionCode: $request->input('query.regionCode'),
+            city: $request->input('query.cityName')
+        );
 
-        $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
-        if (array_key_exists('jwt', $res)) {
-            $jwt = $res['jwt'];
-
-            return Cdek::getOffices(
-                jwt: $jwt,
-                cityCodes: $cityCodes,
-                postalCode: $postalCode,
-                pvzCode: $pvzCode,
-                isHandout: true
-            );
-        } else {
-            return $this->sendError(
-                (isset($res['result']) ?? false) ? $res['result'] : 'no authorized by CDEK'
-            );
+        if (isset($result['error'])) {
+            return response()->json([
+                'ok' => false,
+                'error' => $result['error']
+            ]);
         }
+
+        return $result;
     }
 
 
     /**
      * @param CdekRequest $request
-     * @return array|JsonResponse
+     * @param CdekService $cdekService
+     * @return array|JsonResponse|string[]
      */
-    public function calculateProductShip(CdekRequest $request): array|JsonResponse
+    public function pvzs(CdekRequest $request, CdekService $cdekService): array|JsonResponse
     {
-        $fromLocation = $request->input('query.fromCityCode', 44); // 44 - Москва
-        $toLocation = $request->input('query.toCityCode', false);
+        $result = $cdekService->getOffices(
+            cityCodes: $request->input('query.cityCodes', []),
+            postalCode: $request->input('query.postalCode'),
+            pvzCode: $request->input('query.pvzCode'),
+            isHandout: true
+        );
 
-        $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
-        if (array_key_exists('jwt', $res)) {
-            $jwt = $res['jwt'];
 
-            return Cdek::calcTariff(jwt: $jwt, from: $fromLocation,to: $toLocation);
-        } else {
-            return response()->json([
-                'ok' => false,
-                'error' => 'no authorized by CDEK'
-            ]);
-        }
+        if (!$result)
+            return $this->sendError('cityCodes, postalCode or pvzCode', ErrorCode::Failed);
+
+
+        return $result;
     }
 
 
     /**
      * @param CdekRequest $request
-     * @return array|JsonResponse
+     * @param CdekService $cdekService
+     * @return array|false[]|string[]
      */
-    public function orderStatus(CdekRequest $request): array|JsonResponse
+    public function calculateProductShip(CdekRequest $request, CdekService $cdekService): array
     {
-        $uuid = $request->input('query.uuid', false);
-
-        $res = Cdek::auth(config('services.cdek.clientId'), config('services.cdek.clientSecret'));
-        if (array_key_exists('jwt', $res)) {
-            $jwt = $res['jwt'];
-
-            return Cdek::getOrderStatus(jwt: $jwt, uuid: $uuid);
-        } else {
-            return response()->json([
-                'ok' => false,
-                'error' => 'no authorized by CDEK'
-            ]);
-        }
+        return $cdekService->calcTariff(
+            from: $request->input('query.fromCityCode', 44),
+            to: $request->input('query.toCityCode')
+        );
     }
+
+
+    /**
+     * @param CdekRequest $request
+     * @param CdekService $cdekService
+     * @return array|false[]|string[]
+     */
+    public function orderStatus(CdekRequest $request, CdekService $cdekService): array
+    {
+        return $cdekService->getOrderStatus($request->input('query.uuid'));
+    }
+
 }
