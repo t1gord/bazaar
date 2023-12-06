@@ -31,6 +31,10 @@ class CategoryCategoryResource extends JsonResource
                 CheckPick::resource('id', $pick, $invertPick),
                 $this->id
             ),
+            'sort' => $this->when(
+                CheckPick::resource('sort', $pick, $invertPick),
+                $this->sort
+            ),
             'title' => $this->when(
                 CheckPick::resource('title', $pick, $invertPick),
                 $this->name
@@ -50,11 +54,11 @@ class CategoryCategoryResource extends JsonResource
             'images' => MediaResource::collection($this->whenLoaded('images')),
             'menuIcon' => $this->when(
                 CheckPick::resource('menuIcon', $pick, $invertPick),
-                ($this->menu_icon) ? '/storage/' . $this->menu_icon : null
+                $this->menu_icon ? \Storage::url($this->menu_icon) : null
             ),
             'filterTypes' => TypeMenuFilterCategoryResource::collection(
                 SeoFilterCategory::where('category_id', $this->id)
-                    ->where('filter_type', '!=', null)
+                    ->whereNotNull('filter_type')
                     ->select('filter_type')->distinct()->get()
             ),
             'url' => $this->when(

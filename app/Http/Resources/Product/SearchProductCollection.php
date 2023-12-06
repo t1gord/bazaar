@@ -30,6 +30,10 @@ class SearchProductCollection extends ResourceCollection
                 'allPages' => $this->lastPage(),
                 'totalItems' => $this->total()
             ];
+        } elseif ($request->input('additional.limit')) {
+            $data['meta'] = [
+                'currentPage' => $request->input('additional.page', 1),
+            ];
         }
 
         return $data;

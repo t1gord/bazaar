@@ -28,9 +28,8 @@ class SearchProductRepository extends CoreRepository
 
     /**
      * @param $request
-     * @return SearchProductCollection
      */
-    public function getFoundProducts($request): SearchProductCollection
+    public function getFoundProducts($request)
     {
         $query = $request->input('query');
         $productsFilter = $request->input('query.productsFilter');
@@ -63,7 +62,7 @@ class SearchProductRepository extends CoreRepository
 
                     default:
                         foreach ($filterItem as $propertyName => $propertyValue) {
-                            $filters[] = "$propertyName = $propertyValue";
+                            $filters[] = "$propertyName = '$propertyValue'";
                         }
                         break;
                 }
@@ -86,12 +85,15 @@ class SearchProductRepository extends CoreRepository
         $page = $request->input('additional.page', 1);
 
         if ($orderBy === 'new' or $orderBy === 'popular') {
+
+            $sortField = ($orderBy === 'new') ? 'isNew' : 'isHit';
+
             /**
              * @var Collection $result
              */
-            $result = $searchQuery->get()->map(function ($item) use ($orderBy) {
-                return $item->append($orderBy);
-            })->sortByDesc($orderBy);
+            $result = $searchQuery->get()->map(function ($item) use ($sortField) {
+                return $item->append($sortField);
+            })->sortByDesc($sortField);
 
             if ($limit !== null) {
                 //TODO: создать пагинатор для коллекции

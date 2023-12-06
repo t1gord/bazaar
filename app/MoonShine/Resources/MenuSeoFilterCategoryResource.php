@@ -36,7 +36,7 @@ class MenuSeoFilterCategoryResource extends Resource
                 ->hideOnForm(),
             Image::make('Иконка', 'menu_icon')
                 ->dir('/images/catalog')
-                ->disk('public')
+                ->disk(config('app.imagesDisk'))
                 ->allowedExtensions(['jpg', 'gif', 'png', 'webp', 'svg'])
                 ->nullable()
                 ->removable(),
