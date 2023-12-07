@@ -16,8 +16,8 @@ jobs:
     - name: Deploy to server
       uses: appleboy/ssh-action@master
       with:
-          host: HOST
-          username: USERNAME
-          port: PORT
-          key: SSHKEY
+          host: $
+          username: $
+          port: $
+          key: $
           script: "cd /var/www/bazaar-backend && ./.scripts/deploy.sh"
