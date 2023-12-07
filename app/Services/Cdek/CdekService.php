@@ -47,7 +47,12 @@ class CdekService
     }
 
 
-    protected function executeCurl(string $curl, string $jwt)
+    /**
+     * @param string $curl
+     * @param string $jwt
+     * @return array|string[]
+     */
+    protected function executeCurl(string $curl, string $jwt): array
     {
         $myCurl = curl_init($curl);
 
@@ -122,6 +127,7 @@ class CdekService
                 return $return;
             }
             curl_close($myCurl);
+
             return ['result' => false];
         } catch (\Exception $e) {
             return ['result' => false];
@@ -184,11 +190,11 @@ class CdekService
 
 
     public function getOffices(
-        array $cityCodes,
+        array  $cityCodes,
         string $postalCode = null,
         string $pvzCode = null,
-        bool $isHandout = false,
-        bool $isReception = false
+        bool   $isHandout = false,
+        bool   $isReception = false
     )
     {
         if (!isset($this->authData['jwt'])) {
@@ -203,50 +209,64 @@ class CdekService
                 // список ПВЗ
                 $pvzCurl = "https://api.cdek.ru/v2/deliverypoints?city_code=" . $cityCode;
 
-                if ($isHandout) {
+                if ($isHandout)
                     $pvzCurl .= "&is_handout=" . $isHandout;
-                }
-                if ($isReception) {
-                    $pvzCurl .= "&is_reception=" . $isReception;
-                }
 
+                if ($isReception)
+                    $pvzCurl .= "&is_reception=" . $isReception;
+
+                /**
+                 * @var array $result
+                 */
                 $result = $this->executeCurl($pvzCurl, $this->authData['jwt']);
 
-                $result = $result['result'] ?? false;
+                $result = $result['result'] ?? null;
 
-                if ($result and array_key_exists('location', $result[0])) {
+                if (!empty($result) and array_key_exists('location', $result[0])) {
+
                     $allOffices = array_merge($allOffices, $result);
-                }
 
-                // стоимость и сроки
-                $tariff = $this->calcTariff($this->authData['jwt'], config('services.cdek.warehouseCityCode'), $cityCode);
-                $tariffs[] = array_merge(['cityCode' => $cityCode], $tariff);
+                    // стоимость и сроки
+                    $tariff = $this->calcTariff(
+                        config('services.cdek.warehouseCityCode'),
+                        $cityCode
+                    );
+
+                    $tariffs[] = array_merge(['cityCode' => $cityCode], $tariff);
+                }
             }
 
             if (count($allOffices) > 0) {
+
                 return response()->json([
                     'result' => $allOffices,
                     'tariff' => $tariffs
                 ]);
-            } else {
-                return ['result' => false];
             }
         } elseif ($postalCode !== null) {
+
             // список ПВЗ
             $myCurl = "https://api.cdek.ru/v2/deliverypoints?postal_code=" . $postalCode;
 
-            if ($isHandout) {
+            if ($isHandout)
                 $myCurl .= "&is_handout=" . $isHandout;
-            }
-            if ($isReception) {
+
+            if ($isReception)
                 $myCurl .= "&is_reception=" . $isReception;
-            }
+
 
             $allOffices = $this->executeCurl($myCurl, $this->authData['jwt']);
-            $tariffs[] = $this->calcTariff($this->authData['jwt'], config('services.cdek.warehousePostalCode'), $postalCode, true);
+
+
+            $tariffs[] = $this->calcTariff(
+                config('services.cdek.warehousePostalCode'),
+                $postalCode,
+                true
+            );
 
             return response()->json(array_merge($allOffices, ['tariff' => $tariffs]));
         } elseif ($pvzCode !== null) {
+
             $myCurl = "https://api.cdek.ru/v2/deliverypoints?code=" . $pvzCode;
 
             $office = $this->executeCurl($myCurl, $this->authData['jwt']);
@@ -254,15 +274,18 @@ class CdekService
             $cityCode = $office['result'][0]['location']['city_code'] ?? false;
 
             // стоимость и сроки
-            $tariff = $this->calcTariff($this->authData['jwt'], config('services.cdek.warehouseCityCode'), $cityCode);
+            $tariff = $this->calcTariff(
+                config('services.cdek.warehouseCityCode'),
+                $cityCode
+            );
+
             $tariffs[] = array_merge(['cityCode' => $cityCode], $tariff);
+
 
             return response()->json(array_merge($office, ['tariff' => $tariffs]));
         }
 
-        $cdek = new self();
-
-        return $cdek->sendError('cityCodes, postalCode or pvzCode');
+        return false;
     }
 
 

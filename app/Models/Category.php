@@ -114,6 +114,8 @@ use Laravel\Scout\Searchable;
  * @property-read int|null $all_attributes_count
  * @property bool $popular
  * @method static \Kalnoy\Nestedset\QueryBuilder|Category wherePopular($value)
+ * @property int $sort
+ * @method static \Kalnoy\Nestedset\QueryBuilder|Category whereSort($value)
  * @mixin \Eloquent
  */
 class Category extends Model
@@ -255,16 +257,6 @@ class Category extends Model
     public function discounts(): HasMany
     {
         return $this->hasMany(CategoryDiscount::class, 'category_id');
-    }
-
-
-    /**
-     * @param $value
-     * @return string|null
-     */
-    public function getMenuIconAttribute($value): ?string
-    {
-        return ($value) ? Storage::url($value): null;
     }
 
 

@@ -3,7 +3,9 @@
 namespace App\Http\Resources\User;
 
 use App\Enums\UserPropertyNameEnum;
+use App\Http\Resources\CityResource;
 use App\Http\Resources\MediaResource;
+use App\Models\City;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -32,7 +34,10 @@ class UserResource extends JsonResource
             'activeOrders' => $this->orders()->where('status_id', 4)->count(),
             'notifications' => $this->countNoReadNotifications(),
             'emailVerified' => !is_null($this->email_verified_at),
-            'city' => $this->properties()->where('name', UserPropertyNameEnum::CITY)->first()?->value,
+            'city' => new CityResource(City::find(
+                intval($this->properties()->where('name', UserPropertyNameEnum::CITY)->first()->value)
+            )),
+            'inn' => $this->properties()->where('name', UserPropertyNameEnum::INN)->first()?->value,
         ];
     }
 }

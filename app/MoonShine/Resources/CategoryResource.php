@@ -59,6 +59,7 @@ class CategoryResource extends Resource
                     SwitchBoolean::make('Активность', 'active')
                         ->default(true)
                         ->sortable(),
+                    Number::make('Сортировка', 'sort'),
                     BazaarImage::make('Картинка', 'images')
                         ->dir('/images/catalog')
                         ->disk(config('app.imagesDisk'))
@@ -76,9 +77,10 @@ class CategoryResource extends Resource
                         ->nullable()
                         ->searchable(),
                     Image::make('Иконка в меню', 'menu_icon')
-                        ->dir('/images/catalog')
+                        ->dir('/images/catalog/')
                         ->disk(config('app.imagesDisk'))
                         ->allowedExtensions(['jpg', 'gif', 'png', 'webp', 'svg'])
+                        ->nullable()
                         ->removable(),
                     SwitchBoolean::make('Показывать в Популярном Поиска', 'popular'),
                 ]),

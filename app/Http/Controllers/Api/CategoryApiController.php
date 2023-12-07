@@ -28,7 +28,8 @@ class CategoryApiController extends ApiController
     {
         $pick = $request->input('pick');
 
-        $query = Category::whereNull('parent_id')
+        $query = Category::query()
+            ->whereNull('parent_id')
             ->where('active', '=', true)
             ->with('children');
 
@@ -36,7 +37,7 @@ class CategoryApiController extends ApiController
 
         $query = CheckPick::category($query, $pick, $invertPick);
 
-        return $this->sendResponse(new CategoryCategoryCollection($query->get()));
+        return $this->sendResponse(new CategoryCategoryCollection($query->orderBy('sort')->get()));
     }
 
 
