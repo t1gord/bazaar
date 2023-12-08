@@ -35,7 +35,7 @@ class UserResource extends JsonResource
             'notifications' => $this->countNoReadNotifications(),
             'emailVerified' => !is_null($this->email_verified_at),
             'city' => new CityResource(City::find(
-                intval($this->properties()->where('name', UserPropertyNameEnum::CITY)->first()->value)
+                intval($this->properties()->where('name', UserPropertyNameEnum::CITY)->first()?->value)
             )),
             'inn' => $this->properties()->where('name', UserPropertyNameEnum::INN)->first()?->value,
         ];
