@@ -90,6 +90,7 @@ class CategoryProductResource extends JsonResource
                 config('constants.currency')
             ),
             'images' => MediaResource::collection($this->images),
+            'article' => $this->article,
         ];
 
         if($isSeoFilter) {
