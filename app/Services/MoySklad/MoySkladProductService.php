@@ -33,6 +33,7 @@ class MoySkladProductService extends MoySkladService
             ->filter([
                 ['pathname', '!=', ''],
                 ['type', '=', 'product'],
+                ['archived', false],
                 ['https://api.moysklad.ru/api/remap/1.2/entity/product/metadata/attributes/68ddda36-8115-11ed-0a80-039900242d33', false]
             ])
             ->expand(['images'])
@@ -65,6 +66,7 @@ class MoySkladProductService extends MoySkladService
             ->filter([
                 ['pathname', '!=', ''],
                 ['type', '=', 'product'],
+                ['archived', false],
                 ['https://api.moysklad.ru/api/remap/1.2/entity/product/metadata/attributes/68ddda36-8115-11ed-0a80-039900242d33', false]
             ])
             ->limit($limit)
