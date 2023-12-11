@@ -2,6 +2,7 @@
 
 namespace App\MoonShine\Fields;
 
+use App\Enums\AttributeEnum;
 use App\Helpers\Constants\CoreValue;
 use App\Http\Controllers\Admin\SeoFilterController;
 use App\Models\Attribute;
@@ -37,7 +38,7 @@ class SeoFilter extends Json
     {
         $this->keyValue = true;
         $this->onlyValue = false;
-        $attributes = Attribute::where('filterable', true)->pluck('name', 'id')->toArray();
+        $attributes = Attribute::where('filterable', true)->orWhere('id', AttributeEnum::SALE->id())->pluck('name', 'id')->toArray();
 
         foreach ($attributes as $id => $name) {
             if ($name == 'Цена') {
