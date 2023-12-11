@@ -168,7 +168,7 @@ class MoySkladProductService extends MoySkladService
      */
     private function syncProductAttributes(array $updatedAttributes, Product $product): void
     {
-        $requiredAttributes = [AttributeEnum::ARTICLE->id(), AttributeEnum::MEASURE->id()];
+        $requiredAttributes = [AttributeEnum::ARTICLE->id(), AttributeEnum::MEASURE->id(), AttributeEnum::SALE->id()];
 
         $productAttributes = $product->attributes()->get()->pluck('id')->toArray();
 
