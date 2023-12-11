@@ -22,6 +22,7 @@ use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
 use MoonShine\Filters\BelongsToManyFilter;
+use MoonShine\QueryTags\QueryTag;
 use MoonShine\Resources\Resource;
 
 class ProductResource extends Resource
@@ -80,7 +81,6 @@ class ProductResource extends Resource
                         ->nullable(),
                     SwitchBoolean::make('Распродажа', 'isSale')
                         ->onValue(CoreValue::Yes)
-                        ->hideOnIndex()
                         ->nullable(),
                     HasOne::make('Цена для распродажи', 'salePrice')->fields([
                         ID::make(),
@@ -132,6 +132,18 @@ class ProductResource extends Resource
             ]),
         ];
     }
+
+
+    public function queryTags(): array
+    {
+        return[
+            QueryTag::make(
+                'Со скидкой',
+                Product::query()->whereHas('salePrice'),
+            )
+        ];
+    }
+
 
     public function rules(Model $item): array
     {
