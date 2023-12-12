@@ -16,7 +16,7 @@ class RussianPostRequest extends ApiRequest
         return array_merge(
             parent::rules(),
             [
-                'query.postalCode' => 'sometimes|nullable|numeric',
+                'query.postalCode' => 'sometimes|numeric',
                 'query.address' => 'sometimes|string',
                 'query.trackId' => 'sometimes|string',
                 'query.from' => 'sometimes|numeric',
