@@ -36,7 +36,7 @@ class OrderResource extends JsonResource
         return [
             'id' => $this->id,
             'innerId' => $this->inner_id,
-            'status' => optional($this->status)->name,
+            'status' => new OrderStatusResource($this->status),
             'payment' => PaymentMethod::where('id', $this->payment_method_id)->first(),
             'deliveryData' => new DeliveryMethodResource(DeliveryMethod::where('id', $this->delivery_method_id)->first()),
             'productsCount' => $this->carts_count,
