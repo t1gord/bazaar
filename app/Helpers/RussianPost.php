@@ -190,4 +190,35 @@ class RussianPost
             'error' => $errors
         ]);
     }
+
+    /**
+     * @param $city
+     * @return JsonResponse
+     */
+    public static function postalCode($city): JsonResponse
+    {
+        $error = [];
+
+        $obj = new self();
+
+        try {
+            $api = new OtpravkaApi(self::authData('otpravka'));
+
+            $result = $api->getPostalCodesInLocality($city);
+
+            return $obj->sendResponse($result);
+
+        } catch (\InvalidArgumentException $e) {
+            $error['InvalidArgument'] = $e->getMessage();
+        } catch (RussianPostException $e) {
+            $error['Response from Post RF'] = $e->getMessage();
+        } catch (\Exception $e) {
+            $error['Other'] = $e->getMessage();
+        }
+
+        return response()->json([
+            'ok' => false,
+            'error' => $error
+        ]);
+    }
 }
