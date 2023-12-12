@@ -18,6 +18,7 @@ use MoonShine\Fields\Slug;
 use MoonShine\Fields\SwitchBoolean;
 use MoonShine\Fields\Text;
 use MoonShine\Fields\Textarea;
+use MoonShine\QueryTags\QueryTag;
 use MoonShine\Resources\Resource;
 use MoonShine\Fields\ID;
 use MoonShine\Actions\FiltersAction;
@@ -83,6 +84,7 @@ class CategoryResource extends Resource
                         ->nullable()
                         ->removable(),
                     SwitchBoolean::make('Показывать в Популярном Поиска', 'popular'),
+                    SwitchBoolean::make('Показывать на Главной', 'show_on_main'),
                 ]),
 
                 Tab::make('Свойства категории', [
@@ -139,6 +141,22 @@ class CategoryResource extends Resource
     {
         return [
             FiltersAction::make(trans('moonshine::ui.filters')),
+        ];
+    }
+
+
+    public function queryTags(): array
+    {
+        return [
+            QueryTag::make(
+                'Популярные в поиске',
+                fn(Builder $query) => $query->where('popular', true)
+            ),
+
+            QueryTag::make(
+                'Показывать на главной',
+                fn(Builder $query) => $query->where('show_on_main', true)
+            ),
         ];
     }
 }
