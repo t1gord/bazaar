@@ -3,6 +3,7 @@
 namespace App\Services\MoySklad;
 
 use App\Enums\AttributeEnum;
+use App\Helpers\Constants\CoreValue;
 use App\Models\Attribute;
 use App\Models\AttributeValue;
 use App\Models\Category;
@@ -339,7 +340,7 @@ class MoySkladProductService extends MoySkladService
                         $value = $attribute->value;
 
                         if ($attribute->id == '0c6afdfd-81e5-11ed-0a80-06c7000d6dd8' && $attribute->value == 1)
-                            $value = "Yes";
+                            $value = CoreValue::Yes;
 
                         $attr = array(
                             'id' => $attribute->id,
