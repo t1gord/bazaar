@@ -339,7 +339,7 @@ class MoySkladProductService extends MoySkladService
                     } else {
                         $value = $attribute->value;
 
-                        if ($attribute->id == '0c6afdfd-81e5-11ed-0a80-06c7000d6dd8' && $attribute->value == 1)
+                        if (($attribute->id == '0c6afdfd-81e5-11ed-0a80-06c7000d6dd8' or $attribute->id == '2997d938-81e5-11ed-0a80-0dbe000dfb31') && $attribute->value == 1)
                             $value = CoreValue::Yes;
 
                         $attr = array(
