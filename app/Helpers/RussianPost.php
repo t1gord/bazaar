@@ -12,6 +12,7 @@ use LapayGroup\RussianPost\Exceptions\RussianPostTarrificatorException;
 use LapayGroup\RussianPost\Providers\OtpravkaApi;
 use LapayGroup\RussianPost\Providers\Tracking;
 use LapayGroup\RussianPost\TariffCalculation;
+use function PHPUnit\Framework\isNull;
 
 class RussianPost
 {
@@ -56,7 +57,7 @@ class RussianPost
         try {
             $api = new OtpravkaApi(self::authData('otpravka'));
 
-            if ($postalCode === null) {
+            if (!$postalCode) {
                 if ($address !== null) {
                     try {
                         $result = $api->searchPostOfficeByAddress($address);
