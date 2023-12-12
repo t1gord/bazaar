@@ -114,12 +114,16 @@ class SeoFilter extends Json
             if ($this->isOnlyValue()) {
                 return [$key => $data['value']];
             }
+
             if ($data['key'] == 20) {
                 $data['key'] = 'p';
             }
+
             if (is_array($data['value'])) {
+
                 return [$data['key'] => $data['value']];
             } else {
+
                 $attributeValue = AttributeValue::where('value', $data['value'])->first();
                 return [$data['key'] => $attributeValue->id];
             }
