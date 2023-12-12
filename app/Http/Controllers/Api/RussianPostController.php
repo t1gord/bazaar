@@ -15,8 +15,8 @@ class RussianPostController extends ApiController
      */
     public function getPostOffices(RussianPostRequest $request): JsonResponse|\stdClass
     {
-        $postalCode = $request->input('query.postalCode', false);
-        $address = $request->input('query.address', false);
+        $postalCode = $request->input('query.postalCode');
+        $address = $request->input('query.address');
 
         return RussianPost::offices($postalCode, $address);
     }
