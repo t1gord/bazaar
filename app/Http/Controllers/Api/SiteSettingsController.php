@@ -39,7 +39,7 @@ class SiteSettingsController extends ApiController
             'settings' => new SiteSettingsResource(
                 $addCitySettings->handle($siteSettings, $cityRepository, $selectedCity)
             ),
-            'categoriesOnMain' => Category::where('show_on_main', true)->select('id')->get()->pluck('id'),
+            'categoriesOnMain' => Category::where('show_on_main', true)->select('id')->get(),
             'social' => SocialResource::collection($socialRepository->getAllActive()),
             'requisites' => new RequisiteResource(Requisite::first()),
         ];
