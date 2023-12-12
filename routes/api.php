@@ -99,6 +99,7 @@ Route::post('post/getOffices', [RussianPostController::class, 'getPostOffices'])
 Route::post('post/getStatus', [RussianPostController::class, 'getStatus']);
 Route::post('post/getCost', [RussianPostController::class, 'getCost']);
 Route::post('post/getPeriod', [RussianPostController::class, 'getPeriod']);
+Route::post('post/getPostalCode', [RussianPostController::class, 'postalCodeByCityName']);
 
 // подтверждение почты
 Route::post('emailVerification/send', [EmailVerificationController::class, 'createCode']);

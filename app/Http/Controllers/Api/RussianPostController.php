@@ -6,6 +6,7 @@ use App\Helpers\RussianPost;
 use App\Http\Requests\RussianPostRequest;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class RussianPostController extends ApiController
 {
@@ -76,5 +77,16 @@ class RussianPostController extends ApiController
 
 
         return RussianPost::period($from, $to);
+    }
+
+
+    /**
+     * @param RussianPostRequest $request
+     * @return JsonResponse
+     */
+    public function postalCodeByCityName(RussianPostRequest $request): JsonResponse
+    {
+
+        return RussianPost::postalCode($request->input('query.cityName'));
     }
 }
